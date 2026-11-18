@@ -28,25 +28,149 @@
       "id": "organizacao-dados-arquivos",
       "title": "Organização de dados em arquivos",
       "summary": "Métodos de disposição e organização de dados em arquivos.",
-      "file": null
+      "pages": [
+        {
+          "id": "campos-registros-e-chaves",
+          "title": "Campos, registros e chaves",
+          "summary": "Campo, registro, arquivo e chave; como não perder os campos; texto e binário; cabeçalho.",
+          "file": "organizacao-dados-arquivos/campos-registros-e-chaves.md"
+        },
+        {
+          "id": "disco-buffers-e-blocagem",
+          "title": "O disco, os buffers e a blocagem",
+          "summary": "Pratos, trilhas, setores e cilindros; custo de um acesso; buffers; fator de blocagem.",
+          "file": "organizacao-dados-arquivos/disco-buffers-e-blocagem.md"
+        },
+        {
+          "id": "acesso-sequencial-e-direto",
+          "title": "Acesso sequencial e acesso direto",
+          "summary": "Busca sequencial, acesso direto por RRN e as formas de organizar um arquivo.",
+          "file": "organizacao-dados-arquivos/acesso-sequencial-e-direto.md"
+        },
+        {
+          "id": "complemento-capitulo-17",
+          "title": "Complemento: armazenamento e alocação (Cap. 17)",
+          "summary": "Hierarquia de armazenamento, buffering duplo, alocação de blocos e operações básicas.",
+          "file": "organizacao-dados-arquivos/complemento-capitulo-17.md"
+        },
+        {
+          "id": "exercicios-avaliativos-organizacao-dados-arquivos",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "file": "organizacao-dados-arquivos/exercicios-avaliativos-organizacao-dados-arquivos.md"
+        },
+        {
+          "id": "slides-organizacao-dados-arquivos",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
+        }
+      ]
     },
     {
       "id": "registros-tamanho-fixo",
       "title": "Registros de tamanho fixo",
       "summary": "Representação e armazenamento de registros com tamanho constante.",
-      "file": null
+      "pages": [
+        {
+          "id": "campos-fixos-rrn-e-fragmentacao",
+          "title": "Campos fixos, RRN e fragmentação interna",
+          "summary": "Registro de tamanho fixo, struct em C, RRN, fragmentação interna e blocos.",
+          "file": "registros-tamanho-fixo/campos-fixos-rrn-e-fragmentacao.md"
+        },
+        {
+          "id": "insercao-remocao-e-compactacao",
+          "title": "Inserção, remoção e compactação",
+          "summary": "Pilha de registros livres, reaproveitamento de espaço e compactação por cópia.",
+          "file": "registros-tamanho-fixo/insercao-remocao-e-compactacao.md"
+        },
+        {
+          "id": "exercicios-avaliativos-registros-tamanho-fixo",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "file": "registros-tamanho-fixo/exercicios-avaliativos-registros-tamanho-fixo.md"
+        },
+        {
+          "id": "slides-registros-tamanho-fixo",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "registros-tamanho-fixo/slides-registros-tamanho-fixo.md"
+        }
+      ]
     },
     {
       "id": "registros-tamanho-variavel",
       "title": "Registros de tamanho variável",
       "summary": "Representação e armazenamento de registros com tamanho variável.",
-      "file": null
+      "pages": [
+        {
+          "id": "delimitando-campos-e-registros",
+          "title": "Delimitando campos e registros",
+          "summary": "Por que variar o tamanho, técnicas de campo, métodos de registro e o problema do separador.",
+          "file": "registros-tamanho-variavel/delimitando-campos-e-registros.md"
+        },
+        {
+          "id": "lendo-e-localizando-registros",
+          "title": "Lendo e localizando registros",
+          "summary": "Leitura com prefixo ou delimitador, byte offset e atualização de registros variáveis.",
+          "file": "registros-tamanho-variavel/lendo-e-localizando-registros.md"
+        },
+        {
+          "id": "arquivo-misto-blob-e-comparacao",
+          "title": "Arquivo misto, BLOB e comparação",
+          "summary": "Registros de tipos diferentes, campos grandes, blocos e comparação com o tamanho fixo.",
+          "file": "registros-tamanho-variavel/arquivo-misto-blob-e-comparacao.md"
+        },
+        {
+          "id": "exercicios-avaliativos-registros-tamanho-variavel",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "file": "registros-tamanho-variavel/exercicios-avaliativos-registros-tamanho-variavel.md"
+        },
+        {
+          "id": "slides-registros-tamanho-variavel",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "registros-tamanho-variavel/slides-registros-tamanho-variavel.md"
+        }
+      ]
     },
     {
       "id": "ordenacao-em-disco",
       "title": "Ordenação em disco e reutilização de espaço",
-      "summary": "Interpolação e interpolação polifásica; reutilização de espaço; fragmentação interna e externa.",
-      "file": null
+      "summary": "Intercalação (mergesort externo) e intercalação polifásica; reutilização de espaço; fragmentação interna e externa.",
+      "pages": [
+        {
+          "id": "intercalacao-e-mergesort-externo",
+          "title": "Intercalação e mergesort externo",
+          "summary": "Juntar listas em ordem, as duas fases do mergesort externo, k+1 buffers e o código em C com animação.",
+          "file": "ordenacao-em-disco/intercalacao-e-mergesort-externo.md"
+        },
+        {
+          "id": "passadas-balanceada-e-polifasica",
+          "title": "Passadas, balanceada e polifásica",
+          "summary": "Seleção por substituição, número de passadas, intercalação balanceada e polifásica (com animação em C).",
+          "file": "ordenacao-em-disco/passadas-balanceada-e-polifasica.md"
+        },
+        {
+          "id": "reutilizacao-de-espaco-e-fragmentacao",
+          "title": "Reutilização de espaço e fragmentação",
+          "summary": "Lista de vagas, first-fit, best-fit, worst-fit (com animação em C), fragmentação interna e externa e compactação.",
+          "file": "ordenacao-em-disco/reutilizacao-de-espaco-e-fragmentacao.md"
+        },
+        {
+          "id": "exercicios-avaliativos-ordenacao-em-disco",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "file": "ordenacao-em-disco/exercicios-avaliativos-ordenacao-em-disco.md"
+        },
+        {
+          "id": "slides-ordenacao-em-disco",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "ordenacao-em-disco/slides-ordenacao-em-disco.md"
+        }
+      ]
     },
     {
       "id": "indexacao-arquivos",
@@ -89,7 +213,50 @@
       "id": "casamento-padroes-texto",
       "title": "Casamento de padrões em texto",
       "summary": "Força bruta, Shift-And, Boyer-Moore, Boyer-Moore-Horspool e Knuth-Morris-Pratt (KMP).",
-      "file": null
+      "pages": [
+        {
+          "id": "forca-bruta",
+          "title": "O problema e a força bruta",
+          "summary": "Casamento de padrões em texto, alinhamentos e o algoritmo de força bruta.",
+          "file": "casamento-padroes-texto/forca-bruta.md"
+        },
+        {
+          "id": "shift-and",
+          "title": "Shift-And",
+          "summary": "Busca com vetor de bits: máscaras, atualização de R e detecção de ocorrências.",
+          "file": "casamento-padroes-texto/shift-and.md"
+        },
+        {
+          "id": "boyer-moore-e-horspool",
+          "title": "Boyer-Moore e Horspool",
+          "summary": "Comparação da direita para a esquerda, caractere ruim, sufixo bom e a tabela do Horspool.",
+          "file": "casamento-padroes-texto/boyer-moore-e-horspool.md"
+        },
+        {
+          "id": "knuth-morris-pratt",
+          "title": "Knuth-Morris-Pratt (KMP)",
+          "summary": "Função de falha, busca sem recuar no texto e complexidade O(n + m).",
+          "file": "casamento-padroes-texto/knuth-morris-pratt.md"
+        },
+        {
+          "id": "comparando-os-algoritmos",
+          "title": "Comparando os algoritmos",
+          "summary": "Pré-processamento, pior caso e escolha do algoritmo adequado.",
+          "file": "casamento-padroes-texto/comparando-os-algoritmos.md"
+        },
+        {
+          "id": "exercicios-avaliativos-casamento-padroes-texto",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "file": "casamento-padroes-texto/exercicios-avaliativos-casamento-padroes-texto.md"
+        },
+        {
+          "id": "slides-casamento-padroes-texto",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "casamento-padroes-texto/slides-casamento-padroes-texto.md"
+        }
+      ]
     },
     {
       "id": "arvore-trie",
