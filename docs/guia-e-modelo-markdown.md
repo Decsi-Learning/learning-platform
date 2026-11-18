@@ -214,6 +214,14 @@ Além do `quiz`, a página entende estes blocos. Todos usam três crases seguida
 ```
 ````
 
+**Carrossel de imagens**, um passo por imagem, com os mesmos botões do `demo`. O `src` é um caminho relativo ao `.md` (por exemplo `img/passo1.png`) ou uma URL `https`. O `alt` descreve a imagem para quem usa leitor de tela e é opcional.
+
+````markdown
+```carrossel
+{ "title": "Nome do carrossel", "images": [ { "src": "img/passo1.png", "alt": "Passo 1: ..." }, { "src": "img/passo2.png", "alt": "Passo 2: ..." } ] }
+```
+````
+
 **Vídeo.** Com `"url": null` aparece o espaço reservado "Vídeo explicativo em breve". Para publicar, troque `null` por uma URL de *embed*; só são aceitos `https://www.youtube.com/embed/ID`, `https://www.youtube-nocookie.com/embed/ID` e `https://player.vimeo.com/video/ID`. (Um link comum de YouTube no texto continua sendo só um link; este bloco é que incorpora o player.)
 
 ````markdown

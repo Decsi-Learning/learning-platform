@@ -7,7 +7,6 @@ Ao final desta página, você vai conseguir:
 - Comparar os métodos para delimitar registros.
 - Reconhecer o problema do separador e como evitá-lo.
 
-## Parte teórica
 
 ### Por que registros de tamanho variável?
 
@@ -73,20 +72,7 @@ O registro é: `Ana Souza`, `Sistemas`, `Mariana`.
 
 Os campos nome = "Ana Souza" e curso = "Sistemas" de cinco maneiras. Abaixo também há um registro *keyword=value* com os três separadores:
 
-```estrutura
-1. Estrutura (campos de 20 bytes)  Ana Souza___________Sistemas____________
-2. Indicador de comprimento        [9]Ana Souza[8]Sistemas
-3. Delimitadores                   Ana Souza;Sistemas;
-4. keyword=value                   nome=Ana Souza;curso=Sistemas;
-5. Código do tipo de campo         1=Ana Souza;2=Sistemas;      (1 = nome, 2 = curso)
-
-Registro keyword=value com três separadores:
-
-  nome=Smith, John ; ssn=123456789 ; departamento=Computador #
-      ^                ^                                       ^
-      '=' separa o     ';' separa um campo                     '#' termina
-      nome do valor    do seguinte                             o registro
-```
+![Estrutura da tabela: as cinco maneiras de organizar os campos, em infográfico](img/Estrutura%20da%20Tabela%20em%20Infografico.png){align=center width=100%}
 
 ## Código em C
 
@@ -121,9 +107,9 @@ int main(void) {
 A saída do programa é:
 
 ```text
-separadores: Ana Souza;Sistemas;Mariana# (27 bytes)
-prefixo no registro: [26]Ana Souza;Sistemas;Mariana (28 bytes)
-prefixo em cada campo: [9]Ana Souza[8]Sistemas[7]Mariana (27 bytes)
+separadores:            Ana Souza;Sistemas;Mariana# (27 bytes)
+prefixo no registro:    [26]Ana Souza;Sistemas;Mariana (28 bytes)
+prefixo em cada campo:  [9]Ana Souza[8]Sistemas[7]Mariana (27 bytes)
 tamanho fixo: 70 bytes
 ```
 
@@ -157,9 +143,6 @@ Na próxima página você vai ver como o programa **lê** esses registros de vol
 }
 ```
 
-## Exercícios de fixação desta página
+## Vídeo-resumo do tópico
 
-1. Qual é a vantagem do prefixo de tamanho sobre o separador de campos?
-2. Escreva o registro nome = Rui, curso = Fisica no formato keyword=value.
-3. Por que o caractere separador não pode aparecer dentro dos dados?
-4. Quando o número fixo de campos por registro é uma boa solução?
+[Resumo em vídeo: Delimitando campos e registros](videos/delimitando_dados_variaveis.mp4)

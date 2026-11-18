@@ -206,7 +206,27 @@
     return `<section class="exercise"><h4>${escapeHtml(data.title)}</h4><p class="exercise-statement">${escapeHtml(data.statement)}</p><details class="exercise-solution"><summary>Ver gabarito</summary><div class="exercise-answer">${escapeHtml(data.answer)}</div></details></section>`;
   }
 
-  const BLOCK_RENDERERS = { video: renderVideo, slides: renderSlides, demo: renderDemo, exercicio: renderExercise, codigo: renderCodigo };
+  // ---- Bloco "carrossel": um passo por imagem (caminho relativo ao .md ou URL https) ----
+  function isAllowedImageSrc(src) {
+    if (typeof src !== "string" || !src.trim()) return false;
+    const scheme = src.trim().match(/^([a-z][a-z0-9+.-]*):/i);
+    return !scheme || scheme[1].toLowerCase() === "https";
+  }
+
+  function renderCarrossel(source) {
+    const data = parseJson(source);
+    if (!data || !Array.isArray(data.images)) return blockError("Este carrossel tem um erro de formato.");
+    if (data.images.length < 1) return blockError("O carrossel precisa de pelo menos uma imagem.");
+    if (!data.images.every((image) => image && isAllowedImageSrc(image.src))) return blockError("Cada imagem do carrossel precisa de um endereço \"src\" (caminho relativo ou https).");
+    const title = String(data.title || "Carrossel");
+    const panels = data.images.map((image, i) => {
+      const alt = escapeHtml(String(image.alt || `${title}, imagem ${i + 1}`));
+      return `<img class="carrossel-img" src="${escapeHtml(image.src.trim())}" alt="${alt}" loading="lazy">`;
+    });
+    return renderStepper("carrossel", title, `<p class="stepper-title">${escapeHtml(title)}</p>`, panels);
+  }
+
+  const BLOCK_RENDERERS = { video: renderVideo, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {

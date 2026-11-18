@@ -7,8 +7,6 @@ Ao final desta página, você vai conseguir:
 - Percorrer o arquivo pulando registros com o prefixo.
 - Descrever o que fazer quando um registro atualizado cresce.
 
-## Parte teórica
-
 ### Como encontrar um registro?
 
 Com tamanho fixo, a conta `cabeçalho + RRN × tamanho` leva direto ao registro. Com tamanho variável **essa conta não existe**, porque os registros têm tamanhos diferentes. Para achar o registro número `n` temos duas opções:
@@ -26,56 +24,22 @@ Ao remover, o buraco deixado tem o **tamanho do registro removido**, que varia. 
 
 Os mesmos três registros, guardados com **prefixo de 2 bytes no registro e `;` entre os campos**. O número entre colchetes é o prefixo. Os deslocamentos são contados a partir do início do arquivo.
 
-```estrutura
-offset  conteúdo
-------  -----------------------------------------------
-   0    [26] Ana Souza;Sistemas;Mariana
-        ^2 bytes ^------ 26 bytes de dados ------^
-  28    [27] Bruno Lima;Civil;Ouro Preto
-  57    [21] Carla;Minas;Itabirito
-  80    (fim do arquivo)
-
-Regra para achar o início do próximo registro:
-   próximo = início + 2 + tamanho lido no prefixo
-
-Arquivo de índice de offsets (alternativa, fica na RAM):
-   registro 0 -> byte  0
-   registro 1 -> byte 28
-   registro 2 -> byte 57
-```
+![Infográfico sobre arquivo de registros: prefixo de tamanho, deslocamentos e índice de offsets](img/Infografico%20sobre%20Arquivo%20de%20Registro.png){align=center width=100%}
 
 ## Demonstração
 
 Acompanhe a leitura de um arquivo com prefixo de 2 bytes. A "cabeça de leitura" mostra a posição atual, em bytes.
 
-```demo
+```carrossel
 {
   "title": "Lendo registros com prefixo de tamanho",
-  "steps": [
-    {
-      "caption": "O arquivo tem 80 bytes e 3 registros. A leitura começa no byte 0.",
-      "state": "byte 0: [26]Ana Souza;Sistemas;Mariana\nbyte 28: [27]Bruno Lima;Civil;Ouro Preto\nbyte 57: [21]Carla;Minas;Itabirito\nbyte 80: fim\n\ncabeça de leitura: 0"
-    },
-    {
-      "caption": "Lemos o prefixo na posição 0: vale 26. Então lemos 26 bytes de dados.",
-      "state": "cabeça: 0 -> lê 2 bytes -> tamanho = 26\ncabeça: 2 -> lê 26 bytes -> \"Ana Souza;Sistemas;Mariana\"\n\ncampos: Ana Souza | Sistemas | Mariana\ncabeça agora: 2 + 26 = 28"
-    },
-    {
-      "caption": "Segundo registro: o prefixo na posição 28 vale 27.",
-      "state": "cabeça: 28 -> lê 2 bytes -> tamanho = 27\ncabeça: 30 -> lê 27 bytes -> \"Bruno Lima;Civil;Ouro Preto\"\n\ncampos: Bruno Lima | Civil | Ouro Preto\ncabeça agora: 30 + 27 = 57"
-    },
-    {
-      "caption": "Terceiro registro: o prefixo na posição 57 vale 21.",
-      "state": "cabeça: 57 -> lê 2 bytes -> tamanho = 21\ncabeça: 59 -> lê 21 bytes -> \"Carla;Minas;Itabirito\"\n\ncampos: Carla | Minas | Itabirito\ncabeça agora: 59 + 21 = 80"
-    },
-    {
-      "caption": "A cabeça chegou a 80, o tamanho do arquivo. Não há mais registros.",
-      "state": "cabeça = 80 = tamanho do arquivo\nfimDeArquivo = verdadeiro\n\nregistros lidos: 3"
-    },
-    {
-      "caption": "Para ler só o 3º registro, sem índice, pulamos os dois primeiros sem ler seus dados. Com um índice de offsets, vamos direto ao byte 57.",
-      "state": "SEM índice:\n  lê prefixo em 0  (26) -> pula para 28\n  lê prefixo em 28 (27) -> pula para 57\n  lê o registro em 57\n\nCOM índice de offsets:\n  índice[2] = 57 -> lê o registro em 57"
-    }
+  "images": [
+    { "src": "img/carrossel1.png", "alt": "Passo 1: o arquivo tem 80 bytes e 3 registros, e a leitura começa no byte 0" },
+    { "src": "img/carrossel2.png", "alt": "Passo 2: o prefixo na posição 0 vale 26, então lemos 26 bytes de dados" },
+    { "src": "img/carrossel3.png", "alt": "Passo 3: segundo registro, o prefixo na posição 28 vale 27" },
+    { "src": "img/carrossel4.png", "alt": "Passo 4: terceiro registro, o prefixo na posição 57 vale 21" },
+    { "src": "img/carrossel5.png", "alt": "Passo 5: a cabeça de leitura chegou a 80, o tamanho do arquivo, e não há mais registros" },
+    { "src": "img/carrossel6.png", "alt": "Passo 6: sem índice pulamos os registros anteriores; com índice de offsets vamos direto ao byte 57" }
   ]
 }
 ```
@@ -115,9 +79,6 @@ Agora os registros começam com 2 bytes de prefixo, como na demonstração. O pr
 }
 ```
 
-## Exercícios de fixação desta página
+## Vídeo-resumo do tópico
 
-1. Em um arquivo com prefixo de 2 bytes, o primeiro registro tem 30 bytes de dados. Em que byte começa o segundo registro?
-2. Por que ler com o prefixo é mais barato do que ler byte por byte até o delimitador?
-3. Como um índice de byte offsets permite ir direto ao registro n?
-4. O que fazer quando o registro atualizado fica maior que o espaço do antigo?
+[Resumo em vídeo: Lendo e localizando registros](videos/lendo_registros.mp4)

@@ -294,3 +294,24 @@ test("codigo sprites with long labels get wider, short ones do not", () => {
   assert.doesNotMatch(html, /wide[^>]*><b>Ana</);
   assert.doesNotMatch(html, /wide[^>]*><b>60</);
 });
+
+test("carrossel renders one panel per image with prev disabled", () => {
+  const html = renderMarkdown(fence("carrossel", { title: "C", images: [{ src: "img/a.png", alt: "A" }, { src: "img/b.png" }] }));
+  assert.match(html, /data-kind="carrossel" data-count="2"/);
+  assert.match(html, /<img class="carrossel-img" src="img\/a.png" alt="A"/);
+  assert.match(html, /data-stepper="prev" disabled/);
+  assert.doesNotMatch(html, /data-stepper="next" disabled/);
+});
+
+test("carrossel rejects javascript:, data: and empty sources", () => {
+  for (const src of ["javascript:alert(1)", "data:image/png;base64,AAAA", "", "http://x.org/a.png"]) {
+    const html = renderMarkdown(fence("carrossel", { images: [{ src }] }));
+    assert.match(html, /class="quiz-error"/, src);
+  }
+});
+
+test("carrossel escapes attribute text and rejects an empty list", () => {
+  const html = renderMarkdown(fence("carrossel", { title: '<b>"x"', images: [{ src: 'a"><script>.png', alt: "<i>" }] }));
+  assert.doesNotMatch(html, /<script>|<i>|<b>/);
+  assert.match(renderMarkdown(fence("carrossel", { images: [] })), /pelo menos uma/);
+});

@@ -752,7 +752,7 @@
           return null;
         }
         const contentDirectory = track.contentDirectory || `content/${trackId}/topicos/`;
-        markdownUrl = new URL(`${contentDirectory.replace(/\/?$/, "/")}${encodeURIComponent(page.file)}`, window.location.href);
+        markdownUrl = new URL(`${contentDirectory.replace(/\/?$/, "/")}${page.file.split("/").map(encodeURIComponent).join("/")}`, window.location.href);
         return fetch(markdownUrl);
       })
       .then((response) => {

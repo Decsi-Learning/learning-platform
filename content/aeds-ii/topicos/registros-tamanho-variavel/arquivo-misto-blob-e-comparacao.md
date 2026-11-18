@@ -7,8 +7,6 @@ Ao final desta página, você vai conseguir:
 - Relacionar registros variáveis e blocos (espalhada e não espalhada).
 - Comparar registros fixos e variáveis em espaço, acesso e reaproveitamento.
 
-## Parte teórica
-
 ### Arquivo misto
 
 Os registros de tamanho variável aparecem por vários motivos:
@@ -68,9 +66,6 @@ Clique em **Executar**. Repare que o programa lê o código do tipo primeiro e s
 }
 ```
 
-## Exercícios de fixação desta página
+## Vídeo-resumo do tópico
 
-1. Como o programa distingue um registro de aluno de um registro de disciplina em um arquivo misto?
-2. Por que um BLOB costuma ficar fora do registro?
-3. Em que casos o registro variável é melhor que o fixo?
-4. Por que reaproveitar os buracos é mais difícil com registros variáveis?
+[Resumo em vídeo: Arquivo misto, BLOB e comparação](videos/arquivos_mistos_e_blobs.mp4)
