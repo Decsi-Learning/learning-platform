@@ -9,7 +9,7 @@ Ao final deste tópico, você deverá ser capaz de:
 
 ## Introdução
 
-Na Trie, cada nó guarda **uma única letra**. Isso deixa as operações simples, mas gasta muitos nós quando as palavras têm trechos longos sem nenhuma bifurcação. Na Trie com `casa`, `caso`, `cama`, `cao` e `dia`, a palavra `dia` ocupa três nós, `d`, `i` e `a`, em fila, cada um com um único filho. Nenhum deles ajuda a distinguir palavras: só existem para soletrar o caminho.
+Na Trie, cada nó guarda **uma única letra**. Isso deixa as operações simples, mas gasta muitos nós quando as palavras têm trechos longos sem nenhuma bifurcação. Na Trie com `casa`, `caso`, `cama`, `cao` e `dia`, a palavra `dia` ocupa três nós, `d`, `i` e `a`, em fila, os dois primeiros com um único filho. Nenhum deles ajuda a distinguir palavras: só existem para soletrar o caminho.
 
 A **árvore Radix** resolve esse desperdício juntando cada cadeia de nós com um único filho em **um só nó**, rotulado com o trecho inteiro. O caminho continua soletrando as palavras, mas agora em pedaços, e a árvore só cria um nó novo onde as palavras realmente se separam.
 
