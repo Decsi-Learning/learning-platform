@@ -16,8 +16,22 @@
       "id": "arquivos",
       "title": "Arquivos",
       "summary": "Conceitos e estruturas de arquivos para armazenamento e processamento de dados.",
-      "requiresQuizAnswers": true,
-      "file": "topico2_arquivos.md"
+      "pages":[
+        {
+          "id": "arquivos",
+          "title": "Arquivos",
+          "summary": "Resolva a lista de exercícios para avançar para a proxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "topico2_arquivos.md"
+        },
+        {
+          "id": "ListaExercicios- Arquivos",
+          "title": "ListaExercicios- Arquivos",
+          "summary": "Resolva a lista de exercícios para avançar para a proxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "exerciciosArquivos.md"
+        }
+      ]
     },
     {
       "id": "acesso-sequencial-randomico",
@@ -44,7 +58,45 @@
       "id": "organizacao-dados-arquivos",
       "title": "Organização de dados em arquivos",
       "summary": "Métodos de disposição e organização de dados em arquivos.",
-      "file": "organizacao_dados_arquivos.md"
+      "pages": [
+        {
+          "id": "campos-registros-e-chaves",
+          "title": "Campos, registros e chaves",
+          "summary": "Estrutura dos arquivos, organização dos campos, chaves e cabeçalho.",
+          "file": "organizacao-dados-arquivos/campos-registros-e-chaves.md"
+        },
+        {
+          "id": "disco-buffers-e-blocagem",
+          "title": "Disco, buffers e blocagem",
+          "summary": "Como o disco transfere blocos, uso de buffers e cálculo da blocagem.",
+          "file": "organizacao-dados-arquivos/disco-buffers-e-blocagem.md"
+        },
+        {
+          "id": "acesso-sequencial-e-direto",
+          "title": "Acesso sequencial e direto",
+          "summary": "Busca sequencial, acesso direto e formas de organizar arquivos.",
+          "file": "organizacao-dados-arquivos/acesso-sequencial-e-direto.md"
+        },
+        {
+          "id": "complemento-capitulo-17",
+          "title": "Complemento: armazenamento e alocação",
+          "summary": "Hierarquia de armazenamento, buffering duplo e alocação de blocos.",
+          "file": "organizacao-dados-arquivos/complemento-capitulo-17.md"
+        },
+        {
+          "id": "exercicios-avaliativos-organizacao-dados-arquivos",
+          "title": "Exercícios avaliativos",
+          "summary": "Questões sobre os conteúdos de organização de dados em arquivos.",
+          "requiresQuizAnswers": true,
+          "file": "organizacao-dados-arquivos/exercicios-avaliativos-organizacao-dados-arquivos.md"
+        },
+        {
+          "id": "slides-organizacao-dados-arquivos",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico e vídeo explicativo.",
+          "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
+        }
+      ]
     },
     {
       "id": "registros-tamanho-fixo",
@@ -109,7 +161,7 @@
         {
           "id": "exercicios-avaliativos-registros-tamanho-variavel",
           "title": "Exercícios avaliativos",
-          "summary": "Dez questões de marcar sobre todo o tópico.",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "registros-tamanho-variavel/exercicios-avaliativos-registros-tamanho-variavel.md"
         },
@@ -124,8 +176,40 @@
     {
       "id": "ordenacao-em-disco",
       "title": "Ordenação em disco e reutilização de espaço",
-      "summary": "Interpolação e interpolação polifásica; reutilização de espaço; fragmentação interna e externa.",
-      "file": null
+      "summary": "Intercalação (mergesort externo) e intercalação polifásica; reutilização de espaço; fragmentação interna e externa.",
+      "pages": [
+        {
+          "id": "intercalacao-e-mergesort-externo",
+          "title": "Intercalação e mergesort externo",
+          "summary": "Juntar listas em ordem, as duas fases do mergesort externo, k+1 buffers e o código em C com animação.",
+          "file": "ordenacao-em-disco/intercalacao-e-mergesort-externo.md"
+        },
+        {
+          "id": "passadas-balanceada-e-polifasica",
+          "title": "Passadas, balanceada e polifásica",
+          "summary": "Seleção por substituição, número de passadas, intercalação balanceada e polifásica (com animação em C).",
+          "file": "ordenacao-em-disco/passadas-balanceada-e-polifasica.md"
+        },
+        {
+          "id": "reutilizacao-de-espaco-e-fragmentacao",
+          "title": "Reutilização de espaço e fragmentação",
+          "summary": "Lista de vagas, first-fit, best-fit, worst-fit (com animação em C), fragmentação interna e externa e compactação.",
+          "file": "ordenacao-em-disco/reutilizacao-de-espaco-e-fragmentacao.md"
+        },
+        {
+          "id": "exercicios-avaliativos-ordenacao-em-disco",
+          "title": "Exercícios avaliativos",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "ordenacao-em-disco/exercicios-avaliativos-ordenacao-em-disco.md"
+        },
+        {
+          "id": "slides-ordenacao-em-disco",
+          "title": "Slides e vídeo",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "ordenacao-em-disco/slides-ordenacao-em-disco.md"
+        }
+      ]
     },
     {
       "id": "indexacao-arquivos",
@@ -186,6 +270,18 @@
           "title": "Eficiência de tabelas hash",
           "summary": "Como medir o desempenho, quando ele degrada e como mantê-lo em O(1) na prática.",
           "file": "hash/eficiencia.md"
+        },
+        {
+          "id": "exemplos-aplicacoes",
+          "title": "Exemplos e aplicações",
+          "summary": "Onde as tabelas hash aparecem no mundo real e dois laboratórios interativos para testar funções de dispersão, colisões e fator de carga.",
+          "file": "hash/exemplos-aplicacoes.md"
+        },
+        {
+          "id": "exercicios",
+          "title": "Exercícios",
+          "summary": "Dez questões que revisam toda a trilha de Tabelas Hash com dicas e verificação de acertos.",
+          "file": "hash/exercicios.md"
         }
       ]
     },
@@ -230,14 +326,106 @@
       "id": "arvore-trie",
       "title": "Árvore Trie",
       "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
-      "file": "arvore-trie/arvore-trie.md",
-      "narratedLesson": "arvore-trie/aula-narrada.md"
+      "pages": [
+        {
+          "id": "arvore-trie",
+          "title": "Árvore Trie",
+          "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
+          "requiresQuizAnswers": false,
+          "file": "arvore-trie/arvore-trie.md"
+        },
+        {
+          "id": "exercicios-arvore-trie",
+          "title": "Lista de Exercícios - Árvore Trie",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "arvore-trie/exercicios-arvore-trie.md"
+        }
+      ]
+    },
+    {
+      "id": "arvore-radix",
+      "title": "Árvore Radix",
+      "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+      "pages": [
+        {
+          "id": "arvore-radix",
+          "title": "Árvore Radix",
+          "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+          "requiresQuizAnswers": false,
+          "file": "arvore-radix/arvore-radix.md"
+        },
+        {
+          "id": "exercicios-arvore-radix",
+          "title": "Lista de Exercícios - Árvore Radix",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "arvore-radix/exercicios-arvore-radix.md"
+        }
+      ]
     },
     {
       "id": "arvore-patricia",
       "title": "Árvore Patricia",
       "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
-      "file": "arvore-patricia/arvore-patricia.md"
+      "pages": [
+        {
+          "id": "arvore-patricia",
+          "title": "Árvore Patricia",
+          "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
+          "requiresQuizAnswers": false,
+          "file": "arvore-patricia/arvore-patricia.md"
+        },
+        {
+          "id": "exercicios-arvore-patricia",
+          "title": "Lista de Exercícios - Árvore Patricia",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "arvore-patricia/exercicios-arvore-patricia.md"
+        }
+      ]
+    },
+    {
+      "id": "segment-tree",
+      "title": "Segment Tree",
+      "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+      "pages": [
+        {
+          "id": "segment-tree",
+          "title": "Segment Tree",
+          "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+          "requiresQuizAnswers": false,
+          "file": "segment-tree/segment-tree.md"
+        },
+        {
+          "id": "exercicios-segment-tree",
+          "title": "Lista de Exercícios - Segment Tree",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "segment-tree/exercicios-segment-tree.md"
+        }
+      ]
+    },
+    {
+      "id": "quadtree-octree",
+      "title": "QuadTree e Octree",
+      "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+      "pages": [
+        {
+          "id": "quadtree-octree",
+          "title": "QuadTree e Octree",
+          "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+          "requiresQuizAnswers": false,
+          "file": "quadtree-octree/quadtree-octree.md"
+        },
+        {
+          "id": "exercicios-quadtree-octree",
+          "title": "Lista de Exercícios - QuadTree e Octree",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "quadtree-octree/exercicios-quadtree-octree.md"
+        }
+      ]
     }
   ]
 }
