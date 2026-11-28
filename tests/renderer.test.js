@@ -315,3 +315,158 @@ test("carrossel escapes attribute text and rejects an empty list", () => {
   assert.doesNotMatch(html, /<script>|<i>|<b>/);
   assert.match(renderMarkdown(fence("carrossel", { images: [] })), /pelo menos uma/);
 });
+
+// ---- bloco "roteamento": Trie binária interativa ----
+test("roteamento block draws the trie nodes, the missing children and the route table", () => {
+  const html = renderBlock("roteamento", JSON.stringify({
+    title: "Rotas", bits: 3, endereco: "101",
+    rotas: [{ prefixo: "", saida: "A" }, { prefixo: "10", saida: "<b>C</b>" }],
+  }));
+  assert.match(html, /data-kind="roteamento"/);
+  for (const p of ["", "1", "10"]) assert.match(html, new RegExp('class="rt-node[^"]*" data-p="' + p + '"'));
+  assert.match(html, /class="rt-node rt-ghost" data-p="0"/);     // filho 0 da raiz não existe
+  assert.match(html, /class="rt-node rt-ghost" data-p="101"/);
+  assert.strictEqual((html.match(/class="rt-bit"/g) || []).length, 3);
+  assert.match(html, /<tr data-p="10" data-s="&lt;b&gt;C&lt;\/b&gt;">/);
+  assert.doesNotMatch(html, /<b>C<\/b>/);
+});
+
+test("roteamento block rejects invalid prefixes", () => {
+  assert.match(renderBlock("roteamento", "{nope"), /quiz-error/);
+  assert.match(renderBlock("roteamento", JSON.stringify({ rotas: [{ prefixo: "12", saida: "A" }] })), /quiz-error/);
+  assert.match(renderBlock("roteamento", JSON.stringify({ bits: 2, rotas: [{ prefixo: "101", saida: "A" }] })), /quiz-error/);
+});
+
+test("roteamento block in construction mode starts with only the root visible and keeps the table order", () => {
+  const html = renderBlock("roteamento", JSON.stringify({
+    modo: "construcao", bits: 3,
+    rotas: [{ prefixo: "10", saida: "C" }, { prefixo: "", saida: "A" }],
+  }));
+  assert.match(html, /class="roteamento rt-build"/);
+  assert.match(html, /class="rt-node" data-p=""/);                       // raiz visível
+  assert.match(html, /class="rt-node rt-hidden" data-p="10" data-s="C"/); // aparece depois
+  assert.doesNotMatch(html, /rt-ghost/);
+  assert.doesNotMatch(html, /class="rt-bit"/);                            // sem botões de endereço
+  assert.ok(html.indexOf('data-p="10" data-s="C"><td>') < html.indexOf('<tr data-p="" '), "tabela na ordem de inserção");
+});
+
+// ---- bloco "patricia": construção sem código ----
+test("patricia block lists the keys in insertion order and starts with an empty tree", () => {
+  const html = renderBlock("patricia", JSON.stringify({
+    title: "Índice", bits: 5,
+    chaves: [{ nome: "notas.txt", bits: "01101" }, { nome: "<b>x</b>", bits: "10010" }],
+  }));
+  assert.match(html, /data-kind="patricia" data-bits="5"/);
+  assert.match(html, /class="roteamento rt-build pt"/);
+  assert.match(html, /árvore vazia/);
+  assert.ok(html.indexOf('data-bits="01101"') < html.indexOf('data-bits="10010"'));
+  assert.doesNotMatch(html, /<b>x<\/b>/);
+});
+
+test("patricia block rejects keys with the wrong number of bits", () => {
+  assert.match(renderBlock("patricia", "{nope"), /quiz-error/);
+  assert.match(renderBlock("patricia", JSON.stringify({ bits: 5, chaves: [{ nome: "a", bits: "0101" }] })), /quiz-error/);
+  assert.match(renderBlock("patricia", JSON.stringify({ bits: 5, chaves: [{ nome: "", bits: "01010" }] })), /quiz-error/);
+});
+
+// ---- bloco "segtree": planilha com Segment Tree ----
+test("segtree block draws the spreadsheet and one node per interval with its sum", () => {
+  const html = renderBlock("segtree", JSON.stringify({
+    title: "Vendas", coluna: "<b>Vendas</b>",
+    linhas: [{ rotulo: "Jan", valor: 2 }, { rotulo: "Fev", valor: 5 }, { rotulo: "Mar", valor: 1 }],
+    operacoes: [{ tipo: "soma", de: 0, ate: 1 }, { tipo: "editar", linha: 2, valor: 4 }],
+  }));
+  assert.match(html, /class="roteamento sg" data-kind="segtree"/);
+  assert.strictEqual((html.match(/class="rt-node sg-node/g) || []).length, 5);   // 2n − 1 nós
+  assert.match(html, /data-no="1" data-ini="0" data-fim="2"><rect[^>]*><\/rect><text class="rt-name"[^>]*>8<\/text>/);
+  assert.match(html, /<tr data-i="2" data-v="1"><td>4<\/td><td>Mar<\/td>/);       // linha de dados 2 = célula B4
+  assert.match(html, /data-ops="[^"]*&quot;editar&quot;/);
+  assert.doesNotMatch(html, /<b>Vendas<\/b>/);
+});
+
+test("segtree block rejects bad rows and operations outside the sheet", () => {
+  const linhas = [{ rotulo: "A", valor: 1 }, { rotulo: "B", valor: 2 }];
+  assert.match(renderBlock("segtree", "{nope"), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas: [linhas[0]], operacoes: [{ tipo: "soma", de: 0, ate: 0 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas: [{ rotulo: "A", valor: 1.5 }, linhas[1]], operacoes: [{ tipo: "soma", de: 0, ate: 1 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas, operacoes: [{ tipo: "soma", de: 1, ate: 0 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas, operacoes: [{ tipo: "editar", linha: 2, valor: 3 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas, operacoes: [] })), /quiz-error/);
+});
+
+// ---- bloco "pratica": questões interativas das árvores ----
+test("pratica block renders a shell with the escaped config for each tree type", () => {
+  const casos = [
+    { tipo: "segtree", vetor: [2, 5, 1], consulta: { de: 0, ate: 1 }, edicao: { pos: 2, valor: 7 } },
+    { tipo: "trie", palavras: ["sol", "solo"], busca: "so" },
+    { tipo: "radix", operacoes: [{ inserir: "romano" }, { inserir: "romance" }, { remover: "romance" }] },
+    { tipo: "patricia", bits: 3, pares: [[{ nome: "A", bits: "010" }, { nome: "B", bits: "011" }]], chaves: [{ nome: "A", bits: "010" }, { nome: "<b>B</b>", bits: "011" }], procurada: { nome: "C", bits: "110" } },
+  ];
+  for (const cfg of casos) {
+    const html = renderBlock("pratica", JSON.stringify(cfg));
+    assert.match(html, new RegExp('class="roteamento px" data-kind="pratica" data-tipo="' + cfg.tipo + '" data-cfg="'), cfg.tipo);
+    assert.doesNotMatch(html, /<b>B<\/b>/);
+  }
+});
+
+test("pratica block rejects invalid scenarios", () => {
+  const erro = (cfg) => assert.match(renderBlock("pratica", JSON.stringify(cfg)), /quiz-error/, JSON.stringify(cfg));
+  assert.match(renderBlock("pratica", "{nope"), /quiz-error/);
+  erro({ tipo: "avl" });
+  erro({ tipo: "segtree", vetor: [1, 2], consulta: { de: 1, ate: 0 }, edicao: { pos: 0, valor: 5 } });
+  erro({ tipo: "segtree", vetor: [1, 2], consulta: { de: 0, ate: 1 }, edicao: { pos: 0, valor: 1 } });   // valor igual ao atual
+  erro({ tipo: "trie", palavras: ["Sol"], busca: "so" });
+  erro({ tipo: "radix", operacoes: [{ inserir: "a" }, { remover: "b" }] });                              // remove palavra ausente
+  erro({ tipo: "patricia", bits: 3, pares: [[{ nome: "A", bits: "010" }, { nome: "B", bits: "011" }]], chaves: [{ nome: "A", bits: "010" }, { nome: "B", bits: "011" }], procurada: { nome: "A2", bits: "010" } });
+});
+
+test("codigo accepts the code as a list of lines, same result as a single string", () => {
+  const comoTexto = renderBlock("codigo", codigoBloco());
+  const comoLista = renderBlock("codigo", codigoBloco({ code: ["int a = 1;", "int b = a + 2; // soma"] }));
+  assert.strictEqual(comoLista, comoTexto);
+  assert.match(renderBlock("codigo", codigoBloco({ code: ["ok", 3] })), /class="quiz-error"/);
+});
+
+// ---- blocos interativos de "Registros de tamanho fixo" ----
+const { renderBlock: renderBlockRg, calc } = require("../js/renderer.js");
+
+test("registro block renders a shell with its config and rejects bad input", () => {
+  const html = renderBlockRg("registro", JSON.stringify({ title: "T", campos: [{ nome: "nome", bytes: 30, valor: "Ana" }] }));
+  assert.match(html, /class="rg rg-registro"/);
+  assert.match(html, /data-cfg=/);
+  assert.match(renderBlockRg("registro", "{nope"), /quiz-error/);
+  assert.match(renderBlockRg("registro", JSON.stringify({ campos: [{ nome: "x", bytes: 1 }] })), /quiz-error/);
+});
+
+test("alinhamento, rrn and blocos blocks validate their config", () => {
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 4 }, { decl: "char b", bytes: 1, align: 1 }] })), /rg-alinhamento/);
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 3 }, { decl: "char b", bytes: 1, align: 1 }] })), /quiz-error/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ cab: 8, tam: 70, n: 8 })), /rg-rrn/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ n: 99 })), /quiz-error/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({})), /rg-blocos/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({ bloco: 5 })), /quiz-error/);
+});
+
+test("calcCampo counts bytes, cuts what does not fit and counts accents as 2 bytes", () => {
+  assert.strictEqual(calc.calcCampo("Ana Souza", 30).usados, 9);
+  assert.strictEqual(calc.calcCampo("abcdef", 4).corte, "ef");
+  assert.strictEqual(calc.calcCampo("João", 30).usados, 5);
+});
+
+test("calcStruct reproduces the lesson example: 12 bytes, and 8 after reordering", () => {
+  const campos = [{ bytes: 1, align: 1 }, { bytes: 4, align: 4 }, { bytes: 3, align: 1 }];
+  assert.strictEqual(calc.calcStruct(campos, [0, 1, 2]).sizeof, 12);
+  assert.strictEqual(calc.calcStruct(campos, [1, 0, 2]).sizeof, 8);
+  assert.strictEqual(calc.calcStruct(campos, calc.melhorOrdem(campos)).padding, 0);
+});
+
+test("calcOffset and calcBlocos match the lesson numbers", () => {
+  assert.strictEqual(calc.calcOffset(8, 70, 3), 218);
+  assert.strictEqual(calc.calcOffset(8, 70, 199), 13938);
+  const nao = calc.calcBlocos(200, 70, 5, false);
+  assert.deepStrictEqual([nao.fb, nao.sobra, nao.blocos.length], [2, 60, 3]);
+  const sim = calc.calcBlocos(200, 70, 5, true);
+  assert.strictEqual(sim.blocos.length, 2);
+  assert.strictEqual(sim.divididos, 1);
+  assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
+});

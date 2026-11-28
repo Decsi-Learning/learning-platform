@@ -52,7 +52,8 @@
       "id": "exercicios-avaliativos-recursividade",
       "title": "Exercícios Avaliativos",
       "summary": "Questões sobre todos os conteúdos de recursividade.",
-      "file": "recursividade/exercicios-avaliativos-recursividade.md"
+      "file": "recursividade/exercicios-avaliativos-recursividade.md",
+      "requiresQuizAnswers": true
     },
     {
       "id": "slides-recursividade",
@@ -98,18 +99,61 @@
       "file": "analise-de-complexidade/exercicios-avaliativos-complexidade.md"
     }
   ]
-  },
+},
+{
+  "id": "tipos-abstratos-de-dados",
+  "title": "Tipos Abstratos de Dados (TADs)",
+  "summary": "Estudo dos conceitos, especificações, operações e implementações dos Tipos Abstratos de Dados.",
+  "pages": [
     {
-      "id": "tipos-abstratos-dados",
-      "title": "Tipos Abstratos de Dados",
-      "summary": "Abstração e modelagem de problemas, definições e conceitos de Tipos Abstratos de Dados.",
-      "file": null
+      "id": "fundamentos-tads",
+      "title": "Fundamentos dos TADs",
+      "summary": "Conceitos fundamentais, características e importância dos Tipos Abstratos de Dados.",
+      "file": "tipos-abstratos-de-dados/fundamentos-tads.md"
     },
+    {
+      "id": "especificacao-interface-implementacao",
+      "title": "Especificação, Interface e Implementação",
+      "summary": "Separação entre o comportamento abstrato de um TAD e sua implementação concreta.",
+      "file": "tipos-abstratos-de-dados/especificacao-interface-implementacao.md"
+    },
+    {
+      "id": "tads-pilha-fila-lista-conjunto",
+      "title": "Exemplos de TADs: Pilha, Fila, Lista e Conjunto",
+      "summary": "Estudo de diferentes TADs, suas operações e características.",
+      "file": "tipos-abstratos-de-dados/tads-pilha-fila-lista-conjunto.md"
+    },
+    {
+      "id": "implementacao-e-complexidade-tads",
+      "title": "Implementação e Complexidade dos TADs",
+      "summary": "Análise das diferentes formas de implementação e seus impactos na eficiência.",
+      "file": "tipos-abstratos-de-dados/implementacao-e-complexidade-tads.md"
+    },
+    {
+      "id": "exercicios-avaliativos-tads",
+      "title": "Exercícios Avaliativos",
+      "summary": "Questões interativas para revisar e consolidar os conceitos estudados.",
+      "file": "tipos-abstratos-de-dados/exercicios-avaliativos-tads.md"
+    }
+  ]
+},
     {
       "id": "estruturas-dados-lineares-lista",
       "title": "Estruturas de Dados lineares - Lista",
-      "summary": "Listas - encadeadas, duplamente encadeadas e circulares; operações de inserção, remoção e busca.",
+      "summary": "Listas: TAD, implementação por vetor e encadeadas (simples, dupla e circular); operações de inserção, remoção e busca.",
       "pages": [
+        {
+          "id": "lista-conceito-tad",
+          "title": "Lista - Conceito e TAD",
+          "summary": "O que é uma lista, as operações padrão do TAD e as duas formas de implementá-la.",
+          "file": "lista-conceito-tad.md"
+        },
+        {
+          "id": "lista-por-vetor",
+          "title": "Lista por vetor",
+          "summary": "Posições contíguas, deslocamentos na inserção e remoção e o custo de cada operação.",
+          "file": "lista-por-vetor.md"
+        },
         {
           "id": "listas-simplesmente-encadeadas",
           "title": "Lista simplesmente encadeada",
@@ -127,6 +171,13 @@
           "title": "Lista circular",
           "summary": "A referência do último nó retorna ao primeiro e fecha o ciclo.",
           "file": "listas-circulares.md"
+        },
+        {
+          "id": "lista-exercicios",
+          "title": "Lista - Exercícios",
+          "summary": "Exercícios práticos para fixação do conteúdo de Listas.",
+          "file": "lista-exercicios.md",
+          "requiresQuizAnswers": true
         }
       ]
     },
@@ -178,8 +229,79 @@
     {
       "id": "busca-ordenacao",
       "title": "Algoritmos e técnicas de busca e ordenação",
-      "summary": "Busca sequencial e binária; eficiência e estabilidade; Bubble, Selection, Insertion, Shellsort, Quicksort, Mergesort e Heapsort.",
-      "file": null
+      "summary": "Busca sequencial e binária; eficiência e estabilidade; Bubble Sort, Selection Sort, Insertion Sort, Shellsort, Quicksort, Mergesort e Heapsort.",
+      "pages": [
+        {
+          "id": "busca-sequencial-binaria",
+          "title": "Busca Sequencial e Busca Binária",
+          "summary": "Estratégias de pesquisa linear e por divisão de intervalo em vetores, com análise de custo.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/busca-sequencial-binaria.md"
+        },
+        {
+          "id": "eficiencia-estabilidade",
+          "title": "Eficiência e Estabilidade na Ordenação",
+          "summary": "Critérios de avaliação: número de comparações, movimentações, uso de memória e estabilidade.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/eficiencia-estabilidade.md"
+        },
+        {
+          "id": "bubble-sort",
+          "title": "Bubble Sort",
+          "summary": "Troca de vizinhos fora de ordem, passada a passada, até o vetor ficar ordenado.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/bubble-sort.md"
+        },
+        {
+          "id": "selection-sort",
+          "title": "Selection Sort",
+          "summary": "Escolhe o menor elemento restante e o coloca na sua posição definitiva a cada iteração.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/selection-sort.md"
+        },
+        {
+         "id": "insertion-sort",
+         "title": "Insertion Sort",
+         "summary": "Insere cada elemento na posição correta dentro do prefixo já ordenado.",
+         "requiresQuizAnswers": true,
+         "file": "busca-e-ordenacao/insertion-sort.md"
+        },
+        {
+          "id": "shellsort",
+          "title": "Shellsort",
+          "summary": "Ordenação por incrementos decrescentes (h-ordenação) como evolução do Insertion Sort.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/shellsort.md"
+        },
+        {
+          "id": "quicksort",
+          "title": "Quicksort",
+          "summary": "Algoritmo de divisão e conquista baseado em particionamento e escolha de pivô.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/quicksort.md"
+        },
+        {
+          "id": "mergesort",
+          "title": "Mergesort",
+          "summary": "Ordenação estável por intercalação recursiva de subvetores ordenados.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/mergesort.md"
+        },
+        {
+          "id": "heapsort",
+          "title": "Heapsort",
+          "summary": "Ordenação in-place O(n log n) utilizando Max-Heap e quadro comparativo dos métodos.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/heapsort.md"
+        },
+         {
+          "id": "exercicios-avaliativos-ordenacao",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/exercicios-avaliativos-ordenacao.md"
+        }
+      ]
     }
   ]
 }
