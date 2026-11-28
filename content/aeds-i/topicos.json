@@ -96,7 +96,8 @@
       "id": "exercicios-avaliativos-complexidade",
       "title": "Exercícios Avaliativos",
       "summary": "Exercícios para praticar os conceitos de análise de complexidade.",
-      "file": "analise-de-complexidade/exercicios-avaliativos-complexidade.md"
+      "file": "analise-de-complexidade/exercicios-avaliativos-complexidade.md",
+      "requiresQuizAnswers": true
     }
   ]
 },
@@ -133,7 +134,8 @@
       "id": "exercicios-avaliativos-tads",
       "title": "Exercícios Avaliativos",
       "summary": "Questões interativas para revisar e consolidar os conceitos estudados.",
-      "file": "tipos-abstratos-de-dados/exercicios-avaliativos-tads.md"
+      "file": "tipos-abstratos-de-dados/exercicios-avaliativos-tads.md",
+      "requiresQuizAnswers": true
     }
   ]
 },
@@ -204,7 +206,7 @@
     {
       "id": "estruturas-dados-hierarquicas",
       "title": "Estruturas de Dados hierárquicas",
-      "summary": "Árvores Binárias, Árvores Vermelho e Preto e Heaps.",
+      "summary": "Árvores Binárias, Árvores AVL, Árvores Vermelho e Preto e Heaps.",
       "pages": [
         {
           "id": "arvores-binarias",
@@ -212,6 +214,12 @@
           "summary": "Conceitos hierárquicos, percursos e operações de inserção, busca e remoção.",
           "file": "arvores-binarias.md"
         },
+        {
+          "id": "arvores-avl",
+          "title": "Árvores AVL",
+          "summary": "Balanceamento automático, fator de balanceamento, rotações simples e duplas e operações fundamentais.",
+          "file": "arvore-avl/arvores-avl.md"
+},
         {
           "id": "arvores-vermelho-preto",
           "title": "Árvores Vermelho e Preto",

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Heap Binário</title>
+<style>
+:root{
+  color-scheme:light;
+  /* Paleta oficial da plataforma UFOP — tema claro */
+  --theme-bg:#f5f5f4;
+  --theme-surface:#ffffff;
+  --theme-surface-raised:#f3f3f2;
+  --theme-border:#dfe1e2;
+  --theme-text:#292d30;
+  --theme-text-soft:#555d62;
+  --theme-muted:#737b80;
+  --theme-accent:#9b123b;
+  --theme-action:#8b1739;
+  --theme-input:#ffffff;
+  --theme-code:#f3f3f2;
+  --bg:var(--theme-bg);--panel:var(--theme-surface);--panel2:var(--theme-surface-raised);
+  --text:var(--theme-text);--muted:var(--theme-muted);--border:var(--theme-border);
+  --accent:var(--theme-accent);--action:var(--theme-action);--input-bg:var(--theme-input);
+  --accent2:color-mix(in srgb,var(--accent) 10%,var(--panel));
+  --green:#16845b;--red:#bd3548;--node:var(--accent);--nodeText:#fff;
+  --line:#b8babc;--shadow:0 5px 18px rgba(41,45,48,.07);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  /* Paleta oficial da plataforma UFOP — tema escuro */
+  --theme-bg:#191b1d;
+  --theme-surface:#232629;
+  --theme-surface-raised:#2a2e31;
+  --theme-border:#3c4145;
+  --theme-text:#ececed;
+  --theme-text-soft:#c3c7c9;
+  --theme-muted:#a3a9ac;
+  --theme-accent:#c05a76;
+  --theme-action:#9e3b57;
+  --theme-input:#202326;
+  --theme-code:#2a2e31;
+  --bg:var(--theme-bg);--panel:var(--theme-surface);--panel2:var(--theme-surface-raised);
+  --text:var(--theme-text);--muted:var(--theme-muted);--border:var(--theme-border);
+  --accent:var(--theme-accent);--action:var(--theme-action);--input-bg:var(--theme-input);
+  --accent2:color-mix(in srgb,var(--accent) 17%,var(--panel));
+  --green:#42b889;--red:#ed7180;--node:var(--accent);--nodeText:#fff;
+  --line:#555b5f;--shadow:0 5px 18px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:1240px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+h1{font-size:26px;line-height:1.2;margin:0 0 7px;font-weight:800;letter-spacing:-.5px}
+.subtitle{color:var(--muted);margin:0;max-width:760px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{font:inherit}
+button{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650;transition:.15s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}
+button.primary{background:var(--action);border-color:var(--action);color:white}
+button.danger{color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr);gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:17px;margin-bottom:16px;min-width:0}
+.panel h2{font-size:16px;margin:0 0 13px}
+.panel h3{font-size:14px;margin:0 0 8px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mode-switch{display:flex;gap:6px;background:var(--panel2);padding:4px;border-radius:10px}
+.mode-switch button{border:0;background:transparent;padding:7px 12px}
+.mode-switch button.active{background:var(--accent);color:#fff;box-shadow:0 2px 5px #0002}
+.pill{font-size:12px;border-radius:99px;padding:4px 9px;background:var(--accent2);color:var(--accent);font-weight:750}
+.tree-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:12px;min-height:330px;overflow:auto;position:relative}
+#treeStage{position:relative;min-width:760px;width:760px;height:330px;margin:0 auto}
+#treeSvg{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
+#nodes{position:absolute;inset:0;pointer-events:none}
+.edge{stroke:var(--line);stroke-width:2.2;stroke-linecap:round}
+.tree-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
+.node{position:absolute;transform:translate(-50%,-50%);width:62px;height:76px;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.node .sp{--w:58px;position:relative;flex:none;width:calc(var(--w)*.74);height:calc(var(--w)*.66);margin:0 calc(var(--w)*.07) calc(var(--w)*.1);background:var(--c);border-radius:36% 36% 20% 20%;box-shadow:inset 0 calc(var(--w)*-.09) 0 rgba(0,0,0,.2),inset 0 calc(var(--w)*.06) 0 rgba(255,255,255,.35)}
+.sp::before{content:"";position:absolute;left:24%;top:34%;width:15%;height:20%;background:#1b1b2f;box-shadow:calc(var(--w)*.27) 0 0 #1b1b2f}
+.sp::after{content:"";position:absolute;left:36%;top:66%;width:28%;height:10%;background:#1b1b2f}
+.sp.f1::after{height:18%;width:18%;left:41%;top:62%;border-radius:50%}
+.sp.f2::after{width:22%;left:39%;top:68%}
+.sp.f3::after{width:34%;left:33%;top:64%;height:14%;background:transparent;border:0 solid #1b1b2f;border-bottom-width:3px;border-radius:0 0 50% 50%}
+.sp b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:800 max(11px,calc(var(--w)*.36))/1 ui-monospace,Consolas,monospace;color:var(--text);white-space:nowrap}
+.sp.c0{--c:#c9a27a}.sp.c1{--c:#ff6b6b}.sp.c2{--c:#ff9d5c}.sp.c3{--c:#ffd166}.sp.c4{--c:#6fd36f}.sp.c5{--c:#4fd1c5}.sp.c6{--c:#5b9dff}.sp.c7{--c:#a078ff}.sp.c8{--c:#d86fe8}.sp.c9{--c:#ff8fb8}.sp.c10{--c:#b6e04a}.sp.c11{--c:#7fd6ff}
+.node-index{position:absolute;top:calc(100% - 1px);left:50%;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--muted);white-space:nowrap}
+.node.highlight .sp{outline:3px solid #f4b942;outline-offset:3px;filter:drop-shadow(0 0 8px #f4b94255)}
+.node.compare .sp{outline:3px solid var(--green);outline-offset:3px;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--green) 35%,transparent))}
+.node.removing .sp{outline:3px solid var(--red);outline-offset:3px;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--red) 35%,transparent))}
+@media(max-width:850px){#treeStage{margin:0}}
+.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:9px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--node)}
+.dot.gold{background:#f4b942}.dot.green{background:var(--green)}
+.vector{display:flex;gap:7px;flex-wrap:wrap;align-items:flex-start;min-height:66px}
+.cell{min-width:51px;border:1px solid var(--border);border-radius:9px;overflow:hidden;text-align:center;background:var(--panel2)}
+.cell .num{font-weight:800;font-size:17px;padding:7px 9px}
+.cell .index{font-size:11px;color:var(--muted);background:var(--panel);border-top:1px solid var(--border);padding:2px}
+.cell.active{border:2px solid #f4b942}
+.cell.active .num{padding:6px 8px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.control-group{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:12px}
+.control-group.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:750;color:var(--muted);margin-bottom:6px}
+.input-row{display:flex;gap:7px}
+input,select{width:100%;min-width:0;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 10px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent2)}
+.input-row button{white-space:nowrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.small{font-size:12px;color:var(--muted)}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px}
+.metric strong{display:block;font-size:20px}
+.metric span{font-size:11px;color:var(--muted)}
+.status{padding:10px 12px;border-radius:9px;background:var(--accent2);color:var(--text);font-size:13px;min-height:43px}
+.status.success{background:color-mix(in srgb,var(--green) 13%,var(--panel));}
+.status.error{background:color-mix(in srgb,var(--red) 13%,var(--panel));}
+.trace{max-height:220px;overflow:auto;padding-left:20px;margin:8px 0 0;color:var(--muted);font-size:13px}
+.trace li{padding:3px 0}
+.trace li.current{color:var(--text);font-weight:750}
+.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel2);padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--border);font-size:11px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 4px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.app{padding:15px}header{flex-direction:column}.tree-wrap{min-height:280px}#treeStage{margin:0}}
+@media(max-width:480px){.controls{grid-template-columns:1fr}.control-group.full{grid-column:auto}.info-grid{grid-template-columns:repeat(3,1fr)}h1{font-size:22px}}
+/* Layout compacto para incorporacao na plataforma. */
+.app{padding:12px;max-width:100%}
+.layout{display:block}.layout main{min-width:0}
+header{margin-bottom:12px}h1{font-size:22px}.subtitle{font-size:13px}
+.panel{padding:12px;margin-bottom:10px}
+.tree-wrap{min-height:240px}#treeStage{min-width:0;width:100%;height:240px;margin:0 auto}
+.compact-state{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:8px}.compact-state strong{color:var(--text)}
+.status{min-height:0;padding:7px 10px;margin-bottom:10px}
+.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.control-group{padding:9px}.control-group p{display:none}.control-group.full{grid-column:1/-1}
+.vector{min-height:0}.cell{min-width:44px}.cell .num{padding:4px 8px}.cell.active .num{padding:3px 7px}
+@media(max-width:480px){.controls{grid-template-columns:1fr}.app{padding:8px}.panel{padding:10px}.input-row{flex-wrap:wrap}.input-row input{flex:1 1 100px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <h1>Heap Binário</h1>
+    <p class="subtitle">Explore a propriedade de Heap, acompanhe as trocas e compare a representação em árvore com o vetor contíguo.</p>
+  </div>
+  <div class="header-actions"><button id="resetBtn">↺ Reiniciar exemplo</button></div>
+</header>
+
+<div class="layout">
+<main>
+<section class="panel">
+  <div class="topbar">
+    <div class="mode-switch" role="group" aria-label="Tipo de Heap">
+      <button id="maxBtn" class="active">Max-Heap</button><button id="minBtn">Min-Heap</button>
+    </div>
+    <span class="pill" id="rootPill">Raiz: 95</span>
+  </div>
+  <div class="compact-state"><span><strong id="sizeMetric">7</strong> elementos</span><span><strong id="heightMetric">3</strong> níveis</span></div>
+  <div id="status" class="status" role="status">Heap inicial carregada. Observe a relação entre cada pai e seus filhos.</div>
+  <div class="tree-wrap">
+    <div id="treeStage">
+      <svg id="treeSvg" viewBox="0 0 760 330" role="img" aria-label="Conexões da árvore Heap"></svg>
+      <div id="nodes"></div>
+      <div id="treeEmpty" class="tree-empty">Heap vazia — insira um valor para começar</div>
+    </div>
+  </div>
+  <div class="legend"><span><i class="dot"></i> Nó da Heap</span><span><i class="dot gold"></i> Posição em análise</span><span><i class="dot green"></i> Comparação/troca</span></div>
+  <div style="margin-top:17px">
+    <div class="topbar"><h2 style="margin:0">Vetor contíguo</h2><span class="tag">índice base 0</span></div>
+    <div class="vector" id="vector"></div>
+    <p class="small">Cada posição do vetor corresponde ao nó de mesmo índice na árvore. Não há lacunas entre os elementos.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Operações</h2>
+  <div class="controls">
+    <div class="control-group">
+      <label for="insertValue">INSERIR ELEMENTO</label>
+      <div class="input-row"><input id="insertValue" type="number" placeholder="Ex.: 95"><button class="primary" id="insertBtn">Inserir</button></div>
+      <p class="small">Adiciona ao fim e executa <b>sift-up</b>.</p>
+    </div>
+    <div class="control-group">
+      <label>EXTRAIR RAIZ</label>
+      <button class="primary" id="extractBtn" style="width:100%">Extrair <span id="extractName">máximo</span></button>
+      <p class="small">Move o último elemento para a raiz e executa <b>sift-down</b>.</p>
+    </div>
+    <div class="control-group full">
+      <label for="buildValues">CONSTRUIR HEAP (BUILD-HEAP)</label>
+      <div class="input-row"><input id="buildValues" value="12, 7, 25, 3, 18, 10, 30" aria-label="Valores separados por vírgula"><button class="primary" id="buildBtn">Construir</button></div>
+      <p class="small">Transforma um vetor desordenado em Heap, aplicando sift-down do último nó interno até a raiz.</p>
+    </div>
+    <div class="control-group">
+      <label for="searchValue">BUSCAR VALOR</label>
+      <div class="input-row"><input id="searchValue" type="number" placeholder="Valor"><button id="searchBtn">Buscar</button></div>
+      <p class="small">Busca linear: O(n).</p>
+    </div>
+    <div class="control-group">
+      <label>CONSULTAR TOPO (PEEK)</label>
+      <button id="peekBtn" style="width:100%">Consultar raiz</button>
+      <p class="small">Acesso direto ao índice 0: O(1).</p>
+    </div>
+  </div>
+  <div class="actions"><button id="clearBtn" class="danger">Limpar Heap</button><button id="randomBtn">Gerar valores aleatórios</button></div>
+</section>
+</main>
+
+
+</div>
+<footer>Simulador didático de Heap Binário · Desenvolvido por Gerson Pardim Bernardino · Sob supervisão do Prof. Rafael Frederico Alexandre</footer>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+let heap = [95, 75, 90, 20, 50, 80, 60];
+let mode = 'max';
+let highlights = {};
+let traceItems = [];
+
+
+function better(a,b){ return mode === 'max' ? a > b : a < b; }
+function label(){ return mode === 'max' ? 'máximo' : 'mínimo'; }
+function setStatus(msg,type=''){ $('status').textContent=msg; $('status').className='status '+type; }
+function setTrace(items){
+  traceItems=items.length?items:['Operação concluída.'];
+
+}
+function validHeap(a){
+  for(let i=1;i<a.length;i++){const p=Math.floor((i-1)/2);if(better(a[i],a[p]))return false;}
+  return true;
+}
+function render(){
+  const svg=$('treeSvg');
+  const stage=$('treeStage');
+  const nodes=$('nodes');
+  const empty=$('treeEmpty');
+  svg.innerHTML='';
+  nodes.innerHTML='';
+  const n=heap.length;
+
+  if(!n){
+    stage.style.width='100%';
+    stage.style.height='240px';
+    svg.setAttribute('viewBox','0 0 760 330');
+    empty.style.display='grid';
+  } else {
+    empty.style.display='none';
+    const levels=Math.floor(Math.log2(n))+1;
+    // A área cresce com a quantidade de níveis para evitar sobreposição dos personagens.
+    const width=Math.max(stage.parentElement.clientWidth, (2 ** (levels-1)) * 70, 240);
+    const height=Math.max(240, levels*86+28);
+    stage.style.width=width+'px';
+    stage.style.height=height+'px';
+    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    svg.setAttribute('width',width);
+    svg.setAttribute('height',height);
+
+    const pos=[];
+    for(let i=0;i<n;i++){
+      const level=Math.floor(Math.log2(i+1));
+      const first=(2**level)-1;
+      const slot=i-first;
+      const count=2**level;
+      const x=width*(slot+.5)/count;
+      const y=45+level*86;
+      pos[i]={x,y};
+    }
+
+    // As conexões ficam no SVG, atrás da camada HTML dos personagens.
+    for(let i=1;i<n;i++){
+      const p=Math.floor((i-1)/2);
+      const a=pos[p],b=pos[i];
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',a.x);
+      line.setAttribute('y1',a.y+20);
+      line.setAttribute('x2',b.x);
+      line.setAttribute('y2',b.y-20);
+      line.setAttribute('class','edge');
+      svg.appendChild(line);
+    }
+
+    const palette=['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11'];
+    const faces=['f1','f2','f3'];
+
+    for(let i=0;i<n;i++){
+      const el=document.createElement('div');
+      let cls='node';
+      if(highlights.compare?.includes(i))cls+=' compare';
+      if(highlights.active===i)cls+=' highlight';
+      if(highlights.removing===i)cls+=' removing';
+      el.className=cls;
+      el.style.left=pos[i].x+'px';
+      el.style.top=pos[i].y+'px';
+      el.dataset.index=i;
+
+      // A aparência acompanha o valor mesmo quando ele troca de posição no Heap.
+      const color=palette[Math.abs(heap[i])%palette.length];
+      const face=faces[Math.abs(heap[i])%faces.length];
+      const sprite=document.createElement('div');
+      sprite.className=`sp ${color} ${face}`;
+
+      const label=document.createElement('b');
+      label.textContent=heap[i];
+      sprite.appendChild(label);
+      el.appendChild(sprite);
+
+      const index=document.createElement('span');
+      index.className='node-index';
+      index.textContent=`[${i}]`;
+      el.appendChild(index);
+      nodes.appendChild(el);
+    }
+  }
+  $('vector').innerHTML='';
+  heap.forEach((v,i)=>{const cell=document.createElement('div');cell.className='cell'+(highlights.active===i?' active':'');cell.innerHTML=`<div class="num">${v}</div><div class="index">${i}</div>`;$('vector').appendChild(cell);});
+  $('sizeMetric').textContent=n;
+  $('heightMetric').textContent=n?Math.floor(Math.log2(n))+1:0;
+  $('rootPill').textContent=n?`Raiz: ${heap[0]}`:'Raiz: —';
+  $('extractName').textContent=label();
+  $('maxBtn').classList.toggle('active',mode==='max');
+  $('minBtn').classList.toggle('active',mode==='min');
+}
+function swap(i,j,steps,why){
+  steps.push(`${why}: ${heap[i]} (índice ${i}) ↔ ${heap[j]} (índice ${j}).`);
+  [heap[i],heap[j]]=[heap[j],heap[i]];
+}
+function siftUp(i,steps){
+  while(i>0){
+    const p=Math.floor((i-1)/2);
+    steps.push(`Compara filho ${heap[i]} (índice ${i}) com pai ${heap[p]} (índice ${p}).`);
+    if(better(heap[i],heap[p])){swap(i,p,steps,'A propriedade foi violada; troca');i=p;}
+    else{steps.push('A relação pai-filho está correta. Sift-up encerrado.');break;}
+  }
+  if(i===0)steps.push('O elemento chegou à raiz. Sift-up encerrado.');
+}
+function siftDown(i,n,steps){
+  while(true){
+    const l=2*i+1,r=2*i+2;
+    let best=i;
+    if(l<n){steps.push(`Compara ${heap[l]} (esquerdo) com ${heap[best]} (candidato atual).`);if(better(heap[l],heap[best]))best=l;}
+    if(r<n){steps.push(`Compara ${heap[r]} (direito) com ${heap[best]} (melhor candidato).`);if(better(heap[r],heap[best]))best=r;}
+    if(best!==i){swap(i,best,steps,`Troca com o filho de ${mode==='max'?'maior':'menor'} prioridade`);i=best;}
+    else{steps.push('Nenhum filho exige troca. Sift-down encerrado.');break;}
+  }
+}
+function insert(v){
+  if(!Number.isInteger(v)){setStatus('Digite um número inteiro válido.','error');return;}
+  if(heap.length>=63){setStatus('Limite didático de 63 elementos atingido.','error');return;}
+  const steps=[`Insere ${v} na primeira posição livre: índice ${heap.length}.`];
+  heap.push(v);highlights={active:heap.length-1};siftUp(heap.length-1,steps);
+  highlights={};render();setTrace(steps);setStatus(`${v} inserido. A propriedade de ${mode==='max'?'Max':'Min'}-Heap foi preservada.`, 'success');
+}
+function extract(){
+  if(!heap.length){setStatus('Não há elementos para extrair.','error');return;}
+  const steps=[`Guarda a raiz ${heap[0]} para retorno.`];
+  const result=heap[0];
+  if(heap.length===1)heap.pop();
+  else{heap[0]=heap.pop();steps.push(`Move o último elemento (${heap[0]}) para a raiz e reduz o tamanho do vetor.`);siftDown(0,heap.length,steps);}
+  highlights={};render();setTrace(steps);setStatus(`${mode==='max'?'Máximo':'Mínimo'} extraído: ${result}.`,'success');
+}
+function build(){
+  const raw=$('buildValues').value.trim();
+  const vals=raw?raw.split(/[,\s;]+/).filter(Boolean).map(Number):[];
+  if(vals.length>63||vals.some(v=>!Number.isInteger(v))){setStatus('Informe até 63 números inteiros separados por vírgula.','error');return;}
+  heap=vals.slice();const steps=[`Vetor inicial: [${heap.join(', ')}].`];
+  for(let i=Math.floor(heap.length/2)-1;i>=0;i--){steps.push(`Executa sift-down no índice ${i}.`);siftDown(i,heap.length,steps);}
+  highlights={};render();setTrace(steps);setStatus(`Build-Heap concluído. Vetor convertido em ${mode==='max'?'Max':'Min'}-Heap.`,'success');
+}
+function changeMode(next){
+  if(mode===next)return;
+  mode=next;const steps=[`Alterna para ${mode==='max'?'Max-Heap':'Min-Heap'}. Reorganiza os mesmos valores.`];
+  for(let i=Math.floor(heap.length/2)-1;i>=0;i--)siftDown(i,heap.length,steps);
+  highlights={};render();setTrace(steps);setStatus(`Estrutura reorganizada como ${mode==='max'?'Max':'Min'}-Heap.`,'success');
+}
+$('insertBtn').onclick=()=>{const v=Number($('insertValue').value);if($('insertValue').value.trim()===''){setStatus('Digite um valor para inserir.','error');return;}insert(v);$('insertValue').value='';};
+$('insertValue').addEventListener('keydown',e=>{if(e.key==='Enter')$('insertBtn').click();});
+$('extractBtn').onclick=extract;
+$('buildBtn').onclick=build;
+$('maxBtn').onclick=()=>changeMode('max');
+$('minBtn').onclick=()=>changeMode('min');
+$('peekBtn').onclick=()=>{if(!heap.length){setStatus('Heap vazia: não existe raiz para consultar.','error');return;}highlights={active:0};render();setTrace([`Peek acessa diretamente V[0] = ${heap[0]}. Nenhuma reorganização é necessária.`]);setStatus(`Topo atual (${mode==='max'?'maior':'menor'} prioridade): ${heap[0]}. Complexidade O(1).`,'success');};
+$('searchBtn').onclick=()=>{const raw=$('searchValue').value;if(raw.trim()===''){setStatus('Digite um valor para buscar.','error');return;}const v=Number(raw),i=heap.indexOf(v);if(i<0){highlights={};setStatus(`${v} não foi encontrado. A busca percorreu o vetor (O(n)).`,'error');setTrace([`Busca linear por ${v}. Valor não encontrado.`]);}else{highlights={active:i};setStatus(`${v} encontrado no índice ${i}. A busca arbitrária é O(n).`,'success');setTrace([`Verifica o vetor até encontrar ${v} no índice ${i}.`]);}render();};
+$('clearBtn').onclick=()=>{heap=[];highlights={};render();setTrace(['Heap esvaziada.']);setStatus('Heap limpa. Insira elementos ou construa uma nova estrutura.');};
+$('randomBtn').onclick=()=>{const vals=Array.from({length:7},()=>Math.floor(Math.random()*90)+10);$('buildValues').value=vals.join(', ');build();};
+$('resetBtn').onclick=()=>{heap=[95,75,90,20,50,80,60];mode='max';highlights={};render();setTrace(['Exemplo inicial restaurado.']);setStatus('Exemplo Max-Heap restaurado. Observe que a raiz contém o maior valor.');};
+// O renderer.js da plataforma sincroniza html[data-theme="dark"] no documento do iframe.
+ // No tema claro, o atributo data-theme é removido; o CSS volta automaticamente à paleta clara.
+
+let lastWidth=0;
+new ResizeObserver(entries=>{const w=entries[0].contentRect.width;if(w!==lastWidth){lastWidth=w;render();}}).observe($('treeStage').parentElement);
+render();setTrace(['Exemplo inicial: [95, 75, 90, 20, 50, 80, 60].','A raiz contém o maior elemento e cada pai é maior ou igual aos filhos.']);
+})();
+</script>
+</body>
+</html>

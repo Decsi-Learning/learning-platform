@@ -68,7 +68,17 @@ const SIMULATORS = {
   rubronegra: {
   path: "simuladores-arvores/arvore-vermelho-preto/simulador-rubro-negra.html",
   title: "Simulador de Árvore Rubro-Negra"
-}
+  },
+
+  heap: {
+    path: "simuladores-arvores/heap/simulador-heap.html",
+    title: "Simulador de Heap Binário"
+  },
+
+  avl: {
+    path: "simuladores-arvores/avl/simulador-avl.html",
+    title: "Simulador de Árvore AVL"
+  },
 };
 
 // Cria o espaço onde o simulador será carregado
@@ -85,10 +95,8 @@ function renderSimulator(source, options = {}) {
     return blockError("Não foi possível localizar a página do simulador.");
   }
 
-  const markdownUrl = new URL(options.sourceUrl, window.location.href);
-  const siteRoot = new URL("../../../", markdownUrl);
-  const src = new URL(simulator.path, siteRoot).href;
-
+  const siteRoot = new URL("./", window.location.href);
+const src = new URL(simulator.path, siteRoot).href;
   return `
     <div class="simulator-frame">
       <div
