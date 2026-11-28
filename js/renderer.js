@@ -63,7 +63,12 @@ const SIMULATORS = {
   abb: {
     path: "simuladores-arvores/abb/simulador-abb.html",
     title: "Simulador de Árvore Binária de Busca"
-  }
+  },
+
+  rubronegra: {
+  path: "simuladores-arvores/arvore-vermelho-preto/simulador-rubro-negra.html",
+  title: "Simulador de Árvore Rubro-Negra"
+}
 };
 
 // Cria o espaço onde o simulador será carregado
