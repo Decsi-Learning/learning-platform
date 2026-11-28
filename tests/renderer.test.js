@@ -369,6 +369,49 @@ test("patricia block rejects keys with the wrong number of bits", () => {
   assert.match(renderBlock("patricia", JSON.stringify({ bits: 5, chaves: [{ nome: "", bits: "01010" }] })), /quiz-error/);
 });
 
+
+// ---- blocos de Tabelas Hash: simulador, distribuição e avaliação ----
+test("hash-simulador block renders controls, strategies, functions and rejects broken json", () => {
+  const html = renderBlock("hash-simulador", JSON.stringify({ title: "Lab 1", m: 11, strategy: "lin", fn: "div" }));
+  assert.match(html, /data-kind="hash-simulador"/);
+  assert.match(html, /Lab 1/);
+  assert.match(html, /<option value="lin" selected>Sondagem linear<\/option>/);
+  assert.match(html, /<option value="div" selected>Divisão/);
+  assert.match(html, /<option value="11" selected>11<\/option>/);
+  assert.match(renderBlock("hash-simulador", "{nope"), /quiz-error/);
+});
+
+test("hash-distribuicao block renders dataset, function and size selectors", () => {
+  const html = renderBlock("hash-distribuicao", JSON.stringify({ title: "<b>Lab 2</b>" }));
+  assert.match(html, /data-kind="hash-distribuicao"/);
+  assert.match(html, /&lt;b&gt;Lab 2&lt;\/b&gt;/);
+  assert.doesNotMatch(html, /<b>Lab 2<\/b>/);
+  assert.match(html, /data-hd="bar"/);
+  assert.match(renderBlock("hash-distribuicao", "{nope"), /quiz-error/);
+});
+
+test("avaliacao block renders questions, progress bar, review links data and escapes html", () => {
+  const html = renderBlock("avaliacao", JSON.stringify({
+    title: "Revisão",
+    requirePerfect: true,
+    questions: [
+      { question: "<b>Q1</b>", options: ["A", "B"], correct: 1, topic: "Hash", section: "Base", page: "funcao-dispersao" },
+      { question: "Q2", options: ["C", "D"], correct: 0 },
+    ],
+  }));
+  assert.match(html, /data-kind="avaliacao" data-total="2" data-require-perfect="true"/);
+  assert.match(html, /0 de 2 corretas/);
+  assert.match(html, /data-r="1" data-t="Hash" data-s="Base" data-p="funcao-dispersao"/);
+  assert.doesNotMatch(html, /<b>Q1<\/b>/);
+  assert.match(html, /&lt;b&gt;Q1&lt;\/b&gt;/);
+});
+
+test("avaliacao block rejects invalid json or malformed questions", () => {
+  assert.match(renderBlock("avaliacao", "{nope"), /quiz-error/);
+  assert.match(renderBlock("avaliacao", JSON.stringify({ questions: [] })), /quiz-error/);
+  assert.match(renderBlock("avaliacao", JSON.stringify({ questions: [{ question: "Q", options: ["A", "B"], correct: 5 }] })), /quiz-error/);
+});
+
 // ---- bloco "segtree": planilha com Segment Tree ----
 test("segtree block draws the spreadsheet and one node per interval with its sum", () => {
   const html = renderBlock("segtree", JSON.stringify({
@@ -451,4 +494,48 @@ test("codigo accepts the code as a list of lines, same result as a single string
   const comoLista = renderBlock("codigo", codigoBloco({ code: ["int a = 1;", "int b = a + 2; // soma"] }));
   assert.strictEqual(comoLista, comoTexto);
   assert.match(renderBlock("codigo", codigoBloco({ code: ["ok", 3] })), /class="quiz-error"/);
+});
+
+// ---- blocos interativos de "Registros de tamanho fixo" ----
+const { renderBlock: renderBlockRg, calc } = require("../js/renderer.js");
+
+test("registro block renders a shell with its config and rejects bad input", () => {
+  const html = renderBlockRg("registro", JSON.stringify({ title: "T", campos: [{ nome: "nome", bytes: 30, valor: "Ana" }] }));
+  assert.match(html, /class="rg rg-registro"/);
+  assert.match(html, /data-cfg=/);
+  assert.match(renderBlockRg("registro", "{nope"), /quiz-error/);
+  assert.match(renderBlockRg("registro", JSON.stringify({ campos: [{ nome: "x", bytes: 1 }] })), /quiz-error/);
+});
+
+test("alinhamento, rrn and blocos blocks validate their config", () => {
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 4 }, { decl: "char b", bytes: 1, align: 1 }] })), /rg-alinhamento/);
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 3 }, { decl: "char b", bytes: 1, align: 1 }] })), /quiz-error/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ cab: 8, tam: 70, n: 8 })), /rg-rrn/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ n: 99 })), /quiz-error/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({})), /rg-blocos/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({ bloco: 5 })), /quiz-error/);
+});
+
+test("calcCampo counts bytes, cuts what does not fit and counts accents as 2 bytes", () => {
+  assert.strictEqual(calc.calcCampo("Ana Souza", 30).usados, 9);
+  assert.strictEqual(calc.calcCampo("abcdef", 4).corte, "ef");
+  assert.strictEqual(calc.calcCampo("João", 30).usados, 5);
+});
+
+test("calcStruct reproduces the lesson example: 12 bytes, and 8 after reordering", () => {
+  const campos = [{ bytes: 1, align: 1 }, { bytes: 4, align: 4 }, { bytes: 3, align: 1 }];
+  assert.strictEqual(calc.calcStruct(campos, [0, 1, 2]).sizeof, 12);
+  assert.strictEqual(calc.calcStruct(campos, [1, 0, 2]).sizeof, 8);
+  assert.strictEqual(calc.calcStruct(campos, calc.melhorOrdem(campos)).padding, 0);
+});
+
+test("calcOffset and calcBlocos match the lesson numbers", () => {
+  assert.strictEqual(calc.calcOffset(8, 70, 3), 218);
+  assert.strictEqual(calc.calcOffset(8, 70, 199), 13938);
+  const nao = calc.calcBlocos(200, 70, 5, false);
+  assert.deepStrictEqual([nao.fb, nao.sobra, nao.blocos.length], [2, 60, 3]);
+  const sim = calc.calcBlocos(200, 70, 5, true);
+  assert.strictEqual(sim.blocos.length, 2);
+  assert.strictEqual(sim.divididos, 1);
+  assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
 });

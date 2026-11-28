@@ -58,6 +58,48 @@
     return typeof url === "string" && VIDEO_PREFIXES.some((prefix) => url.startsWith(prefix));
   }
 
+  // Simuladores disponíveis na plataforma
+const SIMULATORS = {
+  abb: {
+    path: "simuladores-arvores/abb/simulador-abb.html",
+    title: "Simulador de Árvore Binária de Busca"
+  },
+
+  rubronegra: {
+  path: "simuladores-arvores/arvore-vermelho-preto/simulador-rubro-negra.html",
+  title: "Simulador de Árvore Rubro-Negra"
+}
+};
+
+// Cria o espaço onde o simulador será carregado
+function renderSimulator(source, options = {}) {
+  const type = String(source || "").trim().toLowerCase();
+
+  const simulator = SIMULATORS[type];
+
+  if (!simulator) {
+    return blockError("Este simulador não está cadastrado na plataforma.");
+  }
+
+  if (!options.sourceUrl) {
+    return blockError("Não foi possível localizar a página do simulador.");
+  }
+
+  const markdownUrl = new URL(options.sourceUrl, window.location.href);
+  const siteRoot = new URL("../../../", markdownUrl);
+  const src = new URL(simulator.path, siteRoot).href;
+
+  return `
+    <div class="simulator-frame">
+      <div
+        class="simulator-embed-slot"
+        data-simulator-src="${escapeHtml(src)}"
+        data-simulator-title="${escapeHtml(simulator.title)}">
+      </div>
+    </div>
+  `;
+}
+
   // options.defer: em vez do <iframe> (que o DOMPurify remove), emite um "slot" com data-*;
   // hydrateVideoEmbeds() cria o iframe depois da sanitização, revalidando o endereço.
   function renderVideo(source, options = {}) {
@@ -849,6 +891,634 @@
     el.classList.toggle("rt-fim", !!passo.fim);
     el.querySelector('[data-rt="step"]').disabled = !!passo.fim;
     return !!passo.fim;
+  }
+
+  // ---- Blocos de Tabelas Hash: simulador, comparador de distribuição e avaliação ----
+  const HD_NOMES = [
+    "Ana", "Bruno", "Carla", "Daniel", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "Joao",
+    "Karina", "Lucas", "Marina", "Nicolas", "Olivia", "Paulo", "Queila", "Rafael", "Sofia", "Tiago",
+    "Ursula", "Vitor", "Wanda", "Xavier", "Yasmin", "Zeca", "Alice", "Caio", "Lara", "Mateus"
+  ];
+  const HS_EST_LABEL = { enc: "Encadeamento", lin: "Sondagem linear", qua: "Sondagem quadrática", dup: "Hash duplo" };
+  const HS_FN_LABEL = { poli: "Polinomial (×31)", div: "Divisão (k mod m)", soma: "Soma dos caracteres" };
+  let blockUid = 0;
+
+  function hashNum(chave, fn) {
+    const s = String(chave);
+    if (fn === "div" && /^-?\d+$/.test(s)) return Math.abs(parseInt(s, 10));
+    if (fn === "poli") {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return h;
+    }
+    let soma = 0;
+    for (let i = 0; i < s.length; i++) soma += s.charCodeAt(i);
+    return soma;
+  }
+
+  function hashIdx(chave, fn, m) {
+    const s = String(chave);
+    if (fn === "poli") {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % m;
+      return h;
+    }
+    return ((hashNum(s, fn) % m) + m) % m;
+  }
+
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+    return true;
+  }
+
+  function nextPrime(n) {
+    let p = Math.max(2, Math.floor(n));
+    while (!isPrime(p)) p++;
+    return p;
+  }
+
+  function prevPrime(n) {
+    for (let p = n - 1; p >= 2; p--) if (isPrime(p)) return p;
+    return 1;
+  }
+
+  function gcd(a, b) {
+    let x = Math.abs(a), y = Math.abs(b);
+    while (y) { const t = x % y; x = y; y = t; }
+    return x;
+  }
+
+  function hashStep2(chave, fn, m) {
+    const q = prevPrime(m);
+    let step = q - (hashNum(chave, fn) % q);
+    if (step <= 0) step = 1;
+    let guard = 0;
+    while (gcd(step, m) !== 1 && guard++ < m) step = (step % (m - 1)) + 1;
+    return step;
+  }
+
+  function probeIndex(est, h1, step2, i, m) {
+    if (est === "qua") return (h1 + i * i) % m;
+    if (est === "dup") return (h1 + i * step2) % m;
+    return (h1 + i) % m;
+  }
+
+  function hashExampleKeys(fn, m) {
+    if (fn === "div") return [m + 3, 2 * m + 3, 3 * m + 3, 4 * m + 3].map(String);
+    if (fn === "soma") return ["amor", "roma", "ramo", "mora"];
+    const grupos = new Map();
+    const candidatas = [
+      "ana", "bia", "caio", "dani", "eva", "fabi", "gabi", "hugo", "iris", "joao",
+      "lara", "manu", "nico", "otto", "ravi", "sara", "vera", "yuri", "zeca",
+      "lua", "sol", "mar", "rio", "ceu", "paz", "luz", "mel", "cor", "voz", "som"
+    ];
+    for (let n = 1; n <= 120; n++) candidatas.push("k" + n);
+    for (const c of candidatas) {
+      const idx = hashIdx(c, "poli", m);
+      if (!grupos.has(idx)) grupos.set(idx, []);
+      const lista = grupos.get(idx);
+      lista.push(c);
+      if (lista.length === 4) return lista;
+    }
+    return ["ana", "bia", "caio", "dani"];
+  }
+
+  function renderHashSimulador(source) {
+    const raw = String(source || "").trim();
+    const data = raw ? parseJson(raw) : {};
+    if (raw && (!data || typeof data !== "object")) return blockError("Este simulador de tabela hash tem um erro de formato.");
+    const title = String(data.title || "Simulador de tabela hash");
+    const mIni = [5, 7, 11, 13].includes(Number(data.m)) ? Number(data.m) : 7;
+    const estIni = HS_EST_LABEL[data.strategy] ? data.strategy : "enc";
+    const fnIni = HS_FN_LABEL[data.fn] ? data.fn : "poli";
+    const opt = (val, cur, label) => `<option value="${val}"${val === cur ? " selected" : ""}>${label}</option>`;
+    return '<section class="hash-lab hash-sim" data-kind="hash-simulador" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + "</p>" +
+      '<div class="hl-ctrl">' +
+        '<label>Estratégia<select data-hs="est">' +
+          opt("enc", estIni, "Encadeamento") + opt("lin", estIni, "Sondagem linear") + opt("qua", estIni, "Sondagem quadrática") + opt("dup", estIni, "Hash duplo") +
+        "</select></label>" +
+        '<label>Função<select data-hs="fn">' +
+          opt("poli", fnIni, "Polinomial (×31)") + opt("div", fnIni, "Divisão (k mod m)") + opt("soma", fnIni, "Soma dos caracteres") +
+        "</select></label>" +
+        '<label>Tamanho m<select data-hs="m">' +
+          [5, 7, 11, 13].map((v) => opt(String(v), String(mIni), String(v))).join("") +
+        "</select></label>" +
+      "</div>" +
+      '<div class="hl-ctrl">' +
+        '<label>Chave<input type="text" data-hs="chave" maxlength="12" placeholder="ex.: 25 ou ana" autocomplete="off"></label>' +
+        '<button type="button" class="hl-pri" data-hs="ins">Inserir</button>' +
+        '<button type="button" data-hs="bus">Buscar</button>' +
+        '<button type="button" data-hs="rem">Remover</button>' +
+        '<button type="button" data-hs="ex">Exemplo</button>' +
+        '<button type="button" data-hs="lim">Limpar</button>' +
+      "</div>" +
+      '<div class="hl-ctrl">' +
+        '<label class="hl-ck"><input type="checkbox" data-hs="auto"> Redimensionar automaticamente quando α &gt; 0,75</label>' +
+        '<button type="button" data-hs="reh">Redimensionar agora</button>' +
+      "</div>" +
+      '<div class="hl-stats" data-hs="stats"></div>' +
+      '<p class="hl-msg" data-hs="msg" role="status" aria-live="polite">Insira uma chave para começar.</p>' +
+      '<div class="hl-vis" data-hs="vis"></div>' +
+      "</section>";
+  }
+
+  function initHashSim(el) {
+    if (el.__hs) return el.__hs;
+    const est = el.querySelector('[data-hs="est"]').value;
+    const fn = el.querySelector('[data-hs="fn"]').value;
+    const m = Number(el.querySelector('[data-hs="m"]').value) || 7;
+    el.__hs = {
+      est, fn, m,
+      buckets: Array.from({ length: m }, () => []),
+      slots: Array.from({ length: m }, () => null), // null | { k } | { tomb: true }
+      n: 0,
+      colisoes: 0,
+      destaque: { sondas: new Set(), okIdx: -1, okKey: null }
+    };
+    drawHashSim(el);
+    return el.__hs;
+  }
+
+  function simActiveKeys(st) {
+    if (st.est === "enc") return st.buckets.flat();
+    return st.slots.filter((s) => s && !s.tomb).map((s) => s.k);
+  }
+
+  function simResetTable(st, m, est, fn) {
+    st.m = m; st.est = est; st.fn = fn;
+    st.buckets = Array.from({ length: m }, () => []);
+    st.slots = Array.from({ length: m }, () => null);
+    st.n = 0; st.colisoes = 0;
+    st.destaque = { sondas: new Set(), okIdx: -1, okKey: null };
+  }
+
+  function simInsertOne(st, chave) {
+    const h1 = hashIdx(chave, st.fn, st.m);
+    const sondas = new Set([h1]);
+    if (st.est === "enc") {
+      const lista = st.buckets[h1];
+      if (lista.includes(chave)) return { status: "dup", idx: h1, sondas };
+      const colidiu = lista.length > 0;
+      if (colidiu) st.colisoes++;
+      lista.push(chave);
+      st.n++;
+      return { status: "ok", idx: h1, h1, colidiu, sondas };
+    }
+    const step2 = st.est === "dup" ? hashStep2(chave, st.fn, st.m) : 1;
+    let firstTomb = -1;
+    const caminho = [];
+    for (let i = 0; i < st.m; i++) {
+      const idx = probeIndex(st.est, h1, step2, i, st.m);
+      caminho.push(idx);
+      sondas.add(idx);
+      const slot = st.slots[idx];
+      if (slot === null) {
+        const alvo = firstTomb >= 0 ? firstTomb : idx;
+        st.slots[alvo] = { k: chave };
+        st.n++;
+        const col = caminho.length - 1;
+        st.colisoes += col;
+        return { status: "ok", idx: alvo, h1, step2, caminho, reutilizou: firstTomb >= 0, sondas };
+      }
+      if (slot.tomb) {
+        if (firstTomb < 0) firstTomb = idx;
+      } else if (slot.k === chave) {
+        return { status: "dup", idx, caminho, sondas };
+      }
+    }
+    if (firstTomb >= 0) {
+      st.slots[firstTomb] = { k: chave };
+      st.n++;
+      return { status: "ok", idx: firstTomb, h1, step2, caminho, reutilizou: true, sondas };
+    }
+    return { status: "full", h1, caminho, sondas };
+  }
+
+  function simRehash(el, novoM, motivo) {
+    const st = initHashSim(el);
+    const chaves = simActiveKeys(st);
+    const targetM = Math.min(novoM, 59);
+    const selM = el.querySelector('[data-hs="m"]');
+    if (!Array.from(selM.options).some((o) => Number(o.value) === targetM)) {
+      const opt = document.createElement("option");
+      opt.value = String(targetM);
+      opt.textContent = String(targetM);
+      selM.append(opt);
+    }
+    selM.value = String(targetM);
+    simResetTable(st, targetM, st.est, st.fn);
+    let naoCoube = 0;
+    for (const k of chaves) {
+      if (simInsertOne(st, k).status === "full") naoCoube++;
+    }
+    st.destaque = { sondas: new Set(), okIdx: -1, okKey: null };
+    el.querySelector('[data-hs="msg"]').textContent = motivo + (naoCoube ? ` (${naoCoube} chave(s) não couberam neste tamanho.)` : "");
+    drawHashSim(el);
+  }
+
+  function drawHashSim(el) {
+    const st = el.__hs;
+    const alpha = (st.n / st.m).toFixed(2).replace(".", ",");
+    el.querySelector('[data-hs="stats"]').innerHTML =
+      `<span>Elementos (n): <b>${st.n}</b></span>` +
+      `<span>Tamanho (m): <b>${st.m}</b></span>` +
+      `<span>Fator de carga (α): <b>${alpha}</b></span>` +
+      `<span>Colisões: <b>${st.colisoes}</b></span>`;
+    let html = "";
+    for (let i = 0; i < st.m; i++) {
+      const emSonda = st.destaque.sondas.has(i);
+      const ehOk = st.destaque.okIdx === i;
+      if (st.est === "enc") {
+        const lista = st.buckets[i];
+        let corpo = "";
+        if (!lista.length) {
+          corpo = `<span class="hl-cel vazia${emSonda ? " sonda" : ""}">vazia</span>`;
+        } else {
+          corpo = lista.map((k) => {
+            const cls = ehOk && st.destaque.okKey === k ? " ok" : emSonda ? " sonda" : "";
+            return `<span class="hl-seta">→</span><span class="hl-cel${cls}">${escapeHtml(k)}</span>`;
+          }).join("");
+        }
+        html += `<div class="hl-lin"><span class="hl-idx">${i}</span>${corpo}</div>`;
+      } else {
+        const slot = st.slots[i];
+        let cls = "hl-cel";
+        let texto = "vazia";
+        if (slot === null) { cls += " vazia"; }
+        else if (slot.tomb) { cls += " rem"; texto = "removida"; }
+        else { texto = escapeHtml(slot.k); }
+        if (ehOk) cls += " ok";
+        else if (emSonda) cls += " sonda";
+        html += `<div class="hl-lin"><span class="hl-idx">${i}</span><span class="${cls}">${texto}</span></div>`;
+      }
+    }
+    el.querySelector('[data-hs="vis"]').innerHTML = html;
+  }
+
+  function acaoHashSim(el, acao) {
+    const st = initHashSim(el);
+    const input = el.querySelector('[data-hs="chave"]');
+    const msg = el.querySelector('[data-hs="msg"]');
+    const auto = el.querySelector('[data-hs="auto"]').checked;
+    const chave = input.value.trim();
+
+    if (acao === "cfg") {
+      const novoEst = el.querySelector('[data-hs="est"]').value;
+      const novaFn = el.querySelector('[data-hs="fn"]').value;
+      const novoM = Number(el.querySelector('[data-hs="m"]').value) || 7;
+      const chaves = simActiveKeys(st);
+      simResetTable(st, novoM, novoEst, novaFn);
+      let naoCoube = 0;
+      for (const k of chaves) if (simInsertOne(st, k).status === "full") naoCoube++;
+      msg.textContent = chaves.length
+        ? `Tabela recalculada (${HS_EST_LABEL[novoEst]}, ${HS_FN_LABEL[novaFn]}, m = ${novoM}).` + (naoCoube ? ` ${naoCoube} chave(s) não couberam.` : "")
+        : `Configuração atualizada: ${HS_EST_LABEL[novoEst]}, ${HS_FN_LABEL[novaFn]}, m = ${novoM}.`;
+      drawHashSim(el);
+      return;
+    }
+
+    if (acao === "lim") {
+      simResetTable(st, st.m, st.est, st.fn);
+      input.value = "";
+      msg.textContent = "Tabela limpa. Insira uma chave para começar.";
+      drawHashSim(el);
+      return;
+    }
+
+    if (acao === "reh") {
+      const novoM = nextPrime(st.m * 2);
+      if (st.m >= 59) {
+        msg.textContent = "Tamanho máximo do simulador atingido (m = 59).";
+        return;
+      }
+      simRehash(el, novoM, `Rehashing concluído: m foi de ${st.m} para ${novoM} e as ${simActiveKeys(st).length} chaves ativas foram reinseridas.`);
+      return;
+    }
+
+    if (acao === "ex") {
+      simResetTable(st, st.m, st.est, st.fn);
+      const chaves = hashExampleKeys(st.fn, st.m);
+      const h1 = hashIdx(chaves[0], st.fn, st.m);
+      let inseridas = 0;
+      for (const k of chaves) {
+        const r = simInsertOne(st, k);
+        if (r.status === "ok") {
+          inseridas++;
+          st.destaque = { sondas: r.sondas, okIdx: r.idx, okKey: k };
+        }
+      }
+      msg.textContent = `Exemplo carregado: ${chaves.slice(0, inseridas).join(", ")} (todas com h(k) = ${h1} em ${HS_FN_LABEL[st.fn]}). Alterne a estratégia acima para comparar encadeamento e sondagens.`;
+      drawHashSim(el);
+      return;
+    }
+
+    if (!chave) {
+      msg.textContent = "Digite uma chave (número ou texto) antes de executar a operação.";
+      input.focus();
+      return;
+    }
+
+    if (acao === "ins") {
+      const r = simInsertOne(st, chave);
+      if (r.status === "dup") {
+        st.destaque = { sondas: r.sondas, okIdx: r.idx, okKey: chave };
+        msg.textContent = `A chave "${chave}" já está na tabela, na posição ${r.idx}.`;
+        drawHashSim(el);
+        return;
+      }
+      if (r.status === "full") {
+        st.destaque = { sondas: r.sondas, okIdx: -1, okKey: null };
+        msg.textContent = `Não foi possível inserir "${chave}": a sequência de sondagem não encontrou posição livre. Clique em "Redimensionar agora".`;
+        drawHashSim(el);
+        return;
+      }
+      st.destaque = { sondas: r.sondas, okIdx: r.idx, okKey: chave };
+      if (st.est === "enc") {
+        msg.textContent = `Inserida "${chave}" na lista da posição ${r.idx} (h = ${r.h1})${r.colidiu ? " após colisão." : "."}`;
+      } else {
+        const extra = st.est === "dup" ? `, h₂ = ${r.step2}` : "";
+        msg.textContent = `Inserida "${chave}" na posição ${r.idx} (h₁ = ${r.h1}${extra}; caminho: ${r.caminho.join(" → ")})${r.reutilizou ? " reutilizando posição removida." : "."}`;
+      }
+      input.value = "";
+      drawHashSim(el);
+      if (auto && st.n / st.m > 0.75 && st.m < 59) {
+        const antigoM = st.m;
+        const novoM = nextPrime(antigoM * 2);
+        simRehash(el, novoM, `Inserida "${chave}". Como α ultrapassou 0,75, a tabela foi redimensionada automaticamente de m = ${antigoM} para m = ${novoM}.`);
+      }
+      return;
+    }
+
+    if (acao === "bus") {
+      const h1 = hashIdx(chave, st.fn, st.m);
+      const sondas = new Set([h1]);
+      if (st.est === "enc") {
+        const achou = st.buckets[h1].includes(chave);
+        st.destaque = { sondas, okIdx: achou ? h1 : -1, okKey: achou ? chave : null };
+        msg.textContent = achou
+          ? `Busca por "${chave}": encontrada na posição ${h1} após percorrer a lista (tamanho ${st.buckets[h1].length}).`
+          : `Busca por "${chave}": não encontrada na lista da posição ${h1}.`;
+        drawHashSim(el);
+        return;
+      }
+      const step2 = st.est === "dup" ? hashStep2(chave, st.fn, st.m) : 1;
+      const caminho = [];
+      let passouTomb = 0;
+      for (let i = 0; i < st.m; i++) {
+        const idx = probeIndex(st.est, h1, step2, i, st.m);
+        caminho.push(idx);
+        sondas.add(idx);
+        const slot = st.slots[idx];
+        if (slot === null) {
+          st.destaque = { sondas, okIdx: -1, okKey: null };
+          msg.textContent = `Busca por "${chave}": não encontrada. Parou na posição vazia ${idx} (caminho: ${caminho.join(" → ")}).`;
+          drawHashSim(el);
+          return;
+        }
+        if (slot.tomb) { passouTomb++; continue; }
+        if (slot.k === chave) {
+          st.destaque = { sondas, okIdx: idx, okKey: chave };
+          msg.textContent = `Busca por "${chave}": encontrada na posição ${idx} (caminho: ${caminho.join(" → ")})${passouTomb ? ` — passou por ${passouTomb} marcador(es) de remoção sem interromper a busca.` : "."}`;
+          drawHashSim(el);
+          return;
+        }
+      }
+      st.destaque = { sondas, okIdx: -1, okKey: null };
+      msg.textContent = `Busca por "${chave}": não encontrada após testar ${caminho.length} posições (${caminho.join(" → ")}).`;
+      drawHashSim(el);
+      return;
+    }
+
+    if (acao === "rem") {
+      const h1 = hashIdx(chave, st.fn, st.m);
+      const sondas = new Set([h1]);
+      if (st.est === "enc") {
+        const pos = st.buckets[h1].indexOf(chave);
+        if (pos < 0) {
+          st.destaque = { sondas, okIdx: -1, okKey: null };
+          msg.textContent = `Remoção: "${chave}" não foi encontrada na posição ${h1}.`;
+        } else {
+          st.buckets[h1].splice(pos, 1);
+          st.n--;
+          st.destaque = { sondas, okIdx: -1, okKey: null };
+          msg.textContent = `Chave "${chave}" removida da lista da posição ${h1}.`;
+        }
+        drawHashSim(el);
+        return;
+      }
+      const step2 = st.est === "dup" ? hashStep2(chave, st.fn, st.m) : 1;
+      const caminho = [];
+      for (let i = 0; i < st.m; i++) {
+        const idx = probeIndex(st.est, h1, step2, i, st.m);
+        caminho.push(idx);
+        sondas.add(idx);
+        const slot = st.slots[idx];
+        if (slot === null) break;
+        if (!slot.tomb && slot.k === chave) {
+          st.slots[idx] = { tomb: true };
+          st.n--;
+          st.destaque = { sondas, okIdx: -1, okKey: null };
+          msg.textContent = `Chave "${chave}" removida da posição ${idx} e marcada como removida (tombstone) para não quebrar a sequência de sondagem.`;
+          drawHashSim(el);
+          return;
+        }
+      }
+      st.destaque = { sondas, okIdx: -1, okKey: null };
+      msg.textContent = `Remoção: "${chave}" não encontrada (caminho: ${caminho.join(" → ")}).`;
+      drawHashSim(el);
+    }
+  }
+
+  function renderHashDistribuicao(source) {
+    const raw = String(source || "").trim();
+    const data = raw ? parseJson(raw) : {};
+    if (raw && (!data || typeof data !== "object")) return blockError("Este comparador de distribuição tem um erro de formato.");
+    const title = String(data.title || "Distribuição das chaves");
+    return '<section class="hash-lab hash-dist" data-kind="hash-distribuicao" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + "</p>" +
+      '<div class="hl-ctrl">' +
+        '<label>Chaves<select data-hd="dados">' +
+          '<option value="mult">Múltiplos de 10 (10 a 300)</option>' +
+          '<option value="nomes">30 nomes próprios</option>' +
+        "</select></label>" +
+        '<label>Função<select data-hd="fn">' +
+          '<option value="div">Divisão (k mod m)</option>' +
+          '<option value="soma">Soma dos caracteres</option>' +
+          '<option value="poli" selected>Polinomial (×31)</option>' +
+        "</select></label>" +
+        '<label>Tamanho m<select data-hd="m">' +
+          '<option value="10">10</option>' +
+          '<option value="11" selected>11</option>' +
+          '<option value="16">16</option>' +
+          '<option value="17">17</option>' +
+        "</select></label>" +
+      "</div>" +
+      '<div class="hl-stats" data-hd="stats"></div>' +
+      '<div class="hd-barras" data-hd="bar" role="img" aria-label="Quantidade de chaves em cada posição da tabela"></div>' +
+      '<p class="hl-msg" data-hd="msg" role="status" aria-live="polite"></p>' +
+      "</section>";
+  }
+
+  function drawHashDist(el) {
+    const dados = el.querySelector('[data-hd="dados"]').value;
+    const fn = el.querySelector('[data-hd="fn"]').value;
+    const m = Number(el.querySelector('[data-hd="m"]').value) || 11;
+    const chaves = dados === "mult" ? Array.from({ length: 30 }, (_, i) => String((i + 1) * 10)) : HD_NOMES;
+    const cont = Array(m).fill(0);
+    for (const k of chaves) cont[hashIdx(k, fn, m)]++;
+    const max = Math.max(...cont, 1);
+    const ocupadas = cont.filter((c) => c > 0).length;
+    const colisoes = cont.reduce((acc, c) => acc + Math.max(0, c - 1), 0);
+    const ideal = (chaves.length / m).toFixed(1).replace(".", ",");
+
+    el.querySelector('[data-hd="stats"]').innerHTML =
+      `<span>Chaves: <b>${chaves.length}</b></span>` +
+      `<span>Posições ocupadas: <b>${ocupadas} / ${m}</b></span>` +
+      `<span>Máximo em uma posição: <b>${max}</b></span>` +
+      `<span>Colisões: <b>${colisoes}</b></span>`;
+    el.querySelector('[data-hd="bar"]').innerHTML = cont.map((c, idx) => {
+      const pct = c ? Math.max(6, Math.round((c / max) * 100)) : 0;
+      return `<div class="hd-bc" title="Posição ${idx}: ${c} chave(s)"><b>${c}</b><i style="height:${pct}%"></i><small>${idx}</small></div>`;
+    }).join("");
+
+    let resumo;
+    if (max === chaves.length) {
+      resumo = `Agrupamento total: todas as ${chaves.length} chaves caíram na mesma posição! Experimente trocar m por um número primo (como 11 ou 17).`;
+    } else if (ocupadas <= Math.ceil(m / 2)) {
+      resumo = `Distribuição concentrada: apenas ${ocupadas} de ${m} posições foram usadas (máximo de ${max} chaves em um único índice; média ideal ≈ ${ideal}).`;
+    } else {
+      resumo = `Distribuição equilibrada: ${ocupadas} de ${m} posições ocupadas, com no máximo ${max} chaves em uma posição (média ideal ≈ ${ideal}).`;
+    }
+    el.querySelector('[data-hd="msg"]').textContent = resumo;
+  }
+
+  function renderAvaliacao(source) {
+    const data = parseJson(source);
+    if (!data || !Array.isArray(data.questions) || data.questions.length < 1) {
+      return blockError("Este bloco de avaliação precisa de uma lista de questões válida.");
+    }
+    for (const q of data.questions) {
+      if (!q || typeof q.question !== "string" || !Array.isArray(q.options) || q.options.length < 2 || !Number.isInteger(q.correct) || q.correct < 0 || q.correct >= q.options.length) {
+        return blockError("Uma das questões da avaliação tem formato inválido.");
+      }
+    }
+    const uid = ++blockUid;
+    const total = data.questions.length;
+    const title = String(data.title || "Responda e verifique");
+    const requirePerfect = data.requirePerfect === true;
+    const qsHtml = data.questions.map((q, idx) => {
+      const name = `av-${uid}-${idx}`;
+      const opts = q.options.map((opt, oi) =>
+        `<label><input type="radio" name="${name}" value="${oi}"><span>${escapeHtml(String(opt))}</span></label>`
+      ).join("");
+      const attrs = [
+        `data-n="${idx + 1}"`,
+        `data-r="${q.correct}"`,
+        q.topic ? `data-t="${escapeHtml(String(q.topic))}"` : "",
+        q.section ? `data-s="${escapeHtml(String(q.section))}"` : "",
+        q.page ? `data-p="${escapeHtml(String(q.page))}"` : ""
+      ].filter(Boolean).join(" ");
+      return `<div class="av-q" ${attrs}><p class="av-enunciado"><strong>${idx + 1}.</strong> ${escapeHtml(q.question)}</p><div class="av-opcoes">${opts}</div><p class="av-fb" hidden></p></div>`;
+    }).join("");
+
+    return `<section class="avaliacao" data-kind="avaliacao" data-total="${total}"${requirePerfect ? ' data-require-perfect="true"' : ""} aria-label="${escapeHtml(title)}">` +
+      `<p class="stepper-title">${escapeHtml(title)}</p>` +
+      `<div class="av-progresso"><div class="av-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0" aria-label="Questões corretas"><i data-av="barra"></i></div><span class="av-placar" data-av="placar">0 de ${total} corretas</span></div>` +
+      qsHtml +
+      `<div class="av-acoes"><button type="button" class="av-btn" data-av="check">Verificar respostas</button></div>` +
+      `<p class="av-res" data-av="res" role="status" aria-live="polite"></p>` +
+      (requirePerfect ? `<p class="av-gate" data-av="gate">Acerte as ${total} questões para liberar a conclusão do tópico.</p>` : "") +
+      "</section>";
+  }
+
+  function buildTopicPageUrl(pageId) {
+    if (typeof window === "undefined") return "";
+    const params = new URLSearchParams(window.location.search);
+    const trilha = params.get("trilha") || "aeds-ii";
+    const id = params.get("id") || "hash";
+    const next = new URLSearchParams({ trilha, id, pagina: pageId });
+    return new URL(`topico.html?${next.toString()}`, window.location.href).href;
+  }
+
+  function updateAvaliacaoGate(el, done) {
+    if (el.dataset.requirePerfect !== "true" || typeof document === "undefined") return;
+    const finishBtn = document.querySelector("#topic-navigation .page-button.finish");
+    if (finishBtn && finishBtn.dataset.topicFinished !== "true") {
+      finishBtn.disabled = !done;
+    }
+    const gate = el.querySelector('[data-av="gate"]');
+    if (gate) {
+      gate.textContent = done
+        ? "Exercícios concluídos! O botão Finalizar tópico abaixo já está liberado."
+        : `Acerte as ${el.dataset.total} questões para liberar a conclusão do tópico.`;
+      gate.classList.toggle("ok", done);
+    }
+  }
+
+  function checkAvaliacao(el) {
+    const qs = Array.from(el.querySelectorAll(".av-q"));
+    const res = el.querySelector('[data-av="res"]');
+    const btn = el.querySelector('[data-av="check"]');
+    const vazias = qs.filter((q) => q.dataset.ok !== "1" && !q.querySelector('input[type="radio"]:checked'));
+    if (vazias.length) {
+      res.textContent = "Responda todas as questões antes de verificar. Sem resposta: " + vazias.map((q) => q.dataset.n).join(", ") + ".";
+      if (vazias[0].scrollIntoView) vazias[0].scrollIntoView({ block: "center" });
+      return;
+    }
+    let primeira = null;
+    for (const q of qs) {
+      if (q.dataset.ok === "1") continue;
+      const sel = q.querySelector('input[type="radio"]:checked');
+      const fb = q.querySelector(".av-fb");
+      fb.hidden = false;
+      if (sel && sel.value === q.dataset.r) {
+        q.dataset.ok = "1";
+        q.classList.add("certa");
+        q.classList.remove("errada");
+        fb.className = "av-fb ok";
+        fb.textContent = "Correto.";
+        q.querySelectorAll('input[type="radio"]').forEach((i) => { i.disabled = true; });
+      } else {
+        q.classList.add("errada");
+        fb.className = "av-fb erro";
+        fb.textContent = "Incorreto.";
+        if (q.dataset.t) {
+          fb.append(" Dica: este assunto está no tópico ");
+          if (q.dataset.p) {
+            const a = document.createElement("a");
+            a.href = buildTopicPageUrl(q.dataset.p);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = q.dataset.s ? `${q.dataset.t} · ${q.dataset.s} ↗` : `${q.dataset.t} ↗`;
+            fb.append(a);
+          } else {
+            fb.append(q.dataset.s ? `${q.dataset.t} · ${q.dataset.s}` : q.dataset.t);
+          }
+          fb.append(". Releia e tente de novo.");
+        }
+        if (!primeira) primeira = q;
+      }
+    }
+    const certas = qs.filter((q) => q.dataset.ok === "1").length;
+    el.querySelector('[data-av="barra"]').style.width = `${(certas / qs.length) * 100}%`;
+    el.querySelector('[data-av="placar"]').textContent = `${certas} de ${qs.length} corretas`;
+    el.querySelector(".av-prog").setAttribute("aria-valuenow", String(certas));
+    if (certas === qs.length) {
+      res.textContent = `Parabéns! Você acertou as ${qs.length} questões.`;
+      btn.disabled = true;
+      updateAvaliacaoGate(el, true);
+    } else {
+      res.textContent = `Você acertou ${certas} de ${qs.length}. Siga as dicas nas questões erradas e tente de novo.`;
+      if (primeira && primeira.scrollIntoView) primeira.scrollIntoView({ block: "center" });
+    }
+  }
+
+  function hydrateHashBlocks(root) {
+    root.querySelectorAll(".hash-sim").forEach(initHashSim);
+    root.querySelectorAll(".hash-dist").forEach(drawHashDist);
+    root.querySelectorAll('.avaliacao[data-require-perfect="true"]').forEach((el) => updateAvaliacaoGate(el, false));
   }
 
   // ---- Bloco "segtree": planilha com uma Segment Tree de somas; fórmulas =SOMA e edições de célula, passo a passo ----
@@ -1869,7 +2539,496 @@
     if (alvo.dataset.pxNo !== undefined) { const igual = el.querySelector('[data-px-no="' + alvo.dataset.pxNo + '"]'); if (igual) igual.focus({ preventScroll: true }); }
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, quadtree: renderQuadtree };
+  // ---- Widgets interativos de "Registros de tamanho fixo" (tópico 6 de AEDS II) ----
+  // Blocos: registro, alinhamento, rrn, blocos. Cada um recebe um JSON (ver docs/guia-e-modelo-markdown.md).
+  // O renderizador só emite uma "casca" com a configuração em data-cfg; iniciarWidgets() monta a parte
+  // interativa depois que a página é inserida (assim o HTML passa pelo DOMPurify sem perder nada).
+
+  // ---- contas puras (testadas em tests/renderer.test.js) ----
+  function calcCampo(valor, bytes) {
+    // quantos bytes do texto cabem no campo; o que passa do limite é "cortado"
+    const enc = new TextEncoder();
+    const cels = [];
+    let usados = 0;
+    let corte = "";
+    let cortando = false;
+    for (const ch of Array.from(String(valor))) {
+      const n = enc.encode(ch).length;
+      if (cortando || usados + n > bytes) { cortando = true; corte += ch; continue; }
+      for (let k = 0; k < n; k++) cels.push({ ch, cont: k > 0 });
+      usados += n;
+    }
+    return { cels, usados, corte };
+  }
+
+  function calcStruct(campos, ordem) {
+    // cada campo começa num múltiplo do próprio alinhamento; o tamanho final é múltiplo do maior alinhamento
+    let off = 0;
+    let maior = 1;
+    let soma = 0;
+    const itens = [];
+    for (const i of ordem) {
+      const c = campos[i];
+      const pad = (c.align - (off % c.align)) % c.align;
+      if (pad) itens.push({ pad });
+      itens.push({ campo: i, bytes: c.bytes, off: off + pad });
+      off += pad + c.bytes;
+      soma += c.bytes;
+      if (c.align > maior) maior = c.align;
+    }
+    const fim = (maior - (off % maior)) % maior;
+    if (fim) itens.push({ pad: fim, fim: true });
+    return { itens, soma, sizeof: off + fim, padding: off + fim - soma };
+  }
+
+  function melhorOrdem(campos) {
+    let melhor = null;
+    const usa = (ordem, resto) => {
+      if (!resto.length) {
+        const r = calcStruct(campos, ordem);
+        if (melhor === null || r.sizeof < melhor.sizeof) melhor = { ordem: ordem.slice(), sizeof: r.sizeof };
+        return;
+      }
+      resto.forEach((x, k) => usa(ordem.concat(x), resto.filter((_, j) => j !== k)));
+    };
+    usa([], campos.map((_, i) => i));
+    return melhor.ordem;
+  }
+
+  function calcOffset(cab, tam, rrn) { return cab + rrn * tam; }
+
+  function calcBlocos(B, R, N, espalhada) {
+    const fb = Math.floor(B / R);
+    const out = { fb, sobra: fb ? B - fb * R : B, blocos: [], divididos: 0, cabe: fb > 0 };
+    if (!espalhada) {
+      if (!fb) return out;
+      const nb = Math.ceil(N / fb);
+      for (let b = 0; b < nb; b++) {
+        const qtd = Math.min(fb, N - b * fb);
+        const segs = [];
+        for (let k = 0; k < qtd; k++) segs.push({ rec: b * fb + k, bytes: R });
+        if (B - qtd * R) segs.push({ livre: B - qtd * R, sobra: qtd === fb });
+        out.blocos.push(segs);
+      }
+    } else {
+      const total = N * R;
+      const nb = Math.ceil(total / B);
+      for (let b = 0; b < nb; b++) {
+        const ini = b * B;
+        const fim = Math.min(total, ini + B);
+        const segs = [];
+        for (let p = ini; p < fim;) {
+          const rec = Math.floor(p / R);
+          const q = Math.min(fim, (rec + 1) * R);
+          segs.push({ rec, bytes: q - p, cont: p > rec * R, corta: q < (rec + 1) * R });
+          p = q;
+        }
+        if (fim - ini < B) segs.push({ livre: B - (fim - ini), sobra: false });
+        out.blocos.push(segs);
+      }
+      for (let rec = 0; rec < N; rec++) {
+        if (Math.floor((rec * R) / B) !== Math.floor((rec * R + R - 1) / B)) out.divididos++;
+      }
+    }
+    return out;
+  }
+
+  function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); }
+
+  // ---- as quatro "cascas" ----
+  function cascaRg(tipo, data, cfg, erro) {
+    const titulo = String(data.title || "");
+    return '<section class="rg rg-' + tipo + '" data-kind="' + tipo + '" data-cfg="' + escapeHtml(JSON.stringify(cfg)) + '" aria-label="' + escapeHtml(titulo) + '">' +
+      (titulo ? '<p class="stepper-title">' + escapeHtml(titulo) + "</p>" : "") +
+      (data.dica ? '<p class="rg-dica">' + renderInline(String(data.dica)) + "</p>" : "") +
+      '<div class="rg-app"><p class="rg-dica">Carregando…</p></div></section>';
+  }
+
+  function renderRegistro(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 1 || campos.length > 5) return blockError("O bloco registro precisa de 1 a 5 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.nome !== "string" || !c.nome.trim() || !Number.isInteger(c.bytes) || c.bytes < 2 || c.bytes > 64) {
+        return blockError("Cada campo do bloco registro precisa de um nome e de um tamanho (2 a 64 bytes).");
+      }
+    }
+    const cfg = { campos: campos.map((c) => ({ nome: c.nome, bytes: c.bytes, valor: String(c.valor || "") })), milhao: data.milhao !== false };
+    return cascaRg("registro", data, cfg);
+  }
+
+  function renderAlinhamento(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 2 || campos.length > 6) return blockError("O bloco alinhamento precisa de 2 a 6 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.decl !== "string" || !c.decl.trim() || !Number.isInteger(c.bytes) || c.bytes < 1 || ![1, 2, 4, 8].includes(c.align)) {
+        return blockError("Cada campo do bloco alinhamento precisa de decl, bytes e align (1, 2, 4 ou 8).");
+      }
+    }
+    const cfg = { campos: campos.map((c) => ({ decl: c.decl, bytes: c.bytes, align: c.align })) };
+    return cascaRg("alinhamento", data, cfg);
+  }
+
+  function renderRrn(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco rrn tem um erro de formato.");
+    const cab = data.cab === undefined ? 8 : data.cab;
+    const tam = data.tam === undefined ? 70 : data.tam;
+    const n = data.n === undefined ? 8 : data.n;
+    if (!Number.isInteger(cab) || cab < 0 || cab > 4096 || !Number.isInteger(tam) || tam < 1 || tam > 4096 || !Number.isInteger(n) || n < 3 || n > 12) {
+      return blockError("O bloco rrn precisa de cab (0 a 4096), tam (1 a 4096) e n (3 a 12).");
+    }
+    return cascaRg("rrn", data, { cab, tam, n, rrn: Math.min(Number.isInteger(data.rrn) ? Math.max(data.rrn, 0) : 3, n - 1) });
+  }
+
+  function renderBlocosWidget(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco blocos tem um erro de formato.");
+    const B = data.bloco === undefined ? 200 : data.bloco;
+    const R = data.registro === undefined ? 70 : data.registro;
+    const N = data.registros === undefined ? 5 : data.registros;
+    if (!Number.isInteger(B) || B < 100 || B > 400 || !Number.isInteger(R) || R < 20 || R > 150 || !Number.isInteger(N) || N < 3 || N > 12) {
+      return blockError("O bloco blocos precisa de bloco (100 a 400), registro (20 a 150) e registros (3 a 12).");
+    }
+    return cascaRg("blocos", data, { B, R, N, espalhada: data.espalhada === true });
+  }
+
+  // ---- montagem do DOM ----
+  function mk(tag, cls, texto) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function celula(cls, texto) { return mk("span", "rg-cel " + cls, texto); }
+
+  function iniciarRegistro(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    const st = { bytes: cfg.campos.map((c) => c.bytes), valor: cfg.campos.map((c) => c.valor) };
+    el.__rg = st;
+    cfg.campos.forEach((c, i) => {
+      const row = mk("div", "rg-row");
+      row.dataset.i = String(i);
+      const head = mk("div", "rg-head");
+      head.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const texto = mk("input", "rg-texto");
+      texto.type = "text"; texto.value = c.valor; texto.dataset.rg = "texto"; texto.dataset.i = String(i);
+      texto.autocomplete = "off"; texto.spellcheck = false;
+      texto.setAttribute("aria-label", "Valor do campo " + c.nome);
+      const slide = mk("label", "rg-slide", "tamanho ");
+      const rng = mk("input");
+      rng.type = "range"; rng.min = "4"; rng.max = String(Math.max(40, Math.ceil(c.bytes * 1.5)));
+      rng.value = String(c.bytes); rng.dataset.rg = "tam"; rng.dataset.i = String(i);
+      rng.setAttribute("aria-label", "Tamanho do campo " + c.nome + " em bytes");
+      slide.append(rng, mk("output", "rg-tamval"));
+      head.append(texto, slide);
+      row.append(head, mk("div", "rg-cells"), mk("p", "rg-nota"));
+      app.append(row);
+    });
+    app.append(mk("div", "rg-resumo"));
+    app.querySelector(".rg-resumo").setAttribute("aria-live", "polite");
+    atualizarRegistro(el, cfg);
+  }
+
+  function atualizarRegistro(el, cfg) {
+    const st = el.__rg;
+    let usados = 0;
+    let total = 0;
+    let cortou = false;
+    cfg.campos.forEach((c, i) => {
+      const r = calcCampo(st.valor[i], st.bytes[i]);
+      const row = el.querySelector('.rg-row[data-i="' + i + '"]');
+      const cels = row.querySelector(".rg-cells");
+      cels.replaceChildren();
+      for (const k of r.cels) cels.append(celula("rg-c" + (i % 4) + (k.cont ? " rg-cont" : ""), k.cont ? "" : k.ch === " " ? "\u00b7" : k.ch));
+      for (let k = r.usados; k < st.bytes[i]; k++) cels.append(celula("rg-vazio"));
+      row.querySelector(".rg-tamval").textContent = st.bytes[i] + " bytes (do byte " + total + " ao " + (total + st.bytes[i] - 1) + ")";
+      const nota = row.querySelector(".rg-nota");
+      nota.textContent = r.corte ? "⚠ cortado: “" + r.corte + "” não coube no campo" : r.usados + " de " + st.bytes[i] + " bytes usados · " + (st.bytes[i] - r.usados) + " sem uso";
+      nota.classList.toggle("rg-corte", !!r.corte);
+      if (r.corte) cortou = true;
+      usados += r.usados;
+      total += st.bytes[i];
+    });
+    const desp = total - usados;
+    const pct = total ? Math.round((desp * 100) / total) : 0;
+    const resumo = el.querySelector(".rg-resumo");
+    resumo.replaceChildren();
+    const barra = mk("div", "rg-barra");
+    const cheio = mk("span");
+    cheio.style.width = 100 - pct + "%";
+    barra.append(cheio);
+    const linha = mk("p", "rg-linha");
+    linha.innerHTML = "<strong>" + usados + "</strong> de <strong>" + total + "</strong> bytes guardam dado · <strong class=\"rg-ruim\">" + desp + " bytes (" + pct + "%)</strong> são fragmentação interna";
+    resumo.append(barra, linha);
+    if (cfg.milhao) {
+      const m = mk("p", "rg-linha");
+      m.innerHTML = "Com 1 milhão de registros: <strong class=\"rg-ruim\">" + fmtNum(desp) + " MB</strong> desperdiçados";
+      resumo.append(m);
+    }
+    if (cortou) resumo.append(mk("p", "rg-aviso", "Há dado cortado. Aumente o campo ou use um valor menor."));
+  }
+
+  function iniciarAlinhamento(el, cfg) {
+    el.__rg = { ordem: cfg.campos.map((_, i) => i) };
+    desenharAlinhamento(el, cfg);
+  }
+
+  function desenharAlinhamento(el, cfg) {
+    const ordem = el.__rg.ordem;
+    const r = calcStruct(cfg.campos, ordem);
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    const lista = mk("ol", "rg-ordem");
+    ordem.forEach((idx, pos) => {
+      const li = mk("li", "rg-c" + (idx % 4));
+      li.append(mk("code", "", cfg.campos[idx].decl + ";"));
+      const sobe = mk("button", "rg-mini", "↑");
+      sobe.type = "button"; sobe.dataset.rg = "sobe"; sobe.dataset.i = String(pos); sobe.disabled = pos === 0;
+      sobe.setAttribute("aria-label", "Subir " + cfg.campos[idx].decl);
+      const desce = mk("button", "rg-mini", "↓");
+      desce.type = "button"; desce.dataset.rg = "desce"; desce.dataset.i = String(pos); desce.disabled = pos === ordem.length - 1;
+      desce.setAttribute("aria-label", "Descer " + cfg.campos[idx].decl);
+      li.append(sobe, desce);
+      lista.append(li);
+    });
+    const mem = mk("div", "rg-mem");
+    mem.setAttribute("role", "img");
+    mem.setAttribute("aria-label", "Memória da struct: " + r.sizeof + " bytes, " + r.padding + " de preenchimento");
+    let byte = 0;
+    for (const it of r.itens) {
+      if (it.pad) {
+        for (let k = 0; k < it.pad; k++) mem.append(celula("rg-pad", "pad"));
+        byte += it.pad;
+      } else {
+        const c = cfg.campos[it.campo];
+        for (let k = 0; k < it.bytes; k++) mem.append(celula("rg-c" + (it.campo % 4), k === 0 ? c.decl.replace(/^\w+\s+/, "").replace(/\[.*$/, "") : ""));
+        byte += it.bytes;
+      }
+    }
+    const escala = mk("div", "rg-escala");
+    for (let b = 0; b < r.sizeof; b++) escala.append(mk("span", "", b % 4 === 0 ? String(b) : ""));
+    const info = mk("p", "rg-linha");
+    info.innerHTML = "soma dos campos: <strong>" + r.soma + "</strong> · <code>sizeof</code>: <strong class=\"" + (r.padding ? "rg-ruim" : "rg-bom") + "\">" + r.sizeof + "</strong> bytes · preenchimento: <strong>" + r.padding + "</strong>";
+    const msg = mk("p", "rg-msg", r.padding
+      ? "Os bytes vermelhos (pad) são preenchimento: o compilador os coloca para alinhar cada campo. Tente outra ordem."
+      : "Sem preenchimento! O sizeof é igual à soma dos campos.");
+    msg.classList.toggle("rg-ok", !r.padding);
+    const acoes = mk("div", "rg-acoes");
+    const dica = mk("button", "rg-btn", "Mostrar uma boa ordem");
+    dica.type = "button"; dica.dataset.rg = "melhor";
+    const zera = mk("button", "rg-btn rg-sec", "Reiniciar");
+    zera.type = "button"; zera.dataset.rg = "zera";
+    acoes.append(dica, zera);
+    app.append(lista, mem, escala, info, msg, acoes);
+  }
+
+  function iniciarRrn(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { rrn: cfg.rrn, grande: false };
+    const faixa = mk("div", "rg-faixa");
+    faixa.setAttribute("role", "group");
+    faixa.setAttribute("aria-label", "Registros do arquivo");
+    const cab = mk("span", "rg-rec rg-cabec");
+    cab.append(mk("b", "", "cab"), mk("small", "", "0"));
+    faixa.append(cab);
+    for (let i = 0; i < cfg.n; i++) {
+      const b = mk("button", "rg-rec");
+      b.type = "button"; b.dataset.rg = "rrn"; b.dataset.i = String(i);
+      b.append(mk("b", "", "R" + i), mk("small", "", String(calcOffset(cfg.cab, cfg.tam, i))));
+      b.setAttribute("aria-label", "Registro de RRN " + i);
+      faixa.append(b);
+    }
+    faixa.append(mk("span", "rg-rec rg-mais", "…"));
+    const rng = mk("input", "rg-rrnslide");
+    rng.type = "range"; rng.min = "0"; rng.max = String(cfg.n - 1); rng.value = String(cfg.rrn);
+    rng.dataset.rg = "rrnslide"; rng.setAttribute("aria-label", "RRN procurado");
+    const formula = mk("p", "rg-formula");
+    const codigo = mk("p", "rg-fseek");
+    const lanes = mk("div", "rg-lanes");
+    const seq = mk("div", "rg-lane rg-seq");
+    const dir = mk("div", "rg-lane rg-dir");
+    for (const l of [seq, dir]) { l.append(mk("span", "rg-lbl"), mk("div", "rg-mini-faixa"), mk("p", "rg-conta")); }
+    seq.querySelector(".rg-lbl").textContent = "Sequencial";
+    dir.querySelector(".rg-lbl").textContent = "Direto (com RRN)";
+    for (const l of [seq, dir]) for (let i = 0; i < cfg.n; i++) l.querySelector(".rg-mini-faixa").append(mk("span", "rg-quad"));
+    lanes.append(seq, dir);
+    const acoes = mk("div", "rg-acoes");
+    const grande = mk("button", "rg-btn", "E se o RRN fosse 5 000 000?");
+    grande.type = "button"; grande.dataset.rg = "grande";
+    acoes.append(grande);
+    app.append(faixa, rng, formula, codigo, lanes, acoes);
+    app.querySelector(".rg-lanes").setAttribute("aria-live", "polite");
+    atualizarRrn(el, cfg);
+  }
+
+  function atualizarRrn(el, cfg) {
+    const st = el.__rg;
+    const rrn = st.grande ? 5000000 : st.rrn;
+    const off = calcOffset(cfg.cab, cfg.tam, rrn);
+    const app = el.querySelector(".rg-app");
+    app.classList.toggle("rg-grande", st.grande);
+    app.querySelectorAll(".rg-faixa .rg-rec[data-i]").forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.classList.toggle("rg-sel", !st.grande && i === st.rrn);
+      b.classList.toggle("rg-antes", !st.grande && i < st.rrn);
+    });
+    app.querySelector(".rg-rrnslide").value = String(st.rrn);
+    app.querySelector(".rg-rrnslide").disabled = st.grande;
+    app.querySelector(".rg-formula").innerHTML = "offset = <span class=\"rg-t0\">" + fmtNum(cfg.cab) + "</span> + <span class=\"rg-t1\">" + fmtNum(rrn) + "</span> × <span class=\"rg-t2\">" + fmtNum(cfg.tam) + "</span> = <strong>" + fmtNum(off) + "</strong>" +
+      "<small>cabeçalho + RRN × tamanho</small>";
+    app.querySelector(".rg-fseek").innerHTML = "<code>fseek(f, " + fmtNum(off) + ", SEEK_SET);</code>";
+    const seq = app.querySelector(".rg-seq");
+    const dir = app.querySelector(".rg-dir");
+    seq.querySelectorAll(".rg-quad").forEach((q, i) => { q.className = "rg-quad" + (!st.grande && i < st.rrn ? " rg-lido" : !st.grande && i === st.rrn ? " rg-alvo" : ""); });
+    dir.querySelectorAll(".rg-quad").forEach((q, i) => { q.className = "rg-quad" + (!st.grande && i === st.rrn ? " rg-alvo" : ""); });
+    seq.querySelector(".rg-conta").innerHTML = "<strong class=\"rg-ruim\">" + fmtNum(rrn) + "</strong> registros lidos só para chegar lá";
+    dir.querySelector(".rg-conta").innerHTML = "<strong class=\"rg-bom\">0</strong> registros lidos antes · <strong>1</strong> <code>fseek</code>";
+    const g = app.querySelector('[data-rg="grande"]');
+    g.textContent = st.grande ? "Voltar ao exemplo pequeno" : "E se o RRN fosse 5 000 000?";
+  }
+
+  function iniciarBlocos(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { B: cfg.B, R: cfg.R, espalhada: cfg.espalhada };
+    const ctrl = mk("div", "rg-ctrl");
+    const mkSlide = (rotulo, chave, min, max, valor) => {
+      const l = mk("label", "rg-slide", rotulo + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = String(min); r.max = String(max); r.step = "10"; r.value = String(valor);
+      r.dataset.rg = chave; r.setAttribute("aria-label", rotulo + " em bytes");
+      l.append(r, mk("output", "rg-tamval"));
+      return l;
+    };
+    ctrl.append(mkSlide("bloco", "B", 100, 400, cfg.B), mkSlide("registro", "R", 20, 150, cfg.R));
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Organização");
+    for (const [v, t] of [["nao", "Não espalhada"], ["sim", "Espalhada"]]) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "modo"; b.dataset.v = v;
+      modo.append(b);
+    }
+    ctrl.append(modo);
+    app.append(ctrl, mk("div", "rg-area"), mk("div", "rg-nums"), mk("p", "rg-msg"));
+    app.querySelector(".rg-nums").setAttribute("aria-live", "polite");
+    atualizarBlocos(el, cfg);
+  }
+
+  function atualizarBlocos(el, cfg) {
+    const st = el.__rg;
+    const r = calcBlocos(st.B, st.R, cfg.N, st.espalhada);
+    const app = el.querySelector(".rg-app");
+    const sliders = app.querySelectorAll(".rg-slide");
+    sliders[0].querySelector("output").textContent = st.B + " bytes";
+    sliders[1].querySelector("output").textContent = st.R + " bytes";
+    app.querySelectorAll('[data-rg="modo"]').forEach((b) => {
+      const on = (b.dataset.v === "sim") === st.espalhada;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const area = app.querySelector(".rg-area");
+    area.replaceChildren();
+    r.blocos.forEach((segs, b) => {
+      const linha = mk("div", "rg-bloco");
+      linha.append(mk("span", "rg-bnome", "bloco " + b));
+      const barra = mk("div", "rg-bbarra");
+      for (const s of segs) {
+        const seg = mk("span", "rg-seg");
+        if (s.livre !== undefined) {
+          seg.classList.add(s.sobra ? "rg-sobra" : "rg-livre");
+          seg.textContent = s.sobra ? "sobra " + s.livre : "vazio";
+          seg.style.flex = s.livre + " 1 0";
+        } else {
+          seg.classList.add("rg-c" + (s.rec % 4));
+          if (s.cont) seg.classList.add("rg-cortaE");
+          if (s.corta) seg.classList.add("rg-cortaD");
+          seg.textContent = "R" + s.rec;
+          seg.style.flex = s.bytes + " 1 0";
+        }
+        barra.append(seg);
+      }
+      linha.append(barra);
+      area.append(linha);
+    });
+    const nums = app.querySelector(".rg-nums");
+    nums.replaceChildren();
+    const item = (rot, val, cls) => { const d = mk("div", "rg-num"); d.append(mk("strong", cls || "", String(val)), mk("span", "", rot)); return d; };
+    nums.append(
+      item("registros por bloco (fator de bloco)", r.fb),
+      item("bytes de sobra por bloco", st.espalhada ? 0 : r.sobra, !st.espalhada && r.sobra ? "rg-ruim" : "rg-bom"),
+      item("blocos usados", r.cabe || st.espalhada ? r.blocos.length : "—"),
+      item("registros em 2 blocos", st.espalhada ? r.divididos : 0, st.espalhada && r.divididos ? "rg-ruim" : "rg-bom")
+    );
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (!r.cabe && !st.espalhada) msg.textContent = "O registro é maior que o bloco: não cabe! Só a organização espalhada resolve.";
+    else if (st.espalhada) msg.textContent = r.divididos ? "Espalhada: não sobra espaço, mas " + r.divididos + " registro(s) ficam em dois blocos, e ler cada um custa duas leituras." : "Espalhada: aqui nenhum registro foi dividido.";
+    else msg.textContent = r.sobra ? "Não espalhada: cada registro fica inteiro em um bloco, mas sobram " + r.sobra + " bytes em cada bloco cheio." : "A divisão é exata: não sobra nada!";
+  }
+
+  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos };
+
+  function iniciarWidgets(root) {
+    for (const el of root.querySelectorAll(".rg:not([data-ok])")) {
+      const cfg = parseJson(el.dataset.cfg || "");
+      const inicia = RG_INICIAL[el.dataset.kind];
+      if (!cfg || !inicia) continue;
+      el.dataset.ok = "1";
+      inicia(el, cfg);
+    }
+  }
+
+  function acaoRg(el, alvo) {
+    const cfg = parseJson(el.dataset.cfg || "");
+    if (!cfg || !el.__rg) return;
+    const acao = alvo.dataset.rg;
+    const st = el.__rg;
+    if (el.dataset.kind === "alinhamento") {
+      const i = Number(alvo.dataset.i);
+      if (acao === "sobe" && i > 0) [st.ordem[i - 1], st.ordem[i]] = [st.ordem[i], st.ordem[i - 1]];
+      if (acao === "desce" && i < st.ordem.length - 1) [st.ordem[i + 1], st.ordem[i]] = [st.ordem[i], st.ordem[i + 1]];
+      if (acao === "melhor") st.ordem = melhorOrdem(cfg.campos);
+      if (acao === "zera") st.ordem = cfg.campos.map((_, k) => k);
+      desenharAlinhamento(el, cfg);
+      const foco = el.querySelector('[data-rg="' + acao + '"][data-i="' + (acao === "sobe" ? i - 1 : i + 1) + '"]');
+      if (foco && !foco.disabled && (acao === "sobe" || acao === "desce")) foco.focus();
+    } else if (el.dataset.kind === "rrn") {
+      if (acao === "rrn") { st.rrn = Number(alvo.dataset.i); st.grande = false; }
+      if (acao === "grande") st.grande = !st.grande;
+      atualizarRrn(el, cfg);
+    } else if (el.dataset.kind === "blocos") {
+      if (acao === "modo") st.espalhada = alvo.dataset.v === "sim";
+      atualizarBlocos(el, cfg);
+    }
+  }
+
+  function entradaRg(el, alvo) {
+    const cfg = parseJson(el.dataset.cfg || "");
+    if (!cfg || !el.__rg) return;
+    const st = el.__rg;
+    const acao = alvo.dataset.rg;
+    if (el.dataset.kind === "registro") {
+      const i = Number(alvo.dataset.i);
+      if (acao === "texto") st.valor[i] = alvo.value;
+      if (acao === "tam") st.bytes[i] = Number(alvo.value);
+      atualizarRegistro(el, cfg);
+    } else if (el.dataset.kind === "rrn" && acao === "rrnslide") {
+      st.rrn = Number(alvo.value); st.grande = false;
+      atualizarRrn(el, cfg);
+    } else if (el.dataset.kind === "blocos") {
+      if (acao === "B") st.B = Number(alvo.value);
+      if (acao === "R") st.R = Number(alvo.value);
+      atualizarBlocos(el, cfg);
+    }
+  }
+
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, avaliacao: renderAvaliacao, quadtree: renderQuadtree };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -1891,6 +3050,83 @@
       frame.loading = "lazy";
       frame.setAttribute("allowfullscreen", "");
       slot.replaceWith(frame);
+    }
+  }
+
+
+function syncSimulatorTheme(frame) {
+  try {
+    const theme =
+      document.documentElement.dataset.theme === "dark"
+        ? "dark"
+        : "light";
+
+    const simulatorDocument = frame.contentDocument;
+
+    if (!simulatorDocument?.documentElement) return;
+
+    simulatorDocument.documentElement.dataset.theme = theme;
+    simulatorDocument.documentElement.style.colorScheme = theme;
+  } catch {
+    // O iframe pode ainda não ter terminado de carregar.
+  }
+}
+
+let simulatorThemeObserver = null;
+
+function observeSimulatorTheme() {
+  if (simulatorThemeObserver) return;
+
+  simulatorThemeObserver = new MutationObserver(() => {
+    document
+      .querySelectorAll("iframe.simulator-embed")
+      .forEach(syncSimulatorTheme);
+  });
+
+  simulatorThemeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"]
+  });
+}
+
+
+    // Depois da sanitização: transforma os espaços reservados em simuladores.
+  function hydrateSimulatorEmbeds(root) {
+    for (const slot of root.querySelectorAll("[data-simulator-src]")) {
+      const src = slot.getAttribute("data-simulator-src");
+
+      let url;
+
+      try {
+        url = new URL(src, window.location.href);
+      } catch {
+        continue;
+      }
+
+      // Aceita somente simuladores cadastrados e hospedados no mesmo site.
+      const allowed = url.origin === window.location.origin &&
+        Object.values(SIMULATORS).some((simulator) =>
+          url.pathname.endsWith("/" + simulator.path)
+        );
+
+      if (!allowed) continue;
+
+      const frame = document.createElement("iframe");
+      frame.className = "simulator-embed";
+      frame.src = url.href;
+      frame.title = slot.getAttribute("data-simulator-title") || "Simulador interativo";
+      
+      frame.loading = "lazy";
+
+      frame.addEventListener("load", () => {
+      syncSimulatorTheme(frame);
+  });
+
+slot.replaceWith(frame);
+
+syncSimulatorTheme(frame);
+observeSimulatorTheme();
+
     }
   }
 
@@ -1942,7 +3178,9 @@
 
   // Botões e setas ← → dos slides e das demonstrações (escuta delegada, instalada uma única vez).
   function attachInteractions(root) {
+    hydrateHashBlocks(root);
     if (root.querySelectorAll) root.querySelectorAll(".px[data-cfg]").forEach(iniciarPratica);
+    iniciarWidgets(root);
     if (root.__lessonInteractions) return;
     root.__lessonInteractions = true;
     root.addEventListener("keydown", (event) => {
@@ -1951,9 +3189,19 @@
       event.preventDefault();
       acaoPratica(no.closest(".px"), no);
     });
+    root.addEventListener("input", (event) => {
+      const campo = event.target.closest(".rg [data-rg]");
+      if (campo) entradaRg(campo.closest(".rg"), campo);
+    });
     root.addEventListener("click", (event) => {
+      const hsBtn = event.target.closest(".hash-sim button[data-hs]");
+      if (hsBtn) { acaoHashSim(hsBtn.closest(".hash-sim"), hsBtn.dataset.hs); return; }
+      const avBtn = event.target.closest('.avaliacao button[data-av="check"]');
+      if (avBtn && !avBtn.disabled) { checkAvaliacao(avBtn.closest(".avaliacao")); return; }
       const px = event.target.closest(".px [data-px], .px [data-px-no], .px [data-px-op], .px [data-px-letra], .px [data-px-bit]");
       if (px) { if (!px.disabled) acaoPratica(px.closest(".px"), px); return; }
+      const rg = event.target.closest(".rg button[data-rg]");
+      if (rg) { if (!rg.disabled) acaoRg(rg.closest(".rg"), rg); return; }
       const view = event.target.closest(".lesson-views [data-view]");
       if (view) {
         const lesson = view.closest(".stepper");
@@ -1978,7 +3226,27 @@
       stopPlay(stepper);
       showStep(stepper, button.dataset.stepper === "next" ? 1 : -1);
     });
+    root.addEventListener("change", (event) => {
+      const hsSelect = event.target.closest('.hash-sim select[data-hs]');
+      if (hsSelect) { acaoHashSim(hsSelect.closest(".hash-sim"), "cfg"); return; }
+      const hdSelect = event.target.closest('.hash-dist select[data-hd]');
+      if (hdSelect) { drawHashDist(hdSelect.closest(".hash-dist")); return; }
+      const avRadio = event.target.closest('.avaliacao .av-q input[type="radio"]');
+      if (avRadio) {
+        const q = avRadio.closest(".av-q");
+        if (q && q.dataset.ok !== "1") {
+          q.querySelector(".av-fb").hidden = true;
+          q.classList.remove("errada");
+        }
+      }
+    });
     root.addEventListener("keydown", (event) => {
+      const hsInput = event.target.closest('.hash-sim input[data-hs="chave"]');
+      if (hsInput && event.key === "Enter") {
+        event.preventDefault();
+        acaoHashSim(hsInput.closest(".hash-sim"), "ins");
+        return;
+      }
       const stepper = event.target.closest(".stepper");
       if (!stepper || event.target !== stepper) return;
       if (event.key === "ArrowRight") { event.preventDefault(); stopPlay(stepper); showStep(stepper, 1); }
@@ -2077,5 +3345,5 @@
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, attachInteractions, highlightC };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos } };
 });
