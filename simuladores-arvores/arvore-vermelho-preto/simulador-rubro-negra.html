@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador — Árvore Rubro-Negra</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f4;--panel:#fff;--soft:#f1f2f3;--line:#dfe1e2;--text:#292d30;--muted:#737b80;--accent:#9b123b;--action:#8b1739;--input:#fff;--red:#b4233c;--black:#29313a;--green:#2f855a;--yellow:#d6a400}
+html[data-theme=dark]{color-scheme:dark;--bg:#191b1d;--panel:#232629;--soft:#2a2e31;--line:#3c4145;--text:#ececed;--muted:#a3a9ac;--accent:#c05a76;--action:#9e3b57;--input:#202326;--red:#ff7b72;--black:#111820;--green:#7ee787;--yellow:#ffd43b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:1180px;margin:auto;padding:24px}.header{display:flex;gap:14px;align-items:center;margin-bottom:20px}.brand{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--soft);border:1px solid var(--line);color:var(--accent);font-weight:900}.eyebrow{margin:0;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(22px,3vw,30px);margin:2px 0;font-weight:800}.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}.head,.toolbar{padding:15px 18px;background:var(--soft);border-bottom:1px solid var(--line)}.head h2{margin:0;font-size:15px}.body{padding:18px}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;font-weight:800;color:var(--muted)}input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--text);font:inherit}input:focus{outline:2px solid var(--accent)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn,.preset{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:10px;padding:10px 12px;font-weight:700;font-size:13px;cursor:pointer}.btn.primary{background:var(--action);border-color:var(--action);color:white}.btn.wide{grid-column:1/-1}.btn:disabled{opacity:.5;cursor:wait}.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.preset{font:12px ui-monospace,monospace;padding:7px 9px}.note{font-size:12px;color:var(--muted);margin:14px 0}.status{padding:12px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:13px;min-height:72px}.status strong{display:block;margin-bottom:3px}.status.success{border-color:var(--green)}.status.error{border-color:var(--red)}.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.dot.red{background:var(--red)}.dot.black{background:var(--black);border:1px solid #77818a}.tree-wrap{min-height:390px;overflow:auto;background:var(--panel)}#stage{position:relative;min-width:600px;height:390px;margin:auto}#edges,#nodes{position:absolute;inset:0;width:100%;height:100%}#edges{pointer-events:none;z-index:0}#nodes{z-index:1}
+.node{position:absolute;transform:translate(-50%,-50%);width:62px;height:76px;display:flex;align-items:flex-end;justify-content:center;z-index:2}
+.node .sp{--w:58px;position:relative;flex:none;width:calc(var(--w)*.74);height:calc(var(--w)*.66);margin:0 calc(var(--w)*.07) calc(var(--w)*.1);background:var(--c);border-radius:36% 36% 20% 20%;box-shadow:inset 0 calc(var(--w)*-.09) 0 rgba(0,0,0,.2),inset 0 calc(var(--w)*.06) 0 rgba(255,255,255,.35)}
+.node .sp::before{content:"";position:absolute;left:24%;top:34%;width:15%;height:20%;background:#1b1b2f;box-shadow:calc(var(--w)*.27) 0 0 #1b1b2f}
+.node .sp::after{content:"";position:absolute;left:36%;top:66%;width:28%;height:10%;background:#1b1b2f}
+.node .sp.f1::after{height:18%;width:18%;left:41%;top:62%;border-radius:50%}
+.node .sp.f2::after{width:22%;left:39%;top:68%}
+.node .sp.f3::after{width:34%;left:33%;top:64%;height:14%;background:transparent;border:0 solid #1b1b2f;border-bottom-width:3px;border-radius:0 0 50% 50%}
+.node .sp b{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);font:800 max(11px,calc(var(--w)*.36))/1 ui-monospace,Consolas,monospace;color:var(--text);white-space:nowrap}
+.node .sp.c0{--c:#c9a27a}.node .sp.c1{--c:#ff6b6b}.node .sp.c2{--c:#ff9d5c}.node .sp.c3{--c:#ffd166}.node .sp.c4{--c:#6fd36f}.node .sp.c5{--c:#4fd1c5}.node .sp.c6{--c:#5b9dff}.node .sp.c7{--c:#a078ff}.node .sp.c8{--c:#d86fe8}.node .sp.c9{--c:#ff8fb8}.node .sp.c10{--c:#b6e04a}.node .sp.c11{--c:#7fd6ff}
+/* A cor do personagem representa diretamente a cor do nó rubro-negro. */
+.node.red .sp{--c:#ef5350;border:2px solid #ff8a80;box-shadow:inset 0 -5px 0 rgba(120,0,0,.18),inset 0 3px 0 rgba(255,255,255,.28),0 2px 5px #0003}
+.node.black .sp{--c:#343a40;border:2px solid #737b84;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.18),0 2px 5px #0005}
+.node .sp{background:var(--c)}
+.node.compare .sp{filter:drop-shadow(0 0 8px #ffd43b88);outline:3px solid var(--yellow);outline-offset:3px}
+.node.found .sp{filter:drop-shadow(0 0 8px #7ee78788);outline:3px solid var(--green);outline-offset:3px}
+.node.new .sp{animation:spriteBounce .65s ease-out}
+@keyframes spriteBounce{0%{transform:translateY(0)}35%{transform:translateY(-13px)}100%{transform:translateY(0)}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:16px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px;border-top:1px solid var(--line)}.metric{padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:11px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font:700 16px ui-monospace,monospace}.traversal{padding:14px 18px;border-top:1px solid var(--line)}.traversal h3{font-size:12px;color:var(--muted);margin:0 0 8px}.traversal code{font:13px ui-monospace,monospace;color:var(--accent);overflow-wrap:anywhere}.footer{text-align:right;color:var(--muted);font-size:11px;margin-top:14px}.credit{display:grid;justify-items:end;color:var(--muted);font-size:10px;opacity:.8;margin-top:10px}@media(max-width:800px){.app{padding:14px}.layout{grid-template-columns:1fr}.toolbar{align-items:flex-start}.metrics{grid-template-columns:repeat(3,1fr)}}@media(max-width:420px){.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}}
+</style></head>
+<body><main class="app">
+<header class="header"><div class="brand">RN</div><div><p class="eyebrow">Laboratório de AEDS</p><h1>Árvore Rubro-Negra</h1></div></header>
+<div class="layout">
+<section class="panel"><div class="head"><h2>Operações</h2></div><div class="body">
+<div class="field"><label for="value">Valor inteiro (−999 a 999)</label><input id="value" type="number" min="-999" max="999" placeholder="Ex.: 42"></div>
+<div class="actions"><button class="btn primary" id="insert">＋ Inserir</button><button class="btn" id="search">⌕ Buscar</button><button class="btn wide" id="remove">− Remover</button><button class="btn wide" id="reset">↻ Reiniciar árvore</button></div>
+<div class="presets"><button class="preset" data-seq="10,20,30">Linha esquerda</button><button class="preset" data-seq="30,20,10">Linha direita</button><button class="preset" data-seq="10,30,20">Triângulo</button><button class="preset" data-seq="20,10,30,5">Tio vermelho</button></div>
+<p class="note">Valores repetidos não são inseridos. Os exemplos demonstram rotações e recolorações.</p>
+<div id="status" class="status"><strong>Pronto para começar</strong>Insira um valor ou escolha um exemplo.</div>
+</div></section>
+<section class="panel"><div class="toolbar"><span>Visualização da árvore</span><div class="legend"><span><i class="dot red"></i>Vermelho</span><span><i class="dot black"></i>Preto</span></div></div>
+<div class="tree-wrap"><div id="stage"><svg id="edges"></svg><div id="nodes"></div><div id="empty" class="empty"><div><b>Árvore vazia</b>Comece inserindo um número.</div></div></div></div>
+<div class="metrics"><div class="metric"><small>Nós</small><strong id="count">0</strong></div><div class="metric"><small>Altura</small><strong id="height">0</strong></div><div class="metric"><small>Raiz</small><strong id="rootColor">—</strong></div></div>
+<div class="traversal"><h3>Percurso em ordem (esquerda → raiz → direita)</h3><code id="inorder">—</code></div>
+</div>
+</section></div>
+<div class="footer">Árvore Rubro-Negra · Inserção, busca, remoção e balanceamento</div>
+<div class="credit"><span>Desenvolvido por Gerson Pardim Bernardino</span><span>Sob supervisão do Prof. Rafael Frederico Alexandre</span></div>
+</main>
+<script>
+"use strict";
+const RED="RED",BLACK="BLACK", $=id=>document.getElementById(id);
+let root=null,nextId=1,busy=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+class Node{constructor(value){this.value=value;this.color=RED;this.left=null;this.right=null;this.parent=null;this.id=nextId++;}}
+function status(title,msg,type=""){const e=$("status");e.className="status "+type;e.replaceChildren();const b=document.createElement("strong");b.textContent=title;e.append(b,document.createTextNode(msg));}
+function log(_msg,_type=""){}
+function clearLog(){}
+function getValue(){const raw=$("value").value.trim(),v=Number(raw);if(!raw||!Number.isInteger(v)||v< -999||v>999){status("Valor inválido","Digite um inteiro entre -999 e 999.","error");return null;}return v;}
+function find(v){let n=root,p=null,side=null,path=[];while(n){path.push(n);if(v===n.value)return{node:n,parent:p,side,path};p=n;side=v<n.value?"left":"right";n=n[side];}return{node:null,parent:p,side,path};}
+function rotateLeft(x){const y=x.right;if(!y)return;x.right=y.left;if(y.left)y.left.parent=x;y.parent=x.parent;if(!x.parent)root=y;else if(x===x.parent.left)x.parent.left=y;else x.parent.right=y;y.left=x;x.parent=y;}
+function rotateRight(x){const y=x.left;if(!y)return;x.left=y.right;if(y.right)y.right.parent=x;y.parent=x.parent;if(!x.parent)root=y;else if(x===x.parent.left)x.parent.left=y;else x.parent.right=y;y.right=x;x.parent=y;}
+function insertNode(v){const r=find(v);if(r.node)return{duplicate:true,path:r.path};const z=new Node(v);z.parent=r.parent;if(!r.parent)root=z;else r.parent[r.side]=z;return{node:z,path:r.path};}
+async function fixInsert(z){while(z.parent&&z.parent.color===RED){const p=z.parent,g=p.parent;if(!g)break;if(p===g.left){let u=g.right;if(u&&u.color===RED){p.color=BLACK;u.color=BLACK;g.color=RED;z=g;log("Tio vermelho: pai e tio pretos, avô vermelho; correção sobe.","warn");}else{if(z===p.right){z=p;rotateLeft(z);log("Triângulo: rotação à esquerda no pai.");}z.parent.color=BLACK;z.parent.parent.color=RED;rotateRight(z.parent.parent);log("Linha: rotação à direita no avô e recoloração.");}}else{let u=g.left;if(u&&u.color===RED){p.color=BLACK;u.color=BLACK;g.color=RED;z=g;log("Tio vermelho: pai e tio pretos, avô vermelho; correção sobe.","warn");}else{if(z===p.left){z=p;rotateRight(z);log("Triângulo: rotação à direita no pai.");}z.parent.color=BLACK;z.parent.parent.color=RED;rotateLeft(z.parent.parent);log("Linha: rotação à esquerda no avô e recoloração.");}}render();await wait(250);}if(root)root.color=BLACK;}
+async function insert(v){const r=insertNode(v);if(r.duplicate){await highlight(r.path);status("Valor já existe",`${v} já está na árvore.`,"error");log(`Inserção de ${v} ignorada: valor duplicado.`,"err");return;}render();log(root===r.node?`Raiz ${v} criada.`:`Nó ${v} inserido inicialmente vermelho.`);await fixInsert(r.node);render();status("Inserção concluída",`${v} foi inserido e a árvore foi balanceada.`,"success");log(`Nó ${v} inserido e propriedades restauradas.`,"good");}
+function minimum(n){while(n.left)n=n.left;return n;}
+function transplant(u,v){if(!u.parent)root=v;else if(u===u.parent.left)u.parent.left=v;else u.parent.right=v;if(v)v.parent=u.parent;}
+async function fixDelete(x,parent,xIsLeft=false){
+ while(x!==root&&(!x||x.color===BLACK)){
+  if(!parent)break;
+  const isLeft = x ? x===parent.left : xIsLeft;
+  if(isLeft){
+   let w=parent.right;
+   if(w&&w.color===RED){w.color=BLACK;parent.color=RED;rotateLeft(parent);w=parent.right;log("Irmão vermelho: rotação à esquerda no pai.","warn");}
+   if(!w||((!w.left||w.left.color===BLACK)&&(!w.right||w.right.color===BLACK))){if(w)w.color=RED;x=parent;parent=x.parent;xIsLeft=!!parent&&x===parent.left;log("Irmão preto com filhos pretos: déficit sobe.","warn");}
+   else{if(!w.right||w.right.color===BLACK){if(w.left)w.left.color=BLACK;w.color=RED;rotateRight(w);w=parent.right;log("Preparação do caso final: rotação no irmão.");}if(w){w.color=parent.color;parent.color=BLACK;if(w.right)w.right.color=BLACK;}rotateLeft(parent);x=root;parent=null;xIsLeft=false;log("Rotação à esquerda no pai resolve o déficit.");}
+  }else{
+   let w=parent.left;
+   if(w&&w.color===RED){w.color=BLACK;parent.color=RED;rotateRight(parent);w=parent.left;log("Irmão vermelho: rotação à direita no pai.","warn");}
+   if(!w||((!w.right||w.right.color===BLACK)&&(!w.left||w.left.color===BLACK))){if(w)w.color=RED;x=parent;parent=x.parent;xIsLeft=!!parent&&x===parent.left;log("Irmão preto com filhos pretos: déficit sobe.","warn");}
+   else{if(!w.left||w.left.color===BLACK){if(w.right)w.right.color=BLACK;w.color=RED;rotateLeft(w);w=parent.left;log("Preparação do caso final: rotação no irmão.");}if(w){w.color=parent.color;parent.color=BLACK;if(w.left)w.left.color=BLACK;}rotateRight(parent);x=root;parent=null;xIsLeft=false;log("Rotação à direita no pai resolve o déficit.");}
+  }
+  render();await wait(250);
+ }
+ if(x)x.color=BLACK;if(root)root.color=BLACK;
+}
+async function removeValue(v){
+ const r=find(v);if(!r.node){await highlight(r.path);status("Valor não encontrado",`${v} não está na árvore.`,"error");log(`Remoção de ${v} não realizada: valor inexistente.`,"err");return;}
+ const z=r.node;let y=z,yColor=y.color,x=null,xParent=null,xIsLeft=false;
+ if(!z.left){x=z.right;xParent=z.parent;xIsLeft=!!xParent&&z===xParent.left;transplant(z,z.right);if(x){xParent=x.parent;xIsLeft=!!xParent&&x===xParent.left;}log("Remoção: nó com zero ou um filho.");}
+ else if(!z.right){x=z.left;xParent=z.parent;xIsLeft=!!xParent&&z===xParent.left;transplant(z,z.left);if(x){xParent=x.parent;xIsLeft=!!xParent&&x===xParent.left;}log("Remoção: nó com um filho.");}
+ else{y=minimum(z.right);yColor=y.color;x=y.right;if(y.parent===z){xParent=y;xIsLeft=false;if(x)x.parent=y;}else{xParent=y.parent;xIsLeft=true;transplant(y,y.right);y.right=z.right;y.right.parent=y;}transplant(z,y);y.left=z.left;y.left.parent=y;y.color=z.color;if(x){xParent=x.parent;xIsLeft=!!xParent&&x===xParent.left;}log(`Dois filhos: sucessor ${y.value} substitui ${v}.`);}
+ render();await wait(200);
+ if(yColor===BLACK){log("O nó removido era preto: iniciando correção do déficit de preto.","warn");await fixDelete(x,xParent,xIsLeft);}else log("Nó removido era vermelho; não foi necessário corrigir cores.","good");
+ if(root)root.color=BLACK;render();status("Remoção concluída",`${v} foi removido e as propriedades rubro-negras foram restauradas.`,"success");log(`Remoção de ${v} concluída.`,"good");
+}
+async function highlight(path,cls="compare"){clearHighlights();for(const n of path){const e=document.querySelector(`[data-id="${n.id}"]`);if(e){e.classList.add(cls);await wait(280);e.classList.remove(cls);}}}
+function clearHighlights(){document.querySelectorAll(".node").forEach(n=>n.classList.remove("compare","found"));}
+function inorder(n,out=[]){if(!n)return out;inorder(n.left,out);out.push(n.value);inorder(n.right,out);return out;}
+function height(n){return n?1+Math.max(height(n.left),height(n.right)):0;}
+function count(n){return n?1+count(n.left)+count(n.right):0;}
+function render(){
+ const stage=$("stage"),svg=$("edges"),nodes=$("nodes"),total=count(root),h=height(root);
+ nodes.replaceChildren();svg.replaceChildren();$("empty").style.display=root?"none":"grid";
+ $("count").textContent=total;$("height").textContent=h;$("rootColor").textContent=root?"Preta":"—";$("inorder").textContent=total?inorder(root).join(" · "):"—";
+ if(!root){stage.style.width="600px";stage.style.height="390px";return;}
+ const width=Math.max(600,stage.parentElement.clientWidth),gap=78,ht=Math.max(390,90+h*gap);stage.style.width=width+"px";stage.style.height=ht+"px";svg.setAttribute("viewBox",`0 0 ${width} ${ht}`);
+ const pos=new Map();let i=0;function place(n,d){if(!n)return;place(n.left,d+1);const x=total===1?width/2:42+i++*(width-84)/(total-1),y=48+d*gap;pos.set(n.id,{x,y,n});place(n.right,d+1);}place(root,0);
+ for(const {x,y,n} of pos.values())for(const c of [n.left,n.right])if(c){const p=pos.get(c.id),l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("x1",x);l.setAttribute("y1",y+41);l.setAttribute("x2",p.x);l.setAttribute("y2",p.y-2);l.setAttribute("stroke","var(--line)");l.setAttribute("stroke-width","2");svg.append(l);}
+ const faces=["f1","f2","f3"];
+ for(const {x,y,n} of pos.values()){
+  const e=document.createElement("div");
+  e.className="node "+(n.color===RED?"red":"black");
+  e.dataset.id=n.id;e.style.left=x+"px";e.style.top=y+"px";
+  const sprite=document.createElement("div");
+  sprite.className=`sp ${faces[Math.abs(n.value)%faces.length]}`;
+  const label=document.createElement("b");label.textContent=n.value;
+  sprite.append(label);e.append(sprite);nodes.append(e);
+ }
+}
+async function run(op){if(busy)return;const v=getValue();if(v===null)return;busy=true;document.querySelectorAll(".btn").forEach(b=>b.disabled=true);try{if(op==="insert")await insert(v);else if(op==="remove")await removeValue(v);else{const r=find(v);await highlight(r.path);if(r.node){const e=document.querySelector(`[data-id="${r.node.id}"]`);if(e)e.classList.add("found");status("Valor encontrado",`${v} está na árvore. Caminho: ${r.path.map(n=>n.value).join(" → ")}.`,"success");log(`Valor ${v} encontrado.`,"good");}else{status("Valor não encontrado",`${v} não está na árvore.`,"error");log(`Valor ${v} não existe.`,"err");}await wait(500);clearHighlights();}}finally{busy=false;document.querySelectorAll(".btn").forEach(b=>b.disabled=false);}}
+$("insert").onclick=()=>run("insert");$("search").onclick=()=>run("search");$("remove").onclick=()=>run("remove");
+$("reset").onclick=()=>{if(busy)return;root=null;nextId=1;render();clearLog();status("Árvore reiniciada","A árvore foi limpa.");log("Árvore vazia. Insira nós para iniciar.");};
+$("value").addEventListener("keydown",e=>{if(e.key==="Enter")run("insert");});
+document.querySelectorAll(".preset").forEach(b=>b.onclick=async()=>{if(busy)return;root=null;nextId=1;render();clearLog();busy=true;document.querySelectorAll(".btn").forEach(x=>x.disabled=true);try{for(const v of b.dataset.seq.split(",").map(Number))await insert(v);}finally{busy=false;document.querySelectorAll(".btn").forEach(x=>x.disabled=false);}});
+function syncTheme(){try{const t=parent.document.documentElement.getAttribute("data-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}}
+syncTheme();try{new MutationObserver(syncTheme).observe(parent.document.documentElement,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}
+window.addEventListener("resize",()=>{if(!busy)render();});
+async function initializeTree(){
+ const initialValues=[20,10,30,5,15,25,35];
+ for(const value of initialValues) await insert(value);
+ status("Exemplo inicial carregado","A árvore começa com 7 elementos para você explorar inserção, busca e remoção.","success");
+}
+initializeTree();
+</script></body></html>
