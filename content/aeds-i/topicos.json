@@ -222,6 +222,44 @@
       ]
     },
     {
+      "id": "estruturas-dados-lineares-fila",
+      "title": "Estruturas de Dados lineares - Fila",
+      "summary": "Fila - conceito FIFO e TAD, implementação circular com vetor e com nós encadeados, aplicações (busca em largura, impressão, escalonamento) e exercícios.",
+      "pages": [
+        {
+          "id": "fila-conceito",
+          "title": "Fila - Conceito e TAD",
+          "summary": "Regra FIFO, operações do TAD Fila, overflow e underflow.",
+          "file": "fila-conceito.md"
+        },
+        {
+          "id": "fila-por-vetor",
+          "title": "Fila por vetor",
+          "summary": "Fila circular com índice inicio e contador n, código em C e complexidade.",
+          "file": "fila-por-vetor.md"
+        },
+        {
+          "id": "fila-encadeada",
+          "title": "Fila encadeada",
+          "summary": "Representação com nós, ponteiros inicio e fim e comparação com o vetor.",
+          "file": "fila-encadeada.md"
+        },
+        {
+          "id": "fila-aplicacoes",
+          "title": "Fila - Aplicações",
+          "summary": "Busca em largura, impressão, buffers e escalonamento round-robin.",
+          "file": "fila-aplicacoes.md"
+        },
+        {
+          "id": "fila-exercicios",
+          "title": "Fila - Exercícios",
+          "summary": "Exercícios práticos para fixação do conteúdo de Fila.",
+          "requiresQuizAnswers": true,
+          "file": "fila-exercicios.md"
+        }
+      ]
+    },
+    {
       "id": "estruturas-dados-hierarquicas",
       "title": "Estruturas de Dados hierárquicas",
       "summary": "Árvores Binárias, Árvores AVL, Árvores Vermelho e Preto e Heaps.",

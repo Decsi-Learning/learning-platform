@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 200" width="100%" height="auto" font-family="Inter, ui-sans-serif, system-ui, sans-serif">
+  <rect width="780" height="200" rx="16" fill="#f6fbf8" stroke="#cfe4da" stroke-width="1.5"/>
+
+  <!-- Ponteiro inicio -->
+  <rect x="30" y="35" width="80" height="34" rx="8" fill="#173b43"/>
+  <text x="70" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">inicio</text>
+  <line x1="70" y1="69" x2="70" y2="96" stroke="#789096" stroke-width="2.2"/>
+  <polygon points="70,104 63,92 77,92" fill="#789096"/>
+
+  <!-- Nó 10 -->
+  <rect x="30" y="108" width="70" height="50" rx="8" fill="#147d78"/>
+  <rect x="100" y="108" width="45" height="50" rx="8" fill="#0d625f"/>
+  <text x="65" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">10</text>
+  <circle cx="122" cy="133" r="4" fill="#ffffff"/>
+  <line x1="122" y1="133" x2="200" y2="133" stroke="#789096" stroke-width="2.2"/>
+  <polygon points="212,133 200,126 200,140" fill="#789096"/>
+
+  <!-- Nó 20 -->
+  <rect x="215" y="108" width="70" height="50" rx="8" fill="#1b968f"/>
+  <rect x="285" y="108" width="45" height="50" rx="8" fill="#0d625f"/>
+  <text x="250" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">20</text>
+  <circle cx="307" cy="133" r="4" fill="#ffffff"/>
+  <line x1="307" y1="133" x2="385" y2="133" stroke="#789096" stroke-width="2.2"/>
+  <polygon points="397,133 385,126 385,140" fill="#789096"/>
+
+  <!-- Nó 30 -->
+  <rect x="400" y="108" width="70" height="50" rx="8" fill="#1b968f"/>
+  <rect x="470" y="108" width="55" height="50" rx="8" fill="#0d625f"/>
+  <text x="435" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">30</text>
+  <text x="497" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">NULL</text>
+
+  <!-- Ponteiro fim -->
+  <rect x="395" y="35" width="80" height="34" rx="8" fill="#173b43"/>
+  <text x="435" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">fim</text>
+  <line x1="435" y1="69" x2="435" y2="96" stroke="#789096" stroke-width="2.2"/>
+  <polygon points="435,104 428,92 442,92" fill="#789096"/>
+
+  <text x="65" y="182" text-anchor="middle" font-size="12" fill="#52686d">frente (sai primeiro)</text>
+  <text x="435" y="182" text-anchor="middle" font-size="12" fill="#52686d">último (entra depois dele)</text>
+  <text x="640" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#173b43">Sai pelo início,</text>
+  <text x="640" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#173b43">entra pelo fim.</text>
+</svg>
