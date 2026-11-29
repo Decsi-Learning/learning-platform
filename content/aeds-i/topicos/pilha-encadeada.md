@@ -87,6 +87,8 @@ void libera(Pilha *p) {
 
 ## Comparação com a pilha por vetor
 
+<div style="overflow-x:auto;max-width:100%">
+
 | Característica | Por vetor | Encadeada |
 |:--|:--|:--|
 | Capacidade | Fixa (`MAX`) | Limitada só pela memória |
@@ -95,6 +97,8 @@ void libera(Pilha *p) {
 | Memória por elemento | Só o dado | Dado e um ponteiro |
 | Memória não usada | Posições vazias do vetor | Nenhuma |
 | Cuidados extras | Escolher bem o `MAX` | `malloc`/`free` em cada operação |
+
+</div>
 
 Quando o tamanho máximo é conhecido e pequeno, o vetor é mais simples e mais compacto. Quando a pilha pode crescer sem limite previsível, a versão encadeada é mais flexível.
 
