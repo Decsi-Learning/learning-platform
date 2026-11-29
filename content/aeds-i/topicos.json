@@ -186,13 +186,31 @@
     {
       "id": "estruturas-dados-lineares-pilha",
       "title": "Estruturas de Dados lineares - Pilha",
-      "summary": "Pilha - conceito, operações de inserção, remoção e busca; implementação com vetor e lista encadeada.",
+      "summary": "Pilha - conceito LIFO e TAD, implementação com vetor e com nós encadeados, aplicações (parênteses, desfazer, pilha de chamadas) e exercícios.",
       "pages": [
         {
           "id": "pilha-conceito",
-          "title": "Pilha - Conceito",
-          "summary": "Entendimento do conceito de Pilha e sua aplicação prática.",
+          "title": "Pilha - Conceito e TAD",
+          "summary": "Regra LIFO, operações do TAD Pilha, overflow e underflow.",
           "file": "pilha.md"
+        },
+        {
+          "id": "pilha-por-vetor",
+          "title": "Pilha por vetor",
+          "summary": "Representação com vetor e índice topo, código em C e complexidade.",
+          "file": "pilha-por-vetor.md"
+        },
+        {
+          "id": "pilha-encadeada",
+          "title": "Pilha encadeada",
+          "summary": "Representação com nós alocados dinamicamente e comparação com o vetor.",
+          "file": "pilha-encadeada.md"
+        },
+        {
+          "id": "pilha-aplicacoes",
+          "title": "Pilha - Aplicações",
+          "summary": "Balanceamento de parênteses, desfazer, pilha de chamadas e expressões pós-fixas.",
+          "file": "pilha-aplicacoes.md"
         },
         {
           "id": "pilha-exercicios",
