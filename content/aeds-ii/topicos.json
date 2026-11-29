@@ -215,7 +215,33 @@
       "id": "indexacao-arquivos",
       "title": "Indexação de dados em disco",
       "summary": "Árvores B, B+ e B* para indexação de arquivos.",
-      "file": null
+      "pages": [
+        {
+          "id": "arvore-b",
+          "title": "Árvore B",
+          "summary": "Estrutura, propriedades, busca, inserção, remoção e balanceamento.",
+          "file": "indexação-de-dados-em-disco/arvore-b.md"
+        },
+        {
+          "id": "arvore-b-plus",
+          "title": "Árvore B+",
+          "summary": "Folhas interligadas, indexação e consultas por intervalos.",
+          "file": "indexação-de-dados-em-disco/arvore-b-plus.md"
+        },
+        {
+          "id": "arvore-b-star",
+          "title": "Árvore B*",
+          "summary": "Ocupação dos nós, redistribuição de chaves e divisão de dois nós em três.",
+          "file": "indexação-de-dados-em-disco/arvore-b-star.md"
+        },
+        {
+          "id": "exercicios-arvores-b",
+          "title": "Exercícios avaliativos",
+          "summary": "Dez questões interativas sobre as árvores B, B+ e B*.",
+          "requiresQuizAnswers": true,
+        "file": "indexação-de-dados-em-disco/exercicios-arvores-b.md"
+        }
+  ]
     },
     {
       "id": "compressao-dados",
