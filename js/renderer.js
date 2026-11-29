@@ -79,6 +79,31 @@ const SIMULATORS = {
     path: "simuladores-arvores/avl/simulador-avl.html",
     title: "Simulador de Árvore AVL"
   },
+
+  trie: {
+  path: "simuladores-arvores/trie/simulador-trie.html",
+  title: "Simulador de Árvore Trie"
+  },
+
+  radix: {
+  path: "simuladores-arvores/radix/simulador-radix.html",
+  title: "Simulador de Árvore Radix"
+  },
+
+  patricia: {
+  path: "simuladores-arvores/patricia/simulador-patricia.html",
+  title: "Simulador de Árvore Patricia"
+  },
+
+  segment: {
+  path: "simuladores-arvores/segment/simulador-segment.html",
+  title: "Simulador de Segment Tree"
+  },
+
+  "quadtree-octree": {
+    path: "simuladores-arvores/quadtree-octree/simulador-quadtree-octree.html",
+    title: "Simulador de QuadTree e Octree"
+  },
 };
 
 // Cria o espaço onde o simulador será carregado

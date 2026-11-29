@@ -120,6 +120,10 @@ A profundidade depende de **quão próximos** os pontos estão, e não só de qu
 
 Na Octree vale o mesmo, com 8 filhos por nó: a profundidade com pontos bem espalhados fica perto de log₈ *n*.
 
+```simulador
+quadtree-octree
+```
+
 ## Comparação com outras estruturas
 
 | Estrutura | Divide o espaço | Filhos por nó | Consulta "quais pontos estão nesta região?" |

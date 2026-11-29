@@ -128,6 +128,10 @@ Sejam *n* o número de chaves armazenadas e *b* o número de bits de cada chave.
 
 Na prática, a altura costuma ser bem menor que *b*: com chaves bem distribuídas, ela fica próxima de log₂ *n*, porque cada nó interno separa as chaves em dois grupos.
 
+```simulador
+patricia
+```
+
 ## Comparação com outras estruturas
 
 | Estrutura | Pesquisa | Comparações da chave inteira | Espaço | Nós com um filho só |

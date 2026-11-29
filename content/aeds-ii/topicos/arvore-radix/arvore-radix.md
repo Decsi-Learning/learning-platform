@@ -104,6 +104,10 @@ Sejam *m* o tamanho da chave, *n* o número de palavras armazenadas e *σ* o tam
 
 O tempo é o mesmo da Trie: depende do **tamanho da chave**, e não do número de palavras. O ganho está no **número de nós**. Na Trie ele cresce com o total de letras distintas nos prefixos, que pode ser muito maior que *n*. Na Radix ele fica limitado a cerca de 2*n*, por mais longas que sejam as palavras. Os rótulos ainda ocupam espaço proporcional aos caracteres guardados, mas cada nó custa os 26 ponteiros do vetor, então ter menos nós pesa muito.
 
+```simulador
+radix
+```
+
 ## Comparação com outras estruturas
 
 | Estrutura | O que cada nó guarda | Número de nós | Inserção |

@@ -115,6 +115,10 @@ Seja *n* o número de elementos do vetor. A altura da árvore é ⌈log₂ n⌉.
 
 Compare com as soluções da introdução para uma sequência de *q* operações misturadas: com o vetor comum ou o de somas acumuladas, o custo total chega a O(*q* · *n*). Com a Segment Tree, ele cai para O(*n* + *q* · log *n*).
 
+```simulador
+segment
+```
+
 ## Comparação com outras estruturas
 
 | Estrutura | Soma de `v[a..b]` | Trocar `v[i]` | Construção |

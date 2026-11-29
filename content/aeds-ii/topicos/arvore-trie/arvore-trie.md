@@ -120,6 +120,10 @@ O grande ponto forte da Trie é que o tempo das operações depende do **tamanho
 
 O ponto fraco é o **espaço**: com vetor de ponteiros, cada nó reserva σ posições, mesmo que use apenas uma ou duas. Para alfabetos grandes (Unicode, por exemplo), isso fica inviável.
 
+```simulador
+trie
+```
+
 ## Variações
 
 | Variação | Ideia | Quando usar |
@@ -144,6 +148,7 @@ O ponto fraco é o **espaço**: com vetor de ponteiros, cada nó reserva σ posi
 - **Roteamento IP**, buscando o maior prefixo comum entre o endereço e as rotas cadastradas.
 - **Compressão de dados**: o algoritmo LZW mantém seu dicionário de sequências em uma estrutura semelhante a uma Trie.
 - **Casamento de padrões**, com árvores de sufixos e o algoritmo de Aho-Corasick.
+
 
 ### Exemplo: roteamento IP
 
@@ -170,3 +175,6 @@ Veja a tabela de rotas virar uma Trie. Clique em **Construir** (automático) ou 
   ]
 }
 ```
+
+
+
