@@ -61,12 +61,16 @@ Duas situações de erro precisam ser tratadas:
 - **Underflow:** tentar desempilhar (ou consultar o topo) de uma pilha vazia. Não há elemento para devolver.
 - **Overflow:** tentar empilhar em uma pilha cheia. Só acontece em implementações com capacidade fixa, como a feita com vetor.
 
+<div style="overflow-x:auto;max-width:100%">
+
 | Operação | O que faz | Altera a pilha? |
 |:--|:--|:--:|
 | Empilhar (push) | Coloca um elemento no topo | Sim |
 | Desempilhar (pop) | Remove e devolve o elemento do topo | Sim |
 | Topo (peek) | Devolve o elemento do topo | Não |
 | É vazia? | Informa se não há elementos | Não |
+
+</div>
 
 ## Relação com a lista
 
