@@ -72,12 +72,16 @@ As funções devolvem 1 em caso de sucesso e 0 quando a operação não pode ser
 
 ## Comparação e complexidade
 
+<div style="overflow-x:auto;max-width:100%">
+
 | Operação | Descrição | Custo |
 |:--|:--|--:|
 | Empilhar | Escreve em `dados[topo + 1]` e atualiza `topo` | O(1) |
 | Desempilhar | Lê `dados[topo]` e atualiza `topo` | O(1) |
 | Topo | Lê `dados[topo]` | O(1) |
 | Está vazia? | Compara `topo` com -1 | O(1) |
+
+</div>
 
 O custo de memória é fixo: o vetor ocupa `MAX` posições mesmo que a pilha tenha poucos elementos, e nunca passa de `MAX`. Se a capacidade for subestimada, ocorre overflow; se for exagerada, há desperdício.
 
