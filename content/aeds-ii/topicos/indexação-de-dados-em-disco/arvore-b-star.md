@@ -8,7 +8,7 @@
 ## Estrutura e propriedades
 
 - **Nós com múltiplas chaves:** cada nó armazena várias chaves em ordem crescente e pode possuir vários filhos.
-- **Capacidade:** considerando a ordem $m$ como o número máximo de filhos, cada nó pode armazenar até $m-1$ chaves.
+- **Capacidade:** os nós não raiz armazenam até m-1 chaves. Nesta implementação, a raiz tem um limite especial: pode armazenar até o dobro da ocupação mínima dos nós não raiz (por exemplo, 8 chaves na ordem 7), dividindo-se quando esse limite é ultrapassado.
 - **Ocupação mínima:** os nós não raiz devem permanecer preenchidos em pelo menos aproximadamente 2/3 da capacidade.
 - **Redistribuição:** antes de dividir um nó cheio, a árvore tenta transferir chaves para um nó irmão que tenha espaço.
 - **Divisão 2 para 3:** quando dois nós irmãos estão cheios e não podem receber mais chaves, suas chaves, junto com uma chave do pai, são distribuídas entre três nós.
