@@ -104,6 +104,21 @@ const SIMULATORS = {
     path: "simuladores-arvores/quadtree-octree/simulador-quadtree-octree.html",
     title: "Simulador de QuadTree e Octree"
   },
+
+  "arvore-b": {
+    path: "simuladores-arvores/arvores-b/simulador-arvore-b.html",
+    title: "Simulador de Arvore B"
+  },
+
+   "arvore-b-plus": {
+    path: "simuladores-arvores/arvores-b/simulador-arvore-b-plus.html",
+    title: "Simulador de Arvore B+"
+  },
+
+   "arvore-b-estrela": {
+    path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
+    title: "Simulador de Arvore B*"
+  },
 };
 
 // Cria o espaço onde o simulador será carregado
