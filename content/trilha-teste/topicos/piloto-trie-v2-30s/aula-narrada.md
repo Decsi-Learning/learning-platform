@@ -178,6 +178,50 @@
         }
       ],
       "durationSeconds": 30
+    },
+    {
+      "id": "s06",
+      "fase": "conceito",
+      "title": "Representação do nó em C",
+      "layout": "codigo",
+      "body": "Cada nó armazena apenas 26 ponteiros filhos e uma flag booleana de fim de palavra.",
+      "visual": {
+        "linguagem": "c",
+        "origem": "Representação em C",
+        "trecho": "#define TAM_ALFABETO 26\ntypedef struct NoTrie {\n    struct NoTrie *filhos[TAM_ALFABETO];\n    bool fimDePalavra;\n} NoTrie;\n\nNoTrie *criarNo(void) {\n    NoTrie *no = malloc(sizeof(NoTrie));\n    if (no == NULL) return NULL;\n    no->fimDePalavra = false;\n    for (int i = 0; i < TAM_ALFABETO; i++)\n        no->filhos[i] = NULL;\n    return no;\n}",
+        "explicacao": "A letra c mapeia diretamente para a posição c - 'a' no vetor filhos[26]."
+      },
+      "erroComum": "Esquecer o laço de inicialização deixa endereços de lixo nos ponteiros filhos[i], causando falha de segmentação na busca.",
+      "aprofundamento": "Para alfabetos com acentos ou Unicode completo, o vetor fixo de 26 ponteiros cresce muito; aí entram listas encadeadas ou tabelas hash por nó.",
+      "conexao": {
+        "texto": "Slide 6 executado em Arquitetura A: Avatar 2D SVG ao vivo (~220 KB) com destaque síncrono das linhas de código."
+      },
+      "clips": [
+        {
+          "speech": "Agora vamos ver como traduzir a Trie para a linguagem C! Olhe a struct NoTrie aqui ao lado. Em vez de guardar uma string, cada nó tem um vetor com vinte e seis ponteiros, um para cada letra minúscula, além da flag booleana fimDePalavra. Já na função criarNo, alocamos o nó com malloc, desligamos a marca de fim de palavra e percorremos o laço inicializando todos os filhos com nul. Nunca pule esse laço, senão ponteiros com lixo quebram a busca!",
+          "durationSeconds": 27,
+          "direction": "wave then point to code, serious on warning",
+          "avatarLive": true,
+          "audio": "audio/s06-c1.mp3",
+          "words": "audio/s06-c1.words.json",
+          "card": {
+            "titulo": "Código em C · NoTrie",
+            "itens": [
+              "NoTrie: filhos[26]",
+              "criarNo(): malloc",
+              "filhos[i] = NULL"
+            ]
+          },
+          "beats": [
+            { "t": 0, "pose": "wave", "text": "Traduzindo a Trie para C", "nota": "Sem string dentro do nó!", "item": 0, "linhas": [1, 5] },
+            { "t": 3.9, "pose": "point", "text": "26 ponteiros + flag booleana", "nota": "struct NoTrie *filhos[26] + bool", "item": 0, "linhas": [2, 5] },
+            { "t": 15.0, "pose": "point", "text": "Alocando o nó com malloc", "nota": "no->fimDePalavra = false;", "item": 1, "linhas": [7, 10] },
+            { "t": 20.5, "pose": "point", "text": "Zerando todos os ponteiros", "nota": "for (i=0; i<26; i++) filhos[i]=NULL;", "item": 2, "linhas": [11, 13] },
+            { "t": 23.4, "pose": "think", "text": "Nunca pule esse laço!", "nota": "Ponteiros com lixo quebram a busca", "item": 2, "linhas": [11, 13] }
+          ]
+        }
+      ],
+      "durationSeconds": 27
     }
   ]
 }

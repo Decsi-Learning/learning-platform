@@ -568,10 +568,16 @@
     const panels = slides.map((slide, index) => {
       const path = hasVideos ? `${folder}/s${String(index + 1).padStart(2, "0")}` : "";
       const video = path && options.sourceUrl ? new URL(path, options.sourceUrl).href : path;
+      const resolvedClips = Array.isArray(slide.clips) ? slide.clips.map(c => {
+        if (!c || !c.avatarLive || !c.audio) return c;
+        const audioUrl = options.sourceUrl ? new URL(c.audio, options.sourceUrl).href : c.audio;
+        const wordsUrl = c.words ? (options.sourceUrl ? new URL(c.words, options.sourceUrl).href : c.words) : "";
+        return Object.assign({}, c, { audioUrl, wordsUrl });
+      }) : null;
       const books = Array.isArray(slide.stack) ? slide.stack.map(book => `<li>${escapeHtml(book)}</li>`).join("") : "";
       const fase = FASES[slide.fase] ? `<span class="lesson-fase" data-fase="${escapeHtml(slide.fase)}">${FASES[slide.fase]}</span>` : "";
       const bodyHtml = String(slide.body || "").split(/\n\n+/).filter(Boolean).map(p => `<p>${renderInline(p)}</p>`).join("");
-      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}"${slide.layout ? ` data-layout="${escapeHtml(slide.layout)}"` : ""} data-tema="${escapeHtml(lesson.tema || "")}" data-speech="${escapeHtml(slide.speech || "")}"${slide.clips ? ` data-clips="${escapeHtml(JSON.stringify(slide.clips))}"` : ""}${video ? ` data-video-prefix="${escapeHtml(video)}"` : ""}>
+      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}"${slide.layout ? ` data-layout="${escapeHtml(slide.layout)}"` : ""} data-tema="${escapeHtml(lesson.tema || "")}" data-speech="${escapeHtml(slide.speech || "")}"${resolvedClips ? ` data-clips="${escapeHtml(JSON.stringify(resolvedClips))}"` : ""}${video ? ` data-video-prefix="${escapeHtml(video)}"` : ""}>
         <div>${fase}<h4>${renderInline(slide.title)}</h4>${bodyHtml}</div>
         ${renderLessonVisual(slide, options.sourceUrl)}
         ${renderLessonExtras(slide)}
@@ -595,11 +601,107 @@
   }
 
   let activeSpeech = null;
+  let liveAvatarSeq = 0;
+
+  function createLiveAvatarStage(clip) {
+    const uid = ++liveAvatarSeq;
+    const stage = document.createElement("div");
+    stage.className = "narrator-video narrator-live";
+    stage.setAttribute("role", "img");
+    stage.setAttribute("aria-label", "Professor 2D apresentando o slide");
+    const firstBeat = Array.isArray(clip.beats) && clip.beats[0] ? clip.beats[0] : null;
+    const title = clip.card?.titulo || clip.badge || "";
+    const itemsHtml = clip.card && Array.isArray(clip.card.itens)
+      ? `<div class="narrator-live-items">${clip.card.itens.map((it, i) => `<span class="narrator-live-item" data-av-item="${i}">${escapeHtml(it)}</span>`).join("")}</div>`
+      : "";
+    const hasCard = Boolean(title || firstBeat || itemsHtml);
+    const card = hasCard
+      ? `<div class="narrator-live-card">${title ? `<span class="narrator-live-card-title">${escapeHtml(title)}</span>` : ""}<span class="narrator-live-beat" data-av="beat">${escapeHtml(firstBeat?.text || "")}</span><span class="narrator-live-note" data-av="note">${escapeHtml(firstBeat?.nota || "")}</span>${itemsHtml}</div>`
+      : "";
+    stage.innerHTML = `<svg class="narrator-live-svg" viewBox="1140 190 600 660" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-skin-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3A881"/><stop offset="100%" stop-color="#C8845B"/></linearGradient>
+        <linearGradient id="av-polo-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#272B33"/><stop offset="100%" stop-color="#14171C"/></linearGradient>
+      </defs>
+      <g data-av="torso">
+        <path d="M1580 578 C1635 595 1672 675 1665 895 L1595 895 L1582 670 Z" fill="#1b1e25"/>
+        <path d="M1288 574 C1304 536 1365 520 1440 520 C1515 520 1576 536 1592 574 L1612 905 L1268 905 Z" fill="url(#av-polo-${uid})"/>
+        <path d="M1325 630 Q1440 660 1555 630" stroke="#15181e" stroke-width="4" fill="none" opacity="0.55"/>
+        <path d="M1396 468 L1484 468 L1484 542 C1484 562 1396 562 1396 542 Z" fill="#C6835B"/>
+        <ellipse cx="1440" cy="492" rx="44" ry="16" fill="#9E623E" opacity="0.55"/>
+        <path d="M1376 522 L1440 578 L1398 602 L1352 548 Z" fill="#2E333D" stroke="#121419" stroke-width="3"/>
+        <path d="M1504 522 L1440 578 L1482 602 L1528 548 Z" fill="#2E333D" stroke="#121419" stroke-width="3"/>
+        <rect x="1428" y="572" width="24" height="86" rx="6" fill="#23272F" stroke="#121419" stroke-width="2.5"/>
+        <circle cx="1440" cy="602" r="5" fill="#4B515E"/><circle cx="1440" cy="634" r="5" fill="#4B515E"/>
+        <g data-av="arm-rest">
+          <path d="M1302 578 C1245 600 1222 685 1235 895 L1298 895 L1312 672 Z" fill="#1b1e25"/>
+        </g>
+        <g data-av="arm-wave" style="opacity:0">
+          <path d="M1306 582 C1256 595 1215 628 1192 676 L1245 702 L1310 645 Z" fill="#1b1e25"/>
+          <g data-av="wave-forearm">
+            <path d="M1194 676 C1168 640 1154 585 1154 542 L1196 544 C1202 588 1216 635 1238 668 Z" fill="#D8976F"/>
+            <ellipse cx="1172" cy="526" rx="26" ry="28" fill="#E3A881"/>
+            <rect x="1146" y="482" width="11" height="36" rx="5.5" fill="#E3A881"/>
+            <rect x="1159" y="476" width="11" height="40" rx="5.5" fill="#E3A881"/>
+            <rect x="1172" y="480" width="11" height="38" rx="5.5" fill="#E3A881"/>
+            <rect x="1185" y="490" width="10" height="30" rx="5" fill="#E3A881"/>
+            <rect x="1194" y="516" width="22" height="11" rx="5.5" transform="rotate(-24 1194 516)" fill="#E3A881"/>
+          </g>
+        </g>
+        <g data-av="arm-point" style="opacity:0">
+          <path d="M1304 582 C1262 606 1234 652 1216 704 L1266 724 L1312 652 Z" fill="#1b1e25"/>
+          <path d="M1220 706 C1198 686 1184 658 1174 630 L1204 614 C1222 640 1238 666 1252 688 Z" fill="#D8976F"/>
+          <ellipse cx="1182" cy="614" rx="22" ry="19" fill="#E3A881"/>
+          <rect x="1148" y="594" width="30" height="10" rx="5" transform="rotate(-18 1148 594)" fill="#E3A881"/>
+          <rect x="1146" y="608" width="32" height="10" rx="5" transform="rotate(-6 1146 608)" fill="#E3A881"/>
+          <rect x="1152" y="622" width="28" height="9" rx="4.5" transform="rotate(6 1152 622)" fill="#E3A881"/>
+        </g>
+      </g>
+      <g data-av="head">
+        <ellipse cx="1330" cy="390" rx="18" ry="32" fill="#CC8B62"/><ellipse cx="1333" cy="392" rx="9" ry="18" fill="#AD6D48"/>
+        <ellipse cx="1550" cy="390" rx="18" ry="32" fill="#CC8B62"/><ellipse cx="1547" cy="392" rx="9" ry="18" fill="#AD6D48"/>
+        <path d="M1336 338 C1336 250 1544 250 1544 338 L1542 422 C1542 488 1492 522 1440 522 C1388 522 1338 488 1338 422 Z" fill="url(#av-skin-${uid})"/>
+        <ellipse cx="1440" cy="306" rx="58" ry="22" fill="#ECC09F" opacity="0.22"/>
+        <path d="M1332 342 C1328 250 1388 214 1440 214 C1496 214 1552 250 1548 342 C1540 310 1518 282 1482 276 C1448 272 1398 274 1364 290 C1346 300 1336 320 1332 342 Z" fill="#1B1613"/>
+        <path d="M1336 338 L1348 342 L1348 402 L1338 408 Z" fill="#1B1613"/><path d="M1544 338 L1532 342 L1532 402 L1542 408 Z" fill="#1B1613"/>
+        <path d="M1338 408 C1344 484 1390 528 1440 528 C1490 528 1536 484 1542 408 L1524 412 C1516 464 1482 494 1440 494 C1398 494 1364 464 1356 412 Z" fill="#1A1512"/>
+        <path d="M1382 436 C1402 418 1428 420 1440 426 C1452 420 1478 418 1498 436 C1482 444 1462 438 1440 436 C1418 438 1398 444 1382 436 Z" fill="#17120F"/>
+        <path d="M1424 478 Q1440 500 1456 478 Q1440 484 1424 478 Z" fill="#17120F"/>
+        <path d="M1425 404 C1422 418 1458 418 1455 404" stroke="#B06C46" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+        <g>
+          <ellipse cx="1398" cy="364" rx="25" ry="22" fill="#FFFFFF"/>
+          <g data-av="pupils"><circle cx="1400" cy="364" r="13" fill="#2A1910"/><circle cx="1400" cy="364" r="6.5" fill="#0B0705"/><circle cx="1405" cy="359" r="4.2" fill="#FFFFFF"/>
+          <ellipse cx="1482" cy="364" rx="25" ry="22" fill="#FFFFFF"/>
+          <circle cx="1480" cy="364" r="13" fill="#2A1910"/><circle cx="1480" cy="364" r="6.5" fill="#0B0705"/><circle cx="1485" cy="359" r="4.2" fill="#FFFFFF"/></g>
+          <g data-av="eyelids" style="opacity:0">
+            <ellipse cx="1398" cy="364" rx="27" ry="24" fill="#D5956B"/><path d="M1374 366 Q1398 378 1422 366" stroke="#5A3925" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="1482" cy="364" rx="27" ry="24" fill="#D5956B"/><path d="M1458 366 Q1482 378 1506 366" stroke="#5A3925" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g data-av="brows"><path d="M1372 332 Q1398 320 1422 332" stroke="#1B1512" stroke-width="10.5" stroke-linecap="round" fill="none"/><path d="M1458 332 Q1482 320 1508 332" stroke="#1B1512" stroke-width="10.5" stroke-linecap="round" fill="none"/></g>
+        <g>
+          <path data-av="m-smile" d="M1412 452 Q1440 470 1468 452" stroke="#3B1A14" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <g data-av="m-teeth" style="opacity:0"><path d="M1410 448 Q1440 476 1470 448 Q1440 452 1410 448 Z" fill="#FFFFFF" stroke="#5B241C" stroke-width="3"/></g>
+          <g data-av="m-a" style="opacity:0"><path d="M1412 446 Q1440 450 1468 446 Q1468 476 1440 478 Q1412 476 1412 446 Z" fill="#5D1B18"/><path d="M1418 448 Q1440 452 1462 448 Q1460 458 1420 458 Z" fill="#FFFFFF"/><ellipse cx="1440" cy="469" rx="14" ry="7" fill="#C95954"/></g>
+          <g data-av="m-o" style="opacity:0"><ellipse cx="1440" cy="458" rx="15" ry="17" fill="#5D1B18"/><ellipse cx="1440" cy="466" rx="8" ry="5" fill="#C95954"/></g>
+          <g data-av="m-e" style="opacity:0"><rect x="1414" y="450" width="52" height="16" rx="8" fill="#5D1B18"/><rect x="1418" y="451" width="44" height="6.5" rx="3" fill="#FFFFFF"/></g>
+        </g>
+      </g>
+      <g data-av="arm-think" style="opacity:0">
+        <path d="M1308 584 C1262 618 1245 680 1254 745 L1306 742 L1316 655 Z" fill="#1b1e25"/>
+        <path d="M1264 742 C1272 686 1320 605 1390 540 L1422 566 C1362 624 1322 698 1304 752 Z" fill="#D8976F"/>
+        <ellipse cx="1414" cy="542" rx="22" ry="18" fill="#E3A881"/>
+        <rect x="1420" y="508" width="12" height="32" rx="6" transform="rotate(14 1420 508)" fill="#E3A881"/>
+      </g>
+    </svg>${card}`;
+    return stage;
+  }
 
   function stopNarration() {
     if (!activeSpeech) return;
-    const { button, video, timeline } = activeSpeech;
+    const { button, video, audio, stage, timeline, rafId } = activeSpeech;
     activeSpeech = null;
+    if (rafId) cancelAnimationFrame(rafId);
     const stepperEl = button.closest(".stepper");
     if (stepperEl) {
       revealAll(stepperEl);
@@ -607,6 +709,7 @@
       if (statusEl && statusEl.querySelector(".lesson-continue")) statusEl.textContent = "";
     }
     if (video) { video.pause(); video.remove(); timeline.remove(); }
+    else if (audio) { audio.pause(); audio.remove(); stage?.remove(); timeline.remove(); }
     else window.speechSynthesis?.cancel();
     button.textContent = "Ouvir aula";
   }
@@ -617,14 +720,15 @@
     const button = stepper.querySelector("[data-narrate]");
     const status = stepper.querySelector('[role="status"]');
     const wasPlaying = activeSpeech?.button === button;
-    if (wasPlaying && activeSpeech.video) {
-      const { video } = activeSpeech;
-      if (video.paused) {
-        video.play().catch(() => {
-          if (activeSpeech?.video === video) status.textContent = "Toque em Continuar para retomar o vídeo.";
+    if (wasPlaying && (activeSpeech.video || activeSpeech.audio)) {
+      const media = activeSpeech.video || activeSpeech.audio;
+      const key = activeSpeech.video ? "video" : "audio";
+      if (media.paused) {
+        media.play().catch(() => {
+          if (activeSpeech?.[key] === media) status.textContent = "Toque em Continuar para retomar o áudio.";
         });
       } else {
-        video.pause();
+        media.pause();
       }
       return;
     }
@@ -704,27 +808,191 @@
       }
       function playClip() {
         const clip = clips[clipIndex];
-        const lines = clip.focus?.linhas || [];
-        slide.querySelectorAll("[data-line]").forEach(line => {
-          line.classList.toggle("lesson-focus", line.dataset.line >= lines[0] && line.dataset.line <= lines[1]);
-        });
+        function applyLineFocus(linhas) {
+          const range = Array.isArray(linhas) ? linhas : [];
+          slide.querySelectorAll("[data-line]").forEach(line => {
+            const num = Number(line.dataset.line);
+            line.classList.toggle("lesson-focus", range.length >= 2 && num >= range[0] && num <= range[1]);
+          });
+        }
+        applyLineFocus(clip.focus?.linhas);
         const passo = clip.focus?.passo;
         slide.querySelectorAll("[data-passo]").forEach(el => {
           el.classList.toggle("lesson-oculto", Number.isInteger(passo) && Number(el.dataset.passo) > passo);
         });
         if (clip.focus?.mostrar === "opção correta") revealCorrect(slide);
-        if (!slide.dataset.videoPrefix) { speakText(clip); return; }
+
+        const timeline = document.createElement("label");
+        timeline.className = "narration-timeline";
+        timeline.innerHTML = `<span>Clipe ${clipIndex + 1} de ${clips.length}</span><input type="range" min="0" step="0.1" value="0" disabled><span class="video-clock" aria-hidden="true"></span>`;
+        const seek = timeline.querySelector("input");
+        const clock = timeline.querySelector(".video-clock");
+        const formatTime = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
+
+        if (clip.avatarLive && clip.audioUrl) {
+          const audio = document.createElement("audio");
+          const stage = createLiveAvatarStage(clip);
+          stepper.querySelector(".stepper-controls").before(timeline);
+          button.before(stage);
+
+          const torsoEl = stage.querySelector('[data-av="torso"]');
+          const headEl = stage.querySelector('[data-av="head"]');
+          const pupilsEl = stage.querySelector('[data-av="pupils"]');
+          const browsEl = stage.querySelector('[data-av="brows"]');
+          const eyelidsEl = stage.querySelector('[data-av="eyelids"]');
+          const waveArmEl = stage.querySelector('[data-av="wave-forearm"]');
+          const beatTextEl = stage.querySelector('[data-av="beat"]');
+          const beatNoteEl = stage.querySelector('[data-av="note"]');
+          const armMap = {
+            rest: stage.querySelector('[data-av="arm-rest"]'),
+            wave: stage.querySelector('[data-av="arm-wave"]'),
+            point: stage.querySelector('[data-av="arm-point"]'),
+            think: stage.querySelector('[data-av="arm-think"]')
+          };
+          const mouthMap = {
+            "m-smile": stage.querySelector('[data-av="m-smile"]'),
+            "m-teeth": stage.querySelector('[data-av="m-teeth"]'),
+            "m-a": stage.querySelector('[data-av="m-a"]'),
+            "m-o": stage.querySelector('[data-av="m-o"]'),
+            "m-e": stage.querySelector('[data-av="m-e"]')
+          };
+          const phonemes = ["m-a", "m-e", "m-o", "m-teeth", "m-a", "m-e"];
+          const beats = Array.isArray(clip.beats) ? clip.beats : [];
+          let wordTimings = null;
+          let lastBeatIdx = -1;
+          let lastMouth = "";
+          let lastPose = "";
+
+          if (clip.wordsUrl) {
+            fetch(clip.wordsUrl).then(r => (r.ok ? r.json() : null)).then(d => {
+              if (d && Array.isArray(d.words)) wordTimings = d.words;
+            }).catch(() => {});
+          }
+
+          function setPose(pose) {
+            const p = armMap[pose] ? pose : "rest";
+            if (p === lastPose) return;
+            lastPose = p;
+            Object.keys(armMap).forEach(k => {
+              if (armMap[k]) armMap[k].style.opacity = k === p ? "1" : "0";
+            });
+          }
+
+          function setMouth(id) {
+            if (id === lastMouth) return;
+            lastMouth = id;
+            Object.keys(mouthMap).forEach(k => {
+              if (mouthMap[k]) mouthMap[k].style.opacity = k === id ? "1" : "0";
+            });
+          }
+
+          function updateAudioTime() {
+            if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+            seek.disabled = false;
+            seek.max = audio.duration;
+            seek.value = audio.currentTime;
+            const time = formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
+            seek.setAttribute("aria-valuetext", time);
+            clock.textContent = time;
+          }
+
+          function tickAvatar() {
+            if (activeSpeech?.audio !== audio) return;
+            const t = audio.currentTime || 0;
+            const breath = Math.sin(t * 2.2) * 2.5;
+            if (torsoEl) torsoEl.setAttribute("transform", `translate(0 ${breath.toFixed(2)})`);
+            const blink = (t % 3.0) > 2.86;
+            if (eyelidsEl) eyelidsEl.style.opacity = blink ? "1" : "0";
+
+            let beatIdx = -1;
+            for (let i = 0; i < beats.length; i++) {
+              if (t >= beats[i].t) beatIdx = i;
+            }
+            const curBeat = beatIdx >= 0 ? beats[beatIdx] : null;
+            const pose = curBeat?.pose || "rest";
+            setPose(pose);
+
+            if (waveArmEl && pose === "wave") {
+              const ang = Math.sin(t * 9.5) * 9;
+              waveArmEl.setAttribute("transform", `rotate(${ang.toFixed(1)} 1205 675)`);
+            }
+            if (beatIdx !== lastBeatIdx) {
+              lastBeatIdx = beatIdx;
+              if (beatTextEl && curBeat?.text) beatTextEl.textContent = curBeat.text;
+              if (beatNoteEl) beatNoteEl.textContent = curBeat?.nota || "";
+              if (curBeat?.linhas) applyLineFocus(curBeat.linhas);
+              const items = stage.querySelectorAll("[data-av-item]");
+              items.forEach((el, idx) => el.classList.toggle("is-active", curBeat && curBeat.item === idx));
+            }
+            const headRot = pose === "point" ? -3.0 : pose === "think" ? 3.0 : Math.sin(t * 1.1) * 1.2;
+            const pupilX = (pose === "point" || curBeat?.look === "side") ? -7 : 0;
+            const browY = pose === "think" ? -3 : 0;
+            if (headEl) headEl.setAttribute("transform", `translate(0 ${(breath * 1.15).toFixed(2)}) rotate(${headRot.toFixed(2)} 1440 485)`);
+            if (pupilsEl) pupilsEl.setAttribute("transform", `translate(${pupilX} 0)`);
+            if (browsEl) browsEl.setAttribute("transform", `translate(0 ${browY})`);
+
+            let speaking = false;
+            if (wordTimings) {
+              for (let i = 0; i < wordTimings.length; i++) {
+                const w = wordTimings[i];
+                if (t >= w.start && t <= w.end) { speaking = true; break; }
+                if (w.start > t) break;
+              }
+            } else if (!audio.paused && t > 0.05) {
+              speaking = true;
+            }
+            if (speaking) {
+              const pIdx = Math.floor(t / 0.13) % phonemes.length;
+              setMouth(phonemes[pIdx]);
+            } else {
+              setMouth(audio.ended ? "m-teeth" : "m-smile");
+            }
+
+            if (activeSpeech?.audio === audio) {
+              activeSpeech.rafId = requestAnimationFrame(tickAvatar);
+            }
+          }
+
+          seek.oninput = () => { audio.currentTime = Number(seek.value); updateAudioTime(); };
+          audio.ontimeupdate = audio.ondurationchange = updateAudioTime;
+          audio.onplay = () => { if (activeSpeech?.audio === audio) button.textContent = "Pausar"; };
+          audio.onpause = () => { if (activeSpeech?.audio === audio) button.textContent = "Continuar"; };
+          activeSpeech = { button, audio, stage, timeline, rafId: 0 };
+
+          const fallbackLive = () => {
+            if (activeSpeech?.audio !== audio) return;
+            if (activeSpeech.rafId) cancelAnimationFrame(activeSpeech.rafId);
+            activeSpeech = null;
+            audio.pause();
+            audio.remove();
+            stage.remove();
+            timeline.remove();
+            button.textContent = "Parar narração";
+            speakText(clip);
+          };
+          audio.onerror = fallbackLive;
+          audio.onended = () => {
+            if (activeSpeech?.audio !== audio) return;
+            if (activeSpeech.rafId) cancelAnimationFrame(activeSpeech.rafId);
+            const seconds = audio.currentTime || audio.duration || 0;
+            audio.remove();
+            stage.remove();
+            timeline.remove();
+            activeSpeech = null;
+            completeClip(seconds);
+          };
+          audio.src = clip.audioUrl;
+          activeSpeech.rafId = requestAnimationFrame(tickAvatar);
+          audio.play().catch(fallbackLive);
+          return;
+        }
+
+        if (!slide.dataset.videoPrefix) { timeline.remove(); speakText(clip); return; }
         const video = document.createElement("video");
         video.className = "narrator-video";
         video.playsInline = true;
         video.setAttribute("aria-label", "Vídeo do avatar");
-        const timeline = document.createElement("label");
-        timeline.className = "narration-timeline";
-        timeline.innerHTML = `<span>Clipe ${clipIndex + 1} de ${clips.length}</span><input type="range" min="0" step="0.1" value="0" disabled><span class="video-clock" aria-hidden="true"></span>`;
         stepper.querySelector(".stepper-controls").before(timeline);
-        const seek = timeline.querySelector("input");
-        const clock = timeline.querySelector(".video-clock");
-        const formatTime = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
         function updateTime() {
           if (!Number.isFinite(video.duration) || video.duration <= 0) return;
           seek.disabled = false;

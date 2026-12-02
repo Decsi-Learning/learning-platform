@@ -330,7 +330,81 @@ html[data-theme="dark"] .markdown .codigo-code code, html[data-theme="dark"] .ma
 .narrator:has(.narrator-video) { position: relative; align-content: end; }
 .narrator-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .narrator:has(.narrator-video) .narrator-portrait { visibility: hidden; }
-.narrator:has(.narrator-video) button { position: relative; }
+.narrator:has(.narrator-video) button { position: relative; z-index: 2; }
+.narrator-live {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: .4rem .5rem;
+  gap: .2rem;
+  background: transparent;
+  pointer-events: none;
+}
+.narrator-live-svg {
+  flex: 1 1 56%;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+.narrator-live-card {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 3.1rem;
+  padding: .58rem .7rem;
+  border-radius: .75rem;
+  background: color-mix(in srgb, var(--theme-surface) 95%, transparent);
+  border: 1.5px solid var(--theme-accent);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, .12);
+  text-align: left;
+  display: grid;
+  gap: .34rem;
+}
+.narrator-live-card-title {
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--theme-accent-strong);
+}
+.narrator-live-beat {
+  display: block;
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--theme-text);
+}
+.narrator-live-note {
+  display: block;
+  padding: .24rem .45rem;
+  border-radius: .4rem;
+  background: var(--theme-accent-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--theme-accent-strong);
+}
+.narrator-live-note:empty { display: none; }
+.narrator-live-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .26rem;
+}
+.narrator-live-item {
+  padding: .16rem .42rem;
+  border-radius: .4rem;
+  font-size: .72rem;
+  font-weight: 600;
+  background: var(--theme-accent-soft);
+  color: var(--theme-text);
+  border: 1px solid transparent;
+  transition: background .2s ease, border-color .2s ease;
+}
+.narrator-live-item.is-active {
+  background: var(--theme-action);
+  color: var(--theme-action-text);
+  border-color: var(--theme-accent-strong);
+}
 @media (max-width: 650px) {
   .stepper[data-kind="narrada"]:not([data-view="avatar"]) .narrator-video { display: none; }
 }

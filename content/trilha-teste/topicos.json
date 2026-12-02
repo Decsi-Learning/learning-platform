@@ -20,8 +20,8 @@
     },
     {
       "id": "piloto-trie-v2-30s",
-      "title": "Piloto v2 — Árvore Trie (Estúdio Claro 30s)",
-      "summary": "5 slides ricos (introdução, objetivos e 3 conceitos) com vídeos de ~30s em estúdio claro ao lado do conteúdo.",
+      "title": "Piloto v2 — Árvore Trie (Estúdio Claro + Avatar Ao Vivo)",
+      "summary": "6 slides: Slides 1–5 em MP4 (30s) + Slide 6 em Avatar 2D SVG transparente ao vivo (~220 KB).",
       "file": "piloto-trie-v2-30s/aula-narrada.md"
     }
   ]
