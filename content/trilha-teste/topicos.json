@@ -11,6 +11,18 @@
       "title": "Tópico de Exemplo",
       "summary": "Uma apresentação curta para experimentar os slides e a narração.",
       "file": "modelo-aula-narrada.md"
+    },
+    {
+      "id": "piloto-arvore-trie-hyperframes",
+      "title": "Piloto HyperFrames — Árvore Trie (2D)",
+      "summary": "Teste dos 3 primeiros slides de Árvore Trie com vídeos 9:16 gerados no HyperFrames ao lado do slide.",
+      "file": "piloto-arvore-trie-hyperframes/aula-narrada.md"
+    },
+    {
+      "id": "piloto-trie-v2-30s",
+      "title": "Piloto v2 — Árvore Trie (Estúdio Claro 30s)",
+      "summary": "5 slides ricos (introdução, objetivos e 3 conceitos) com vídeos de ~30s em estúdio claro ao lado do conteúdo.",
+      "file": "piloto-trie-v2-30s/aula-narrada.md"
     }
   ]
 }

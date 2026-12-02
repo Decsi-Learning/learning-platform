@@ -92,28 +92,469 @@
     return renderStepper("slides", "Slides", '<p class="stepper-title">Slides</p>', panels);
   }
 
+  // ---- Aula narrada v2: fórmulas seguras, escolhas, ordenar, associar, simulador, flashcards ----
+  const FASES = { gancho: "Gancho", previo: "Conhecimentos prévios", conceito: "Conceito", exemplo: "Exemplo", pratica: "Prática", sintese: "Síntese", ponte: "Próxima aula" };
+  const FORMULA_FUNCTIONS = {
+    ceil: Math.ceil, floor: Math.floor, round: Math.round, abs: Math.abs, sqrt: Math.sqrt,
+    log2: Math.log2, log10: Math.log10, ln: Math.log, min: Math.min, max: Math.max, pow: Math.pow
+  };
+
+  // Avalia uma fórmula aritmética (+ - * / ^, parênteses e as funções acima) sem usar eval.
+  function evalFormula(source, vars = {}) {
+    const tokens = String(source).match(/\d+(?:\.\d+)?|[A-Za-z_]\w*|[-+*/^(),]|\S/g) || [];
+    let pos = 0;
+    const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+    const peek = () => tokens[pos];
+    const take = () => tokens[pos++];
+    const fail = () => { throw new Error("Fórmula inválida"); };
+    function expr() {
+      let value = term();
+      while (peek() === "+" || peek() === "-") {
+        const op = take();
+        const right = term();
+        value = op === "+" ? value + right : value - right;
+      }
+      return value;
+    }
+    function term() {
+      let value = power();
+      while (peek() === "*" || peek() === "/") {
+        const op = take();
+        const right = power();
+        value = op === "*" ? value * right : value / right;
+      }
+      return value;
+    }
+    function power() {
+      const base = unary();
+      if (peek() === "^") { take(); return Math.pow(base, power()); }
+      return base;
+    }
+    function unary() {
+      if (peek() === "-") { take(); return -unary(); }
+      if (peek() === "+") { take(); return unary(); }
+      return atom();
+    }
+    function atom() {
+      const token = take();
+      if (token === undefined) fail();
+      if (/^\d/.test(token)) return Number(token);
+      if (token === "(") {
+        const value = expr();
+        if (take() !== ")") fail();
+        return value;
+      }
+      if (/^[A-Za-z_]/.test(token)) {
+        if (peek() === "(") {
+          if (!has(FORMULA_FUNCTIONS, token)) fail();
+          take();
+          const args = [];
+          if (peek() !== ")") {
+            args.push(expr());
+            while (peek() === ",") { take(); args.push(expr()); }
+          }
+          if (take() !== ")") fail();
+          return FORMULA_FUNCTIONS[token](...args);
+        }
+        if (!has(vars, token)) fail();
+        return Number(vars[token]);
+      }
+      return fail();
+    }
+    const result = expr();
+    if (pos < tokens.length) fail();
+    return result;
+  }
+
+  function safeFormula(formula, vars) {
+    try { return evalFormula(formula, vars); } catch { return NaN; }
+  }
+
+  function formatNumber(value) {
+    return Number.isFinite(value) ? value.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "—";
+  }
+
+  function clampStep(param, value) {
+    const snapped = Math.round(value / param.step) * param.step;
+    return Math.min(param.max, Math.max(param.min, snapped));
+  }
+
+  function renderChoice(q, explicacao) {
+    const raw = Array.isArray(q.opcoes) ? q.opcoes : [];
+    const options = raw.map(o => typeof o === "string" ? { texto: o } : (o || {}));
+    let correct = options.findIndex(o => o.correta === true);
+    if (correct < 0) correct = Number.isInteger(q.correta) ? q.correta : -1;
+    const max = Number.isInteger(q.tentativas) && q.tentativas > 0 ? q.tentativas : 2;
+    const buttons = options.map((o, i) => `<button type="button" class="lesson-opt" data-opt="${i}"${o.feedback ? ` data-feedback="${escapeHtml(o.feedback)}"` : ""}>${renderInline(String(o.texto || ""))}</button>`).join("");
+    const explain = explicacao || q.explicacao;
+    return `<div class="lesson-choice" data-correct="${correct}" data-max="${max}" data-tries="0"${explain ? ` data-explain="${escapeHtml(explain)}"` : ""}>`
+      + (q.pergunta ? `<strong class="lesson-q">${renderInline(String(q.pergunta))}</strong>` : "")
+      + `<div class="lesson-options">${buttons}</div>`
+      + (q.dica ? `<p class="lesson-hint" hidden>Dica: ${renderInline(String(q.dica))}</p>` : "")
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function shuffledOrder(n) {
+    const order = Array.from({ length: n }, (_, i) => i).reverse();
+    if (n >= 3) order.push(order.shift());
+    return order;
+  }
+
+  function renderOrder(v) {
+    const itens = (Array.isArray(v.itens) ? v.itens : []).map(String);
+    const chips = shuffledOrder(itens.length).map(i => `<button type="button" class="lesson-chip" data-i="${i}">${renderInline(itens[i])}</button>`).join("");
+    return `<div class="lesson-order" data-n="${itens.length}" data-seq="">`
+      + (v.pergunta ? `<strong class="lesson-q">${renderInline(String(v.pergunta))}</strong>` : "")
+      + `<div class="lesson-options">${chips}</div><ol class="lesson-picked" aria-label="Sua ordem"></ol>`
+      + `<button type="button" class="lesson-reset" data-order-reset>Refazer</button>`
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function renderMatch(v) {
+    const pares = (Array.isArray(v.pares) ? v.pares : []).filter(p => Array.isArray(p) && p.length >= 2);
+    const left = pares.map((p, i) => `<button type="button" class="lesson-pair" data-side="a" data-pair="${i}"${p[2] ? ` data-explain="${escapeHtml(String(p[2]))}"` : ""}>${renderInline(String(p[0]))}</button>`).join("");
+    const right = pares.map((p, i) => i).reverse().map(i => `<button type="button" class="lesson-pair" data-side="b" data-pair="${i}">${renderInline(String(pares[i][1]))}</button>`).join("");
+    return `<div class="lesson-match">`
+      + (v.pergunta ? `<strong class="lesson-q">${renderInline(String(v.pergunta))}</strong>` : "")
+      + `<div class="lesson-match-cols"><div>${left}</div><div>${right}</div></div>`
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function simulatorValues(root) {
+    const vars = {};
+    root.querySelectorAll("[data-param]").forEach(input => {
+      const min = Number(input.dataset.min);
+      const max = Number(input.dataset.max);
+      const t = Number(input.value);
+      const raw = input.dataset.log === "1" ? min * Math.pow(max / min, t / 100) : t;
+      const step = Number(input.dataset.step) || 1;
+      vars[input.dataset.param] = Math.min(max, Math.max(min, Math.round(raw / step) * step));
+    });
+    return vars;
+  }
+
+  function simulatorCorners(params) {
+    let corners = [{}];
+    for (const p of params.slice(0, 4)) {
+      corners = corners.flatMap(c => [Object.assign({}, c, { [p.id]: p.min }), Object.assign({}, c, { [p.id]: p.max })]);
+    }
+    return corners;
+  }
+
+  function barWidth(value, top) {
+    if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(top) || top <= 0) return 2;
+    return Math.max(2, Math.min(100, value / top * 100));
+  }
+
+  function updateSimulator(root) {
+    const vars = simulatorValues(root);
+    root.querySelectorAll("[data-param]").forEach(input => {
+      const out = root.querySelector(`output[data-for="${input.dataset.param}"]`);
+      if (out) out.textContent = formatNumber(vars[input.dataset.param]);
+    });
+    const rows = Array.from(root.querySelectorAll("[data-formula]"));
+    const values = rows.map(row => safeFormula(row.dataset.formula, vars));
+    const groupTops = {};
+    rows.forEach((row, i) => {
+      const unit = row.dataset.unidade || "";
+      const stored = Number(row.dataset.top) || 0;
+      const val = Number.isFinite(values[i]) ? values[i] : 0;
+      groupTops[unit] = Math.max(1, groupTops[unit] || 0, stored, val);
+    });
+    rows.forEach((row, i) => {
+      const unit = row.dataset.unidade || "";
+      row.querySelector("b").textContent = formatNumber(values[i]) + (unit ? " " + unit : "");
+      const bar = row.querySelector(".lesson-bar");
+      if (bar) bar.style.width = barWidth(values[i], groupTops[unit]) + "%";
+    });
+  }
+
+  function renderSimulator(v) {
+    const ID = /^[A-Za-z_]\w*$/;
+    const params = (Array.isArray(v.parametros) ? v.parametros : []).filter(p => p && ID.test(String(p.id)) && Number.isFinite(p.min) && Number.isFinite(p.max) && p.max > p.min)
+      .map(p => Object.assign({}, p, { step: p.passo > 0 ? p.passo : 1, log: p.escala === "log" && p.min > 0 }));
+    const vars = {};
+    params.forEach(p => { vars[p.id] = clampStep(p, Number.isFinite(p.valor) ? p.valor : p.min); });
+    const sims = (Array.isArray(v.saidas) ? v.saidas : []).filter(s => s && typeof s.formula === "string");
+    const results = sims.map(s => safeFormula(s.formula, vars));
+    const corners = simulatorCorners(params);
+    const groupTops = {};
+    sims.forEach((s, i) => {
+      const unit = s.unidade || "";
+      const peak = Math.max(Number.isFinite(results[i]) ? results[i] : 0, ...corners.map(c => {
+        const val = safeFormula(s.formula, c);
+        return Number.isFinite(val) ? val : 0;
+      }));
+      groupTops[unit] = Math.max(1, groupTops[unit] || 0, peak);
+    });
+    const inputs = params.map(p => {
+      const value = vars[p.id];
+      const pos = p.log ? Math.round(100 * Math.log(value / p.min) / Math.log(p.max / p.min)) : value;
+      return `<label class="lesson-param"><span>${renderInline(String(p.rotulo || p.id))}</span>`
+        + `<input type="range" min="${p.log ? 0 : p.min}" max="${p.log ? 100 : p.max}" step="${p.log ? 1 : p.step}" value="${pos}" data-param="${escapeHtml(p.id)}" data-min="${p.min}" data-max="${p.max}" data-step="${p.step}" data-log="${p.log ? 1 : 0}">`
+        + `<output data-for="${escapeHtml(p.id)}">${formatNumber(value)}</output></label>`;
+    }).join("");
+    const outs = sims.map((s, i) => {
+      const unit = s.unidade || "";
+      const top = groupTops[unit];
+      const width = barWidth(results[i], top);
+      return `<li class="lesson-sim-out" data-formula="${escapeHtml(s.formula)}" data-top="${top}"${unit ? ` data-unidade="${escapeHtml(unit)}"` : ""}><span>${renderInline(String(s.rotulo || ""))}</span><b>${formatNumber(results[i])}${unit ? " " + escapeHtml(unit) : ""}</b><span class="lesson-bar-track"><i class="lesson-bar" style="width:${width}%"></i></span></li>`;
+    }).join("");
+    return `<div class="lesson-sim">${inputs}<ul class="lesson-sim-outs">${outs}</ul>`
+      + (v.pergunta ? `<p class="lesson-q">${renderInline(String(v.pergunta))}</p>` : "") + `</div>`;
+  }
+
+  function renderCheckpoint(v) {
+    const itens = Array.isArray(v.itens) ? v.itens : [];
+    const levels = ["Ainda não", "Mais ou menos", "Sim"];
+    return `<div class="lesson-check">` + itens.map((item, i) =>
+      `<div class="lesson-conf-row" data-item="${i}"><span>${renderInline(String(item))}</span><span class="lesson-conf-opts">`
+      + levels.map((label, n) => `<button type="button" class="lesson-conf" data-nivel="${n + 1}" aria-pressed="false">${label}</button>`).join("")
+      + `</span></div>`).join("")
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function renderCards(cartoes) {
+    return `<div class="lesson-cards">` + cartoes.map(c => {
+      const card = c || {};
+      return `<button type="button" class="lesson-card" aria-pressed="false"><span class="lesson-card-front">${renderInline(String(card.frente || ""))}</span><span class="lesson-card-back">${renderInline(String(card.verso || ""))}</span></button>`;
+    }).join("") + `</div><p class="lesson-note">Toque em um cartão para ver a resposta.</p>`;
+  }
+
+  function stepsList(items, firstPasso) {
+    return `<ol class="lesson-steps">` + items.map((item, i) => {
+      const step = typeof item === "string" ? { titulo: item } : (item || {});
+      const detail = step.detalhe || step.texto;
+      const title = step.titulo;
+      return `<li data-passo="${firstPasso + i}">${title ? `<strong>${renderInline(String(title))}</strong>` : ""}${detail ? `<span>${renderInline(String(detail))}</span>` : ""}${step.resultado ? `<em class="lesson-result">${renderInline(String(step.resultado))}</em>` : ""}</li>`;
+    }).join("") + `</ol>`;
+  }
+
   function renderLessonVisual(slide, sourceUrl) {
     const v = slide.visual;
     if (!v) return "";
     const list = items => `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+    const I = text => renderInline(String(text));
     switch (slide.layout) {
       case "diagrama": {
-        if (!/^[\w/-]+\.(svg|png|webp|jpe?g)$/i.test(v.figura)) return "";
+        if (!/^(?:\.\.\/){0,2}[\w/-]+\.(svg|png|webp|jpe?g)$/i.test(v.figura)) return "";
         const src = sourceUrl ? new URL(v.figura, sourceUrl).href : v.figura;
         return `<figure><img src="${escapeHtml(src)}" alt="${escapeHtml(v.legenda)}"><figcaption>${escapeHtml(v.legenda)}</figcaption></figure>`;
       }
       case "codigo":
-        return `<pre><code>${v.trecho.split("\n").map((line, i) => `<span data-line="${i+1}">${escapeHtml(line)}</span>`).join("\n")}</code></pre>`;
+        return `<pre><code>${v.trecho.split("\n").map((line, i) => `<span data-line="${i+1}">${escapeHtml(line)}</span>`).join("\n")}</code></pre>`
+          + (v.explicacao ? `<p class="lesson-code-explain">${I(v.explicacao)}</p>` : "");
+      case "referencias":
+        return `<ul class="lesson-refs">${(Array.isArray(v.itens) ? v.itens : []).map(r => `<li><strong>${I(r.autor || "")}</strong> — <em>${I(r.titulo || "")}</em>${r.detalhe ? ` (${I(r.detalhe)})` : ""}</li>`).join("")}</ul>`;
       case "comparativo":
       case "tabela":
         return `<div class="table-wrap"><table><thead><tr>${v.colunas.map(col => `<th>${escapeHtml(col)}</th>`).join("")}</tr></thead><tbody>${v.linhas.map((row,i) => `<tr data-line="${i+1}">${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
       case "quiz":
-        return `<strong>${escapeHtml(v.pergunta)}</strong>${list(v.opcoes)}<details class="lesson-answer"><summary>Conferir resposta</summary>${escapeHtml(v.opcoes[v.correta])}</details>`;
+        return renderChoice(v);
       case "aplicacao":
         return list(v.itens.map(item => item.nome + " — " + item.detalhe));
+      case "gancho":
+        return `<div class="lesson-hook">${v.cenario ? `<p class="lesson-scenario">${I(v.cenario)}</p>` : ""}${v.palpite ? renderChoice(v.palpite) : ""}${Array.isArray(v.objetivos) && v.objetivos.length ? `<div class="lesson-goals"><strong>Nesta aula você vai:</strong>${list(v.objetivos)}</div>` : ""}</div>`;
+      case "previo":
+        return (Array.isArray(v.perguntas) ? v.perguntas : []).map(q => renderChoice(q || {})).join("");
+      case "definicao":
+        return `<dl class="lesson-def"><div data-passo="0"><dt>${I(v.termo || "")}</dt><dd>${I(v.definicao || "")}</dd></div>`
+          + (v.exemplo ? `<div data-passo="1" class="lesson-ex"><dt>Exemplo</dt><dd>${I(v.exemplo)}</dd></div>` : "")
+          + (v.contraexemplo ? `<div data-passo="2" class="lesson-counter"><dt>Não é</dt><dd>${I(v.contraexemplo)}</dd></div>` : "") + `</dl>`;
+      case "processo":
+        return stepsList(Array.isArray(v.etapas) ? v.etapas : [], 0);
+      case "exemplo-resolvido":
+        return `<div class="lesson-worked">${v.problema ? `<p class="lesson-problem" data-passo="0"><strong>Problema:</strong> ${I(v.problema)}</p>` : ""}${stepsList(Array.isArray(v.passos) ? v.passos : [], 1)}${v.resultado ? `<p class="lesson-answer-box" data-passo="${(Array.isArray(v.passos) ? v.passos.length : 0) + 1}"><strong>Resultado:</strong> ${I(v.resultado)}</p>` : ""}</div>`;
+      case "mito-realidade":
+        return `<div class="lesson-myth"><p class="lesson-claim">${I(v.afirmacao || "")}</p>${renderChoice({ opcoes: [{ texto: "Mito", correta: v.mito !== false }, { texto: "Realidade", correta: v.mito === false }], dica: v.dica }, v.explicacao)}</div>`;
+      case "caso-real":
+        return `<div class="lesson-case">${v.sistema ? `<p class="lesson-system">${I(v.sistema)}</p>` : ""}${v.situacao ? `<p>${I(v.situacao)}</p>` : ""}${v.pergunta ? `<strong class="lesson-q">${I(v.pergunta)}</strong>` : ""}${v.reflexao ? `<details class="lesson-more"><summary>Ver comentário</summary>${I(v.reflexao)}</details>` : ""}</div>`;
+      case "ordenar":
+        return renderOrder(v);
+      case "associar":
+        return renderMatch(v);
+      case "simulador":
+        return renderSimulator(v);
+      case "checkpoint":
+        return renderCheckpoint(v);
+      case "recap":
+        return Array.isArray(v.cartoes) && v.cartoes.length ? renderCards(v.cartoes) : list(v.pontos || []);
       default:
         return list(v.topicos || v.pontos || []);
     }
+  }
+
+  function renderLessonExtras(slide) {
+    const parts = [];
+    if (typeof slide.erroComum === "string" && slide.erroComum) parts.push(`<p class="lesson-warn"><strong>Cuidado:</strong> ${renderInline(slide.erroComum)}</p>`);
+    if (slide.glossario && typeof slide.glossario === "object") {
+      const entries = Object.entries(slide.glossario);
+      if (entries.length) parts.push(`<details class="lesson-more"><summary>Glossário</summary><dl>${entries.map(([term, def]) => `<dt>${escapeHtml(term)}</dt><dd>${renderInline(String(def))}</dd>`).join("")}</dl></details>`);
+    }
+    if (typeof slide.aprofundamento === "string" && slide.aprofundamento) parts.push(`<details class="lesson-more"><summary>Quero ir além</summary><p>${renderInline(slide.aprofundamento)}</p></details>`);
+    if (slide.conexao && typeof slide.conexao.texto === "string") parts.push(`<p class="lesson-link"><strong>Conexão:</strong> ${renderInline(slide.conexao.texto)}</p>`);
+    return parts.join("");
+  }
+
+  function revealAll(root) {
+    root.querySelectorAll(".lesson-oculto").forEach(el => el.classList.remove("lesson-oculto"));
+  }
+
+  function markAnswered(el) {
+    const slide = el.closest(".narrated-slide");
+    if (!slide) return;
+    slide.dataset.answered = "true";
+    slide.dispatchEvent(new CustomEvent("lesson-answered"));
+  }
+
+  function saveReview(el, label) {
+    try {
+      const slide = el.closest(".narrated-slide");
+      const key = "aula-revisar";
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      const entry = { tema: slide?.dataset.tema || "", slide: slide?.querySelector("h4")?.textContent || "", item: label };
+      if (!list.some(e => e.tema === entry.tema && e.item === entry.item)) list.push(entry);
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch { /* armazenamento indisponível: o aluno continua normalmente */ }
+  }
+
+  function revealCorrect(root) {
+    root.querySelectorAll(".lesson-choice").forEach(box => {
+      if (box.dataset.done) return;
+      box.dataset.done = "true";
+      const right = box.querySelector(`.lesson-opt[data-opt="${box.dataset.correct}"]`);
+      box.querySelectorAll(".lesson-opt").forEach(b => { b.disabled = true; });
+      if (right) {
+        right.classList.add("correta");
+        const fb = box.querySelector(".lesson-feedback");
+        fb.textContent = right.dataset.feedback || "Resposta correta.";
+        fb.className = "lesson-feedback ok";
+      }
+    });
+  }
+
+  function chooseOption(button) {
+    const box = button.closest(".lesson-choice");
+    if (box.dataset.done) return;
+    const ok = button.dataset.opt === box.dataset.correct;
+    const tries = Number(box.dataset.tries) + 1;
+    box.dataset.tries = String(tries);
+    const fb = box.querySelector(".lesson-feedback");
+    button.classList.add(ok ? "correta" : "errada");
+    fb.textContent = button.dataset.feedback || (ok ? "Correto!" : "Ainda não.");
+    fb.className = "lesson-feedback " + (ok ? "ok" : "no");
+    if (ok || tries >= Number(box.dataset.max)) {
+      box.dataset.done = "true";
+      const right = box.querySelector(`.lesson-opt[data-opt="${box.dataset.correct}"]`);
+      box.querySelectorAll(".lesson-opt").forEach(b => { b.disabled = true; });
+      if (right) right.classList.add("correta");
+      if (!ok && right) fb.textContent += " Resposta certa: " + right.textContent + ".";
+      if (box.dataset.explain) fb.textContent += " " + box.dataset.explain;
+      markAnswered(box);
+    } else {
+      button.disabled = true;
+      const hint = box.querySelector(".lesson-hint");
+      if (hint) hint.hidden = false;
+    }
+  }
+
+  function pickChip(chip) {
+    const box = chip.closest(".lesson-order");
+    if (chip.disabled || box.dataset.done) return;
+    chip.disabled = true;
+    const seq = box.dataset.seq ? box.dataset.seq.split(",") : [];
+    seq.push(chip.dataset.i);
+    box.dataset.seq = seq.join(",");
+    const li = document.createElement("li");
+    li.textContent = chip.textContent;
+    box.querySelector(".lesson-picked").append(li);
+    if (seq.length < Number(box.dataset.n)) return;
+    const fb = box.querySelector(".lesson-feedback");
+    if (seq.every((value, i) => Number(value) === i)) {
+      box.dataset.done = "true";
+      fb.textContent = "Ordem correta!";
+      fb.className = "lesson-feedback ok";
+      markAnswered(box);
+    } else {
+      fb.textContent = "Ainda não. Toque em Refazer e tente outra ordem.";
+      fb.className = "lesson-feedback no";
+    }
+  }
+
+  function resetOrder(box) {
+    if (box.dataset.done) return;
+    box.dataset.seq = "";
+    box.querySelector(".lesson-picked").textContent = "";
+    box.querySelectorAll(".lesson-chip").forEach(c => { c.disabled = false; });
+    const fb = box.querySelector(".lesson-feedback");
+    fb.textContent = "";
+    fb.className = "lesson-feedback";
+  }
+
+  function matchPair(button) {
+    const box = button.closest(".lesson-match");
+    if (button.classList.contains("ok")) return;
+    const selected = box.querySelector(".lesson-pair.sel");
+    if (!selected || selected === button || selected.dataset.side === button.dataset.side) {
+      box.querySelectorAll(".lesson-pair.sel").forEach(b => b.classList.remove("sel"));
+      if (selected !== button) button.classList.add("sel");
+      return;
+    }
+    const fb = box.querySelector(".lesson-feedback");
+    if (selected.dataset.pair === button.dataset.pair) {
+      selected.classList.remove("sel");
+      selected.classList.add("ok");
+      button.classList.add("ok");
+      fb.textContent = "";
+      if (!box.querySelector(".lesson-pair:not(.ok)")) {
+        fb.textContent = "Todos os pares estão corretos!";
+        fb.className = "lesson-feedback ok";
+        markAnswered(box);
+      }
+    } else {
+      const leftBtn = selected.dataset.side === "a" ? selected : button;
+      const rightBtn = selected.dataset.side === "b" ? selected : button;
+      const explain = leftBtn.dataset.explain;
+      selected.classList.remove("sel");
+      fb.textContent = explain
+        ? `Não combina: "${leftBtn.textContent}" não corresponde a "${rightBtn.textContent}". Dica: ${explain}`
+        : `"${leftBtn.textContent}" não combina com "${rightBtn.textContent}". Tente outra combinação.`;
+      fb.className = "lesson-feedback no";
+    }
+  }
+
+  function rateCheckpoint(button) {
+    const row = button.closest(".lesson-conf-row");
+    row.querySelectorAll(".lesson-conf").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    row.dataset.nivel = button.dataset.nivel;
+    if (Number(button.dataset.nivel) < 3) saveReview(row, row.firstElementChild.textContent);
+    const box = row.closest(".lesson-check");
+    const total = box.querySelectorAll(".lesson-conf-row").length;
+    const rated = box.querySelectorAll(".lesson-conf-row[data-nivel]").length;
+    if (rated < total) return;
+    const weak = box.querySelectorAll('.lesson-conf-row[data-nivel="1"], .lesson-conf-row[data-nivel="2"]').length;
+    const fb = box.querySelector(".lesson-feedback");
+    fb.textContent = weak ? `Você marcou ${weak} ${weak === 1 ? "ponto" : "pontos"} para revisar. Eles ficaram salvos neste navegador.` : "Ótimo! Você se sente seguro em todos os pontos.";
+    fb.className = "lesson-feedback ok";
+    markAnswered(box);
+  }
+
+  // Cliques das atividades da aula narrada (escuta delegada). Devolve true quando tratou o clique.
+  function handleLessonClick(event) {
+    const t = event.target;
+    const option = t.closest(".lesson-opt");
+    if (option) { chooseOption(option); return true; }
+    const chip = t.closest(".lesson-chip");
+    if (chip) { pickChip(chip); return true; }
+    const reset = t.closest("[data-order-reset]");
+    if (reset) { resetOrder(reset.closest(".lesson-order")); return true; }
+    const pair = t.closest(".lesson-pair");
+    if (pair) { matchPair(pair); return true; }
+    const conf = t.closest(".lesson-conf");
+    if (conf) { rateCheckpoint(conf); return true; }
+    const card = t.closest(".lesson-card");
+    if (card) { card.setAttribute("aria-pressed", String(card.getAttribute("aria-pressed") !== "true")); return true; }
+    return false;
   }
 
   function renderNarratedLesson(source, options = {}) {
@@ -128,9 +569,12 @@
       const path = hasVideos ? `${folder}/s${String(index + 1).padStart(2, "0")}` : "";
       const video = path && options.sourceUrl ? new URL(path, options.sourceUrl).href : path;
       const books = Array.isArray(slide.stack) ? slide.stack.map(book => `<li>${escapeHtml(book)}</li>`).join("") : "";
-      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}" data-speech="${escapeHtml(slide.speech || "")}"${slide.clips ? ` data-clips="${escapeHtml(JSON.stringify(slide.clips))}"` : ""}${video ? ` data-video-prefix="${escapeHtml(video)}"` : ""}>
-        <div><h4>${renderInline(slide.title)}</h4><p>${renderInline(slide.body || "")}</p></div>
+      const fase = FASES[slide.fase] ? `<span class="lesson-fase" data-fase="${escapeHtml(slide.fase)}">${FASES[slide.fase]}</span>` : "";
+      const bodyHtml = String(slide.body || "").split(/\n\n+/).filter(Boolean).map(p => `<p>${renderInline(p)}</p>`).join("");
+      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}"${slide.layout ? ` data-layout="${escapeHtml(slide.layout)}"` : ""} data-tema="${escapeHtml(lesson.tema || "")}" data-speech="${escapeHtml(slide.speech || "")}"${slide.clips ? ` data-clips="${escapeHtml(JSON.stringify(slide.clips))}"` : ""}${video ? ` data-video-prefix="${escapeHtml(video)}"` : ""}>
+        <div>${fase}<h4>${renderInline(slide.title)}</h4>${bodyHtml}</div>
         ${renderLessonVisual(slide, options.sourceUrl)}
+        ${renderLessonExtras(slide)}
         ${books ? `<figure><figcaption>Topo ↓</figcaption><ol>${books}</ol></figure>` : ""}
       </article>`;
     });
@@ -156,6 +600,12 @@
     if (!activeSpeech) return;
     const { button, video, timeline } = activeSpeech;
     activeSpeech = null;
+    const stepperEl = button.closest(".stepper");
+    if (stepperEl) {
+      revealAll(stepperEl);
+      const statusEl = stepperEl.querySelector('[role="status"]');
+      if (statusEl && statusEl.querySelector(".lesson-continue")) statusEl.textContent = "";
+    }
     if (video) { video.pause(); video.remove(); timeline.remove(); }
     else window.speechSynthesis?.cancel();
     button.textContent = "Ouvir aula";
@@ -187,6 +637,7 @@
       const slide = stepper.querySelector(".stepper-panel:not([hidden]) .narrated-slide");
       button.textContent = "Parar narração";
       function finish(seconds) {
+        revealAll(slide);
         if (seconds > 0) {
           const index = slide.closest(".stepper-panel").dataset.step;
           const cell = stepper.parentElement.querySelector(`[data-measured="${index}"]`);
@@ -211,9 +662,31 @@
       let spokenSeconds = 0;
       function completeClip(seconds) {
         spokenSeconds += seconds;
+        const paused = clips[clipIndex]?.pausa;
         clipIndex++;
-        if (clipIndex < clips.length) playClip();
-        else finish(spokenSeconds);
+        const proceed = () => { if (clipIndex < clips.length) playClip(); else finish(spokenSeconds); };
+        if (!paused || slide.dataset.answered || clipIndex >= clips.length) { proceed(); return; }
+        waitForAnswer(proceed);
+      }
+      // Pausa da narração até o aluno responder a atividade (ou tocar em Continuar).
+      function waitForAnswer(proceed) {
+        const token = {};
+        activeSpeech = { button, pause: token };
+        button.textContent = "Parar narração";
+        status.textContent = "Responda à atividade para continuar. ";
+        const skip = document.createElement("button");
+        skip.type = "button";
+        skip.className = "lesson-continue";
+        skip.textContent = "Continuar";
+        status.append(skip);
+        const resume = () => {
+          if (activeSpeech?.pause !== token) return;
+          status.textContent = "";
+          activeSpeech = null;
+          proceed();
+        };
+        skip.addEventListener("click", resume);
+        slide.addEventListener("lesson-answered", resume, { once: true });
       }
       function speakText(clip) {
         if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { unavailable(); return; }
@@ -235,8 +708,11 @@
         slide.querySelectorAll("[data-line]").forEach(line => {
           line.classList.toggle("lesson-focus", line.dataset.line >= lines[0] && line.dataset.line <= lines[1]);
         });
-        const answer = slide.querySelector(".lesson-answer");
-        if (answer) answer.open = clip.focus?.mostrar === "opção correta";
+        const passo = clip.focus?.passo;
+        slide.querySelectorAll("[data-passo]").forEach(el => {
+          el.classList.toggle("lesson-oculto", Number.isInteger(passo) && Number(el.dataset.passo) > passo);
+        });
+        if (clip.focus?.mostrar === "opção correta") revealCorrect(slide);
         if (!slide.dataset.videoPrefix) { speakText(clip); return; }
         const video = document.createElement("video");
         video.className = "narrator-video";
@@ -886,6 +1362,7 @@
     const panels = Array.from(stepper.querySelectorAll(".stepper-panel"));
     const next = stepIndex(panels.findIndex((panel) => !panel.hidden), delta, count);
     panels.forEach((panel, i) => { panel.hidden = i !== next; });
+    if (stepper.dataset.kind === "narrada") revealAll(stepper);
     stepper.querySelector(".stepper-counter").textContent = `${next + 1} / ${count}`;
     stepper.querySelector('[data-stepper="prev"]').disabled = next === 0;
     stepper.querySelector('[data-stepper="next"]').disabled = next === count - 1;
@@ -932,6 +1409,7 @@
     if (root.__lessonInteractions) return;
     root.__lessonInteractions = true;
     root.addEventListener("click", (event) => {
+      if (handleLessonClick(event)) return;
       const view = event.target.closest(".lesson-views [data-view]");
       if (view) {
         const lesson = view.closest(".stepper");
@@ -955,6 +1433,10 @@
       if (button.dataset.stepper === "play") { togglePlay(stepper); return; }
       stopPlay(stepper);
       showStep(stepper, button.dataset.stepper === "next" ? 1 : -1);
+    });
+    root.addEventListener("input", (event) => {
+      const sim = event.target.closest(".lesson-sim");
+      if (sim && event.target.matches("[data-param]")) updateSimulator(sim);
     });
     root.addEventListener("keydown", (event) => {
       const stepper = event.target.closest(".stepper");
@@ -1055,5 +1537,5 @@
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, attachInteractions, highlightC };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, attachInteractions, highlightC, evalFormula };
 });
