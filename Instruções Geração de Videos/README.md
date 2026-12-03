@@ -2,7 +2,7 @@
 
 Este guia ensina, do zero, como configurar sua máquina, sua IDE, suas *skills* e executar o fluxo oficial da **Versão 3 (`Modelo Teste Slide + Avatar 2D Ao Vivo`)** para produzir novas aulas na disciplina **AEDS 2 (Algoritmos e Estruturas de Dados II)** dentro do repositório `learning-platform`.
 
-> **Referência viva já pronta nesta branch (`feature/criando-modelo-slide`):**
+> **Referência viva já pronta nesta branch (`Config-Geracao-de-Videos`):**
 > Abra e estude a aula modelo gerada na Versão 3:
 > - Roteiro e JSON da aula: [`content/trilha-teste/topicos/fila-lista-pilha/aula-narrada.md`](../content/trilha-teste/topicos/fila-lista-pilha/aula-narrada.md) (`18 slides`, `19 clipes`, `6 módulos`)
 > - Áudios e timestamps: `content/trilha-teste/topicos/fila-lista-pilha/audio/s01-c1.mp3` + `.words.json`
@@ -197,11 +197,11 @@ Para a IA gerar o `aula-narrada.md` exatamente no padrão da **Versão 3** (sem 
 ## 6. Passo a Passo para Gerar uma Nova Aula (Versão 3)
 
 ### Passo 1 — Conferir sua branch e preparar a pasta do tópico
-Garanta que você está atualizado na branch combinada (ex.: `feature/criando-modelo-slide`) ou crie sua sub-branch a partir dela:
+Garanta que você está atualizado na branch combinada (`Config-Geracao-de-Videos`) ou crie sua sub-branch a partir dela:
 
 ```bash
 git status
-git pull origin feature/criando-modelo-slide
+git pull origin Config-Geracao-de-Videos
 ```
 
 Crie a pasta do novo tópico dentro da trilha desejada (ex.: `content/aeds-ii/topicos/<slug>/` ou `content/trilha-teste/topicos/<slug>/` para testes):
