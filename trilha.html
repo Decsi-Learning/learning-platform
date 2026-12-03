@@ -42,7 +42,7 @@
       </article>
     </main>
   </div>
-  <script src="progress.js"></script><script src="auth.js" defer></script><script src="assistant.js" defer></script><script src="search.js" defer></script><script src="theme.js" defer></script><script src="forum-notifications.js" defer></script>
+  <script src="progress.js"></script><script src="js/track-topics.js"></script><script src="auth.js" defer></script><script src="assistant.js" defer></script><script src="search.js" defer></script><script src="theme.js" defer></script><script src="forum-notifications.js" defer></script>
   <script>
     (() => {
       const params = new URLSearchParams(location.search);
@@ -76,7 +76,7 @@
         document.getElementById("progress-bar").value = percent;
         document.getElementById("progress-count").textContent = `${completed} de ${topics.length} tópicos concluídos`;
         document.getElementById("track-progress").hidden = false;
-        list.replaceChildren(...topics.map((topic) => {
+        list.replaceChildren(...topics.map((topic, index) => {
           const item = document.createElement("li");
           item.className = "topic-item";
           const link = document.createElement("a");
@@ -84,6 +84,16 @@
           link.textContent = topic.title || topic.id;
           item.append(link);
           if (topic.summary) item.append(Object.assign(document.createElement("p"), {textContent:topic.summary}));
+          if (window.decsiTrackTopics) {
+            window.decsiTrackTopics.enhanceTopicItem({
+              listItem: item,
+              trackId,
+              topic,
+              progressState: progress,
+              topicProgress: { status: status.get(topic.id) || "not_started" },
+              index,
+            });
+          }
           return item;
         }));
       }).catch((error) => list.replaceChildren(Object.assign(document.createElement("li"), {className:"empty-message", textContent:error.message})));

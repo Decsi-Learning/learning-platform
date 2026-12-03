@@ -29,15 +29,15 @@ Sua característica marcante é que cada elemento é movido **no máximo uma vez
 
 ## 3. Conceito principal
 
-Neste tópico, ordenamos vetores de números inteiros em ordem crescente. O Selection Sort divide o vetor em duas partes: um **prefixo ordenado e definitivo** `V[0..i - 1]`, com os *i* menores elementos do vetor, e o restante, ainda desordenado. Em cada iteração *i* (de 0 até *n* − 2):
+Neste tópico, ordenamos vetores de números inteiros em ordem crescente. O Selection Sort divide o vetor em duas partes: um **prefixo ordenado e definitivo** `V[0..i - 1]`, com os $i$ menores elementos do vetor, e o restante, ainda desordenado. Em cada iteração $i$ (de $0$ até $n - 2$):
 
 - procuramos, em `V[i..n - 1]`, o **índice** `min` do menor elemento;
-- trocamos `V[i]` com `V[min]` (se `min` for diferente de *i*);
-- depois da iteração, a posição *i* está em seu lugar definitivo, e o prefixo cresce uma posição.
+- trocamos `V[i]` com `V[min]` (se `min` for diferente de $i$);
+- depois da iteração, a posição $i$ está em seu lugar definitivo, e o prefixo cresce uma posição.
 
-Depois de *n* − 1 iterações o vetor está ordenado: o último elemento sobra e já está no lugar certo.
+Depois de $n - 1$ iterações o vetor está ordenado: o último elemento sobra e já está no lugar certo.
 
-> Cada iteração faz **uma única troca** no máximo, então o algoritmo faz no máximo *n* − 1 trocas. Em compensação, a busca pelo menor elemento percorre todo o restante do vetor em toda iteração, não importa se o vetor já estava ordenado.
+> Cada iteração faz **uma única troca** no máximo, então o algoritmo faz no máximo $n - 1$ trocas. Em compensação, a busca pelo menor elemento percorre todo o restante do vetor em toda iteração, não importa se o vetor já estava ordenado.
 
 ### 3.1 Exemplo de execução
 
@@ -84,7 +84,7 @@ void selection_sort(int V[], int n) {
 - O laço interno vai de `j = i + 1` até o fim, e atualiza `min` sempre que encontra um elemento estritamente menor.
 - `if (min != i)` evita uma troca inútil quando o menor elemento já está na posição `i`.
 
-> Como o laço interno é executado por inteiro em toda iteração, o número de comparações é sempre (*n* − 1) + (*n* − 2) + ... + 1 = *n*(*n* − 1)/2, mesmo para um vetor já ordenado.
+> Como o laço interno é executado por inteiro em toda iteração, o número de comparações é sempre $(n - 1) + (n - 2) + \dots + 1 = n(n - 1)/2$, mesmo para um vetor já ordenado.
 
 Nos programas abaixo, clique em **Executar** e acompanhe a linha destacada no código. A tela mostra o vetor como uma linha de caixas: os elementos em destaque são o candidato a menor (`min`) e o elemento comparado, e uma segunda linha mostra o prefixo já ordenado e definitivo.
 
@@ -100,7 +100,7 @@ O programa abaixo ordena `[64, 25, 12, 22, 11]`. Repare em como `min` muda duran
 
 ### 5.2 Vetor já ordenado: o algoritmo não aproveita
 
-Em um vetor que já está ordenado, nenhuma troca acontece, mas todas as comparações continuam sendo feitas: o custo segue sendo *n*(*n* − 1)/2 comparações. O Selection Sort **não é adaptativo**.
+Em um vetor que já está ordenado, nenhuma troca acontece, mas todas as comparações continuam sendo feitas: o custo segue sendo $n(n - 1)/2$ comparações. O Selection Sort **não é adaptativo**.
 
 ```codigo
 {"title":"Selection Sort em um vetor já ordenado","cols":4,"code":"#include <stdio.h>\n\nvoid trocar(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nvoid selection_sort(int V[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        int min = i;\n        for (int j = i + 1; j < n; j++) {\n            if (V[j] < V[min]) min = j;\n        }\n        if (min != i) trocar(&V[i], &V[min]);\n    }\n}\n\nint main(void) {\n    int V[] = {1, 2, 3, 4};\n    int n = 4;\n    selection_sort(V, n);\n    return 0;\n}","steps":[{"line":21,"caption":"Vetor inicial com 4 elementos. Vamos ordená-lo em ordem crescente com o Selection Sort: a cada iteração, o menor elemento restante vai para a sua posição definitiva.","vars":{"n":4},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","",1],["3","",2],["4","",3]],"l":"vetor V"}]],"stack":"main"},{"line":11,"caption":"Iteração i = 0: procuramos o menor elemento de V[0..3]. Por enquanto, assumimos que é V[0] = 1 (min = 0).","vars":{"i":0,"min":0},"rows":[[{"s":0,"n":4,"i":[["1","p",0],["2","",1],["3","",2],["4","",3]],"l":"vetor V"}]],"stack":"selection_sort ← main"},{"line":13,"caption":"V[1] = 2 não é menor que o menor atual, V[0] = 1: min continua em 0.","vars":{"i":0,"j":1,"min":0},"rows":[[{"s":0,"n":4,"i":[["1","p",0],["2","c",1],["3","",2],["4","",3]],"l":"vetor V"}]],"stack":"selection_sort ← main"},{"line":13,"caption":"V[2] = 3 não é menor que o menor atual, V[0] = 1: min continua em 0.","vars":{"i":0,"j":2,"min":0},"rows":[[{"s":0,"n":4,"i":[["1","p",0],["2","",1],["3","c",2],["4","",3]],"l":"vetor V"}]],"stack":"selection_sort ← main"},{"line":13,"caption":"V[3] = 4 não é menor que o menor atual, V[0] = 1: min continua em 0.","vars":{"i":0,"j":3,"min":0},"rows":[[{"s":0,"n":4,"i":[["1","p",0],["2","",1],["3","",2],["4","c",3]],"l":"vetor V"}]],"stack":"selection_sort ← main"},{"line":15,"caption":"O menor de V[0..3] já está em V[0] (min = i), então não há troca. A posição 0 também já está definitiva, mas todas as comparações foram feitas do mesmo jeito.","vars":{"i":0,"min":0},"rows":[[{"s":0,"n":4,"i":[["1","p",0],["2","",1],["3","",2],["4","",3]],"l":"vetor V"}],[{"s":0,"n":1,"i":[["1","",0]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":11,"caption":"Iteração i = 1: procuramos o menor elemento de V[1..3]. Por enquanto, assumimos que é V[1] = 2 (min = 1).","vars":{"i":1,"min":1},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","p",1],["3","",2],["4","",3]],"l":"vetor V"}],[{"s":0,"n":1,"i":[["1","",0]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":13,"caption":"V[2] = 3 não é menor que o menor atual, V[1] = 2: min continua em 1.","vars":{"i":1,"j":2,"min":1},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","p",1],["3","c",2],["4","",3]],"l":"vetor V"}],[{"s":0,"n":1,"i":[["1","",0]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":13,"caption":"V[3] = 4 não é menor que o menor atual, V[1] = 2: min continua em 1.","vars":{"i":1,"j":3,"min":1},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","p",1],["3","",2],["4","c",3]],"l":"vetor V"}],[{"s":0,"n":1,"i":[["1","",0]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":15,"caption":"O menor de V[1..3] já está em V[1] (min = i), então não há troca. A posição 1 também já está definitiva, mas todas as comparações foram feitas do mesmo jeito.","vars":{"i":1,"min":1},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","p",1],["3","",2],["4","",3]],"l":"vetor V"}],[{"s":0,"n":2,"i":[["1","",0],["2","",1]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":11,"caption":"Iteração i = 2: procuramos o menor elemento de V[2..3]. Por enquanto, assumimos que é V[2] = 3 (min = 2).","vars":{"i":2,"min":2},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","",1],["3","p",2],["4","",3]],"l":"vetor V"}],[{"s":0,"n":2,"i":[["1","",0],["2","",1]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":13,"caption":"V[3] = 4 não é menor que o menor atual, V[2] = 3: min continua em 2.","vars":{"i":2,"j":3,"min":2},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","",1],["3","p",2],["4","c",3]],"l":"vetor V"}],[{"s":0,"n":2,"i":[["1","",0],["2","",1]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":15,"caption":"O menor de V[2..3] já está em V[2] (min = i), então não há troca. A posição 2 também já está definitiva, mas todas as comparações foram feitas do mesmo jeito.","vars":{"i":2,"min":2},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","",1],["3","p",2],["4","",3]],"l":"vetor V"}],[{"s":0,"n":3,"i":[["1","",0],["2","",1],["3","",2]],"l":"parte inicial já ordenada e definitiva"}]],"stack":"selection_sort ← main"},{"line":23,"caption":"Vetor ordenado: [1, 2, 3, 4]. Foram 6 comparações (sempre n(n − 1)/2) e 0 trocas.","vars":{},"rows":[[{"s":0,"n":4,"i":[["1","",0],["2","",1],["3","",2],["4","",3]],"l":"vetor V (ordenado)"}]],"stack":"main"}]}
@@ -108,20 +108,20 @@ Em um vetor que já está ordenado, nenhuma troca acontece, mas todas as compara
 
 ## 6. Análise de complexidade
 
-Sejam *n* o número de elementos do vetor.
+Seja $n$ o número de elementos do vetor.
 
 | Caso | Comparações | Trocas | Tempo |
 |:--|:--|:--|:--|
-| Melhor (vetor ordenado) | *n*(*n* − 1)/2 | 0 | O(*n*²) |
-| Médio (ordem aleatória) | *n*(*n* − 1)/2 | no máximo *n* − 1 | O(*n*²) |
-| Pior | *n*(*n* − 1)/2 | no máximo *n* − 1 | O(*n*²) |
+| Melhor (vetor ordenado) | $n(n - 1)/2$ | $0$ | $O(n^2)$ |
+| Médio (ordem aleatória) | $n(n - 1)/2$ | no máximo $n - 1$ | $O(n^2)$ |
+| Pior | $n(n - 1)/2$ | no máximo $n - 1$ | $O(n^2)$ |
 
 - O número de comparações **não depende** do conteúdo do vetor.
-- O número de trocas é no máximo *n* − 1 (uma por iteração), o menor entre os algoritmos simples.
+- O número de trocas é no máximo $n - 1$ (uma por iteração), o menor entre os algoritmos simples.
 
 | Propriedade | Selection Sort |
 |:--|:--|
-| Espaço extra | O(1): ordena no próprio vetor (*in place*) |
+| Espaço extra | $O(1)$: ordena no próprio vetor (*in place*) |
 | Estável | Não (a troca pode ultrapassar elementos iguais) |
 | Adaptativo | Não: vetores ordenados custam o mesmo que os demais |
 
@@ -129,18 +129,18 @@ Sejam *n* o número de elementos do vetor.
 
 | Algoritmo | Melhor caso | Pior caso | Trocas ou movimentos no pior caso | Estável | Espaço extra |
 |:--|:--|:--|:--|:--|:--|
-| Bubble Sort | O(*n*) | O(*n*²) | O(*n*²) trocas | Sim | O(1) |
-| Insertion Sort | O(*n*) | O(*n*²) | O(*n*²) deslocamentos | Sim | O(1) |
-| Selection Sort | O(*n*²) | O(*n*²) | no máximo *n* − 1 trocas | Não | O(1) |
-| Heap Sort | O(*n* log *n*) | O(*n* log *n*) | O(*n* log *n*) | Não | O(1) |
-| Merge Sort | O(*n* log *n*) | O(*n* log *n*) | O(*n* log *n*) | Sim | O(*n*) |
+| Bubble Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ trocas | Sim | $O(1)$ |
+| Insertion Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ deslocamentos | Sim | $O(1)$ |
+| Selection Sort | $O(n^2)$ | $O(n^2)$ | no máximo $n - 1$ trocas | Não | $O(1)$ |
+| Heap Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Não | $O(1)$ |
+| Merge Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Sim | $O(n)$ |
 
-O Heap Sort é uma versão do Selection Sort em que a busca pelo menor (ou maior) elemento é feita com um heap: a extração custa O(log *n*) em vez de O(*n*), o que leva o custo total a O(*n* log *n*).
+O Heap Sort é uma versão do Selection Sort em que a busca pelo menor (ou maior) elemento é feita com um heap: a extração custa $O(\log n)$ em vez de $O(n)$, o que leva o custo total a $O(n \log n)$.
 
 ## 8. Aplicações
 
-- **Escrita cara**: quando gravar em um elemento é caro ou limitado, como em memórias flash e EEPROM, as no máximo *n* − 1 trocas do Selection Sort são uma vantagem.
-- **Seleção parcial**: para obter só os *k* menores elementos, basta parar depois de *k* iterações, com custo O(*k* · *n*).
+- **Escrita cara**: quando gravar em um elemento é caro ou limitado, como em memórias flash e EEPROM, as no máximo $n - 1$ trocas do Selection Sort são uma vantagem.
+- **Seleção parcial**: para obter só os $k$ menores elementos, basta parar depois de $k$ iterações, com custo $O(k \cdot n)$.
 - **Vetores pequenos e código simples**: é fácil de escrever e de verificar, e não usa memória extra.
 - **Ensino**: ajuda a entender a ideia de invariante (o prefixo ordenado e definitivo) e abre caminho para o Heap Sort.
 
