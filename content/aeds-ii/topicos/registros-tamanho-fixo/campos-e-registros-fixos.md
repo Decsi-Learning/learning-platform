@@ -36,12 +36,14 @@ Digite nos campos e mexa nos tamanhos. O que sobra é **fragmentação interna**
 
 ## A struct em C
 
-```c
-typedef struct {
-    char nome[30];
-    char curso[20];
-    char cidade[20];
-} Aluno;
+Passe o mouse (ou toque) em cada linha para ver o que ela faz.
+
+```explicado c
+typedef struct { @@ Define um novo tipo: um **registro** que agrupa vários campos.
+    char nome[30]; @@ Campo de texto com **30 bytes** reservados, qualquer que seja o nome.
+    char curso[20]; @@ Campo de texto com **20 bytes** reservados.
+    char cidade[20]; @@ Campo de texto com **20 bytes** reservados.
+} Aluno; @@ O tipo se chama `Aluno`. Total: 30 + 20 + 20 = **70 bytes** por registro.
 ```
 
 - Use `char nome[30]`, nunca `char *nome`: o ponteiro guarda só um endereço, não o texto.
@@ -67,42 +69,41 @@ O compilador pode inserir bytes de **preenchimento** (*padding*) para alinhar os
 
 ## Código em C
 
-Grava dois registros e pergunta ao arquivo quantos bytes ele tem.
+Grava dois registros e pergunta ao arquivo quantos bytes ele tem. Passe o mouse (ou toque) em cada linha para ver a explicação.
 
-```c
-#include <stdio.h>
-#include <string.h>
+```explicado c
+#include <stdio.h> @@ Funções de arquivo e de tela: `fopen`, `fwrite`, `fseek`, `printf`.
+#include <string.h> @@ Funções de texto e de memória: `memset`, `strcpy`, `strlen`.
 
 typedef struct {
     char nome[30];
     char curso[20];
     char cidade[20];
-} Aluno;
+} Aluno; @@ O mesmo registro de 70 bytes mostrado acima.
 
 int main(void) {
-    Aluno a;
-    memset(&a, 0, sizeof(a));          /* zera tudo: sem lixo no arquivo */
-    strcpy(a.nome, "Ana Souza");
-    strcpy(a.curso, "Sistemas");
-    strcpy(a.cidade, "Mariana");
+    Aluno a; @@ Reserva na memória um registro do tipo `Aluno` (ainda com lixo dentro).
+    memset(&a, 0, sizeof(a)); @@ Preenche todos os bytes com zero, para não gravar lixo no arquivo.
+    strcpy(a.nome, "Ana Souza"); @@ Copia o nome para o campo; os bytes que sobram continuam zerados.
+    strcpy(a.curso, "Sistemas"); @@ Copia o curso para o seu campo.
+    strcpy(a.cidade, "Mariana"); @@ Copia a cidade para o seu campo.
 
-    printf("tamanho do registro: %zu bytes\n", sizeof(Aluno));
-    printf("bytes usados pelos dados: %zu\n", strlen(a.nome) + strlen(a.curso) + strlen(a.cidade));
+    printf("tamanho do registro: %zu bytes\n", sizeof(Aluno)); @@ Mostra o tamanho do registro. `sizeof` já inclui qualquer preenchimento do compilador.
+    printf("bytes usados pelos dados: %zu\n", strlen(a.nome) + strlen(a.curso) + strlen(a.cidade)); @@ Soma só as letras de verdade: 9 + 8 + 7 = 24. O resto dos 70 bytes é **fragmentação interna**.
 
-    FILE *f = fopen("alunos.dat", "wb");
-    fwrite(&a, sizeof(Aluno), 1, f);
-    fwrite(&a, sizeof(Aluno), 1, f);
-    fclose(f);
+    FILE *f = fopen("alunos.dat", "wb"); @@ Abre (ou cria) o arquivo em modo **binário** para escrita (`wb`).
+    fwrite(&a, sizeof(Aluno), 1, f); @@ Grava **1** registro de `sizeof(Aluno)` bytes: cópia direta da memória para o disco.
+    fwrite(&a, sizeof(Aluno), 1, f); @@ Grava o segundo registro logo depois do primeiro.
+    fclose(f); @@ Fecha o arquivo e garante que tudo foi para o disco.
 
-    f = fopen("alunos.dat", "rb");
-    fseek(f, 0, SEEK_END);
-    printf("tamanho do arquivo com 2 registros: %ld bytes\n", ftell(f));
-    fclose(f);
-    return 0;
+    f = fopen("alunos.dat", "rb"); @@ Abre o mesmo arquivo em modo binário para leitura (`rb`).
+    fseek(f, 0, SEEK_END); @@ Pula a posição de leitura direto para o **fim** do arquivo.
+    printf("tamanho do arquivo com 2 registros: %ld bytes\n", ftell(f)); @@ `ftell` informa em que byte estamos. No fim do arquivo, é o tamanho total: 2 × 70 = 140.
+    fclose(f); @@ Fecha o arquivo.
+    return 0; @@ Termina o programa sem erro.
 }
 ```
-
-A saída do programa é:
+Ao executar, o programa escreve na tela:
 
 ```text
 tamanho do registro: 70 bytes

@@ -48,29 +48,28 @@ Quem decide é o projeto: meça o maior valor esperado e dimensione o campo para
 
 ## Código em C
 
-Calcula fator de bloco, sobra e número de blocos.
+Calcula fator de bloco, sobra e número de blocos. Passe o mouse (ou toque) em cada linha para ver a explicação.
 
-```c
-#include <stdio.h>
+```explicado c
+#include <stdio.h> @@ Traz o `printf`, para mostrar os resultados na tela.
 
 int main(void) {
-    int bloco = 4096;                       /* tamanho do bloco, em bytes */
-    int reg = 70;                           /* tamanho de cada registro */
-    int n = 1000;                           /* número de registros */
+    int bloco = 4096; @@ Tamanho do bloco do disco, em bytes (unidade que o disco lê de uma vez).
+    int reg = 70; @@ Tamanho de cada registro, em bytes.
+    int n = 1000; @@ Quantidade de registros do arquivo.
 
-    int fb = bloco / reg;                   /* fator de bloco: divisão inteira */
-    int sobra = bloco - fb * reg;           /* sobra no fim de cada bloco */
-    int blocos = (n + fb - 1) / fb;         /* blocos necessários (arredonda para cima) */
+    int fb = bloco / reg; @@ **Fator de bloco**: quantos registros inteiros cabem em um bloco. A divisão de inteiros já descarta o resto: 4096 ÷ 70 = 58.
+    int sobra = bloco - fb * reg; @@ Bytes que sobram no fim de cada bloco (organização não espalhada): 4096 − 58 × 70 = 36.
+    int blocos = (n + fb - 1) / fb; @@ Blocos necessários, **arredondando para cima**. Somar `fb - 1` antes de dividir é o truque do teto com inteiros.
 
-    printf("fator de bloco: %d registros por bloco\n", fb);
-    printf("sobra por bloco: %d bytes\n", sobra);
-    printf("blocos para %d registros: %d\n", n, blocos);
-    printf("espaço ocupado: %d bytes (dados: %d bytes)\n", blocos * bloco, n * reg);
-    return 0;
+    printf("fator de bloco: %d registros por bloco\n", fb); @@ Mostra quantos registros cabem em cada bloco.
+    printf("sobra por bloco: %d bytes\n", sobra); @@ Mostra o desperdício de cada bloco.
+    printf("blocos para %d registros: %d\n", n, blocos); @@ Mostra quantos blocos o arquivo inteiro ocupa.
+    printf("espaço ocupado: %d bytes (dados: %d bytes)\n", blocos * bloco, n * reg); @@ Compara o espaço em disco (blocos × tamanho do bloco) com o que são dados de verdade (n × registro).
+    return 0; @@ Termina o programa sem erro.
 }
 ```
-
-A saída do programa é:
+Ao executar, o programa escreve na tela:
 
 ```text
 fator de bloco: 58 registros por bloco
