@@ -23,6 +23,12 @@
       "title": "Piloto v2 — Árvore Trie (Estúdio Claro + Avatar Ao Vivo)",
       "summary": "6 slides: Slides 1–5 em MP4 (30s) + Slide 6 em Avatar 2D SVG transparente ao vivo (~220 KB).",
       "file": "piloto-trie-v2-30s/aula-narrada.md"
+    },
+    {
+      "id": "fila-lista-pilha",
+      "title": "Listas, Pilhas e Filas (Modelo Teste Slide · 6 Módulos)",
+      "summary": "18 slides nos 6 módulos oficiais com diagramas SVG, código em C, rastreamento, quiz interativo e Avatar 2D ao vivo (Charon).",
+      "file": "fila-lista-pilha/aula-narrada.md"
     }
   ]
 }
