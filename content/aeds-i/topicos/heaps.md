@@ -79,6 +79,10 @@ $$i = \left\lfloor \frac{n}{2} \right\rfloor - 1 \;\longrightarrow\; 0$$
 
 Graças à distribuição das alturas dos nós na árvore, essa construção ocorre em tempo linear $O(n)$. Em seguida, extraindo a raiz $n - 1$ vezes para o final do vetor, obtemos o algoritmo **HeapSort** em tempo $O(n \log n)$ e memória auxiliar $O(1)$.
 
+```simulador
+heap
+```
+
 ### 4. Implementação em C (Max-Heap)
 
 ```c
