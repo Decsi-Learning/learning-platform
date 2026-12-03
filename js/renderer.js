@@ -119,6 +119,16 @@ const SIMULATORS = {
     path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
     title: "Simulador de Arvore B*"
   },
+
+"tads-estruturas": {
+  path: "simuladores-tads/simulador-estruturas.html",
+  title: "Simulador de Pilha, Fila, Lista e Conjunto"
+},
+
+"tads-complexidade": {
+  path: "simuladores-tads/simulador-custos.html",
+  title: "Simulador de Implementação e Complexidade"
+},
 };
 
 // Cria o espaço onde o simulador será carregado
