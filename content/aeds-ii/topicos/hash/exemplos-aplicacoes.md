@@ -75,7 +75,7 @@ Sistemas distribuídos usam o hash da chave para decidir em qual dos $N$ servido
 
 Insira, busque e remova chaves e veja o que acontece. As células destacadas mostram o caminho percorrido na última operação.
 
-> **Sugestão:** clique em *Exemplo* (quatro chaves com o mesmo índice) e alterne a estratégia para ver a diferença entre encadeamento e sondagem. Depois remova uma chave do meio da sequência e busque outra que estava depois dela.
+> **Sugestão:** escolha *Colisões garantidas* em **Carregar exemplo** (quatro chaves com o mesmo índice) e alterne a estratégia para ver a diferença entre encadeamento e sondagem. Depois remova uma chave do meio da sequência e busque outra que estava depois dela.
 
 ```hash-simulador
 { "title": "Simulador de tabela hash", "m": 7, "strategy": "enc", "fn": "poli" }
@@ -83,9 +83,9 @@ Insira, busque e remova chaves e veja o que acontece. As células destacadas mos
 
 ## Laboratório 2: distribuição das chaves
 
-Uma boa função espalha as chaves de forma uniforme. Escolha um conjunto de 30 chaves, uma função e um tamanho $m$, e veja quantas chaves caem em cada posição.
+Uma boa função espalha as chaves de forma uniforme. Escolha um conjunto de chaves (ou digite o seu próprio), uma função e um tamanho $m$, e clique em qualquer barra para ver quais chaves caíram naquela posição.
 
-> **Sugestão:** use os múltiplos de 10 com a divisão e $m = 10$, e depois troque para $m = 11$. Compare também a soma dos caracteres com a função polinomial nos nomes.
+> **Sugestão:** use os múltiplos de 10 com a divisão e $m = 10$, e depois troque para $m = 11$. Compare também a soma dos caracteres com a função polinomial nos nomes ou em um conjunto personalizado com anagramas.
 
 ```hash-distribuicao
 { "title": "Distribuição das chaves" }
