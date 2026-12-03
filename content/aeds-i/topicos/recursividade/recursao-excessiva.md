@@ -11,9 +11,6 @@ int fib(int n) {
 }
 ```
 
-### Rastreio de `fib(5)`
-
-`fib(5)` chama `fib(4)` e `fib(3)`. Ao calcular `fib(4)`, o algoritmo também chama `fib(3)`. Portanto, `fib(3)` é calculado mais de uma vez.
 
 ### Como reduzir repetições?
 
@@ -23,32 +20,12 @@ int fib(int n) {
 
 A versão simples de Fibonacci tem tempo exponencial (frequentemente limitado por `O(2^n)`). Com memoização, o cálculo pode ser feito em `O(n)` tempo e `O(n)` espaço.
 
-## Demonstração interativa
+## Simulador interativo
 
-Avance e volte pelos passos para acompanhar o rastreio.
+Avance pelos passos para acompanhar a execução.
 
-```demo
-{
-  "title": "Veja as chamadas repetidas em fib(4)",
-  "steps": [
-    {
-      "caption": "fib(4) abre dois ramos: fib(3) e fib(2).",
-      "state": "fib(4)\n├─ fib(3)\n└─ fib(2)"
-    },
-    {
-      "caption": "fib(3) também abre fib(2) e fib(1). O ramo fib(2) é calculado aqui.",
-      "state": "fib(4)\n├─ fib(3)\n│  ├─ fib(2)  ← calculado\n│  └─ fib(1)\n└─ fib(2)"
-    },
-    {
-      "caption": "O segundo ramo de fib(4) calcula fib(2) novamente: trabalho repetido.",
-      "state": "fib(4)\n├─ fib(3)\n│  ├─ fib(2)\n│  └─ fib(1)\n└─ fib(2)  ← repetido"
-    },
-    {
-      "caption": "fib(2) retorna 1 e fib(1) retorna 1; então fib(3) = 2 e fib(4) = 3.",
-      "state": "fib(2) = 1\nfib(1) = 1\nfib(3) = 2\nfib(4) = 3\n\nMemoização guarda resultados para evitar recalcular."
-    }
-  ]
-}
+```simulador
+fibonacci
 ```
 
 ### Teste rápido

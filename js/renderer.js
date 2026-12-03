@@ -119,6 +119,36 @@ const SIMULATORS = {
     path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
     title: "Simulador de Arvore B*"
   },
+
+  fatorial: {
+  path: "simuladores-recursividade/simulador-fatorial.html",
+  title: "Simulador de chamadas recursivas"
+  },
+
+  "recursao-aninhada": {
+  path: "simuladores-recursividade/simulador-recursao-aninhada.html",
+  title: "Simulador de Recursão Aninhada"
+  },
+
+  "recursao-cauda": {
+  path: "simuladores-recursividade/simulador-recursao-cauda.html",
+  title: "Simulador de Recursão de Cauda"
+  },
+
+  fibonacci: {
+  path: "simuladores-recursividade/simulador-fibonacci.html",
+  title: "Simulador de Recursão Excessiva"
+  },
+
+  "recursao-indireta": {
+  path: "simuladores-recursividade/simulador-recursao-indireta.html",
+  title: "Simulador de Recursão Indireta"
+  },
+
+  backtracking: {
+  path: "simuladores-recursividade/simulador-backtracking.html",
+  title: "Simulador de Backtracking"
+  },
 };
 
 // Cria o espaço onde o simulador será carregado

@@ -32,38 +32,13 @@ int buscar(int linha, int coluna) {
 
 As funções auxiliares e a matriz `visitado` devem ser definidas no programa.
 
-### Rastreio simplificado
 
-`início → tenta direita → encontra parede → retorna → desfaz a marca → tenta baixo`.
+## Simulador interativo
 
-O **retrocesso** é desfazer a escolha. A **poda** é interromper um caminho que já viola uma restrição.
+Avance pelos passos para acompanhar a execução.
 
-## Demonstração interativa
-
-Avance e volte pelos passos para acompanhar o rastreio.
-
-```demo
-{
-  "title": "Explore e desfaça um caminho",
-  "steps": [
-    {
-      "caption": "A busca escolhe o primeiro movimento e marca a posição como visitada.",
-      "state": "início → tenta cima\n\nvisitado = 1\nsegue recursivamente"
-    },
-    {
-      "caption": "O caminho escolhido encontra uma parede ou uma posição inválida. Esse ramo falha.",
-      "state": "início → cima → parede\n\nretorno: falha\neste caminho não chega ao destino"
-    },
-    {
-      "caption": "Ao retornar, a função desfaz a marca da posição para permitir outra tentativa.",
-      "state": "desfaz a escolha\nvisitado = 0\n\nestado restaurado para tentar outro caminho"
-    },
-    {
-      "caption": "A busca escolhe outra direção e continua até encontrar o destino ou esgotar as possibilidades.",
-      "state": "início → direita → baixo → destino\n\nretorno: sucesso\n\nBacktracking = tentar, falhar, desfazer e tentar outra opção"
-    }
-  ]
-}
+```simulador
+backtracking
 ```
 
 ### Teste rápido
