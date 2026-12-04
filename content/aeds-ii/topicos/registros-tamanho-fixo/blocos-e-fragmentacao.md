@@ -58,38 +58,28 @@ Quem decide é o projeto: meça o maior valor esperado e dimensione o campo para
 
 ## Código em C
 
-Calcula fator de bloco, sobra e número de blocos.
+Calcula fator de bloco, sobra e número de blocos para o exemplo acima: blocos de 200 bytes, registros de 70 bytes e 5 registros. Clique em **Executar** e acompanhe a linha amarela.
 
-```c
-#include <stdio.h>
+- **▶ Executar** roda os passos sozinho. **Próximo ›** e **‹ Anterior** andam um passo por vez.
+- A **linha amarela** marca o ponto do código em que o programa está. A legenda abaixo do desenho explica a conta.
+- Cada linha do desenho é um **bloco** do disco. **R0**, **R1**... são os registros e o bonequinho **apagado** no fim é a sobra do bloco, em bytes.
 
-int main(void) {
-    int bloco = 4096;                       /* tamanho do bloco, em bytes */
-    int reg = 70;                           /* tamanho de cada registro */
-    int n = 1000;                           /* número de registros */
-
-    int fb = bloco / reg;                   /* fator de bloco: divisão inteira */
-    int sobra = bloco - fb * reg;           /* sobra no fim de cada bloco */
-    int blocos = (n + fb - 1) / fb;         /* blocos necessários (arredonda para cima) */
-
-    printf("fator de bloco: %d registros por bloco\n", fb);
-    printf("sobra por bloco: %d bytes\n", sobra);
-    printf("blocos para %d registros: %d\n", n, blocos);
-    printf("espaço ocupado: %d bytes (dados: %d bytes)\n", blocos * bloco, n * reg);
-    return 0;
-}
+```codigo
+{"title":"Registros nos blocos passo a passo","code":"#include <stdio.h>\n\nint main(void) {\n    int bloco = 200;                        /* tamanho do bloco, em bytes */\n    int reg = 70;                           /* tamanho de cada registro */\n    int n = 5;                              /* número de registros */\n\n    int fb = bloco / reg;                   /* fator de bloco: divisão inteira */\n    int sobra = bloco - fb * reg;           /* sobra no fim de cada bloco */\n    int blocos = (n + fb - 1) / fb;         /* blocos necessários (arredonda para cima) */\n\n    printf(\"fator de bloco: %d registros por bloco\\n\", fb);\n    printf(\"sobra por bloco: %d bytes\\n\", sobra);\n    printf(\"blocos para %d registros: %d\\n\", n, blocos);\n    printf(\"espaço ocupado: %d bytes (dados: %d bytes)\\n\", blocos * bloco, n * reg);\n    return 0;\n}","steps":[{"line":4,"caption":"O disco lê e grava em **blocos**. Neste exemplo, um bloco tem **200 bytes**. Ele ainda está vazio.","vars":{"bloco":200},"rows":[[{"s":0,"n":8,"i":[["vazio","g",0]],"l":"um bloco de 200 bytes"}]],"stack":"main"},{"line":5,"caption":"Cada registro tem **70 bytes**. O bloco é maior que um registro, então a pergunta é: quantos registros cabem nele?","vars":{"bloco":200,"reg":70},"rows":[[{"s":0,"n":8,"i":[["vazio","g",0]],"l":"um bloco de 200 bytes"}],[{"s":0,"n":8,"i":[["R0","",6]],"l":"um registro: 70 bytes"}]],"stack":"main"},{"line":6,"caption":"Temos **5 registros** para guardar. Eles precisam ser distribuídos em blocos.","vars":{"bloco":200,"reg":70,"n":5},"rows":[[{"s":0,"n":8,"i":[["vazio","g",0]],"l":"um bloco de 200 bytes"}],[{"s":0,"n":8,"i":[["R0","",6],["R1","",7],["R2","",8],["R3","",9],["R4","",10]],"l":"5 registros para guardar"}]],"stack":"main"},{"line":8,"caption":"`bloco / reg` é divisão **inteira**: 200 ÷ 70 = 2,86, e o C descarta a parte decimal. Resultado: **2**. Um registro não é cortado ao meio, então só cabem 2 em cada bloco.","vars":{"fb":2},"rows":[[{"s":0,"n":8,"i":[["R0","p",6],["R1","p",7]],"l":"bloco 0: cabem 2 registros"}],[{"s":0,"n":8,"i":[["R2","",8],["R3","",9],["R4","",10]],"l":"esperando por um bloco"}]],"stack":"main"},{"line":9,"caption":"2 registros ocupam 2 × 70 = 140 bytes. O que fica no fim do bloco, 200 − 140 = **60** bytes, não serve para um registro inteiro: é a **sobra**.","vars":{"fb":2,"sobra":60},"rows":[[{"s":0,"n":8,"i":[["R0","",6],["R1","",7],["60","p",0]],"l":"bloco 0: 2 × 70, sobram 60"}],[{"s":0,"n":8,"i":[["R2","",8],["R3","",9],["R4","",10]],"l":"esperando por um bloco"}]],"stack":"main"},{"line":10,"caption":"Quantos blocos para 5 registros? `(n + fb - 1) / fb` = (5 + 2 − 1) ÷ 2 = 6 ÷ 2 = **3**. A soma de `fb - 1` faz a divisão inteira **arredondar para cima**: 5 ÷ 2 sozinho daria 2, e o último registro ficaria sem bloco.","vars":{"fb":2,"sobra":60,"blocos":3},"rows":[[{"s":0,"n":8,"i":[["R0","",6],["R1","",7],["60","g",0]],"l":"bloco 0: 2 × 70, sobram 60"}],[{"s":0,"n":8,"i":[["R2","",8],["R3","",9],["60","g",0]],"l":"bloco 1: 2 × 70, sobram 60"}],[{"s":0,"n":8,"i":[["R4","",10],["130","g",0]],"l":"bloco 2: só 1 × 70, livres 130"}]],"stack":"main"},{"line":12,"caption":"Espaço ocupado no disco: 3 blocos × 200 = **600** bytes. Os dados são só 5 × 70 = **350** bytes. A diferença, 250 bytes, é espaço reservado e sem uso.","vars":{"espaço ocupado":600,"dados":350},"rows":[[{"s":0,"n":8,"i":[["R0","",6],["R1","",7],["60","g",0]],"l":"bloco 0: 2 × 70, sobram 60","a":1}],[{"s":0,"n":8,"i":[["R2","",8],["R3","",9],["60","g",0]],"l":"bloco 1: 2 × 70, sobram 60","a":1}],[{"s":0,"n":8,"i":[["R4","",10],["130","g",0]],"l":"bloco 2: só 1 × 70, livres 130","a":1}]],"stack":"main"}]}
 ```
 
 A saída do programa é:
 
 ```text
-fator de bloco: 58 registros por bloco
-sobra por bloco: 36 bytes
-blocos para 1000 registros: 18
-espaço ocupado: 73728 bytes (dados: 70000 bytes)
+fator de bloco: 2 registros por bloco
+sobra por bloco: 60 bytes
+blocos para 5 registros: 3
+espaço ocupado: 600 bytes (dados: 350 bytes)
 ```
 
-> `(n + fb - 1) / fb` arredonda para cima com divisão inteira: 1 000 ÷ 58 dá 17, mas o certo são **18** blocos.
+> `(n + fb - 1) / fb` arredonda para cima com divisão inteira: 5 ÷ 2 dá 2, mas o certo são **3** blocos.
+
+Com blocos reais de 4 096 bytes e registros de 70 bytes, a conta é a mesma: fator de bloco **58**, sobra de **36** bytes por bloco e **18** blocos para 1 000 registros. Só os números crescem.
 
 ## Teste rápido
 
