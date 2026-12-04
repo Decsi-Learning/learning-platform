@@ -1,176 +1,100 @@
 ## Objetivos de aprendizagem
 
-Ao final desta página, você vai conseguir:
+Ao final desta página, você deverá ser capaz de:
 
-- Explicar por que o Boyer-Moore compara da direita para a esquerda.
-- Aplicar as regras do caractere ruim e do sufixo bom.
-- Montar a tabela de deslocamento `d` do Horspool.
-- Comparar o Boyer-Moore com o Boyer-Moore-Horspool.
+- Explicar por que comparar **da direita para a esquerda** permite saltos sublineares.
+- Descrever as heurísticas da **ocorrência** (caractere ruim) e do **casamento** (sufixo bom) do **Boyer-Moore**.
+- Construir a tabela e implementar o **Boyer-Moore-Horspool (BMH)** em C.
 
-## Parte teórica
+## Boyer-Moore
 
-### 3. Boyer-Moore
+O algoritmo de **Boyer e Moore** compara cada janela do **último caractere para o primeiro**. Se o caractere do texto nem existe no padrão, a janela inteira salta $m$ posições após uma única comparação — alcançando desempenho **sublinear** $O(n / m)$ no melhor caso.
 
-O Boyer-Moore tem duas ideias:
+A cada falha na posição $j$ do padrão (contra $x = T[s + j]$), o algoritmo calcula dois deslocamentos e aplica o **maior**:
 
-1. **Comparar da direita para a esquerda.** Começamos pela última letra do padrão. Um erro nas últimas posições já permite descartar muitos alinhamentos de uma vez.
-2. **Andar o máximo possível quando há erro.** Existem duas regras. O padrão anda o **maior** deslocamento entre as duas.
+1. **Heurística da ocorrência (caractere ruim):** alinha a última aparição de $x$ no padrão com $T[s + j]$: deslocamento $j - \text{ult}[x]$ (com $\text{ult}[x] = -1$ se $x$ não ocorre em $P$).
+2. **Heurística do casamento (sufixo bom):** se o sufixo $P[j+1..m-1]$ já casou, desloca o padrão até a próxima cópia desse sufixo precedida por caractere diferente de $P[j]$ (ou até o maior prefixo de $P$ que coincida com um final desse sufixo).
 
-**Regra do caractere ruim.** Suponha que o erro foi entre `T[s + j]` e `P[j]`. Procuramos, dentro do padrão, a ocorrência mais à direita dessa letra do texto (à esquerda de `j`) e a alinhamos com o texto. Se a letra nem aparece no padrão, o padrão pula por cima dela. O deslocamento é `j - ultimo[T[s + j]]`. Aqui, `ultimo[c]` é a última posição da letra `c` no padrão, ou -1 se ela não existe.
+## Boyer-Moore-Horspool (BMH)
 
-**Regra do sufixo bom.** Suponha que as últimas `k` letras do padrão já casaram. Esse final é o "sufixo bom". Andamos o padrão até que **outra ocorrência desse sufixo**, dentro do padrão, fique alinhada com o texto. Se não existir, alinhamos o maior começo do padrão que seja igual ao final do sufixo casado. Essa regra é a mais trabalhosa. A demonstração abaixo mostra um caso em que ela vence.
+O **BMH** simplifica o Boyer-Moore descartando o sufixo bom e olhando sempre o caractere do texto alinhado com o **fim da janela**, $T[s + m - 1]$. A tabela de deslocamento considera apenas $P[0..m-2]$ (o último caractere fica de fora para não gerar salto zero):
 
-No melhor caso, o padrão avança `m` posições por alinhamento, e o algoritmo faz cerca de `n / m` comparações. No pior caso (por exemplo, `T = aaaa...a` e `P = aaaa`), continua `O(n · m)`. Em textos comuns costuma ser bem mais rápido que a força bruta. É a base de ferramentas como o `grep`.
+$$d[c] = \begin{cases} m - 1 - \text{última posição de } c \text{ em } P[0..m-2], & \text{se } c \text{ aparece em } P[0..m-2] \\ m, & \text{caso contrário} \end{cases}$$
 
-> O livro do Cormen apresenta a força bruta e o KMP no capítulo sobre casamento de cadeias, mas não desenvolve o Boyer-Moore no texto principal. Para ele e para o Shift-And, consulte o Ziviani e o Ribeiro-Neto e Baeza-Yates.
+Para `ABRA` ($m = 4$), temos `d[A] = 3`, `d[B] = 2`, `d[R] = 1` e `d[outros] = 4`.
 
-### 4. Boyer-Moore-Horspool (BMH)
+> Uma variante comum é o **BMHS** (*Sunday*), que consulta o caractere logo após a janela ($T[s + m]$), podendo saltar até $m + 1$ posições.
 
-É uma **versão simples** do Boyer-Moore. Ele usa **só** uma tabela de deslocamento. A tabela é consultada com a **última letra da janela do texto**, `T[s + m - 1]`. Essa é a letra do texto que fica alinhada com o fim do padrão. A tabela é:
+![Saltos sublineares no Boyer-Moore-Horspool procurando ABRA em CABDACABRA](img/boyer-moore-salto.svg){align=center width=100%}
 
-`d[c] = m - 1 - (última posição de c em P[0..m-2])`, ou `d[c] = m` se `c` não aparece nessas posições.
+## Código em C e animação passo a passo (BMH)
 
-Depois de cada alinhamento (com erro ou com ocorrência), o padrão anda `d[T[s + m - 1]]`. A comparação dentro da janela é feita da direita para a esquerda. É bem mais fácil de programar que o Boyer-Moore e costuma ser quase tão rápido. O pior caso continua `O(n · m)`.
-
-## Demonstração
-
-Nesta demonstração, o texto e o padrão aparecem alinhados. O sinal `=` marca letras que casaram e `x` marca o erro. O símbolo `_` representa um espaço.
-
-```demo
-{
-  "title": "Boyer-Moore: caractere ruim e sufixo bom",
-  "steps": [
-    {
-      "caption": "Pré-processamento com duas tabelas. Caractere ruim: a última posição de cada letra de P. Sufixo bom: quanto deslocar conforme o tamanho do sufixo já casado.",
-      "state": "P = EXAMPLE   (m = 7)\n\núltima posição:  E=6  X=1  A=2  M=3  P=4  L=5  (outras: -1)\n\nsufixo bom (j = posição do erro, comparando da direita):\n  erro em j = 6 (nada casou)  -> 1\n  erro em j = 0 a 5            -> 6\n  casou tudo                   -> 6"
-    },
-    {
-      "caption": "Alinhamento em s = 0. O padrão é comparado da direita para a esquerda.",
-      "state": "índice   0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23\ntexto    H  E  R  E  _  I  S  _  A  _  S  I  M  P  L  E  _  E  X  A  M  P  L  E\npadrão   E  X  A  M  P  L  E\n                           x\n\nErro em T[6] = S com P[6] = E. 'S' não está em P: caractere ruim = 6 - (-1) = 7. Nada casou: sufixo bom = 1. Vale o maior: 7.\nNovo s = 0 + 7 = 7"
-    },
-    {
-      "caption": "Alinhamento em s = 7. O padrão é comparado da direita para a esquerda.",
-      "state": "índice   0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23\ntexto    H  E  R  E  _  I  S  _  A  _  S  I  M  P  L  E  _  E  X  A  M  P  L  E\npadrão                        E  X  A  M  P  L  E\n                                                x\n\nErro em T[13] = P com P[6] = E. 'P' está na posição 4 de P: caractere ruim = 6 - 4 = 2. Sufixo bom = 1. Vale o maior: 2.\nNovo s = 7 + 2 = 9"
-    },
-    {
-      "caption": "Alinhamento em s = 9. O padrão é comparado da direita para a esquerda.",
-      "state": "índice   0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23\ntexto    H  E  R  E  _  I  S  _  A  _  S  I  M  P  L  E  _  E  X  A  M  P  L  E\npadrão                              E  X  A  M  P  L  E\n                                          x  =  =  =  =\n\nCasou 'MPLE' (4 caracteres) e errou em T[11] = I com P[2] = A. 'I' não está em P: caractere ruim = 2 - (-1) = 3. Sufixo bom: 'MPLE' não aparece em outro lugar de P, mas seu final 'E' é igual ao começo de P: desloca 6. Vale o maior: 6.\nNovo s = 9 + 6 = 15"
-    },
-    {
-      "caption": "Alinhamento em s = 15. O padrão é comparado da direita para a esquerda.",
-      "state": "índice   0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23\ntexto    H  E  R  E  _  I  S  _  A  _  S  I  M  P  L  E  _  E  X  A  M  P  L  E\npadrão                                                E  X  A  M  P  L  E\n                                                                        x\n\nErro em T[21] = P com P[6] = E: caractere ruim = 2, sufixo bom = 1. Vale o maior: 2.\nNovo s = 15 + 2 = 17"
-    },
-    {
-      "caption": "Alinhamento em s = 17. O padrão é comparado da direita para a esquerda.",
-      "state": "índice   0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23\ntexto    H  E  R  E  _  I  S  _  A  _  S  I  M  P  L  E  _  E  X  A  M  P  L  E\npadrão                                                      E  X  A  M  P  L  E\n                                                            =  =  =  =  =  =  =\n\nTudo casou: ocorrência em 17.\nFim."
-    },
-    {
-      "caption": "Resultado: uma ocorrência com poucas comparações. Em quase todo alinhamento o padrão avançou vários caracteres de uma vez.",
-      "state": "comparações do Boyer-Moore: 15\ncomparações do BMH:         15\ncomparações da força bruta: 27"
-    }
-  ]
-}
-```
-
-## Código em C
-
-### Boyer-Moore, com as duas regras
-
-O programa abaixo tem a tabela do caractere ruim (`ultimo`) e a tabela do sufixo bom (`bom`). A cada erro, o padrão anda o maior dos dois valores. Ele acha `EXAMPLE` no texto `HERE IS A SIMPLE EXAMPLE`, como na demonstração.
-
-Testamos este código com 200 mil textos e padrões aleatórios. Ele sempre achou as mesmas posições que a força bruta.
-
-```c
-#include <stdio.h>
-#include <string.h>
-
-#define MAX 64
-
-/* ultimo[c]: última posição da letra c no padrão (-1 se ela não existe) */
-static void tabelaCaractereRuim(const char *p, int m, int ultimo[256]) {
-    for (int c = 0; c < 256; c++) {
-        ultimo[c] = -1;
-    }
-    for (int i = 0; i < m; i++) {
-        ultimo[(unsigned char)p[i]] = i;
-    }
-}
-
-/* bom[j + 1]: quanto andar quando o erro acontece na posição j (j = -1: casou tudo) */
-static void tabelaSufixoBom(const char *p, int m, int bom[]) {
-    for (int j = -1; j < m; j++) {
-        int k = m - 1 - j;                         /* tamanho do sufixo que já casou */
-        for (int s = 1; s <= m; s++) {
-            int serve = 1;
-            for (int i = 0; i < k; i++) {
-                int pos = m - 1 - i;
-                if (pos - s >= 0 && p[pos - s] != p[pos]) {
-                    serve = 0;
-                }
-            }
-            if (serve && (j < 0 || j - s < 0 || p[j - s] != p[j])) {
-                bom[j + 1] = s;
-                break;
-            }
-        }
-    }
-}
-
-void boyerMoore(const char *t, const char *p) {
-    int n = strlen(t), m = strlen(p);
-    int ultimo[256], bom[MAX];
-    tabelaCaractereRuim(p, m, ultimo);
-    tabelaSufixoBom(p, m, bom);
-    int s = 0;
-    while (s <= n - m) {
-        int j = m - 1;
-        while (j >= 0 && p[j] == t[s + j]) {       /* compara da direita para a esquerda */
-            j--;
-        }
-        if (j < 0) {
-            printf("achei em %d\n", s);
-            s += bom[0];
-        } else {
-            int ruim = j - ultimo[(unsigned char)t[s + j]];
-            s += ruim > bom[j + 1] ? ruim : bom[j + 1];   /* vale o maior dos dois */
-        }
-    }
-}
-
-int main(void) {
-    boyerMoore("HERE IS A SIMPLE EXAMPLE", "EXAMPLE");
-    return 0;
-}
-```
-
-### Horspool, passo a passo
-
-O Horspool é mais curto, porque tem só uma tabela, o vetor `d`. Voltamos ao nosso exemplo: texto `ababacaba` e padrão `abaca`. Clique em **Executar** e veja duas fases: primeiro a tabela `d` é montada, depois o padrão anda pelo texto.
-
-Repare que, em cada janela, o salto depende só da **última letra da janela**.
+Clique em **Executar** (ou use **Anterior** e **Próximo**) para acompanhar a comparação da direita para a esquerda e os saltos pela tabela `d`:
 
 ```codigo
-{"title":"Boyer-Moore-Horspool passo a passo","code":"#include <stdio.h>\n#include <string.h>\n\n/* d[c]: quanto o padrão pode andar quando o último caractere da janela é c */\nvoid horspool(const char *t, const char *p) {\n    int n = strlen(t), m = strlen(p);\n    int d[256];\n    for (int c = 0; c < 256; c++) {\n        d[c] = m;                                  /* letra que não está no padrão: salta m */\n    }\n    for (int i = 0; i < m - 1; i++) {\n        d[(unsigned char)p[i]] = m - 1 - i;        /* a última posição de cada letra vale */\n    }\n    int s = 0;\n    while (s <= n - m) {\n        int j = m - 1;\n        while (j >= 0 && t[s + j] == p[j]) {       /* compara da direita para a esquerda */\n            j--;\n        }\n        if (j < 0) {\n            printf(\"achei em %d\\n\", s);\n        }\n        s += d[(unsigned char)t[s + m - 1]];       /* olha o fim da janela */\n    }\n}\n\nint main(void) {\n    horspool(\"ababacaba\", \"abaca\");\n    return 0;\n}","steps":[{"line":11,"caption":"Primeiro montamos a tabela d. Ela diz quanto o padrão pode andar. Começamos dizendo que toda letra anda m = 5 casas.","vars":{"d[a]":5,"d[b]":5,"d[c]":5,"outras":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a","c","a"],"l":"padrão p"}]],"stack":"horspool ← main"},{"line":12,"caption":"Olhamos a letra p[0] = 'a'. Ela vale m - 1 - 0 = 4: é a distância dela até o fim do padrão. Se a letra se repetir mais à frente, o valor menor vence.","vars":{"d[a]":5,"d[b]":5,"d[c]":5,"outras":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":[["a","c",null],"b","a","c","a"],"l":"padrão p"}]],"stack":"horspool ← main"},{"line":12,"caption":"Olhamos a letra p[1] = 'b'. Ela vale m - 1 - 1 = 3: é a distância dela até o fim do padrão. Se a letra se repetir mais à frente, o valor menor vence.","vars":{"d[a]":4,"d[b]":5,"d[c]":5,"outras":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a",["b","c",null],"a","c","a"],"l":"padrão p"}]],"stack":"horspool ← main"},{"line":12,"caption":"Olhamos a letra p[2] = 'a'. Ela vale m - 1 - 2 = 2: é a distância dela até o fim do padrão. Se a letra se repetir mais à frente, o valor menor vence.","vars":{"d[a]":4,"d[b]":3,"d[c]":5,"outras":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b",["a","c",null],"c","a"],"l":"padrão p"}]],"stack":"horspool ← main"},{"line":12,"caption":"Olhamos a letra p[3] = 'c'. Ela vale m - 1 - 3 = 1: é a distância dela até o fim do padrão. Se a letra se repetir mais à frente, o valor menor vence.","vars":{"d[a]":2,"d[b]":3,"d[c]":5,"outras":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a",["c","c",null],"a"],"l":"padrão p"}]],"stack":"horspool ← main"},{"line":14,"caption":"Tabela pronta: d[a] = 2, d[b] = 3, d[c] = 1 e qualquer outra letra vale 5. A última letra do padrão fica de fora de propósito.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a","c","a"],"l":"padrão p"}]],"stack":"horspool ← main"},{"line":16,"caption":"Nova janela: o padrão está sobre as posições 0 a 4 do texto. Vamos comparar da direita para a esquerda, começando pela última letra.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":0,"comparações":0},"rows":[[{"s":0,"n":9,"i":["a","b","a","b",["a","c",null],"c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a","c",["a","c",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[4] = 'a' com p[4] = 'a'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":0,"j":4,"comparações":1},"rows":[[{"s":0,"n":9,"i":["a","b","a","b",["a","p",null],"c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a","c",["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":20,"caption":"Comparamos t[3] = 'b' com p[3] = 'c'. São diferentes: erro! Esta janela não serve.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":0,"j":3,"comparações":2},"rows":[[{"s":0,"n":9,"i":["a","b","a",["b","c",null],["a","p",null],"c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a",["c","c",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":23,"caption":"Agora olhamos só a última letra da janela: 'a'. A tabela diz d['a'] = 2. Então o padrão anda 2 casas para a direita, sem testar as posições do meio.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":0,"comparações":2},"rows":[[{"s":0,"n":9,"i":["a","b","a","b",["a","c",null],"c","a","b","a"],"l":"texto t"}],[{"s":0,"n":5,"i":["a","b","a","c",["a","c",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":16,"caption":"Nova janela: o padrão está sobre as posições 2 a 6 do texto. Vamos comparar da direita para a esquerda, começando pela última letra.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"comparações":2},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c",["a","c",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":["a","b","a","c",["a","c",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[6] = 'a' com p[4] = 'a'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"j":4,"comparações":3},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c",["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":["a","b","a","c",["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[5] = 'c' com p[3] = 'c'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"j":3,"comparações":4},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a",["c","p",null],["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":["a","b","a",["c","p",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[4] = 'a' com p[2] = 'a'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"j":2,"comparações":5},"rows":[[{"s":0,"n":9,"i":["a","b","a","b",["a","p",null],["c","p",null],["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":["a","b",["a","p",null],["c","p",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[3] = 'b' com p[1] = 'b'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"j":1,"comparações":6},"rows":[[{"s":0,"n":9,"i":["a","b","a",["b","p",null],["a","p",null],["c","p",null],["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":["a",["b","p",null],["a","p",null],["c","p",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[2] = 'a' com p[0] = 'a'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"j":0,"comparações":7},"rows":[[{"s":0,"n":9,"i":["a","b",["a","p",null],["b","p",null],["a","p",null],["c","p",null],["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":[["a","p",null],["b","p",null],["a","p",null],["c","p",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":20,"caption":"Todas as 5 letras casaram. O laço terminou com j = -1.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"j":-1,"comparações":7},"rows":[[{"s":0,"n":9,"i":["a","b",["a","p",null],["b","p",null],["a","p",null],["c","p",null],["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":[["a","p",null],["b","p",null],["a","p",null],["c","p",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":21,"caption":"Achamos o padrão na posição 2!","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"comparações":7},"rows":[[{"s":0,"n":9,"i":["a","b",["a","p",null],["b","p",null],["a","p",null],["c","p",null],["a","p",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":[["a","p",null],["b","p",null],["a","p",null],["c","p",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":23,"caption":"Agora olhamos só a última letra da janela: 'a'. A tabela diz d['a'] = 2. Então o padrão anda 2 casas para a direita, sem testar as posições do meio.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":2,"comparações":7},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c",["a","c",null],"b","a"],"l":"texto t"}],[{"s":2,"n":5,"i":["a","b","a","c",["a","c",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":16,"caption":"Nova janela: o padrão está sobre as posições 4 a 8 do texto. Vamos comparar da direita para a esquerda, começando pela última letra.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":4,"comparações":7},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b",["a","c",null]],"l":"texto t"}],[{"s":4,"n":5,"i":["a","b","a","c",["a","c",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":18,"caption":"Comparamos t[8] = 'a' com p[4] = 'a'. São iguais: casou! Andamos uma letra para a esquerda.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":4,"j":4,"comparações":8},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b",["a","p",null]],"l":"texto t"}],[{"s":4,"n":5,"i":["a","b","a","c",["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":20,"caption":"Comparamos t[7] = 'b' com p[3] = 'c'. São diferentes: erro! Esta janela não serve.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":4,"j":3,"comparações":9},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a",["b","c",null],["a","p",null]],"l":"texto t"}],[{"s":4,"n":5,"i":["a","b","a",["c","c",null],["a","p",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":23,"caption":"Agora olhamos só a última letra da janela: 'a'. A tabela diz d['a'] = 2. Então o padrão anda 2 casas para a direita, sem testar as posições do meio.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":4,"comparações":9},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b",["a","c",null]],"l":"texto t"}],[{"s":4,"n":5,"i":["a","b","a","c",["a","c",null]],"l":"padrão p","a":1}]],"stack":"horspool ← main"},{"line":25,"caption":"A próxima janela passaria do fim do texto (6 + 5 > 9). Terminamos com 9 comparações. A força bruta precisou de 13.","vars":{"d[a]":2,"d[b]":3,"d[c]":1,"outras":5,"s":6,"comparações":9},"rows":[[{"s":0,"n":9,"i":["a","b","a","b","a","c","a","b","a"],"l":"texto t"}],[{"s":4,"n":5,"i":["a","b","a","c","a"],"l":"padrão p"}]],"stack":"horspool ← main"}]}
+{"title":"Boyer-Moore-Horspool (BMH) em C passo a passo","cols":10,"code":"#include <stdio.h>\n#include <string.h>\n\nvoid bmh(const char *T, const char *P) {\n    int n = strlen(T), m = strlen(P);\n    int d[256];\n    for (int c = 0; c < 256; c++)\n        d[c] = m;\n    for (int j = 0; j < m - 1; j++)\n        d[(unsigned char)P[j]] = m - 1 - j;\n\n    int s = 0;\n    while (s <= n - m) {\n        int j = m - 1;\n        while (j >= 0 && T[s + j] == P[j])\n            j--;\n        if (j < 0)\n            printf(\"ocorrencia na posicao %d\\n\", s);\n        s += d[(unsigned char)T[s + m - 1]];\n    }\n}\n\nint main(void) {\n    bmh(\"CABDACABRA\", \"ABRA\");\n    return 0;\n}","steps":[{"line":24,"caption":"Chamamos `bmh` com texto **CABDACABRA** (`n = 10`) e padrão **ABRA** (`m = 4`). A comparação será feita da **direita para a esquerda**.","vars":{"n":10,"m":4},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":0,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","",1]],"l":"padrão P[0..3] (s = 0)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"main"},{"line":10,"caption":"Pré-processamento de `P[0..2] = ABR`: `d[A] = 3`, `d[B] = 2`, `d[R] = 1` e qualquer outro caractere (`*`) salta `m = 4`.","vars":{"d[A]":3,"d[B]":2,"d[R]":1,"outros":4},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":0,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","",1]],"l":"padrão P[0..3] (s = 0)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":13,"caption":"Janela **s = 0**: padrão alinhado em `T[0..3] = CABD`. Começamos pelo último índice `j = 3`.","vars":{"s":0,"j":3,"comparacoes":0},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":0,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","",1]],"l":"padrão P[0..3] (s = 0)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":15,"caption":"`T[3] = 'D'` != `P[3] = 'A'`: **diferentes!** Sai do laço interno.","vars":{"s":0,"j":3,"comparacoes":1},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","c",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":0,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","c",1]],"l":"padrão P[0..3] (s = 0)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":19,"caption":"Olha o último caractere da janela: `T[3] = 'D'`. Na tabela, `d['D'] = 4` → a janela salta para **s = 4**.","vars":{"s":"0 → 4","d['D']":4,"comparacoes":1},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","c",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":0,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","c",1]],"l":"padrão P[0..3] (s = 0)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","c",3]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":13,"caption":"Janela **s = 4**: padrão alinhado em `T[4..7] = ACAB`. Começamos pelo último índice `j = 3`.","vars":{"s":4,"j":3,"comparacoes":1},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":4,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","",1]],"l":"padrão P[0..3] (s = 4)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":15,"caption":"`T[7] = 'B'` != `P[3] = 'A'`: **diferentes!** Sai do laço interno.","vars":{"s":4,"j":3,"comparacoes":2},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","c",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":4,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","c",1]],"l":"padrão P[0..3] (s = 4)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":19,"caption":"Olha o último caractere da janela: `T[7] = 'B'`. Na tabela, `d['B'] = 2` → a janela salta para **s = 6**.","vars":{"s":"4 → 6","d['B']":2,"comparacoes":2},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","c",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":4,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","c",1]],"l":"padrão P[0..3] (s = 4)","a":1}],[{"i":[["A:3","",1],["B:2","c",3],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":13,"caption":"Janela **s = 6**: padrão alinhado em `T[6..9] = ABRA`. Começamos pelo último índice `j = 3`.","vars":{"s":6,"j":3,"comparacoes":2},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":15,"caption":"`T[9] = 'A'` == `P[3] = 'A'`: **iguais!** Recua para `j = 2`.","vars":{"s":6,"j":3,"comparacoes":3},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","",2],["A","c",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","",1],["B","",6],["R","",2],["A","c",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":15,"caption":"`T[8] = 'R'` == `P[2] = 'R'`: **iguais!** Recua para `j = 1`.","vars":{"s":6,"j":2,"comparacoes":4},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","",6],["R","c",2],["A","p",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","",1],["B","",6],["R","c",2],["A","p",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":15,"caption":"`T[7] = 'B'` == `P[1] = 'B'`: **iguais!** Recua para `j = 0`.","vars":{"s":6,"j":1,"comparacoes":5},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","",1],["B","c",6],["R","p",2],["A","p",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","",1],["B","c",6],["R","p",2],["A","p",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":15,"caption":"`T[6] = 'A'` == `P[0] = 'A'`: **iguais!** Recua para `j = -1`.","vars":{"s":6,"j":0,"comparacoes":6},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","c",1],["B","p",6],["R","p",2],["A","p",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","c",1],["B","p",6],["R","p",2],["A","p",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":18,"caption":"`j < 0`: todos os 4 caracteres casaram! **Ocorrência encontrada na posição 6.**","vars":{"s":6,"j":-1,"comparacoes":6},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","p",1],["B","p",6],["R","p",2],["A","p",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","p",1],["B","p",6],["R","p",2],["A","p",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":19,"caption":"Olha o último caractere da janela: `T[9] = 'A'`. Na tabela, `d['A'] = 3` → a janela salta para **s = 9**.","vars":{"s":"6 → 9","d['A']":3,"comparacoes":6},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","p",1],["B","p",6],["R","p",2],["A","p",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","p",1],["B","p",6],["R","p",2],["A","p",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","c",3],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"bmh ← main"},{"line":25,"caption":"Fim: `s = 9 > n - m = 6`. Foram apenas **3 janelas** e **6 comparações** para achar **ABRA** na posição **6**!","vars":{"janelas":3,"comparacoes":6,"ocorrencias":"6"},"rows":[[{"s":0,"n":10,"i":[["C","",4],["A","",1],["B","",6],["D","",7],["A","",1],["C","",4],["A","p",1],["B","p",6],["R","p",2],["A","p",1]],"l":"texto T[0..9]"}],[{"s":6,"n":4,"i":[["A","p",1],["B","p",6],["R","p",2],["A","p",1]],"l":"padrão P[0..3] (s = 6)","a":1}],[{"i":[["A:3","",1],["B:2","",6],["R:1","",2],["*:4","",0]],"l":"tabela d (último caractere da janela)"}]],"stack":"main"}]}
 ```
 
-## Teste rápido
+## Complexidade
+
+| Algoritmo | Pré-processamento | Melhor caso | Pior caso | Memória extra |
+|:---|:---|:---|:---|:---|
+| Boyer-Moore | $O(m + c)$ | $O(n / m)$ | $O(n \cdot m)$ | $O(m + c)$ |
+| BMH | $O(m + c)$ | $O(n / m)$ | $O(n \cdot m)$ | $O(c)$ |
+
+Na prática, em textos em linguagem natural (alfabeto grande e padrões médios ou longos), o BMH tem desempenho excelente com código muito simples. Em alfabetos muito pequenos (como DNA), os saltos diminuem.
+
+## Teste de conhecimento
 
 ```quiz
 {
-  "question": "No Boyer-Moore-Horspool, o deslocamento depois de cada alinhamento é calculado a partir de qual caractere?",
+  "question": "Por que o Boyer-Moore e o BMH conseguem atingir desempenho sublinear O(n / m) no melhor caso?",
   "options": [
-    { "text": "Do primeiro caractere do padrão", "correct": false },
-    { "text": "Do caractere do texto alinhado com o último caractere do padrão", "correct": true },
-    { "text": "Do caractere onde ocorreu o primeiro erro", "correct": false }
+    { "text": "Porque ordenam os caracteres do texto antes de iniciar a busca.", "correct": false },
+    { "text": "Porque comparam da direita para a esquerda e, quando o caractere do texto não existe no padrão, saltam a janela inteira de m posições.", "correct": true },
+    { "text": "Porque param a execução assim que encontram a primeira ocorrência.", "correct": false }
   ],
-  "correctFeedback": "✅ Correto! O BMH consulta d[T[s + m - 1]], isto é, o último caractere da janela do texto.",
-  "incorrectFeedback": "❌ Ainda não. O BMH sempre olha o caractere do texto que está alinhado com o fim do padrão, T[s + m - 1], e consulta a tabela d."
+  "correctFeedback": "Correto! Uma única comparação no fim da janela pode descartar m posições do texto de uma vez, evitando examinar todos os caracteres.",
+  "incorrectFeedback": "Pense no que acontece quando comparamos o último caractere da janela e descobrimos que ele nem existe no padrão."
 }
 ```
 
-## Exercícios de fixação desta página
+```quiz
+{
+  "question": "No algoritmo Boyer-Moore original, quando ocorre uma falha durante a comparação de uma janela, como o deslocamento é definido?",
+  "options": [
+    { "text": "Aplica-se sempre o menor valor entre a heurística da ocorrência e a do casamento.", "correct": false },
+    { "text": "Soma-se o valor da heurística da ocorrência com o da heurística do casamento.", "correct": false },
+    { "text": "Calculam-se os deslocamentos das heurísticas da ocorrência (caractere ruim) e do casamento (sufixo bom), aplicando o maior dos dois.", "correct": true }
+  ],
+  "correctFeedback": "Correto! Ambas as heurísticas garantem deslocamentos seguros, então o Boyer-Moore sempre escolhe o maior deles para avançar o máximo possível.",
+  "incorrectFeedback": "Revise a seção sobre o Boyer-Moore: as duas heurísticas propõem deslocamentos independentes e o algoritmo escolhe um deles."
+}
+```
 
-1. Monte a tabela d do Horspool para o padrão P = ABCAB.
-2. No Horspool, quanto o padrão avança se a última letra da janela do texto não pertence ao padrão?
-3. Por que o Boyer-Moore pode ser sublinear em textos comuns?
-4. Qual é a diferença entre as regras do caractere ruim e do sufixo bom?
+```quiz
+{
+  "question": "No algoritmo BMH, qual é a tabela de deslocamentos d para o padrão BANANA (m = 6)?",
+  "options": [
+    { "text": "B = 5, A = 2, N = 1, outros = 6", "correct": true },
+    { "text": "B = 5, A = 0, N = 1, outros = 6", "correct": false },
+    { "text": "B = 6, A = 2, N = 1, outros = 6", "correct": false },
+    { "text": "B = 1, A = 2, N = 5, outros = 6", "correct": false }
+  ],
+  "correctFeedback": "Correto! Considerando apenas BANAN (P[0..4]): B na pos 0 dá 5 - 0 = 5; última pos de A é 3, dando 5 - 3 = 2; última pos de N é 4, dando 5 - 4 = 1; demais caracteres deslocam m = 6.",
+  "incorrectFeedback": "Use d[c] = m - 1 - última posição de c em P[0..m-2], lembrando de deixar o último caractere de fora."
+}
+```
+
+```quiz
+{
+  "question": "Por que o pré-processamento do BMH percorre apenas P[0..m-2], deixando o último caractere P[m-1] de fora da tabela d?",
+  "options": [
+    { "text": "Porque o último caractere do padrão nunca é comparado durante a busca.", "correct": false },
+    { "text": "Porque incluir P[m-1] resultaria em deslocamento 0, impedindo a janela de avançar.", "correct": true },
+    { "text": "Porque a tabela d só tem espaço para m - 1 entradas.", "correct": false }
+  ],
+  "correctFeedback": "Correto! Para j = m - 1, a fórmula m - 1 - j daria 0, o que travaria a busca em laço infinito quando T[s + m - 1] fosse igual a P[m - 1].",
+  "incorrectFeedback": "Substitua j = m - 1 na fórmula d[P[j]] = m - 1 - j e veja o que aconteceria com s += d[...]."
+}
+```

@@ -53,7 +53,7 @@ Calcula fator de bloco, sobra e número de blocos. Passe o mouse (ou toque) em c
 ```explicado c
 #include <stdio.h> @@ Traz o `printf`, para mostrar os resultados na tela.
 
-int main(void) {
+int main(void) { @@ Início do programa.
     int bloco = 4096; @@ Tamanho do bloco do disco, em bytes (unidade que o disco lê de uma vez).
     int reg = 70; @@ Tamanho de cada registro, em bytes.
     int n = 1000; @@ Quantidade de registros do arquivo.
@@ -67,7 +67,7 @@ int main(void) {
     printf("blocos para %d registros: %d\n", n, blocos); @@ Mostra quantos blocos o arquivo inteiro ocupa.
     printf("espaço ocupado: %d bytes (dados: %d bytes)\n", blocos * bloco, n * reg); @@ Compara o espaço em disco (blocos × tamanho do bloco) com o que são dados de verdade (n × registro).
     return 0; @@ Termina o programa sem erro.
-}
+} @@ Fim do `main`.
 ```
 Ao executar, o programa escreve na tela:
 

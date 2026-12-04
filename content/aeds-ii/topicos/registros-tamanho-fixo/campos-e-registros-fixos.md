@@ -75,13 +75,13 @@ Grava dois registros e pergunta ao arquivo quantos bytes ele tem. Passe o mouse 
 #include <stdio.h> @@ Funções de arquivo e de tela: `fopen`, `fwrite`, `fseek`, `printf`.
 #include <string.h> @@ Funções de texto e de memória: `memset`, `strcpy`, `strlen`.
 
-typedef struct {
-    char nome[30];
-    char curso[20];
-    char cidade[20];
+typedef struct { @@ Define o registro como uma `struct`.
+    char nome[30]; @@ Campo do nome: 30 bytes.
+    char curso[20]; @@ Campo do curso: 20 bytes.
+    char cidade[20]; @@ Campo da cidade: 20 bytes.
 } Aluno; @@ O mesmo registro de 70 bytes mostrado acima.
 
-int main(void) {
+int main(void) { @@ Início do programa.
     Aluno a; @@ Reserva na memória um registro do tipo `Aluno` (ainda com lixo dentro).
     memset(&a, 0, sizeof(a)); @@ Preenche todos os bytes com zero, para não gravar lixo no arquivo.
     strcpy(a.nome, "Ana Souza"); @@ Copia o nome para o campo; os bytes que sobram continuam zerados.
@@ -101,7 +101,7 @@ int main(void) {
     printf("tamanho do arquivo com 2 registros: %ld bytes\n", ftell(f)); @@ `ftell` informa em que byte estamos. No fim do arquivo, é o tamanho total: 2 × 70 = 140.
     fclose(f); @@ Fecha o arquivo.
     return 0; @@ Termina o programa sem erro.
-}
+} @@ Fim do `main`.
 ```
 Ao executar, o programa escreve na tela:
 
