@@ -7,7 +7,9 @@ Ao final desta página, você vai conseguir:
 - Descrever as técnicas para manter os campos e os métodos para agrupar registros.
 - Comparar arquivos de texto e binários e explicar o papel do cabeçalho.
 
-## Parte teórica
+## Conexão com a Trilha
+
+Nos tópicos anteriores você viu como os arquivos guardam dados e como acessá-los em sequência ou direto. Agora damos nome às peças que formam um arquivo: campo, registro e chave. Elas são o vocabulário de todo o resto da disciplina.
 
 ### Por que precisamos de arquivos?
 
@@ -120,7 +122,166 @@ O usuário digita `ana` em minúsculas. Clique em **Executar** e veja duas coisa
 - A chave secundária acha **dois** alunos. A chave primária (a matrícula) acha **um** só e pode parar assim que o encontra.
 
 ```codigo
-{"title":"Chave primária, chave secundária e forma canônica passo a passo","code":"#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\nstruct aluno {\n    int  matricula;                /* chave primária: identifica UM aluno */\n    char nome[12];                 /* chave secundária: pode repetir; guardado em MAIÚSCULAS */\n};\n\n/* forma canônica da chave: tudo em maiúsculas */\nvoid canonica(char *s) {\n    for (; *s; s++) {\n        *s = (char)toupper((unsigned char)*s);\n    }\n}\n\n/* chave secundária: acha TODOS os alunos com esse nome */\nint buscaPorNome(FILE *f, const char *digitado) {\n    struct aluno a;\n    char chave[12];\n    int achados = 0;\n    strcpy(chave, digitado);\n    canonica(chave);\n    rewind(f);\n    for (int rrn = 0; fread(&a, sizeof(a), 1, f) == 1; rrn++) {\n        if (strcmp(a.nome, chave) == 0) {\n            printf(\"achei a matricula %d\\n\", a.matricula);\n            achados++;\n        }\n    }\n    return achados;\n}\n\n/* chave primária: para no primeiro registro, porque só existe um */\nint buscaPorMatricula(FILE *f, int matricula, struct aluno *a) {\n    rewind(f);\n    for (int rrn = 0; fread(a, sizeof(*a), 1, f) == 1; rrn++) {\n        if (a->matricula == matricula) {\n            return 1;\n        }\n    }\n    return 0;\n}\n\nint main(void) {\n    FILE *f = fopen(\"alunos.dat\", \"w+b\");\n    struct aluno alunos[5] = {{1001, \"ANA\"}, {1002, \"BETO\"}, {1003, \"LUIZ\"}, {1004, \"ANA\"}, {1005, \"EVA\"}};\n    fwrite(alunos, sizeof(alunos[0]), 5, f);\n    buscaPorNome(f, \"ana\");\n    struct aluno a;\n    buscaPorMatricula(f, 1003, &a);\n    printf(\"matricula 1003: %s\\n\", a.nome);\n    fclose(f);\n    return 0;\n}","steps":[{"line":49,"caption":"O arquivo alunos.dat tem 5 registros. Cada um tem uma matrícula, que é a chave primária e não se repete, e um nome, que é uma chave secundária e pode se repetir. Os nomes estão guardados em letras maiúsculas.","vars":{},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"main"},{"line":23,"caption":"O usuário digitou \"ana\" em letras minúsculas. Se comparássemos assim, nenhum nome do arquivo seria igual, porque ali está \"ANA\".","vars":{},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}],[{"i":[["a","c",1],["n","c",2],["a","c",1]],"l":"chave usada na busca"}]],"stack":"buscaPorNome ← main"},{"line":24,"caption":"Aplicamos a forma canônica da chave: tudo em maiúsculas. Agora a chave é \"ANA\" e pode ser comparada com o arquivo.","vars":{},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}],[{"i":[["A","p",5],["N","p",6],["A","p",5]],"l":"chave usada na busca"}]],"stack":"buscaPorNome ← main"},{"line":26,"caption":"Registro 0 (matrícula 1001): o nome é \"ANA\". Será igual a \"ANA\"? Sim! Achamos um.","vars":{"rrn":0},"rows":[[{"s":0,"n":5,"i":[["ANA","p",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","p",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorNome ← main"},{"line":26,"caption":"Registro 1 (matrícula 1002): o nome é \"BETO\". Será igual a \"ANA\"? Não.","vars":{"rrn":1},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","c",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","c",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorNome ← main"},{"line":26,"caption":"Registro 2 (matrícula 1003): o nome é \"LUIZ\". Será igual a \"ANA\"? Não.","vars":{"rrn":2},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","c",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","c",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorNome ← main"},{"line":26,"caption":"Registro 3 (matrícula 1004): o nome é \"ANA\". Será igual a \"ANA\"? Sim! Achamos um.","vars":{"rrn":3},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","p",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","p",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorNome ← main"},{"line":26,"caption":"Registro 4 (matrícula 1005): o nome é \"EVA\". Será igual a \"ANA\"? Não.","vars":{"rrn":4},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","c",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","",5],["1005","c",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorNome ← main"},{"line":31,"caption":"Fim do arquivo. A chave secundária achou 2 registros (matrículas 1001 e 1004). Precisamos ler o arquivo todo, porque podia haver mais alunos com esse nome.","vars":{},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorNome ← main"},{"line":51,"caption":"Agora a busca pela chave primária: queremos a matrícula 1003.","vars":{},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"main"},{"line":38,"caption":"Registro 0: a matrícula é 1001. É igual a 1003? Não.","vars":{"rrn":0},"rows":[[{"s":0,"n":5,"i":[["ANA","c",5],["BETO","",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","c",5],["1002","",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorMatricula ← main"},{"line":38,"caption":"Registro 1: a matrícula é 1002. É igual a 1003? Não.","vars":{"rrn":1},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","c",6],["LUIZ","",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","c",6],["1003","",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorMatricula ← main"},{"line":38,"caption":"Registro 2: a matrícula é 1003. É igual a 1003? Sim!","vars":{"rrn":2},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","p",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","p",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorMatricula ← main"},{"line":39,"caption":"Achamos: é o aluno LUIZ. Como a matrícula é única, podemos parar aqui. Não precisamos ler o resto do arquivo.","vars":{"rrn":2},"rows":[[{"s":0,"n":5,"i":[["ANA","",5],["BETO","",6],["LUIZ","p",4],["ANA","",5],["EVA","",9]],"l":"nome (chave secundária)"}],[{"s":0,"n":5,"i":[["1001","",5],["1002","",6],["1003","p",4],["1004","",5],["1005","",9]],"l":"matrícula (chave primária)"}]],"stack":"buscaPorMatricula ← main"}]}
+{
+  "title": "Chave primária, chave secundária e forma canônica passo a passo",
+  "code": [
+    "#include <stdio.h>",
+    "#include <string.h>",
+    "#include <ctype.h>",
+    "",
+    "struct aluno {",
+    "    int  matricula;                /* chave primária: identifica UM aluno */",
+    "    char nome[12];                 /* chave secundária: pode repetir; guardado em MAIÚSCULAS */",
+    "};",
+    "",
+    "/* forma canônica da chave: tudo em maiúsculas */",
+    "void canonica(char *s) {",
+    "    for (; *s; s++) {",
+    "        *s = (char)toupper((unsigned char)*s);",
+    "    }",
+    "}",
+    "",
+    "/* chave secundária: acha TODOS os alunos com esse nome */",
+    "int buscaPorNome(FILE *f, const char *digitado) {",
+    "    struct aluno a;",
+    "    char chave[12];",
+    "    int achados = 0;",
+    "    strcpy(chave, digitado);",
+    "    canonica(chave);",
+    "    rewind(f);",
+    "    for (int rrn = 0; fread(&a, sizeof(a), 1, f) == 1; rrn++) {",
+    "        if (strcmp(a.nome, chave) == 0) {",
+    "            printf(\"achei a matricula %d\\n\", a.matricula);",
+    "            achados++;",
+    "        }",
+    "    }",
+    "    return achados;",
+    "}",
+    "",
+    "/* chave primária: para no primeiro registro, porque só existe um */",
+    "int buscaPorMatricula(FILE *f, int matricula, struct aluno *a) {",
+    "    rewind(f);",
+    "    for (int rrn = 0; fread(a, sizeof(*a), 1, f) == 1; rrn++) {",
+    "        if (a->matricula == matricula) {",
+    "            return 1;",
+    "        }",
+    "    }",
+    "    return 0;",
+    "}",
+    "",
+    "int main(void) {",
+    "    FILE *f = fopen(\"alunos.dat\", \"w+b\");",
+    "    struct aluno alunos[5] = {{1001, \"ANA\"}, {1002, \"BETO\"}, {1003, \"LUIZ\"}, {1004, \"ANA\"}, {1005, \"EVA\"}};",
+    "    fwrite(alunos, sizeof(alunos[0]), 5, f);",
+    "    buscaPorNome(f, \"ana\");",
+    "    struct aluno a;",
+    "    buscaPorMatricula(f, 1003, &a);",
+    "    printf(\"matricula 1003: %s\\n\", a.nome);",
+    "    fclose(f);",
+    "    return 0;",
+    "}"
+  ],
+  "steps": [
+    {
+      "line": 49,
+      "caption": "O arquivo alunos.dat tem 5 registros. Cada um tem uma matrícula, que é a chave primária e não se repete, e um nome, que é uma chave secundária e pode se repetir. Os nomes estão guardados em letras maiúsculas.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "main"
+    },
+    {
+      "line": 23,
+      "caption": "O usuário digitou \"ana\" em letras minúsculas. Se comparássemos assim, nenhum nome do arquivo seria igual, porque ali está \"ANA\".",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}], [{"i": [["a", "c", 1], ["n", "c", 2], ["a", "c", 1]], "l": "chave usada na busca"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 24,
+      "caption": "Aplicamos a forma canônica da chave: tudo em maiúsculas. Agora a chave é \"ANA\" e pode ser comparada com o arquivo.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}], [{"i": [["A", "p", 5], ["N", "p", 6], ["A", "p", 5]], "l": "chave usada na busca"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 26,
+      "caption": "Registro 0 (matrícula 1001): o nome é \"ANA\". Será igual a \"ANA\"? Sim! Achamos um.",
+      "vars": {"rrn": 0},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "p", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "p", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 26,
+      "caption": "Registro 1 (matrícula 1002): o nome é \"BETO\". Será igual a \"ANA\"? Não.",
+      "vars": {"rrn": 1},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "c", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "c", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 26,
+      "caption": "Registro 2 (matrícula 1003): o nome é \"LUIZ\". Será igual a \"ANA\"? Não.",
+      "vars": {"rrn": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "c", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "c", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 26,
+      "caption": "Registro 3 (matrícula 1004): o nome é \"ANA\". Será igual a \"ANA\"? Sim! Achamos um.",
+      "vars": {"rrn": 3},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "p", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "p", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 26,
+      "caption": "Registro 4 (matrícula 1005): o nome é \"EVA\". Será igual a \"ANA\"? Não.",
+      "vars": {"rrn": 4},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "c", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "c", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 31,
+      "caption": "Fim do arquivo. A chave secundária achou 2 registros (matrículas 1001 e 1004). Precisamos ler o arquivo todo, porque podia haver mais alunos com esse nome.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorNome ← main"
+    },
+    {
+      "line": 51,
+      "caption": "Agora a busca pela chave primária: queremos a matrícula 1003.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "main"
+    },
+    {
+      "line": 38,
+      "caption": "Registro 0: a matrícula é 1001. É igual a 1003? Não.",
+      "vars": {"rrn": 0},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "c", 5], ["BETO", "", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "c", 5], ["1002", "", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorMatricula ← main"
+    },
+    {
+      "line": 38,
+      "caption": "Registro 1: a matrícula é 1002. É igual a 1003? Não.",
+      "vars": {"rrn": 1},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "c", 6], ["LUIZ", "", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "c", 6], ["1003", "", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorMatricula ← main"
+    },
+    {
+      "line": 38,
+      "caption": "Registro 2: a matrícula é 1003. É igual a 1003? Sim!",
+      "vars": {"rrn": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "p", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "p", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorMatricula ← main"
+    },
+    {
+      "line": 39,
+      "caption": "Achamos: é o aluno LUIZ. Como a matrícula é única, podemos parar aqui. Não precisamos ler o resto do arquivo.",
+      "vars": {"rrn": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [["ANA", "", 5], ["BETO", "", 6], ["LUIZ", "p", 4], ["ANA", "", 5], ["EVA", "", 9]], "l": "nome (chave secundária)"}], [{"s": 0, "n": 5, "i": [["1001", "", 5], ["1002", "", 6], ["1003", "p", 4], ["1004", "", 5], ["1005", "", 9]], "l": "matrícula (chave primária)"}]],
+      "stack": "buscaPorMatricula ← main"
+    }
+  ]
+}
 ```
 
 ### Lendo campos separados por um delimitador
@@ -196,10 +357,3 @@ Campo #3: Mariana
   "incorrectFeedback": "❌ Ainda não. A chave primária precisa identificar UM registro. Nomes e cursos se repetem entre alunos."
 }
 ```
-
-## Exercícios de fixação desta página
-
-1. Em uma agenda de contatos, identifique o campo, o registro, o arquivo e uma boa chave primária.
-2. Por que o nome é uma boa chave secundária, mas uma má chave primária?
-3. O que aconteceria na pesquisa se o arquivo guardasse "ANA" e o usuário digitasse "ana", sem a forma canônica da chave?
-4. Cite uma vantagem e uma desvantagem do formato keyword=value.

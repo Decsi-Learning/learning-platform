@@ -138,7 +138,8 @@ function validateTopicPages(pages, { minDemos = 1, codeInC = false } = {}) {
     if (animados.length < 1) problems.push("precisa de pelo menos 1 bloco codigo (código em C com animação)");
     animados.forEach((b, i) => {
       const d = json(b);
-      const n = d && typeof d.code === "string" ? d.code.split("\n").length : 0;
+      const code = d && Array.isArray(d.code) ? d.code.join("\n") : d && d.code;
+      const n = typeof code === "string" ? code.split("\n").length : 0;
       if (!d || !n || !Array.isArray(d.steps) || d.steps.length < 6) { problems.push(`codigo ${i + 1} precisa de code e pelo menos 6 passos`); return; }
       d.steps.forEach((st, k) => {
         if (!st || !String(st.caption || "").trim()) problems.push(`codigo ${i + 1}, passo ${k + 1}: sem legenda`);

@@ -7,7 +7,9 @@ Ao final desta página, você vai conseguir:
 - Diferenciar fragmentação interna de fragmentação externa.
 - Descrever como combater a fragmentação, incluindo a compactação.
 
-## Parte teórica
+## Conexão com a Trilha
+
+Voltamos ao problema que ficou aberto no tópico de registros de tamanho variável: o que fazer com os buracos deixados pelos registros removidos. Veremos a lista de espaços livres, as estratégias first-fit, best-fit e worst-fit e a fragmentação.
 
 ### Reaproveitando o espaço dos registros removidos
 
@@ -16,7 +18,7 @@ Quando removemos um registro, sobra um **buraco** no arquivo. Esse buraco é uma
 - Uma **marca especial** nos registros removidos, por exemplo um `*` no começo.
 - Um jeito de achar as vagas **sem ler o arquivo inteiro**. Esse jeito é a **lista de espaços livres**. O cabeçalho do arquivo guarda onde está o primeiro item dela.
 
-Com registros de **tamanho fixo**, qualquer vaga serve, e usamos o RRN (tópico 5). Com registros de **tamanho variável**, a lista guarda o **offset** (a posição em bytes) e o **tamanho** de cada vaga. Não dá para calcular o offset, então ele fica guardado.
+Com registros de **tamanho fixo**, qualquer vaga serve, e usamos o RRN (tópico Registros de tamanho fixo). Com registros de **tamanho variável**, a lista guarda o **offset** (a posição em bytes) e o **tamanho** de cada vaga. Não dá para calcular o offset, então ele fica guardado.
 
 Para gravar um registro novo, percorremos a lista até achar uma vaga **onde ele caiba**. Podemos precisar olhar a lista toda. A escolha segue uma **estratégia**:
 
@@ -58,7 +60,8 @@ LISTA DE ESPAÇOS LIVRES (arquivo de registros variáveis)
 
  byte 120:  [* | tamanho 100 | próximo -> 300]
  byte 300:  [* | tamanho  40 | próximo -> 540]
- byte 540:  [* | tamanho  70 | próximo -> -1 ]
+ byte 540:  [* | tamanho  70 | próximo -> 700]
+ byte 700:  [* | tamanho  30 | próximo -> -1 ]
             '*' = registro removido; -1 = fim da lista
             (o offset da próxima vaga é guardado diretamente; não dá para calculá-lo)
 ```
@@ -72,7 +75,273 @@ A função `escolheVaga` recebe a lista de vagas, o tamanho do pedido e a estrat
 Repare no que muda: o first-fit para na primeira vaga que cabe. O best-fit e o worst-fit olham a lista toda. No final de cada estratégia você vê a **sobra**.
 
 ```codigo
-{"title":"First-fit, best-fit e worst-fit passo a passo","code":"#include <stdio.h>\n\n#define FIRST 0\n#define BEST  1\n#define WORST 2\n\n/* devolve a posição da vaga escolhida em vagas[], ou -1 se nenhuma serve */\nint escolheVaga(int vagas[], int qtd, int pedido, int estrategia) {\n    int escolhida = -1;\n    for (int i = 0; i < qtd; i++) {\n        if (vagas[i] < pedido) {\n            continue;                                 /* não cabe: próxima vaga */\n        }\n        if (escolhida == -1) {\n            escolhida = i;                            /* primeira que cabe */\n        } else if (estrategia == BEST && vagas[i] < vagas[escolhida]) {\n            escolhida = i;                            /* menor que cabe */\n        } else if (estrategia == WORST && vagas[i] > vagas[escolhida]) {\n            escolhida = i;                            /* maior que cabe */\n        }\n        if (estrategia == FIRST) {\n            break;                                    /* first-fit para na primeira */\n        }\n    }\n    return escolhida;\n}\n\nint main(void) {\n    int vagas[4] = {100, 40, 70, 30};\n    int pedido = 35;\n    for (int e = FIRST; e <= WORST; e++) {\n        int i = escolheVaga(vagas, 4, pedido, e);\n        printf(\"estrategia %d: vaga %d, sobra %d\\n\", e, vagas[i], vagas[i] - pedido);\n    }\n    return 0;\n}","steps":[{"line":32,"caption":"Vamos testar o **first-fit**. A lista tem vagas de 100, 40, 70, 30 bytes e o pedido é gravar um registro de 35 bytes.","vars":{},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"main"},{"line":11,"caption":"Olhamos a vaga 1 (100 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"100 é maior ou igual a 35: cabe! Ainda não temos nenhuma vaga escolhida.","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":15,"caption":"Esta é a primeira vaga que cabe (100 bytes). Ela passa a ser a escolhida, por enquanto.","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":22,"caption":"No first-fit não precisamos procurar mais: ficamos com a primeira vaga em que o registro coube. Por isso o laço para aqui.","vars":{"i":0,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":25,"caption":"Fim da procura. A vaga escolhida é a de 100 bytes.","vars":{"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":33,"caption":"first-fit: o registro de 35 bytes vai para a vaga de 100 bytes e sobram **65 bytes**. Se a sobra ficar dentro do registro, é fragmentação interna. Se voltar para a lista como uma vaga nova, é um pedaço que pode ficar pequeno demais e causar fragmentação externa.","vars":{"vaga":0,"sobra":65},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (first-fit)"}],[{"i":[[35,"",6]],"l":"pedido"},{"i":[[65,"p",7]],"l":"sobra"}]],"stack":"main"},{"line":32,"caption":"Vamos testar o **best-fit**. A lista tem vagas de 100, 40, 70, 30 bytes e o pedido é gravar um registro de 35 bytes.","vars":{},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"main"},{"line":11,"caption":"Olhamos a vaga 1 (100 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"100 é maior ou igual a 35: cabe! Ainda não temos nenhuma vaga escolhida.","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":15,"caption":"Esta é a primeira vaga que cabe (100 bytes). Ela passa a ser a escolhida, por enquanto.","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":11,"caption":"Olhamos a vaga 2 (40 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":1,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"c",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"40 também cabe. No best-fit queremos a menor vaga que serve. A escolhida até agora tem 100: 40 é menor, então vamos trocar.","vars":{"i":1,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"c",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":17,"caption":"Trocamos: a vaga de 40 bytes é menor que a de 100 e também serve. Ela vira a escolhida.","vars":{"i":1,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"p",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":11,"caption":"Olhamos a vaga 3 (70 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":2,"escolhida":1},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"p",2],[70,"c",3],[30,"",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"70 também cabe. No best-fit queremos a menor vaga que serve. A escolhida até agora tem 40: 70 não é menor, então ela fica como está.","vars":{"i":2,"escolhida":1},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"p",2],[70,"c",3],[30,"",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":11,"caption":"Olhamos a vaga 4 (30 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":3,"escolhida":1},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"p",2],[70,"",3],[30,"c",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":12,"caption":"30 é menor que 35: não cabe. Passamos para a próxima vaga.","vars":{"i":3,"escolhida":1},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"p",2],[70,"",3],[30,"c",4]],"l":"lista de vagas (best-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":25,"caption":"Fim da procura. A vaga escolhida é a de 40 bytes.","vars":{"escolhida":1},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"p",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":33,"caption":"best-fit: o registro de 35 bytes vai para a vaga de 40 bytes e sobram **5 bytes**. Se a sobra ficar dentro do registro, é fragmentação interna. Se voltar para a lista como uma vaga nova, é um pedaço que pode ficar pequeno demais e causar fragmentação externa.","vars":{"vaga":1,"sobra":5},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"p",2],[70,"",3],[30,"",4]],"l":"lista de vagas (best-fit)"}],[{"i":[[35,"",6]],"l":"pedido"},{"i":[[5,"p",7]],"l":"sobra"}]],"stack":"main"},{"line":32,"caption":"Vamos testar o **worst-fit**. A lista tem vagas de 100, 40, 70, 30 bytes e o pedido é gravar um registro de 35 bytes.","vars":{},"rows":[[{"s":0,"n":4,"i":[[100,"",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"main"},{"line":11,"caption":"Olhamos a vaga 1 (100 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"100 é maior ou igual a 35: cabe! Ainda não temos nenhuma vaga escolhida.","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"c",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":15,"caption":"Esta é a primeira vaga que cabe (100 bytes). Ela passa a ser a escolhida, por enquanto.","vars":{"i":0,"escolhida":-1},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":11,"caption":"Olhamos a vaga 2 (40 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":1,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"c",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"40 também cabe. No worst-fit queremos a maior vaga que serve. A escolhida até agora tem 100: 40 não é maior, então ela fica como está.","vars":{"i":1,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"c",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":11,"caption":"Olhamos a vaga 3 (70 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":2,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"c",3],[30,"",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":14,"caption":"70 também cabe. No worst-fit queremos a maior vaga que serve. A escolhida até agora tem 100: 70 não é maior, então ela fica como está.","vars":{"i":2,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"c",3],[30,"",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":11,"caption":"Olhamos a vaga 4 (30 bytes). O pedido é de 35 bytes. Será que cabe?","vars":{"i":3,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"c",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":12,"caption":"30 é menor que 35: não cabe. Passamos para a próxima vaga.","vars":{"i":3,"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"c",4]],"l":"lista de vagas (worst-fit)","a":1}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":25,"caption":"Fim da procura. A vaga escolhida é a de 100 bytes.","vars":{"escolhida":0},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)"}],[{"i":[[35,"",6]],"l":"pedido"}]],"stack":"escolheVaga ← main"},{"line":33,"caption":"worst-fit: o registro de 35 bytes vai para a vaga de 100 bytes e sobram **65 bytes**. Se a sobra ficar dentro do registro, é fragmentação interna. Se voltar para a lista como uma vaga nova, é um pedaço que pode ficar pequeno demais e causar fragmentação externa.","vars":{"vaga":0,"sobra":65},"rows":[[{"s":0,"n":4,"i":[[100,"p",1],[40,"",2],[70,"",3],[30,"",4]],"l":"lista de vagas (worst-fit)"}],[{"i":[[35,"",6]],"l":"pedido"},{"i":[[65,"p",7]],"l":"sobra"}]],"stack":"main"}]}
+{
+  "title": "First-fit, best-fit e worst-fit passo a passo",
+  "code": [
+    "#include <stdio.h>",
+    "",
+    "#define FIRST 0",
+    "#define BEST  1",
+    "#define WORST 2",
+    "",
+    "/* devolve a posição da vaga escolhida em vagas[], ou -1 se nenhuma serve */",
+    "int escolheVaga(int vagas[], int qtd, int pedido, int estrategia) {",
+    "    int escolhida = -1;",
+    "    for (int i = 0; i < qtd; i++) {",
+    "        if (vagas[i] < pedido) {",
+    "            continue;                                 /* não cabe: próxima vaga */",
+    "        }",
+    "        if (escolhida == -1) {",
+    "            escolhida = i;                            /* primeira que cabe */",
+    "        } else if (estrategia == BEST && vagas[i] < vagas[escolhida]) {",
+    "            escolhida = i;                            /* menor que cabe */",
+    "        } else if (estrategia == WORST && vagas[i] > vagas[escolhida]) {",
+    "            escolhida = i;                            /* maior que cabe */",
+    "        }",
+    "        if (estrategia == FIRST) {",
+    "            break;                                    /* first-fit para na primeira */",
+    "        }",
+    "    }",
+    "    return escolhida;",
+    "}",
+    "",
+    "int main(void) {",
+    "    int vagas[4] = {100, 40, 70, 30};",
+    "    int pedido = 35;",
+    "    for (int e = FIRST; e <= WORST; e++) {",
+    "        int i = escolheVaga(vagas, 4, pedido, e);",
+    "        printf(\"estrategia %d: vaga %d, sobra %d\\n\", e, vagas[i], vagas[i] - pedido);",
+    "    }",
+    "    return 0;",
+    "}"
+  ],
+  "steps": [
+    {
+      "line": 32,
+      "caption": "Vamos testar o **first-fit**. A lista tem vagas de 100, 40, 70, 30 bytes e o pedido é gravar um registro de 35 bytes.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 1 (100 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "100 é maior ou igual a 35: cabe! Ainda não temos nenhuma vaga escolhida.",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 15,
+      "caption": "Esta é a primeira vaga que cabe (100 bytes). Ela passa a ser a escolhida, por enquanto.",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 22,
+      "caption": "No first-fit não precisamos procurar mais: ficamos com a primeira vaga em que o registro coube. Por isso o laço para aqui.",
+      "vars": {"i": 0, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 25,
+      "caption": "Fim da procura. A vaga escolhida é a de 100 bytes.",
+      "vars": {"escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 33,
+      "caption": "first-fit: o registro de 35 bytes vai para a vaga de 100 bytes e sobram **65 bytes**. Se a sobra ficar dentro do registro, é fragmentação interna. Se voltar para a lista como uma vaga nova, é um pedaço que pode ficar pequeno demais e causar fragmentação externa.",
+      "vars": {"vaga": 0, "sobra": 65},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (first-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}, {"i": [[65, "p", 7]], "l": "sobra"}]],
+      "stack": "main"
+    },
+    {
+      "line": 32,
+      "caption": "Vamos testar o **best-fit**. A lista tem vagas de 100, 40, 70, 30 bytes e o pedido é gravar um registro de 35 bytes.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 1 (100 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "100 é maior ou igual a 35: cabe! Ainda não temos nenhuma vaga escolhida.",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 15,
+      "caption": "Esta é a primeira vaga que cabe (100 bytes). Ela passa a ser a escolhida, por enquanto.",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 2 (40 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 1, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "c", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "40 também cabe. No best-fit queremos a menor vaga que serve. A escolhida até agora tem 100: 40 é menor, então vamos trocar.",
+      "vars": {"i": 1, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "c", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 17,
+      "caption": "Trocamos: a vaga de 40 bytes é menor que a de 100 e também serve. Ela vira a escolhida.",
+      "vars": {"i": 1, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "p", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 3 (70 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 2, "escolhida": 1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "p", 2], [70, "c", 3], [30, "", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "70 também cabe. No best-fit queremos a menor vaga que serve. A escolhida até agora tem 40: 70 não é menor, então ela fica como está.",
+      "vars": {"i": 2, "escolhida": 1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "p", 2], [70, "c", 3], [30, "", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 4 (30 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 3, "escolhida": 1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "p", 2], [70, "", 3], [30, "c", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 12,
+      "caption": "30 é menor que 35: não cabe. Passamos para a próxima vaga.",
+      "vars": {"i": 3, "escolhida": 1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "p", 2], [70, "", 3], [30, "c", 4]], "l": "lista de vagas (best-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 25,
+      "caption": "Fim da procura. A vaga escolhida é a de 40 bytes.",
+      "vars": {"escolhida": 1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "p", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 33,
+      "caption": "best-fit: o registro de 35 bytes vai para a vaga de 40 bytes e sobram **5 bytes**. Se a sobra ficar dentro do registro, é fragmentação interna. Se voltar para a lista como uma vaga nova, é um pedaço que pode ficar pequeno demais e causar fragmentação externa.",
+      "vars": {"vaga": 1, "sobra": 5},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "p", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (best-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}, {"i": [[5, "p", 7]], "l": "sobra"}]],
+      "stack": "main"
+    },
+    {
+      "line": 32,
+      "caption": "Vamos testar o **worst-fit**. A lista tem vagas de 100, 40, 70, 30 bytes e o pedido é gravar um registro de 35 bytes.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 1 (100 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "100 é maior ou igual a 35: cabe! Ainda não temos nenhuma vaga escolhida.",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "c", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 15,
+      "caption": "Esta é a primeira vaga que cabe (100 bytes). Ela passa a ser a escolhida, por enquanto.",
+      "vars": {"i": 0, "escolhida": -1},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 2 (40 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 1, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "c", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "40 também cabe. No worst-fit queremos a maior vaga que serve. A escolhida até agora tem 100: 40 não é maior, então ela fica como está.",
+      "vars": {"i": 1, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "c", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 3 (70 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 2, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "c", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 14,
+      "caption": "70 também cabe. No worst-fit queremos a maior vaga que serve. A escolhida até agora tem 100: 70 não é maior, então ela fica como está.",
+      "vars": {"i": 2, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "c", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 11,
+      "caption": "Olhamos a vaga 4 (30 bytes). O pedido é de 35 bytes. Será que cabe?",
+      "vars": {"i": 3, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "c", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 12,
+      "caption": "30 é menor que 35: não cabe. Passamos para a próxima vaga.",
+      "vars": {"i": 3, "escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "c", 4]], "l": "lista de vagas (worst-fit)", "a": 1}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 25,
+      "caption": "Fim da procura. A vaga escolhida é a de 100 bytes.",
+      "vars": {"escolhida": 0},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}]],
+      "stack": "escolheVaga ← main"
+    },
+    {
+      "line": 33,
+      "caption": "worst-fit: o registro de 35 bytes vai para a vaga de 100 bytes e sobram **65 bytes**. Se a sobra ficar dentro do registro, é fragmentação interna. Se voltar para a lista como uma vaga nova, é um pedaço que pode ficar pequeno demais e causar fragmentação externa.",
+      "vars": {"vaga": 0, "sobra": 65},
+      "rows": [[{"s": 0, "n": 4, "i": [[100, "p", 1], [40, "", 2], [70, "", 3], [30, "", 4]], "l": "lista de vagas (worst-fit)"}], [{"i": [[35, "", 6]], "l": "pedido"}, {"i": [[65, "p", 7]], "l": "sobra"}]],
+      "stack": "main"
+    }
+  ]
+}
 ```
 
 ### Compactação por cópia
@@ -89,7 +358,7 @@ void compactar(const char *origem, const char *destino) {
     FILE *in = fopen(origem, "rb");
     FILE *out = fopen(destino, "wb");
     unsigned short tam;
-    char dados[256];
+    char dados[256];                          /* serve para registros de até 256 bytes; para mais, aumente o vetor */
     while (fread(&tam, sizeof(tam), 1, in) == 1) {
         fread(dados, 1, tam, in);
         if (dados[0] != '*') {                    /* pula os removidos */
@@ -119,9 +388,17 @@ No fim, o arquivo novo não tem nenhuma vaga. A lista de espaços livres do cabe
 }
 ```
 
-## Exercícios de fixação desta página
+```quiz
+{
+  "question": "Qual estratégia escolhe, entre as vagas em que o registro cabe, a MENOR delas?",
+  "options": [
+    { "text": "First-fit", "correct": false },
+    { "text": "Worst-fit", "correct": false },
+    { "text": "Best-fit", "correct": true }
+  ],
+  "correctFeedback": "✅ Correto! O best-fit desperdiça menos em cada gravação, mas costuma aumentar a fragmentação externa.",
+  "incorrectFeedback": "❌ Ainda não. First-fit usa a primeira vaga em que o registro cabe, e worst-fit usa a maior. A menor vaga que serve é a do best-fit."
+}
+```
 
-1. Qual é a diferença entre first-fit e best-fit na escolha da vaga?
-2. Com vagas de 50, 20 e 80 bytes (nessa ordem) e um pedido de 30 bytes, qual vaga cada estratégia escolhe?
-3. Dê um exemplo de fragmentação interna e um de fragmentação externa.
-4. Por que a compactação é feita de tempos em tempos, e não a cada remoção?
+

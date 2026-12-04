@@ -56,7 +56,8 @@
         {
           "id": "exercicios-avaliativos-organizacao-dados-arquivos",
           "title": "Exercícios avaliativos",
-          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
           "file": "organizacao-dados-arquivos/exercicios-avaliativos-organizacao-dados-arquivos.md"
         },
         {
@@ -124,7 +125,8 @@
         {
           "id": "exercicios-avaliativos-registros-tamanho-variavel",
           "title": "Exercícios avaliativos",
-          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
           "file": "registros-tamanho-variavel/exercicios-avaliativos-registros-tamanho-variavel.md"
         },
         {
@@ -161,7 +163,8 @@
         {
           "id": "exercicios-avaliativos-ordenacao-em-disco",
           "title": "Exercícios avaliativos",
-          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
           "file": "ordenacao-em-disco/exercicios-avaliativos-ordenacao-em-disco.md"
         },
         {

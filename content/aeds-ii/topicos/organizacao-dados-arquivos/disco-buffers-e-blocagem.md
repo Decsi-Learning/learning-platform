@@ -7,7 +7,9 @@ Ao final desta página, você vai conseguir:
 - Calcular o fator de blocagem e o espaço perdido em cada bloco.
 - Comparar a organização espalhada e a não espalhada.
 
-## Parte teórica
+## Conexão com a Trilha
+
+Na página anterior definimos campos, registros e chaves. Agora olhamos onde eles ficam guardados de verdade: no disco. Como o disco entrega blocos inteiros, precisamos entender o custo de cada acesso e como agrupar registros em blocos.
 
 ### Como o disco guarda e entrega os dados
 
@@ -116,7 +118,243 @@ Esta demonstração mostra a blocagem e a posição de um registro.
 O programa abaixo lê 10 registros (os números de 1 a 10). O disco entrega blocos de 4 registros (`BFR = 4`). A função `lerRegistro` só vai ao disco quando o buffer acaba. Clique em **Executar** e conte os acessos ao disco.
 
 ```codigo
-{"title":"Buffer e blocagem passo a passo","code":"#include <stdio.h>\n\n#define BFR 4                      /* fator de blocagem: registros por bloco */\n\nstruct buffer {\n    FILE *f;\n    int   registros[BFR];          /* o bloco que está na memória */\n    int   qtd;                     /* quantos registros o bloco tem */\n    int   pos;                     /* próximo registro a entregar */\n    int   acessos;                 /* quantas vezes fomos ao disco */\n};\n\n/* entrega o próximo registro; só vai ao disco quando o buffer acaba */\nint lerRegistro(struct buffer *b, int *registro) {\n    if (b->pos == b->qtd) {\n        b->qtd = (int)fread(b->registros, sizeof(int), BFR, b->f);\n        b->pos = 0;\n        if (b->qtd == 0) {\n            return 0;\n        }\n        b->acessos++;\n    }\n    *registro = b->registros[b->pos++];\n    return 1;\n}\n\nint main(void) {\n    FILE *f = fopen(\"numeros.dat\", \"w+b\");\n    for (int i = 1; i <= 10; i++) {\n        fwrite(&i, sizeof(i), 1, f);\n    }\n    rewind(f);\n    struct buffer b = {f, {0}, 0, 0, 0};\n    int r, lidos = 0;\n    while (lerRegistro(&b, &r)) {\n        lidos++;\n    }\n    printf(\"%d registros lidos com %d acessos ao disco\\n\", lidos, b.acessos);\n    fclose(f);\n    return 0;\n}","steps":[{"line":35,"caption":"O arquivo tem 10 registros (os números de 1 a 10). O disco entrega blocos de 4 registros, porque o fator de blocagem é 4. O buffer é uma caixa na memória que guarda um bloco inteiro.","vars":{},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[["·","g",0],["·","g",0],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}]],"stack":"main"},{"line":15,"caption":"O programa pede o primeiro registro, mas o buffer está vazio. Precisamos ir ao disco.","vars":{"pos":0,"qtd":0,"acessos ao disco":0},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[["·","g",0],["·","g",0],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}]],"stack":"lerRegistro ← main"},{"line":22,"caption":"Acesso ao disco número 1: o bloco inteiro (4 registros) foi copiado para o buffer. Foi uma ida ao disco para vários registros.","vars":{"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]],"a":1},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]],"l":"buffer (na memória)"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 1 ao programa e avançamos a posição do buffer.","vars":{"pos":0,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"p",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"c",1],[2,"",2],[3,"",3],[4,"",4]],"l":"buffer (na memória)"}],[{"i":[[1,"p",1]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 1, então não precisamos ir ao disco.","vars":{"pos":1,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"c",2],[3,"",3],[4,"",4]],"l":"buffer (na memória)"}],[{"i":[[1,"",1]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 2 ao programa e avançamos a posição do buffer.","vars":{"pos":1,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"p",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"c",2],[3,"",3],[4,"",4]],"l":"buffer (na memória)"}],[{"i":[[2,"p",2]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 2, então não precisamos ir ao disco.","vars":{"pos":2,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"",2],[3,"c",3],[4,"",4]],"l":"buffer (na memória)"}],[{"i":[[2,"",2]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 3 ao programa e avançamos a posição do buffer.","vars":{"pos":2,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"p",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"",2],[3,"c",3],[4,"",4]],"l":"buffer (na memória)"}],[{"i":[[3,"p",3]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 3, então não precisamos ir ao disco.","vars":{"pos":3,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"",2],[3,"",3],[4,"c",4]],"l":"buffer (na memória)"}],[{"i":[[3,"",3]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 4 ao programa e avançamos a posição do buffer.","vars":{"pos":3,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"p",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"",2],[3,"",3],[4,"c",4]],"l":"buffer (na memória)"}],[{"i":[[4,"p",4]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede um registro, mas já usamos os 4 registros do buffer. Precisamos buscar o próximo bloco no disco.","vars":{"pos":4,"qtd":4,"acessos ao disco":1},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]],"l":"buffer (na memória)"}],[{"i":[[4,"",4]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":22,"caption":"Acesso ao disco número 2: o bloco inteiro (4 registros) foi copiado para o buffer. Foi uma ida ao disco para vários registros.","vars":{"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]],"a":1},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[4,"",4]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 5 ao programa e avançamos a posição do buffer.","vars":{"pos":0,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"p",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"c",5],[6,"",6],[7,"",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[5,"p",5]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 1, então não precisamos ir ao disco.","vars":{"pos":1,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"c",6],[7,"",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[5,"",5]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 6 ao programa e avançamos a posição do buffer.","vars":{"pos":1,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"p",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"c",6],[7,"",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[6,"p",6]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 2, então não precisamos ir ao disco.","vars":{"pos":2,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"",6],[7,"c",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[6,"",6]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 7 ao programa e avançamos a posição do buffer.","vars":{"pos":2,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"p",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"",6],[7,"c",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[7,"p",7]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 3, então não precisamos ir ao disco.","vars":{"pos":3,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"",6],[7,"",7],[8,"c",8]],"l":"buffer (na memória)"}],[{"i":[[7,"",7]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 8 ao programa e avançamos a posição do buffer.","vars":{"pos":3,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"p",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"",6],[7,"",7],[8,"c",8]],"l":"buffer (na memória)"}],[{"i":[[8,"p",8]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede um registro, mas já usamos os 4 registros do buffer. Precisamos buscar o próximo bloco no disco.","vars":{"pos":4,"qtd":4,"acessos ao disco":2},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]],"l":"buffer (na memória)"}],[{"i":[[8,"",8]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":22,"caption":"Acesso ao disco número 3: o bloco inteiro (2 registros) foi copiado para o buffer. Foi uma ida ao disco para vários registros.","vars":{"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]],"a":1}],[{"s":0,"n":4,"i":[[9,"",9],[10,"",10],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[8,"",8]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 9 ao programa e avançamos a posição do buffer.","vars":{"pos":0,"qtd":2,"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"p",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[9,"c",9],[10,"",10],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[9,"p",9]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede o próximo registro. O buffer ainda tem o registro da posição 1, então não precisamos ir ao disco.","vars":{"pos":1,"qtd":2,"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[9,"",9],[10,"c",10],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[9,"",9]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":23,"caption":"Entregamos o registro 10 ao programa e avançamos a posição do buffer.","vars":{"pos":1,"qtd":2,"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"p",10]]}],[{"s":0,"n":4,"i":[[9,"",9],[10,"c",10],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[10,"p",10]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":15,"caption":"O programa pede um registro, mas já usamos os 2 registros do buffer. Precisamos buscar o próximo bloco no disco.","vars":{"pos":2,"qtd":2,"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[[9,"",9],[10,"",10],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[10,"",10]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":19,"caption":"O arquivo acabou: o fread não trouxe nenhum registro. A função devolve 0 e o laço termina.","vars":{"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[["·","g",0],["·","g",0],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[10,"",10]],"l":"último registro entregue"}]],"stack":"lerRegistro ← main"},{"line":38,"caption":"Pronto: 10 registros lidos com só 3 acessos ao disco. Sem buffer, teríamos feito 10 acessos, um para cada registro.","vars":{"acessos ao disco":3},"rows":[[{"s":0,"n":4,"l":"bloco 0","i":[[1,"",1],[2,"",2],[3,"",3],[4,"",4]]},{"s":4,"n":4,"l":"bloco 1","i":[[5,"",5],[6,"",6],[7,"",7],[8,"",8]]},{"s":8,"n":2,"l":"bloco 2","i":[[9,"",9],[10,"",10]]}],[{"s":0,"n":4,"i":[["·","g",0],["·","g",0],["·","g",0],["·","g",0]],"l":"buffer (na memória)"}],[{"i":[[10,"",10]],"l":"último registro entregue"}]],"stack":"main"}]}
+{
+  "title": "Buffer e blocagem passo a passo",
+  "code": [
+    "#include <stdio.h>",
+    "",
+    "#define BFR 4                      /* fator de blocagem: registros por bloco */",
+    "",
+    "struct buffer {",
+    "    FILE *f;",
+    "    int   registros[BFR];          /* o bloco que está na memória */",
+    "    int   qtd;                     /* quantos registros o bloco tem */",
+    "    int   pos;                     /* próximo registro a entregar */",
+    "    int   acessos;                 /* quantas vezes fomos ao disco */",
+    "};",
+    "",
+    "/* entrega o próximo registro; só vai ao disco quando o buffer acaba */",
+    "int lerRegistro(struct buffer *b, int *registro) {",
+    "    if (b->pos == b->qtd) {",
+    "        b->qtd = (int)fread(b->registros, sizeof(int), BFR, b->f);",
+    "        b->pos = 0;",
+    "        if (b->qtd == 0) {",
+    "            return 0;",
+    "        }",
+    "        b->acessos++;",
+    "    }",
+    "    *registro = b->registros[b->pos++];",
+    "    return 1;",
+    "}",
+    "",
+    "int main(void) {",
+    "    FILE *f = fopen(\"numeros.dat\", \"w+b\");",
+    "    for (int i = 1; i <= 10; i++) {",
+    "        fwrite(&i, sizeof(i), 1, f);",
+    "    }",
+    "    rewind(f);",
+    "    struct buffer b = {f, {0}, 0, 0, 0};",
+    "    int r, lidos = 0;",
+    "    while (lerRegistro(&b, &r)) {",
+    "        lidos++;",
+    "    }",
+    "    printf(\"%d registros lidos com %d acessos ao disco\\n\", lidos, b.acessos);",
+    "    fclose(f);",
+    "    return 0;",
+    "}"
+  ],
+  "steps": [
+    {
+      "line": 35,
+      "caption": "O arquivo tem 10 registros (os números de 1 a 10). O disco entrega blocos de 4 registros, porque o fator de blocagem é 4. O buffer é uma caixa na memória que guarda um bloco inteiro.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [["·", "g", 0], ["·", "g", 0], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}]],
+      "stack": "main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o primeiro registro, mas o buffer está vazio. Precisamos ir ao disco.",
+      "vars": {"pos": 0, "qtd": 0, "acessos ao disco": 0},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [["·", "g", 0], ["·", "g", 0], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 22,
+      "caption": "Acesso ao disco número 1: o bloco inteiro (4 registros) foi copiado para o buffer. Foi uma ida ao disco para vários registros.",
+      "vars": {"acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]], "a": 1}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]], "l": "buffer (na memória)"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 1 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 0, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "p", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "c", 1], [2, "", 2], [3, "", 3], [4, "", 4]], "l": "buffer (na memória)"}], [{"i": [[1, "p", 1]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 1, então não precisamos ir ao disco.",
+      "vars": {"pos": 1, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "c", 2], [3, "", 3], [4, "", 4]], "l": "buffer (na memória)"}], [{"i": [[1, "", 1]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 2 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 1, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "p", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "c", 2], [3, "", 3], [4, "", 4]], "l": "buffer (na memória)"}], [{"i": [[2, "p", 2]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 2, então não precisamos ir ao disco.",
+      "vars": {"pos": 2, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "", 2], [3, "c", 3], [4, "", 4]], "l": "buffer (na memória)"}], [{"i": [[2, "", 2]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 3 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 2, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "p", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "", 2], [3, "c", 3], [4, "", 4]], "l": "buffer (na memória)"}], [{"i": [[3, "p", 3]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 3, então não precisamos ir ao disco.",
+      "vars": {"pos": 3, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "c", 4]], "l": "buffer (na memória)"}], [{"i": [[3, "", 3]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 4 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 3, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "p", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "c", 4]], "l": "buffer (na memória)"}], [{"i": [[4, "p", 4]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede um registro, mas já usamos os 4 registros do buffer. Precisamos buscar o próximo bloco no disco.",
+      "vars": {"pos": 4, "qtd": 4, "acessos ao disco": 1},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]], "l": "buffer (na memória)"}], [{"i": [[4, "", 4]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 22,
+      "caption": "Acesso ao disco número 2: o bloco inteiro (4 registros) foi copiado para o buffer. Foi uma ida ao disco para vários registros.",
+      "vars": {"acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]], "a": 1}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[4, "", 4]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 5 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 0, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "p", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "c", 5], [6, "", 6], [7, "", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[5, "p", 5]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 1, então não precisamos ir ao disco.",
+      "vars": {"pos": 1, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "c", 6], [7, "", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[5, "", 5]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 6 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 1, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "p", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "c", 6], [7, "", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[6, "p", 6]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 2, então não precisamos ir ao disco.",
+      "vars": {"pos": 2, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "", 6], [7, "c", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[6, "", 6]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 7 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 2, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "p", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "", 6], [7, "c", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[7, "p", 7]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 3, então não precisamos ir ao disco.",
+      "vars": {"pos": 3, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "c", 8]], "l": "buffer (na memória)"}], [{"i": [[7, "", 7]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 8 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 3, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "p", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "c", 8]], "l": "buffer (na memória)"}], [{"i": [[8, "p", 8]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede um registro, mas já usamos os 4 registros do buffer. Precisamos buscar o próximo bloco no disco.",
+      "vars": {"pos": 4, "qtd": 4, "acessos ao disco": 2},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]], "l": "buffer (na memória)"}], [{"i": [[8, "", 8]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 22,
+      "caption": "Acesso ao disco número 3: o bloco inteiro (2 registros) foi copiado para o buffer. Foi uma ida ao disco para vários registros.",
+      "vars": {"acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]], "a": 1}], [{"s": 0, "n": 4, "i": [[9, "", 9], [10, "", 10], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[8, "", 8]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 9 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 0, "qtd": 2, "acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "p", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[9, "c", 9], [10, "", 10], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[9, "p", 9]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede o próximo registro. O buffer ainda tem o registro da posição 1, então não precisamos ir ao disco.",
+      "vars": {"pos": 1, "qtd": 2, "acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[9, "", 9], [10, "c", 10], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[9, "", 9]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 23,
+      "caption": "Entregamos o registro 10 ao programa e avançamos a posição do buffer.",
+      "vars": {"pos": 1, "qtd": 2, "acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "p", 10]]}], [{"s": 0, "n": 4, "i": [[9, "", 9], [10, "c", 10], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[10, "p", 10]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 15,
+      "caption": "O programa pede um registro, mas já usamos os 2 registros do buffer. Precisamos buscar o próximo bloco no disco.",
+      "vars": {"pos": 2, "qtd": 2, "acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [[9, "", 9], [10, "", 10], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[10, "", 10]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 19,
+      "caption": "O arquivo acabou: o fread não trouxe nenhum registro. A função devolve 0 e o laço termina.",
+      "vars": {"acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [["·", "g", 0], ["·", "g", 0], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[10, "", 10]], "l": "último registro entregue"}]],
+      "stack": "lerRegistro ← main"
+    },
+    {
+      "line": 38,
+      "caption": "Pronto: 10 registros lidos com só 3 acessos ao disco. Sem buffer, teríamos feito 10 acessos, um para cada registro.",
+      "vars": {"acessos ao disco": 3},
+      "rows": [[{"s": 0, "n": 4, "l": "bloco 0", "i": [[1, "", 1], [2, "", 2], [3, "", 3], [4, "", 4]]}, {"s": 4, "n": 4, "l": "bloco 1", "i": [[5, "", 5], [6, "", 6], [7, "", 7], [8, "", 8]]}, {"s": 8, "n": 2, "l": "bloco 2", "i": [[9, "", 9], [10, "", 10]]}], [{"s": 0, "n": 4, "i": [["·", "g", 0], ["·", "g", 0], ["·", "g", 0], ["·", "g", 0]], "l": "buffer (na memória)"}], [{"i": [[10, "", 10]], "l": "último registro entregue"}]],
+      "stack": "main"
+    }
+  ]
+}
 ```
 
 ### Calculando a blocagem
@@ -185,9 +423,3 @@ RRN 20: bloco 2, byte 426 do bloco, byte 1450 do arquivo
 }
 ```
 
-## Exercícios de fixação desta página
-
-1. Por que os arquivos são gravados por cilindro, sempre que possível?
-2. Um bloco tem 2048 bytes e cada registro tem 300 bytes. Qual é o fator de blocagem e quanto sobra em cada bloco?
-3. Em que situação a organização espalhada é obrigatória?
-4. Qual é a função de um buffer ao ler um arquivo registro por registro?

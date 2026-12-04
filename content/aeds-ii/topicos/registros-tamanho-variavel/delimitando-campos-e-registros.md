@@ -7,6 +7,9 @@ Ao final desta página, você vai conseguir:
 - Comparar os métodos para delimitar registros.
 - Reconhecer o problema do separador e como evitá-lo.
 
+## Conexão com a Trilha
+
+No tópico anterior, todo campo tinha um tamanho combinado de antemão, e isso desperdiçava espaço quando os dados variam. Este tópico resolve esse problema: como guardar registros de tamanho variável e ainda saber onde cada campo e cada registro termina.
 
 ### Por que registros de tamanho variável?
 
@@ -70,9 +73,9 @@ O registro é: `Ana Souza`, `Sistemas`, `Mariana`.
 
 ## Estrutura
 
-Os campos nome = "Ana Souza" e curso = "Sistemas" de cinco maneiras. Abaixo também há um registro *keyword=value* com os três separadores:
+Veja os campos nome = "Ana Souza" e curso = "Sistemas" guardados de cinco maneiras. O vídeo mostra também um registro *keyword=value* com os três separadores:
 
-![Estrutura da tabela: as cinco maneiras de organizar os campos, em infográfico](img/Estrutura%20da%20Tabela%20em%20Infografico.png){align=center width=100%}
+[Vídeo: Estrutura da tabela explicada](videos/estrutura_da_tabela.mp4)
 
 ## Código em C
 
@@ -143,6 +146,3 @@ Na próxima página você vai ver como o programa **lê** esses registros de vol
 }
 ```
 
-## Vídeo-resumo do tópico
-
-[Resumo em vídeo: Delimitando campos e registros](videos/delimitando_dados_variaveis.mp4)

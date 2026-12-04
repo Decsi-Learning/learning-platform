@@ -1,77 +1,135 @@
 ## Exercícios avaliativos — Organização de dados em arquivos
 
-Resolva os exercícios abaixo e abra o gabarito de cada um para conferir. Eles cobrem todas as páginas deste tópico.
+Marque uma alternativa em cada uma das 10 questões. Elas cobrem todas as páginas deste tópico. O botão para avançar só libera depois que todas forem respondidas.
 
-## Exercícios com gabarito
+## Questões de marcar
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 1: campo, registro e arquivo",
-  "statement": "Uma biblioteca guarda, para cada livro, o código, o título, o autor e o ano. Todos os livros ficam juntos em um único arquivo no disco.\n\na) O que é campo, o que é registro e o que é arquivo nesse sistema?\nb) Qual campo seria uma boa chave? Por quê?",
-  "answer": "a) Campos: código, título, autor e ano. Registro: o conjunto dos quatro campos de UM livro. Arquivo: o conjunto de todos os registros de livros guardado no disco.\n\nb) O código. Uma chave deve identificar o registro de forma única. O título e o autor podem se repetir (dois livros com o mesmo título, um autor com vários livros), mas o código é distinto para cada livro."
+  "question": "Uma biblioteca guarda, para cada livro, o código, o título, o autor e o ano, todos em um único arquivo. Qual campo é a melhor chave?",
+  "options": [
+    { "text": "O título, que identifica o livro", "correct": false },
+    { "text": "O código, que é diferente para cada livro", "correct": true },
+    { "text": "O autor, que aparece em todos os livros dele", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! Uma chave deve identificar o registro de forma única. Título e autor podem se repetir, e o código não.",
+  "incorrectFeedback": "❌ Ainda não. Título e autor podem se repetir (dois livros com o mesmo título, um autor com vários livros). A chave precisa ser única."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 2: contando acessos",
-  "statement": "Um arquivo tem 2000 registros e cada bloco do disco comporta 8 registros. Uma busca sequencial lê um bloco por acesso.\n\na) Quantos blocos o arquivo ocupa?\nb) No pior caso, quantos acessos uma busca sequencial faz?\nc) Se o registro procurado existe e qualquer posição é igualmente provável, quantos acessos fazemos em média?",
-  "answer": "a) 2000 / 8 = 250 blocos.\n\nb) No pior caso o registro está no último bloco (ou não existe): 250 acessos.\n\nc) Em média, o registro está no meio do arquivo: cerca de 250 / 2 = 125 acessos (a conta exata, (250 + 1) / 2, dá 125,5)."
+  "question": "Um arquivo tem 2000 registros e cada bloco do disco comporta 8 registros. Quantos blocos o arquivo ocupa?",
+  "options": [
+    { "text": "200 blocos", "correct": false },
+    { "text": "16 000 blocos", "correct": false },
+    { "text": "250 blocos", "correct": true }
+  ],
+  "correctFeedback": "✅ Correto! 2000 / 8 = 250 blocos.",
+  "incorrectFeedback": "❌ Ainda não. Divida o número de registros pelo número de registros por bloco: 2000 / 8 = 250."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 3: texto ou binário",
-  "statement": "O número inteiro 123456789 precisa ser guardado em um arquivo. Quantos bytes ele ocupa se o arquivo for de texto (um caractere ASCII por dígito)? E se for binário, usando um inteiro de 4 bytes? Qual formato você escolheria para um arquivo de 10 milhões de registros acessados diretamente pela posição? Justifique.",
-  "answer": "Em texto: 9 dígitos, 1 byte cada, ou seja, 9 bytes. Em binário: 4 bytes (123456789 cabe em um inteiro de 32 bits, cujo máximo é 2147483647).\n\nPara 10 milhões de registros com acesso direto, o binário é mais adequado: o arquivo fica menor e, com campos de tamanho fixo, todos os registros têm o mesmo tamanho. Assim dá para calcular a posição de qualquer registro. Em texto, o número de dígitos varia e a conta de posição deixa de funcionar."
+  "question": "Nesse mesmo arquivo (250 blocos), uma busca sequencial por um registro que existe, com qualquer posição igualmente provável, faz em média quantos acessos?",
+  "options": [
+    { "text": "Cerca de 125", "correct": true },
+    { "text": "250, o pior caso", "correct": false },
+    { "text": "Apenas 1", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! Em média o registro está no meio do arquivo: cerca de 250 / 2 = 125 acessos.",
+  "incorrectFeedback": "❌ Ainda não. 250 acessos é o pior caso (registro no último bloco). Em média, o registro está no meio do arquivo."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 4: para que serve o cabeçalho",
-  "statement": "Um arquivo binário guarda registros de 100 bytes e o cabeçalho informa o tamanho do registro e a quantidade de registros. Um programa novo precisa ler esse arquivo, mas não tem acesso à documentação.\n\na) O que ele consegue descobrir lendo só o cabeçalho?\nb) O que pode dar errado se o cabeçalho for apagado?",
-  "answer": "a) Pelo tamanho do registro (100 bytes) ele sabe de quanto em quanto avançar no arquivo, e pela quantidade de registros sabe quando parar de ler, sem tentar interpretar bytes que não são registros.\n\nb) Sem o cabeçalho, o programa não sabe onde os registros começam, qual o tamanho de cada um nem quantos existem. Se ele supuser um tamanho errado, vai cortar os registros no lugar errado e misturar campos de registros diferentes, produzindo dados sem sentido."
+  "question": "O número 123456789 é guardado em um arquivo de texto (1 byte por dígito) e em um arquivo binário (inteiro de 4 bytes). Quantos bytes ocupa em cada um?",
+  "options": [
+    { "text": "4 bytes em texto e 9 bytes em binário", "correct": false },
+    { "text": "9 bytes em texto e 4 bytes em binário", "correct": true },
+    { "text": "9 bytes nos dois", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! São 9 dígitos de 1 byte cada. Em binário cabe em um inteiro de 32 bits, que usa 4 bytes.",
+  "incorrectFeedback": "❌ Ainda não. No texto, cada dígito é um caractere de 1 byte (9 bytes). No binário, o número cabe em um inteiro de 4 bytes."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 5: escolhendo a organização",
-  "statement": "Para cada situação, diga qual organização (sequencial, indexada ou hash) parece mais adequada e por quê:\n\na) Um relatório que lê TODOS os registros de vendas do mês, uma vez, na ordem em que foram feitas.\nb) Um sistema que consulta o cadastro de clientes por CPF milhares de vezes por dia.",
-  "answer": "a) Sequencial. Como todos os registros serão lidos de qualquer jeito, percorrer em ordem aproveita bem os blocos (lemos cada bloco uma só vez) e não exige nenhuma estrutura extra.\n\nb) Indexada ou hash. Cada consulta busca um único registro pela chave. Percorrer o arquivo inteiro a cada consulta seria muito caro; com um índice (árvore B, por exemplo) ou uma função hash chegamos ao registro com poucos acessos, muitas vezes apenas um."
+  "question": "Um arquivo binário tem registros de 100 bytes e um cabeçalho com o tamanho do registro e a quantidade de registros. O que pode dar errado se o cabeçalho for apagado?",
+  "options": [
+    { "text": "Nada: o programa descobre sozinho o tamanho do registro", "correct": false },
+    { "text": "O arquivo deixa de existir no disco", "correct": false },
+    { "text": "O programa não sabe onde os registros começam nem o tamanho deles, e pode misturar campos de registros diferentes", "correct": true }
+  ],
+  "correctFeedback": "✅ Correto! Sem o cabeçalho, supor um tamanho errado corta os registros no lugar errado e produz dados sem sentido.",
+  "incorrectFeedback": "❌ Ainda não. Os bytes continuam no disco, mas sem o cabeçalho o programa não sabe como dividi-los em registros."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 6: fator de blocagem",
-  "statement": "Os blocos do disco têm 1024 bytes e os registros do arquivo têm 100 bytes (organização não espalhada).\n\na) Qual o fator de blocagem?\nb) Quantos bytes sobram em cada bloco?\nc) Quantos blocos ocupa um arquivo com 50 000 registros?",
-  "answer": "a) bfr = piso(1024 / 100) = piso(10,24) = 10 registros por bloco.\n\nb) Sobra = 1024 - 10 x 100 = 24 bytes por bloco.\n\nc) 50 000 / 10 = 5000 blocos."
+  "question": "Um sistema consulta o cadastro de clientes pelo CPF milhares de vezes por dia. Qual organização é mais adequada?",
+  "options": [
+    { "text": "Sequencial, lendo o arquivo inteiro a cada consulta", "correct": false },
+    { "text": "Indexada ou hash, para chegar ao registro com poucos acessos", "correct": true },
+    { "text": "Sequencial, porque é a mais simples de programar", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! Cada consulta busca um único registro pela chave. Um índice ou uma função hash evitam percorrer o arquivo todo.",
+  "incorrectFeedback": "❌ Ainda não. Percorrer o arquivo inteiro a cada consulta seria caro demais. A organização sequencial serve melhor quando todos os registros serão lidos."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 7: espalhada ou não espalhada",
-  "statement": "Os blocos têm 1000 bytes e os registros têm 300 bytes. O arquivo tem 1000 registros.\n\na) Qual o fator de blocagem e quanto sobra por bloco na organização não espalhada?\nb) Quantos blocos o arquivo ocupa nessa organização?\nc) Quantos blocos ocupa na organização espalhada (ignore os ponteiros)?\nd) Cite uma desvantagem da organização espalhada.",
-  "answer": "a) bfr = piso(1000 / 300) = 3 registros por bloco. Sobram 1000 - 3 x 300 = 100 bytes por bloco.\n\nb) teto(1000 / 3) = 334 blocos.\n\nc) O arquivo tem 1000 x 300 = 300 000 bytes, que preenchem teto(300 000 / 1000) = 300 blocos.\n\nd) Um registro pode ficar dividido entre dois blocos, e então lê-lo exige dois acessos. A conta da posição do registro também fica mais trabalhosa, e é preciso guardar ponteiros para o resto do registro."
+  "question": "Os blocos do disco têm 1024 bytes e os registros têm 100 bytes (organização não espalhada). Qual é o fator de blocagem e quanto sobra em cada bloco?",
+  "options": [
+    { "text": "10 registros por bloco e 24 bytes de sobra", "correct": true },
+    { "text": "11 registros por bloco, sem sobra", "correct": false },
+    { "text": "10 registros por bloco e 100 bytes de sobra", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! bfr = ⌊1024 / 100⌋ = 10. Dez registros ocupam 1000 bytes, e sobram 1024 − 1000 = 24 bytes.",
+  "incorrectFeedback": "❌ Ainda não. O fator de blocagem arredonda para baixo: ⌊1024 / 100⌋ = 10. A sobra é 1024 − 10 × 100 = 24 bytes."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 8: chaves",
-  "statement": "Um arquivo de alunos tem os campos matrícula, CPF, nome, curso e cidade.\n\na) Quais campos servem como chave primária? Quais servem melhor como chave secundária?\nb) Se a regra da forma canônica é 'letras maiúsculas', qual a forma canônica de 'ana souza'? Por que isso é necessário?\nc) Para listar todos os alunos do curso 'Sistemas', a busca sequencial é razoável? Justifique.",
-  "answer": "a) Primárias: matrícula e CPF, pois cada um identifica um único aluno. Secundárias: nome, curso e cidade, que podem se repetir e servem para buscar vários registros de uma vez.\n\nb) 'ANA SOUZA'. A chave deve ser convertida para essa forma antes da pesquisa, e o arquivo também precisa guardá-la assim. Sem isso, 'ana souza' e 'ANA SOUZA' seriam tratadas como chaves diferentes e a pesquisa falharia.\n\nc) Sim, é razoável se o arquivo for pequeno ou se a consulta for rara. Como 'curso' é uma chave secundária com muitos registros esperados, de qualquer forma teremos de olhar todos os alunos, então a busca sequencial não perde muito. Em um arquivo grande e consultado com frequência, um índice seria melhor."
+  "question": "Os blocos têm 1000 bytes, os registros têm 300 bytes e o arquivo tem 1000 registros. Quantos blocos ele ocupa na organização não espalhada?",
+  "options": [
+    { "text": "300 blocos", "correct": false },
+    { "text": "1000 blocos", "correct": false },
+    { "text": "334 blocos", "correct": true }
+  ],
+  "correctFeedback": "✅ Correto! bfr = ⌊1000 / 300⌋ = 3 registros por bloco, e ⌈1000 / 3⌉ = 334 blocos. Na espalhada seriam 300 blocos.",
+  "incorrectFeedback": "❌ Ainda não. 300 blocos é o resultado da organização espalhada. Na não espalhada, cabem só 3 registros por bloco: ⌈1000 / 3⌉ = 334."
 }
 ```
 
-```exercicio
+```quiz
 {
-  "title": "Exercício 9: escolhendo a técnica",
-  "statement": "Indique o método de organização mais adequado em cada caso:\n\na) Os registros têm campos opcionais e queremos que o próprio arquivo diga o que cada campo é.\nb) Todo registro tem exatamente 3 campos de texto de tamanho variável.\nc) Precisamos pular direto para o k-ésimo registro de um arquivo de registros de tamanhos diferentes.",
-  "answer": "a) Campos no formato keyword=value (nome=valor). Cada campo informa o próprio significado e dá para perceber campos que faltam. O custo é o espaço extra dos nomes.\n\nb) Registros com número fixo de campos, com delimitadores entre os campos. Ao ler o terceiro campo, sabemos que o registro acabou.\n\nc) Um índice com o byte offset de cada registro. Como os tamanhos variam, não há fórmula com RRN: o índice diz em que byte cada registro começa, e vamos direto a ele."
+  "question": "A regra da forma canônica é \"letras maiúsculas\". Qual é a forma canônica de \"ana souza\" e por que ela é necessária?",
+  "options": [
+    { "text": "ana souza; a forma canônica não altera a chave", "correct": false },
+    { "text": "ANA SOUZA; sem ela, \"ana souza\" e \"ANA SOUZA\" seriam chaves diferentes e a pesquisa falharia", "correct": true },
+    { "text": "Ana Souza; serve só para o nome ficar mais bonito na tela", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! A chave é convertida para a forma canônica antes da pesquisa, e o arquivo também a guarda assim.",
+  "incorrectFeedback": "❌ Ainda não. A forma canônica aplica a regra (aqui, maiúsculas). Sem ela, a mesma chave escrita de jeitos diferentes não seria encontrada."
+}
+```
+
+```quiz
+{
+  "question": "Precisamos pular direto para o k-ésimo registro de um arquivo cujos registros têm tamanhos diferentes. O que usar?",
+  "options": [
+    { "text": "Um índice com o byte offset de cada registro", "correct": true },
+    { "text": "A conta cabeçalho + RRN × tamanho do registro", "correct": false },
+    { "text": "Uma busca sequencial, porque os tamanhos variam", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! Com tamanho variável não há fórmula com RRN, mas o índice diz em que byte cada registro começa.",
+  "incorrectFeedback": "❌ Ainda não. A conta com RRN exige registros do mesmo tamanho. A busca sequencial funciona, mas não pula direto ao registro. O índice de offsets resolve."
 }
 ```

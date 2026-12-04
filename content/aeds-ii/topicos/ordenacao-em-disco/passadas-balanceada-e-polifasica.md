@@ -7,7 +7,9 @@ Ao final desta página, você vai conseguir:
 - Comparar a intercalação balanceada com a polifásica.
 - Acompanhar a polifásica usando a sequência de Fibonacci.
 
-## Parte teórica
+## Conexão com a Trilha
+
+Na página anterior ordenamos um arquivo grande em duas fases e vimos que cada passada pelo disco é cara. Aqui buscamos reduzir o número de passadas, criando arquivos ordenados maiores e comparando a intercalação balanceada com a polifásica.
 
 ### Seleção por substituição: runs maiores
 
@@ -22,7 +24,6 @@ Na fase 1, em vez de ordenar blocos de `n` registros, dá para criar arquivos or
 
 Com dados em ordem aleatória, as runs saem com cerca de **2 × n** registros, em média. Esse é um resultado clássico, descrito por Knuth. Runs maiores significam menos arquivos (`k` menor) e menos trabalho na fase 2.
 
-Esse método não apareceu nos slides do professor. Mesmo assim, ele faz parte do assunto de ordenação em disco do plano de ensino.
 
 ### Quantas passadas?
 
@@ -109,7 +110,211 @@ Clique em **Executar** e preste atenção em três coisas:
 - Os tamanhos que aparecem são 1, 2, 3, 5 e 8. É a sequência de Fibonacci.
 
 ```codigo
-{"title":"Intercalação polifásica passo a passo","code":"#include <stdio.h>\n\n#define MAX 16\n\nint run[3][MAX];   /* run[f][i]: tamanho da i-ésima run do arquivo f (em runs iniciais) */\nint qtd[3];        /* quantas runs cada arquivo tem agora */\n\n/* junta a última run de a com a última run de b em uma run maior, gravada em saida */\nvoid fundeUma(int a, int b, int saida) {\n    int tamanho = run[a][qtd[a] - 1] + run[b][qtd[b] - 1];\n    qtd[a]--;\n    qtd[b]--;\n    run[saida][qtd[saida]++] = tamanho;\n}\n\nint main(void) {\n    int saida = 2, fase = 0;                       /* o arquivo 2 começa vazio e é a saída */\n    for (int i = 0; i < 5; i++) run[0][qtd[0]++] = 1;   /* distribuição de Fibonacci: 5 runs... */\n    for (int i = 0; i < 3; i++) run[1][qtd[1]++] = 1;   /* ...e 3 runs */\n    while (qtd[0] + qtd[1] + qtd[2] > 1) {         /* ainda há mais de uma run no total */\n        int a = (saida + 1) % 3, b = (saida + 2) % 3;\n        int vezes = qtd[a] < qtd[b] ? qtd[a] : qtd[b];   /* até o menor arquivo esvaziar */\n        fase++;\n        for (int i = 0; i < vezes; i++)\n            fundeUma(a, b, saida);\n        saida = qtd[a] == 0 ? a : b;               /* quem esvaziou vira a próxima saída */\n    }\n    printf(\"fases: %d\\n\", fase);\n    return 0;\n}","steps":[{"line":20,"caption":"Distribuição inicial das 8 runs (cada uma com tamanho 1): 5 no arquivo 1 e 3 no arquivo 2. São números de Fibonacci seguidos (3, 5, 8). O arquivo 3 está vazio e será a primeira saída.","vars":{},"rows":[[{"s":0,"n":5,"i":[1,1,1,1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[1,1,1],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3"}]],"stack":"main"},{"line":24,"caption":"Fase 1: lemos dos arquivos 1 e 2 e gravamos no arquivo 3. Vamos juntar 3 pares de runs, até o menor dos dois arquivos esvaziar.","vars":{"fase":1,"vezes":3},"rows":[[{"s":0,"n":5,"i":[1,1,1,1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[1,1,1],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3 (saída)","a":1}]],"stack":"main"},{"line":10,"caption":"Pegamos a última run do arquivo 1 (tamanho 1) e a última do arquivo 2 (tamanho 1). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[1,1,1,1,[1,"c"]],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[1,1,[1,"c"]],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 2 e vai para o arquivo 3.","vars":{"tamanho":2},"rows":[[{"s":0,"n":5,"i":[1,1,1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[1,1],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":10,"caption":"Pegamos a última run do arquivo 1 (tamanho 1) e a última do arquivo 2 (tamanho 1). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[1,1,1,[1,"c"]],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[1,[1,"c"]],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[2],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 2 e vai para o arquivo 3.","vars":{"tamanho":2},"rows":[[{"s":0,"n":5,"i":[1,1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[1],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[2],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":10,"caption":"Pegamos a última run do arquivo 1 (tamanho 1) e a última do arquivo 2 (tamanho 1). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[1,1,[1,"c"]],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[[1,"c"]],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[2,2],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 2 e vai para o arquivo 3.","vars":{"tamanho":2},"rows":[[{"s":0,"n":5,"i":[1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[2,2],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":26,"caption":"O arquivo 2 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.","vars":{"fase":1},"rows":[[{"s":0,"n":5,"i":[1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2","a":1}],[{"s":0,"n":5,"i":[2,2,2],"l":"arquivo 3"}]],"stack":"main"},{"line":24,"caption":"Fase 2: lemos dos arquivos 3 e 1 e gravamos no arquivo 2. Vamos juntar 2 pares de runs, até o menor dos dois arquivos esvaziar.","vars":{"fase":2,"vezes":2},"rows":[[{"s":0,"n":5,"i":[1,1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2 (saída)","a":1}],[{"s":0,"n":5,"i":[2,2,2],"l":"arquivo 3"}]],"stack":"main"},{"line":10,"caption":"Pegamos a última run do arquivo 3 (tamanho 2) e a última do arquivo 1 (tamanho 1). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[1,[1,"c"]],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2 (saída)","a":1}],[{"s":0,"n":5,"i":[2,2,[2,"c"]],"l":"arquivo 3"}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 3 e vai para o arquivo 2.","vars":{"tamanho":3},"rows":[[{"s":0,"n":5,"i":[1],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2 (saída)","a":1}],[{"s":0,"n":5,"i":[2,2],"l":"arquivo 3"}]],"stack":"fundeUma ← main"},{"line":10,"caption":"Pegamos a última run do arquivo 3 (tamanho 2) e a última do arquivo 1 (tamanho 1). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[[1,"c"]],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[3],"l":"arquivo 2 (saída)","a":1}],[{"s":0,"n":5,"i":[2,[2,"c"]],"l":"arquivo 3"}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 3 e vai para o arquivo 2.","vars":{"tamanho":3},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[3],"l":"arquivo 2 (saída)","a":1}],[{"s":0,"n":5,"i":[2],"l":"arquivo 3"}]],"stack":"fundeUma ← main"},{"line":26,"caption":"O arquivo 1 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.","vars":{"fase":2},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1","a":1}],[{"s":0,"n":5,"i":[3,3],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[2],"l":"arquivo 3"}]],"stack":"main"},{"line":24,"caption":"Fase 3: lemos dos arquivos 2 e 3 e gravamos no arquivo 1. Vamos juntar 1 par de runs, até o menor dos dois arquivos esvaziar.","vars":{"fase":3,"vezes":1},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1 (saída)","a":1}],[{"s":0,"n":5,"i":[3,3],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[2],"l":"arquivo 3"}]],"stack":"main"},{"line":10,"caption":"Pegamos a última run do arquivo 2 (tamanho 3) e a última do arquivo 3 (tamanho 2). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1 (saída)","a":1}],[{"s":0,"n":5,"i":[3,[3,"c"]],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[[2,"c"]],"l":"arquivo 3"}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 5 e vai para o arquivo 1.","vars":{"tamanho":5},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1 (saída)","a":1}],[{"s":0,"n":5,"i":[3],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3"}]],"stack":"fundeUma ← main"},{"line":26,"caption":"O arquivo 3 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.","vars":{"fase":3},"rows":[[{"s":0,"n":5,"i":[5],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[3],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3","a":1}]],"stack":"main"},{"line":24,"caption":"Fase 4: lemos dos arquivos 1 e 2 e gravamos no arquivo 3. Vamos juntar 1 par de runs, até o menor dos dois arquivos esvaziar.","vars":{"fase":4,"vezes":1},"rows":[[{"s":0,"n":5,"i":[5],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[3],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3 (saída)","a":1}]],"stack":"main"},{"line":10,"caption":"Pegamos a última run do arquivo 1 (tamanho 5) e a última do arquivo 2 (tamanho 3). Vamos somar os tamanhos.","vars":{},"rows":[[{"s":0,"n":5,"i":[[5,"c"]],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[[3,"c"]],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":13,"caption":"As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 8 e vai para o arquivo 3.","vars":{"tamanho":8},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[],"l":"arquivo 3 (saída)","a":1}]],"stack":"fundeUma ← main"},{"line":26,"caption":"O arquivo 1 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.","vars":{"fase":4},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1","a":1}],[{"s":0,"n":5,"i":[],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[8],"l":"arquivo 3"}]],"stack":"main"},{"line":28,"caption":"Sobrou uma única run, de tamanho 8, no arquivo 3. É o arquivo ordenado! Foram 4 fases, sempre com 3 arquivos.","vars":{"fase":4},"rows":[[{"s":0,"n":5,"i":[],"l":"arquivo 1"}],[{"s":0,"n":5,"i":[],"l":"arquivo 2"}],[{"s":0,"n":5,"i":[[8,"p"]],"l":"arquivo 3","a":1}]],"stack":"main"}]}
+{
+  "title": "Intercalação polifásica passo a passo",
+  "code": [
+    "#include <stdio.h>",
+    "",
+    "#define MAX 16",
+    "",
+    "int run[3][MAX];   /* run[f][i]: tamanho da i-ésima run do arquivo f (em runs iniciais) */",
+    "int qtd[3];        /* quantas runs cada arquivo tem agora */",
+    "",
+    "/* junta a última run de a com a última run de b em uma run maior, gravada em saida */",
+    "void fundeUma(int a, int b, int saida) {",
+    "    int tamanho = run[a][qtd[a] - 1] + run[b][qtd[b] - 1];",
+    "    qtd[a]--;",
+    "    qtd[b]--;",
+    "    run[saida][qtd[saida]++] = tamanho;",
+    "}",
+    "",
+    "int main(void) {",
+    "    int saida = 2, fase = 0;                       /* o arquivo 2 começa vazio e é a saída */",
+    "    for (int i = 0; i < 5; i++) run[0][qtd[0]++] = 1;   /* distribuição de Fibonacci: 5 runs... */",
+    "    for (int i = 0; i < 3; i++) run[1][qtd[1]++] = 1;   /* ...e 3 runs */",
+    "    while (qtd[0] + qtd[1] + qtd[2] > 1) {         /* ainda há mais de uma run no total */",
+    "        int a = (saida + 1) % 3, b = (saida + 2) % 3;",
+    "        int vezes = qtd[a] < qtd[b] ? qtd[a] : qtd[b];   /* até o menor arquivo esvaziar */",
+    "        fase++;",
+    "        for (int i = 0; i < vezes; i++)",
+    "            fundeUma(a, b, saida);",
+    "        saida = qtd[a] == 0 ? a : b;               /* quem esvaziou vira a próxima saída */",
+    "    }",
+    "    printf(\"fases: %d\\n\", fase);",
+    "    return 0;",
+    "}"
+  ],
+  "steps": [
+    {
+      "line": 20,
+      "caption": "Distribuição inicial das 8 runs (cada uma com tamanho 1): 5 no arquivo 1 e 3 no arquivo 2. São números de Fibonacci seguidos (3, 5, 8). O arquivo 3 está vazio e será a primeira saída.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, 1, 1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [1, 1, 1], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3"}]],
+      "stack": "main"
+    },
+    {
+      "line": 24,
+      "caption": "Fase 1: lemos dos arquivos 1 e 2 e gravamos no arquivo 3. Vamos juntar 3 pares de runs, até o menor dos dois arquivos esvaziar.",
+      "vars": {"fase": 1, "vezes": 3},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, 1, 1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [1, 1, 1], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 1 (tamanho 1) e a última do arquivo 2 (tamanho 1). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, 1, 1, [1, "c"]], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [1, 1, [1, "c"]], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 2 e vai para o arquivo 3.",
+      "vars": {"tamanho": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, 1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [1, 1], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 1 (tamanho 1) e a última do arquivo 2 (tamanho 1). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, 1, [1, "c"]], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [1, [1, "c"]], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [2], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 2 e vai para o arquivo 3.",
+      "vars": {"tamanho": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [1], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [2], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 1 (tamanho 1) e a última do arquivo 2 (tamanho 1). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1, [1, "c"]], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [[1, "c"]], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [2, 2], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 2 e vai para o arquivo 3.",
+      "vars": {"tamanho": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [2, 2], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 26,
+      "caption": "O arquivo 2 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.",
+      "vars": {"fase": 1},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2", "a": 1}], [{"s": 0, "n": 5, "i": [2, 2, 2], "l": "arquivo 3"}]],
+      "stack": "main"
+    },
+    {
+      "line": 24,
+      "caption": "Fase 2: lemos dos arquivos 3 e 1 e gravamos no arquivo 2. Vamos juntar 2 pares de runs, até o menor dos dois arquivos esvaziar.",
+      "vars": {"fase": 2, "vezes": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [1, 1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [2, 2, 2], "l": "arquivo 3"}]],
+      "stack": "main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 3 (tamanho 2) e a última do arquivo 1 (tamanho 1). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [1, [1, "c"]], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [2, 2, [2, "c"]], "l": "arquivo 3"}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 3 e vai para o arquivo 2.",
+      "vars": {"tamanho": 3},
+      "rows": [[{"s": 0, "n": 5, "i": [1], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [2, 2], "l": "arquivo 3"}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 3 (tamanho 2) e a última do arquivo 1 (tamanho 1). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [[1, "c"]], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [3], "l": "arquivo 2 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [2, [2, "c"]], "l": "arquivo 3"}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 3 e vai para o arquivo 2.",
+      "vars": {"tamanho": 3},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [3], "l": "arquivo 2 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [2], "l": "arquivo 3"}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 26,
+      "caption": "O arquivo 1 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.",
+      "vars": {"fase": 2},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1", "a": 1}], [{"s": 0, "n": 5, "i": [3, 3], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [2], "l": "arquivo 3"}]],
+      "stack": "main"
+    },
+    {
+      "line": 24,
+      "caption": "Fase 3: lemos dos arquivos 2 e 3 e gravamos no arquivo 1. Vamos juntar 1 par de runs, até o menor dos dois arquivos esvaziar.",
+      "vars": {"fase": 3, "vezes": 1},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [3, 3], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [2], "l": "arquivo 3"}]],
+      "stack": "main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 2 (tamanho 3) e a última do arquivo 3 (tamanho 2). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [3, [3, "c"]], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [[2, "c"]], "l": "arquivo 3"}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 5 e vai para o arquivo 1.",
+      "vars": {"tamanho": 5},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1 (saída)", "a": 1}], [{"s": 0, "n": 5, "i": [3], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3"}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 26,
+      "caption": "O arquivo 3 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.",
+      "vars": {"fase": 3},
+      "rows": [[{"s": 0, "n": 5, "i": [5], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [3], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3", "a": 1}]],
+      "stack": "main"
+    },
+    {
+      "line": 24,
+      "caption": "Fase 4: lemos dos arquivos 1 e 2 e gravamos no arquivo 3. Vamos juntar 1 par de runs, até o menor dos dois arquivos esvaziar.",
+      "vars": {"fase": 4, "vezes": 1},
+      "rows": [[{"s": 0, "n": 5, "i": [5], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [3], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "main"
+    },
+    {
+      "line": 10,
+      "caption": "Pegamos a última run do arquivo 1 (tamanho 5) e a última do arquivo 2 (tamanho 3). Vamos somar os tamanhos.",
+      "vars": {},
+      "rows": [[{"s": 0, "n": 5, "i": [[5, "c"]], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [[3, "c"]], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 13,
+      "caption": "As duas runs saíram dos arquivos de entrada. A run nova tem tamanho 8 e vai para o arquivo 3.",
+      "vars": {"tamanho": 8},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 3 (saída)", "a": 1}]],
+      "stack": "fundeUma ← main"
+    },
+    {
+      "line": 26,
+      "caption": "O arquivo 1 esvaziou. Ele não precisa ser copiado nem apagado: na próxima fase ele vira a saída.",
+      "vars": {"fase": 4},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1", "a": 1}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [8], "l": "arquivo 3"}]],
+      "stack": "main"
+    },
+    {
+      "line": 28,
+      "caption": "Sobrou uma única run, de tamanho 8, no arquivo 3. É o arquivo ordenado! Foram 4 fases, sempre com 3 arquivos.",
+      "vars": {"fase": 4},
+      "rows": [[{"s": 0, "n": 5, "i": [], "l": "arquivo 1"}], [{"s": 0, "n": 5, "i": [], "l": "arquivo 2"}], [{"s": 0, "n": 5, "i": [[8, "p"]], "l": "arquivo 3", "a": 1}]],
+      "stack": "main"
+    }
+  ]
+}
 ```
 
 ## Teste rápido
@@ -141,9 +346,3 @@ Clique em **Executar** e preste atenção em três coisas:
 }
 ```
 
-## Exercícios de fixação desta página
-
-1. Com k = 64 arquivos ordenados e intercalação de p = 4 vias, quantas passadas são necessárias?
-2. Por que aumentar o p reduz o número de passadas, mas pode piorar o desempenho?
-3. Qual é a diferença no uso dos arquivos entre a intercalação balanceada e a polifásica?
-4. Como ficam 21 runs distribuídas em 2 arquivos de entrada, no começo da polifásica?

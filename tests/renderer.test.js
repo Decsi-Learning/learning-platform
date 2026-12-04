@@ -315,3 +315,10 @@ test("carrossel escapes attribute text and rejects an empty list", () => {
   assert.doesNotMatch(html, /<script>|<i>|<b>/);
   assert.match(renderMarkdown(fence("carrossel", { images: [] })), /pelo menos uma/);
 });
+
+test("codigo accepts the code as a list of lines, same result as a single string", () => {
+  const comoTexto = renderBlock("codigo", codigoBloco());
+  const comoLista = renderBlock("codigo", codigoBloco({ code: ["int a = 1;", "int b = a + 2; // soma"] }));
+  assert.strictEqual(comoLista, comoTexto);
+  assert.match(renderBlock("codigo", codigoBloco({ code: ["ok", 3] })), /class="quiz-error"/);
+});
