@@ -22,11 +22,41 @@ Os registros de tamanho variável aparecem por vários motivos:
 
 Em um **arquivo misto**, registros de **tipos diferentes** convivem no mesmo arquivo. Por exemplo, alunos e disciplinas. Cada registro começa com um **código de tipo de registro**. Com ele, o programa sabe como interpretar o que vem depois. O cabeçalho do arquivo descreve esses códigos.
 
+Experimente no arquivo abaixo. Edite as linhas, acrescente um registro de outro tipo e depois troque para **Sem o código do tipo**: sem ele, o programa lê tudo como aluno, e as disciplinas saem erradas.
+
+```arquivomisto
+{
+  "title": "Um arquivo misto: alunos e disciplinas",
+  "dica": "Digite um tipo que o cabeçalho não conhece, como X ???, e tire ou ponha campos de uma linha.",
+  "linhas": [
+    "A Ana;Sistemas",
+    "D AEDS2;60",
+    "A Bruno;Civil",
+    "D BD;45"
+  ],
+  "modo": "com"
+}
+```
+
 ### Campos grandes: BLOB
 
 Um campo que guarda um objeto grande e sem estrutura é chamado de **BLOB**. Pode ser uma imagem, um vídeo, um áudio ou um texto livre.
 
 Em geral o BLOB é guardado **separadamente** do registro, em blocos de disco próprios. O registro guarda só um **ponteiro** para ele.
+
+Mude o tamanho da foto e a quantidade de alunos e compare: o que acontece com o custo de listar só os nomes quando a foto fica dentro do registro?
+
+```blob
+{
+  "title": "Foto do aluno: separada ou dentro do registro",
+  "dica": "Escolha uma foto grande e 10 000 alunos, e compare as duas linhas da parte 2.",
+  "nome": "Ana Souza",
+  "curso": "Sistemas",
+  "bloco": 4096,
+  "foto": 2,
+  "qtd": 1
+}
+```
 
 ### Registros variáveis e blocos
 
@@ -34,6 +64,18 @@ Como vimos na blocagem, com registros de tamanho variável podemos usar dois tip
 
 - **Espalhada:** o registro pode cruzar de um bloco para outro. Assim aproveitamos toda a sobra.
 - **Não espalhada:** cada registro fica inteiro dentro de um bloco. A sobra no fim de cada bloco passa a variar de bloco para bloco, porque não existe um tamanho de registro único.
+
+Mude os tamanhos dos registros e do bloco e alterne entre as duas organizações. Repare que, na não espalhada, a sobra é diferente em cada bloco.
+
+```blocosvariavel
+{
+  "title": "Registros de tamanhos diferentes em blocos",
+  "dica": "Aumente um registro até ele não caber no fim do bloco e veja o que muda em cada organização.",
+  "bloco": 100,
+  "tamanhos": [30, 45, 28, 60, 38, 50],
+  "espalhada": false
+}
+```
 
 ### Comparando com tamanho fixo
 
@@ -44,6 +86,25 @@ Como vimos na blocagem, com registros de tamanho variável podemos usar dois tip
 | Código | Simples | Mais trabalhoso |
 | Reaproveitar buracos | Fácil (todos iguais) | Difícil (tamanhos diferentes) |
 | Bom quando | Os dados têm tamanho parecido | Os tamanhos variam muito |
+
+Agora compare na prática. Mude os registros e veja o espaço, a busca e o reaproveitamento de buracos nas duas formas. Tente deixar todos os registros do mesmo tamanho e depois muito diferentes, e grave no buraco um registro maior que o removido.
+
+```fixovariavel
+{
+  "title": "Os mesmos registros, de tamanho fixo e variável",
+  "campos": ["nome", "curso", "cidade"],
+  "tamanhos": [30, 20, 20],
+  "cab": 0,
+  "registros": [
+    "Ana Souza;Sistemas;Mariana",
+    "Bruno Lima;Civil;Ouro Preto",
+    "Carla;Minas;Itabirito"
+  ],
+  "alvo": 2,
+  "removido": 1,
+  "novo": "Davi Alves de Medeiros;Medicina;Ouro Preto"
+}
+```
 
 ## Código em C
 
@@ -176,6 +237,59 @@ Clique em **Executar**. Repare que o programa lê o código do tipo primeiro e s
 }
 ```
 
+Se preferir ler o programa inteiro, com uma explicação em cada linha, passe o mouse (ou toque) sobre as linhas abaixo:
+
+```explicado c
+#include <stdio.h> @@ Funções de arquivo e de tela.
+#include <string.h> @@ `strcspn`, para tirar o `\n` do fim da linha.
+
+/* Arquivo misto: cada linha é um registro e o primeiro caractere é o código do tipo. @@ Comentário: cada linha do arquivo é um registro, e a primeira letra diz o tipo.
+   'A' = aluno (nome;curso)    'D' = disciplina (nome;carga horária) */ @@ Tipo `A` é aluno (nome;curso) e tipo `D` é disciplina (nome;carga horária).
+void lerMisto(FILE *f) { @@ Lê o arquivo inteiro e mostra cada registro conforme o seu tipo.
+    char linha[64]; @@ Guarda uma linha (um registro) por vez.
+    for (int n = 0; fgets(linha, sizeof(linha), f) != NULL; n++) { @@ Lê o arquivo linha por linha, até acabar.
+        linha[strcspn(linha, "\n")] = '\0'; @@ Troca o `\n` do fim por fim de texto.
+        char tipo = linha[0]; @@ O primeiro caractere diz que tipo de registro é.
+        char *dados = linha + 2; @@ Os dados começam depois do tipo e do espaço.
+        if (tipo == 'A') { @@ Registro de **aluno**: nome e curso.
+            char nome[20], curso[20]; @@ Espaço para os dois campos do aluno.
+            sscanf(dados, "%19[^;];%19s", nome, curso); @@ Separa os campos no `;`: o nome vai até o `;` e o curso é o resto.
+            printf("aluno: nome = %s, curso = %s\n", nome, curso); @@ Mostra o aluno lido.
+        } else if (tipo == 'D') { @@ Registro de **disciplina**: nome e carga horária.
+            char nome[20]; @@ Espaço para o nome da disciplina.
+            int carga; @@ A carga horária é um número inteiro.
+            sscanf(dados, "%19[^;];%d", nome, &carga); @@ O segundo campo é lido como número.
+            printf("disciplina: nome = %s, carga = %d horas\n", nome, carga); @@ Mostra a disciplina lida.
+        } else { @@ Qualquer outro tipo cai aqui.
+            printf("tipo desconhecido: %c\n", tipo); @@ Um tipo que o programa não conhece.
+        } @@ Fim do `if/else`: o tipo já foi tratado.
+    } @@ Fim do `for`: passa para a próxima linha do arquivo.
+} @@ Fim da função `lerMisto`.
+
+int main(void) { @@ Início do programa.
+    FILE *f = fopen("misto.txt", "w+"); @@ Cria o arquivo, aberto para escrita e leitura.
+    fputs("A Ana;Sistemas\n", f); @@ Aluno.
+    fputs("D AEDS2;60\n", f); @@ Disciplina.
+    fputs("A Bruno;Civil\n", f); @@ Mais um aluno.
+    fputs("D BD;45\n", f); @@ Mais uma disciplina.
+    fputs("X ???\n", f); @@ Um tipo inventado, para mostrar o caso desconhecido.
+    rewind(f); @@ Volta ao início do arquivo para ler.
+    lerMisto(f); @@ Lê o arquivo e mostra cada registro na tela.
+    fclose(f); @@ Fecha o arquivo.
+    return 0; @@ Termina o programa sem erro.
+} @@ Fim do `main`.
+```
+
+Ao executar, o programa escreve na tela:
+
+```text
+aluno: nome = Ana, curso = Sistemas
+disciplina: nome = AEDS2, carga = 60 horas
+aluno: nome = Bruno, curso = Civil
+disciplina: nome = BD, carga = 45 horas
+tipo desconhecido: X
+```
+
 ## Teste rápido
 
 ```quiz
@@ -204,6 +318,3 @@ Clique em **Executar**. Repare que o programa lê o código do tipo primeiro e s
 }
 ```
 
-## Vídeo-resumo do tópico
-
-[Resumo em vídeo: Arquivo misto, BLOB e comparação](videos/arquivos_mistos_e_blobs.mp4)
