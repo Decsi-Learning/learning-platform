@@ -21,7 +21,7 @@ Se o tópico não tiver uma seção, não invente: pule o slide correspondente.
 
 ## 3. Saída
 
-O arquivo da aula deve conter **um único bloco** ` ```aula-narrada ` com JSON válido (aspas duplas, sem comentários, sem vírgula sobrando) e **nenhum texto fora dele**. Ao trabalhar no repositório, salve esse bloco no arquivo da aula e vincule a aula ao tópico no catálogo conforme a seção 13. Além do arquivo do player, entregue ao desenvolvedor o roteiro completo descrito abaixo. No repositório, salve-o como `roteiro-google-flow.md` ao lado de `aula-narrada.md`. Em um chat externo, identifique as duas entregas na resposta.
+O arquivo da aula deve conter **um único bloco** ` ```aula-narrada ` com JSON válido (aspas duplas, sem comentários, sem vírgula sobrando) e **nenhum texto fora dele**. Ao trabalhar no repositório, salve esse bloco no arquivo da aula e vincule a aula ao tópico no catálogo conforme a seção 13. Quando os vídeos forem gerados no Google Flow (`.mp4`), entregue também ao desenvolvedor o roteiro completo descrito abaixo e, no repositório, salve-o como `roteiro-google-flow.md` ao lado de `aula-narrada.md`. **Exceção (`avatarLive`):** se a aula usar o avatar 2D em SVG ao vivo (`"arquitetura": "avatarLive"` / `avatarLive: true`), não é necessário gerar nem sugerir os prompts do Google Flow. Em um chat externo, identifique as entregas na resposta.
 
 ### Roteiro de produção para o Google Flow
 
