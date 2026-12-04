@@ -16,13 +16,43 @@
       "id": "arquivos",
       "title": "Arquivos",
       "summary": "Conceitos e estruturas de arquivos para armazenamento e processamento de dados.",
-      "file": "topico2_arquivos.md"
+      "pages":[
+        {
+          "id": "arquivos",
+          "title": "Arquivos",
+          "summary": "Resolva a lista de exercícios para avançar para a proxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "topico2_arquivos.md"
+        },
+        {
+          "id": "ListaExercicios- Arquivos",
+          "title": "ListaExercicios- Arquivos",
+          "summary": "Resolva a lista de exercícios para avançar para a proxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "exerciciosArquivos.md"
+        }
+      ]
     },
     {
       "id": "acesso-sequencial-randomico",
       "title": "Acesso sequencial e randômico",
       "summary": "Formas de localizar e acessar registros em arquivos.",
-      "file": null
+      "pages":[
+        {
+          "id": "Acesso Sequencial e Acesso Randômico em Arquivos",
+          "title": "Acesso Sequencial e Acesso Randômico em Arquivos",
+          "summary": "Resolva a lista de exercícios para avançar para a proxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "acesso_sequencial_e_randomico.md"
+        },
+        {
+          "id": "ListaExercicios-Acessos_Sequencial_Randomico",
+          "title": "ListaExercicios-Acessos_Sequencial e Randomico",
+          "summary": "Resolva a lista de exercícios para avançar para a proxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "exerciciosAcessoSequencialRandomico.md"
+        }
+      ]
     },
     {
       "id": "organizacao-dados-arquivos",
@@ -179,7 +209,33 @@
       "id": "indexacao-arquivos",
       "title": "Indexação de dados em disco",
       "summary": "Árvores B, B+ e B* para indexação de arquivos.",
-      "file": null
+      "pages": [
+        {
+          "id": "arvore-b",
+          "title": "Árvore B",
+          "summary": "Estrutura, propriedades, busca, inserção, remoção e balanceamento.",
+          "file": "indexação-de-dados-em-disco/arvore-b.md"
+        },
+        {
+          "id": "arvore-b-plus",
+          "title": "Árvore B+",
+          "summary": "Folhas interligadas, indexação e consultas por intervalos.",
+          "file": "indexação-de-dados-em-disco/arvore-b-plus.md"
+        },
+        {
+          "id": "arvore-b-star",
+          "title": "Árvore B*",
+          "summary": "Ocupação dos nós, redistribuição de chaves e divisão de dois nós em três.",
+          "file": "indexação-de-dados-em-disco/arvore-b-star.md"
+        },
+        {
+          "id": "exercicios-arvores-b",
+          "title": "Exercícios avaliativos",
+          "summary": "Dez questões interativas sobre as árvores B, B+ e B*.",
+          "requiresQuizAnswers": true,
+        "file": "indexação-de-dados-em-disco/exercicios-arvores-b.md"
+        }
+  ]
     },
     {
       "id": "compressao-dados",
@@ -190,19 +246,25 @@
       "id": "rle",
       "title": "Run-Length Encoding (RLE)",
       "summary": "Substitui corridas de símbolos iguais por pares (contagem, símbolo).",
-      "file": "rle.md"
+      "file": "compressao/rle.md"
     },
     {
       "id": "huffman",
       "title": "Código de Huffman",
       "summary": "Códigos de prefixo de tamanho variável construídos com um Min-Heap.",
-      "file": "huffman.md"
+      "file": "compressao/huffman.md"
     },
     {
       "id": "lzw",
       "title": "LZW",
       "summary": "Compressão baseada em dicionário aprendido durante a leitura.",
-      "file": "lzw.md"
+      "file": "compressao/lzw.md"
+    },
+    {
+      "id": "Exercicios-avaliativos-Compressão",
+      "title": "Exercícios avaliativos",
+      "summary": "Exercícios com gabarito sobre todo o tópico.",
+      "file": "compressao/exercicios-avaliativos-compressao.md"
     }
   ]
     },
@@ -210,7 +272,38 @@
       "id": "hash",
       "title": "Hash",
       "summary": "Funções de dispersão, tratamento de colisões e eficiência de tabelas Hash.",
-      "file": null
+      "pages": [
+        {
+          "id": "funcao-dispersao",
+          "title": "Função de dispersão",
+          "summary": "Como transformar uma chave em um endereço do vetor e por que a escolha dessa função define a qualidade de toda a tabela.",
+          "file": "hash/funcao-dispersao.md"
+        },
+        {
+          "id": "tratamento-colisoes",
+          "title": "Tratamento de colisões",
+          "summary": "O que fazer quando duas chaves diferentes são mapeadas para a mesma posição.",
+          "file": "hash/tratamento-colisoes.md"
+        },
+        {
+          "id": "eficiencia",
+          "title": "Eficiência de tabelas hash",
+          "summary": "Como medir o desempenho, quando ele degrada e como mantê-lo em O(1) na prática.",
+          "file": "hash/eficiencia.md"
+        },
+        {
+          "id": "exemplos-aplicacoes",
+          "title": "Exemplos e aplicações",
+          "summary": "Onde as tabelas hash aparecem no mundo real e dois laboratórios interativos para testar funções de dispersão, colisões e fator de carga.",
+          "file": "hash/exemplos-aplicacoes.md"
+        },
+        {
+          "id": "exercicios",
+          "title": "Exercícios",
+          "summary": "Dez questões que revisam toda a trilha de Tabelas Hash com dicas e verificação de acertos.",
+          "file": "hash/exercicios.md"
+        }
+      ]
     },
     {
       "id": "casamento-padroes-texto",
@@ -265,7 +358,106 @@
       "id": "arvore-trie",
       "title": "Árvore Trie",
       "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
-      "file": "arvore-trie.md"
+      "pages": [
+        {
+          "id": "arvore-trie",
+          "title": "Árvore Trie",
+          "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
+          "requiresQuizAnswers": false,
+          "file": "arvore-trie/arvore-trie.md"
+        },
+        {
+          "id": "exercicios-arvore-trie",
+          "title": "Lista de Exercícios - Árvore Trie",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "arvore-trie/exercicios-arvore-trie.md"
+        }
+      ]
+    },
+    {
+      "id": "arvore-radix",
+      "title": "Árvore Radix",
+      "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+      "pages": [
+        {
+          "id": "arvore-radix",
+          "title": "Árvore Radix",
+          "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+          "requiresQuizAnswers": false,
+          "file": "arvore-radix/arvore-radix.md"
+        },
+        {
+          "id": "exercicios-arvore-radix",
+          "title": "Lista de Exercícios - Árvore Radix",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "arvore-radix/exercicios-arvore-radix.md"
+        }
+      ]
+    },
+    {
+      "id": "arvore-patricia",
+      "title": "Árvore Patricia",
+      "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
+      "pages": [
+        {
+          "id": "arvore-patricia",
+          "title": "Árvore Patricia",
+          "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
+          "requiresQuizAnswers": false,
+          "file": "arvore-patricia/arvore-patricia.md"
+        },
+        {
+          "id": "exercicios-arvore-patricia",
+          "title": "Lista de Exercícios - Árvore Patricia",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "arvore-patricia/exercicios-arvore-patricia.md"
+        }
+      ]
+    },
+    {
+      "id": "segment-tree",
+      "title": "Segment Tree",
+      "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+      "pages": [
+        {
+          "id": "segment-tree",
+          "title": "Segment Tree",
+          "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+          "requiresQuizAnswers": false,
+          "file": "segment-tree/segment-tree.md"
+        },
+        {
+          "id": "exercicios-segment-tree",
+          "title": "Lista de Exercícios - Segment Tree",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "segment-tree/exercicios-segment-tree.md"
+        }
+      ]
+    },
+    {
+      "id": "quadtree-octree",
+      "title": "QuadTree e Octree",
+      "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+      "pages": [
+        {
+          "id": "quadtree-octree",
+          "title": "QuadTree e Octree",
+          "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+          "requiresQuizAnswers": false,
+          "file": "quadtree-octree/quadtree-octree.md"
+        },
+        {
+          "id": "exercicios-quadtree-octree",
+          "title": "Lista de Exercícios - QuadTree e Octree",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "quadtree-octree/exercicios-quadtree-octree.md"
+        }
+      ]
     }
   ]
 }
