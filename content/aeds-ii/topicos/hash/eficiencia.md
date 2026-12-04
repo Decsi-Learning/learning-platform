@@ -62,7 +62,9 @@ $$\text{Busca sem sucesso: } \frac{1}{1 - \alpha} \qquad \text{Busca com sucesso
 
 Quando a tabela se aproxima de cheia, o desempenho cai drasticamente. Por isso costuma-se manter $\alpha$ abaixo de cerca de **0,5 a 0,7**.
 
-![Curva de 1/(1−α) que cresce rapidamente perto de α = 1, comparada com a reta 1+α do encadeamento.](img/curva-sondagens.svg)
+```hash-fig-curva
+{ "title": "Figura 4 — Curva interativa de sondagens esperadas em função de α" }
+```
 
 ## Rehashing
 

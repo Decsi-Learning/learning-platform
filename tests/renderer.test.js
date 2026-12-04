@@ -412,6 +412,29 @@ test("avaliacao block rejects invalid json or malformed questions", () => {
   assert.match(renderBlock("avaliacao", JSON.stringify({ questions: [{ question: "Q", options: ["A", "B"], correct: 5 }] })), /quiz-error/);
 });
 
+test("hash interactive figures and support calculator render containers and reject broken json", () => {
+  for (const kind of ["hash-fig-funcao", "hash-fig-enc", "hash-fig-sond", "hash-fig-curva", "hash-apoio"]) {
+    const html = renderBlock(kind, JSON.stringify({ title: "<b>" + kind + "</b>" }));
+    assert.match(html, new RegExp(`data-kind="${kind}"`), kind);
+    assert.match(html, /class="hw-body"/, kind);
+    assert.doesNotMatch(html, /<b>/, kind);
+    assert.match(renderBlock(kind, "{nope"), /quiz-error/, kind);
+  }
+});
+
+test("upgraded hash-simulador and hash-distribuicao include presets, animation toggle, custom input and calc table", () => {
+  const sim = renderBlock("hash-simulador", "{}");
+  assert.match(sim, /data-hs="exemplo"/);
+  assert.match(sim, /data-hs="anim"/);
+  assert.match(sim, /data-hs="calc"/);
+  assert.match(sim, /data-hs="prev"/);
+  const dist = renderBlock("hash-distribuicao", "{}");
+  assert.match(dist, /value="seq"/);
+  assert.match(dist, /value="custom"/);
+  assert.match(dist, /data-hd="det"/);
+  assert.match(dist, /data-hd="chips"/);
+});
+
 // ---- bloco "segtree": planilha com Segment Tree ----
 test("segtree block draws the spreadsheet and one node per interval with its sum", () => {
   const html = renderBlock("segtree", JSON.stringify({

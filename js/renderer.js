@@ -941,37 +941,36 @@ const src = new URL(simulator.path, siteRoot).href;
     return !!passo.fim;
   }
 
-  // ---- Blocos de Tabelas Hash: simulador, comparador de distribuição e avaliação ----
+  // ---- Blocos de Tabelas Hash: figuras interativas, simulador, distribuição, calculadora e avaliação ----
   const HD_NOMES = [
-    "Ana", "Bruno", "Carla", "Daniel", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "Joao",
-    "Karina", "Lucas", "Marina", "Nicolas", "Olivia", "Paulo", "Queila", "Rafael", "Sofia", "Tiago",
-    "Ursula", "Vitor", "Wanda", "Xavier", "Yasmin", "Zeca", "Alice", "Caio", "Lara", "Mateus"
+    "Ana", "Bruno", "Carla", "Daniel", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Karina", "Lucas", "Mariana", "Nicolas", "Olívia", "Pedro", "Quésia", "Rafael", "Sofia", "Tiago",
+    "Úrsula", "Vitor", "Wesley", "Ximena", "Yara", "Zeca", "Alice", "Breno", "Clara", "Diego"
   ];
   const HS_EST_LABEL = { enc: "Encadeamento", lin: "Sondagem linear", qua: "Sondagem quadrática", dup: "Hash duplo" };
   const HS_FN_LABEL = { poli: "Polinomial (×31)", div: "Divisão (k mod m)", soma: "Soma dos caracteres" };
   let blockUid = 0;
 
-  function hashNum(chave, fn) {
-    const s = String(chave);
-    if (fn === "div" && /^-?\d+$/.test(s)) return Math.abs(parseInt(s, 10));
-    if (fn === "poli") {
-      let h = 0;
-      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-      return h;
-    }
-    let soma = 0;
-    for (let i = 0; i < s.length; i++) soma += s.charCodeAt(i);
-    return soma;
+  function hashIsNum(k) { return /^\d{1,9}$/.test(String(k)); }
+  function hashFmt(x, d) { return Number(x).toFixed(d).replace(".", ","); }
+  function hashReduz() { return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function mkEl(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = String(txt);
+    return e;
   }
 
-  function hashIdx(chave, fn, m) {
-    const s = String(chave);
-    if (fn === "poli") {
-      let h = 0;
-      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % m;
+  function hashVal(k, fn) {
+    const s = String(k);
+    if (fn === "div") return Number(s);
+    let h = 0;
+    if (fn === "soma") {
+      for (let i = 0; i < s.length; i++) h += s.charCodeAt(i);
       return h;
     }
-    return ((hashNum(s, fn) % m) + m) % m;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647;
+    return h;
   }
 
   function isPrime(n) {
@@ -986,52 +985,31 @@ const src = new URL(simulator.path, siteRoot).href;
     return p;
   }
 
-  function prevPrime(n) {
-    for (let p = n - 1; p >= 2; p--) if (isPrime(p)) return p;
-    return 1;
-  }
-
-  function gcd(a, b) {
-    let x = Math.abs(a), y = Math.abs(b);
-    while (y) { const t = x % y; x = y; y = t; }
-    return x;
-  }
-
-  function hashStep2(chave, fn, m) {
-    const q = prevPrime(m);
-    let step = q - (hashNum(chave, fn) % q);
-    if (step <= 0) step = 1;
-    let guard = 0;
-    while (gcd(step, m) !== 1 && guard++ < m) step = (step % (m - 1)) + 1;
-    return step;
-  }
-
-  function probeIndex(est, h1, step2, i, m) {
-    if (est === "qua") return (h1 + i * i) % m;
-    if (est === "dup") return (h1 + i * step2) % m;
-    return (h1 + i) % m;
-  }
-
-  function hashExampleKeys(fn, m) {
-    if (fn === "div") return [m + 3, 2 * m + 3, 3 * m + 3, 4 * m + 3].map(String);
-    if (fn === "soma") return ["amor", "roma", "ramo", "mora"];
-    const grupos = new Map();
-    const candidatas = [
-      "ana", "bia", "caio", "dani", "eva", "fabi", "gabi", "hugo", "iris", "joao",
-      "lara", "manu", "nico", "otto", "ravi", "sara", "vera", "yuri", "zeca",
-      "lua", "sol", "mar", "rio", "ceu", "paz", "luz", "mel", "cor", "voz", "som"
-    ];
-    for (let n = 1; n <= 120; n++) candidatas.push("k" + n);
-    for (const c of candidatas) {
-      const idx = hashIdx(c, "poli", m);
-      if (!grupos.has(idx)) grupos.set(idx, []);
-      const lista = grupos.get(idx);
-      lista.push(c);
-      if (lista.length === 4) return lista;
+  function runAnim(timers, count, onStep, onDone) {
+    timers.forEach(clearTimeout);
+    timers.length = 0;
+    if (hashReduz() || count === 0) {
+      for (let j = 0; j < count; j++) onStep(j);
+      onDone();
+      return;
     }
-    return ["ana", "bia", "caio", "dani"];
+    for (let j = 0; j < count; j++) {
+      timers.push(setTimeout(() => onStep(j), j * 450));
+    }
+    timers.push(setTimeout(onDone, count * 450));
   }
 
+  function renderSugChips(box, lista, usado, onClick) {
+    box.textContent = "";
+    lista.forEach((k) => {
+      const b = mkEl("button", "hl-chip" + (usado(k) ? " usado" : ""), k);
+      b.type = "button";
+      b.addEventListener("click", () => onClick(k));
+      box.append(b);
+    });
+  }
+
+  /* ---- Laboratório 1: simulador de tabela hash ---- */
   function renderHashSimulador(source) {
     const raw = String(source || "").trim();
     const data = raw ? parseJson(raw) : {};
@@ -1053,332 +1031,363 @@ const src = new URL(simulator.path, siteRoot).href;
         '<label>Tamanho m<select data-hs="m">' +
           [5, 7, 11, 13].map((v) => opt(String(v), String(mIni), String(v))).join("") +
         "</select></label>" +
+        '<label>Carregar exemplo<select data-hs="exemplo">' +
+          '<option value="">Escolha um exemplo…</option>' +
+          '<option value="col">Colisões garantidas (10, 17, 24, 31)</option>' +
+          '<option value="nom">Nomes (ana, bia, caio, dani, edu)</option>' +
+          '<option value="num">Números variados (15, 22, 8, 37, 50, 3)</option>' +
+        "</select></label>" +
       "</div>" +
       '<div class="hl-ctrl">' +
         '<label>Chave<input type="text" data-hs="chave" maxlength="12" placeholder="ex.: 25 ou ana" autocomplete="off"></label>' +
         '<button type="button" class="hl-pri" data-hs="ins">Inserir</button>' +
         '<button type="button" data-hs="bus">Buscar</button>' +
         '<button type="button" data-hs="rem">Remover</button>' +
-        '<button type="button" data-hs="ex">Exemplo</button>' +
         '<button type="button" data-hs="lim">Limpar</button>' +
       "</div>" +
+      '<div class="hl-sugest" data-hs="sug"></div>' +
+      '<p class="hl-prev" data-hs="prev">Digite uma chave (ou clique em uma sugestão) para ver como ela é calculada.</p>' +
       '<div class="hl-ctrl">' +
+        '<label class="hl-ck"><input type="checkbox" data-hs="anim" checked> Animar caminho de sondagem</label>' +
         '<label class="hl-ck"><input type="checkbox" data-hs="auto"> Redimensionar automaticamente quando α &gt; 0,75</label>' +
         '<button type="button" data-hs="reh">Redimensionar agora</button>' +
       "</div>" +
       '<div class="hl-stats" data-hs="stats"></div>' +
+      '<div class="hl-legenda"><span class="hl-lg">livre</span><span class="hl-lg s">verificada</span><span class="hl-lg o">encontrada / inserida</span><span class="hl-lg r">removida (tombstone)</span></div>' +
       '<p class="hl-msg" data-hs="msg" role="status" aria-live="polite">Insira uma chave para começar.</p>' +
       '<div class="hl-vis" data-hs="vis"></div>' +
+      '<div class="hl-chaves"><p class="hl-sub">Chaves na tabela <small>(clique para selecionar, passe o mouse para destacar)</small></p><div class="hl-chips" data-hs="chips"></div></div>' +
+      '<details class="hl-calc"><summary>Ver tabela de cálculos</summary><div class="table-wrap"><table data-hs="calc"></table></div></details>' +
       "</section>";
   }
 
   function initHashSim(el) {
-    if (el.__hs) return el.__hs;
-    const est = el.querySelector('[data-hs="est"]').value;
-    const fn = el.querySelector('[data-hs="fn"]').value;
-    const m = Number(el.querySelector('[data-hs="m"]').value) || 7;
-    el.__hs = {
-      est, fn, m,
-      buckets: Array.from({ length: m }, () => []),
-      slots: Array.from({ length: m }, () => null), // null | { k } | { tomb: true }
-      n: 0,
-      colisoes: 0,
-      destaque: { sondas: new Set(), okIdx: -1, okKey: null }
+    if (el.__hs) return;
+    const R = {};
+    const S = {
+      m: Number(el.querySelector('[data-hs="m"]').value) || 7,
+      est: el.querySelector('[data-hs="est"]').value || "enc",
+      fn: el.querySelector('[data-hs="fn"]').value || "poli",
+      t: [],
+      keys: [],
+      col: 0
     };
-    drawHashSim(el);
-    return el.__hs;
-  }
+    const q = (k) => el.querySelector(`[data-hs="${k}"]`);
+    const vis = q("vis"), msg = q("msg"), inp = q("chave"), estSel = q("est"), fnSel = q("fn"), mSel = q("m");
+    const timers = [];
+    el.__hs = S;
 
-  function simActiveKeys(st) {
-    if (st.est === "enc") return st.buckets.flat();
-    return st.slots.filter((s) => s && !s.tomb).map((s) => s.k);
-  }
-
-  function simResetTable(st, m, est, fn) {
-    st.m = m; st.est = est; st.fn = fn;
-    st.buckets = Array.from({ length: m }, () => []);
-    st.slots = Array.from({ length: m }, () => null);
-    st.n = 0; st.colisoes = 0;
-    st.destaque = { sondas: new Set(), okIdx: -1, okKey: null };
-  }
-
-  function simInsertOne(st, chave) {
-    const h1 = hashIdx(chave, st.fn, st.m);
-    const sondas = new Set([h1]);
-    if (st.est === "enc") {
-      const lista = st.buckets[h1];
-      if (lista.includes(chave)) return { status: "dup", idx: h1, sondas };
-      const colidiu = lista.length > 0;
-      if (colidiu) st.colisoes++;
-      lista.push(chave);
-      st.n++;
-      return { status: "ok", idx: h1, h1, colidiu, sondas };
+    function limpaT() { timers.forEach(clearTimeout); timers.length = 0; }
+    function reset() {
+      S.t = [];
+      for (let i = 0; i < S.m; i++) S.t.push(S.est === "enc" ? [] : null);
+      S.col = 0;
     }
-    const step2 = st.est === "dup" ? hashStep2(chave, st.fn, st.m) : 1;
-    let firstTomb = -1;
-    const caminho = [];
-    for (let i = 0; i < st.m; i++) {
-      const idx = probeIndex(st.est, h1, step2, i, st.m);
-      caminho.push(idx);
-      sondas.add(idx);
-      const slot = st.slots[idx];
-      if (slot === null) {
-        const alvo = firstTomb >= 0 ? firstTomb : idx;
-        st.slots[alvo] = { k: chave };
-        st.n++;
-        const col = caminho.length - 1;
-        st.colisoes += col;
-        return { status: "ok", idx: alvo, h1, step2, caminho, reutilizou: firstTomb >= 0, sondas };
+    function pos(k, i) {
+      const h = hashVal(k, S.fn), m = S.m;
+      if (S.est === "enc") return h % m;
+      if (S.est === "lin") return (h + i) % m;
+      if (S.est === "qua") return (h + i + i * i) % m;
+      return (h % m + i * (1 + (h % (m - 1)))) % m;
+    }
+    function find(k) {
+      const path = [];
+      if (S.est === "enc") {
+        const p = pos(k, 0);
+        path.push(p);
+        return { p: S.t[p].indexOf(k) >= 0 ? p : -1, path };
       }
-      if (slot.tomb) {
-        if (firstTomb < 0) firstTomb = idx;
-      } else if (slot.k === chave) {
-        return { status: "dup", idx, caminho, sondas };
+      for (let i = 0; i < S.m; i++) {
+        const p = pos(k, i);
+        path.push(p);
+        const c = S.t[p];
+        if (c === null) return { p: -1, path };
+        if (c !== R && c === k) return { p, path };
       }
+      return { p: -1, path };
     }
-    if (firstTomb >= 0) {
-      st.slots[firstTomb] = { k: chave };
-      st.n++;
-      return { status: "ok", idx: firstTomb, h1, step2, caminho, reutilizou: true, sondas };
-    }
-    return { status: "full", h1, caminho, sondas };
-  }
-
-  function simRehash(el, novoM, motivo) {
-    const st = initHashSim(el);
-    const chaves = simActiveKeys(st);
-    const targetM = Math.min(novoM, 59);
-    const selM = el.querySelector('[data-hs="m"]');
-    if (!Array.from(selM.options).some((o) => Number(o.value) === targetM)) {
-      const opt = document.createElement("option");
-      opt.value = String(targetM);
-      opt.textContent = String(targetM);
-      selM.append(opt);
-    }
-    selM.value = String(targetM);
-    simResetTable(st, targetM, st.est, st.fn);
-    let naoCoube = 0;
-    for (const k of chaves) {
-      if (simInsertOne(st, k).status === "full") naoCoube++;
-    }
-    st.destaque = { sondas: new Set(), okIdx: -1, okKey: null };
-    el.querySelector('[data-hs="msg"]').textContent = motivo + (naoCoube ? ` (${naoCoube} chave(s) não couberam neste tamanho.)` : "");
-    drawHashSim(el);
-  }
-
-  function drawHashSim(el) {
-    const st = el.__hs;
-    const alpha = (st.n / st.m).toFixed(2).replace(".", ",");
-    el.querySelector('[data-hs="stats"]').innerHTML =
-      `<span>Elementos (n): <b>${st.n}</b></span>` +
-      `<span>Tamanho (m): <b>${st.m}</b></span>` +
-      `<span>Fator de carga (α): <b>${alpha}</b></span>` +
-      `<span>Colisões: <b>${st.colisoes}</b></span>`;
-    let html = "";
-    for (let i = 0; i < st.m; i++) {
-      const emSonda = st.destaque.sondas.has(i);
-      const ehOk = st.destaque.okIdx === i;
-      if (st.est === "enc") {
-        const lista = st.buckets[i];
-        let corpo = "";
-        if (!lista.length) {
-          corpo = `<span class="hl-cel vazia${emSonda ? " sonda" : ""}">vazia</span>`;
-        } else {
-          corpo = lista.map((k) => {
-            const cls = ehOk && st.destaque.okKey === k ? " ok" : emSonda ? " sonda" : "";
-            return `<span class="hl-seta">→</span><span class="hl-cel${cls}">${escapeHtml(k)}</span>`;
-          }).join("");
+    function ins(k) {
+      const f = find(k);
+      if (f.p >= 0) return { ok: false, path: f.path, hit: f.p, msg: `A chave "${k}" já está na tabela.` };
+      const path = [];
+      if (S.est === "enc") {
+        const p = pos(k, 0);
+        path.push(p);
+        const col = S.t[p].length > 0;
+        const antes = S.t[p].join(", ");
+        if (col) S.col++;
+        S.t[p].push(k);
+        S.keys.push(k);
+        return { ok: true, path, hit: p, msg: `Inserida na posição ${p}` + (col ? `. Colisão: a lista já tinha ${antes}, então a chave entrou no fim dela.` : ". Posição livre, sem colisão.") };
+      }
+      for (let i = 0; i < S.m; i++) {
+        const p = pos(k, i);
+        path.push(p);
+        const c = S.t[p];
+        if (c === null || c === R) {
+          S.t[p] = k;
+          S.keys.push(k);
+          S.col += i;
+          return { ok: true, path, hit: p, msg: `Inserida na posição ${p}` + (i ? ` depois de ${i} tentativa(s) em posições ocupadas: ${path.join(" → ")}.` : ". Posição livre, sem colisão.") };
         }
-        html += `<div class="hl-lin"><span class="hl-idx">${i}</span>${corpo}</div>`;
+      }
+      return { ok: false, path, hit: -1, msg: "Não foi possível inserir: a sequência de sondagem não encontrou posição livre. Redimensione a tabela ou tente outra estratégia." };
+    }
+    function rem(k) {
+      const f = find(k);
+      if (f.p < 0) return { ok: false, path: f.path, hit: -1, msg: `A chave "${k}" não está na tabela.` };
+      if (S.est === "enc") S.t[f.p].splice(S.t[f.p].indexOf(k), 1);
+      else S.t[f.p] = R;
+      S.keys.splice(S.keys.indexOf(k), 1);
+      return { ok: true, path: f.path, hit: -1, msg: `Removida da posição ${f.p}` + (S.est === "enc" ? "." : ". A posição ficou marcada como removida para não quebrar a sequência de sondagem.") };
+    }
+    function rebuild(m) {
+      const old = S.keys.slice();
+      if (m) S.m = m;
+      reset();
+      S.keys = [];
+      old.forEach(ins);
+    }
+    function setM(m) {
+      const target = Math.min(m, 59);
+      if (!Array.from(mSel.options).some((o) => Number(o.value) === target)) {
+        const o = mkEl("option", "", target);
+        o.value = String(target);
+        mSel.append(o);
+      }
+      mSel.value = String(target);
+      return target;
+    }
+    function explica(k) {
+      if (!k) return "Digite uma chave (ou clique em uma sugestão) para ver como ela é calculada.";
+      if (S.fn === "div") {
+        if (!hashIsNum(k)) return "A função divisão exige um número inteiro não negativo.";
+        return `${k} mod ${S.m} = ${Number(k) % S.m}  →  posição inicial ${Number(k) % S.m}`;
+      }
+      const h = hashVal(k, S.fn);
+      if (S.fn === "soma") {
+        return k.split("").slice(0, 8).map((c) => `${c}(${c.charCodeAt(0)})`).join(" + ") + (k.length > 8 ? " + …" : "") + ` = ${h};  ${h} mod ${S.m} = ${h % S.m}  →  posição inicial ${h % S.m}`;
+      }
+      return `hash polinomial (×31) de "${k}" = ${h};  ${h} mod ${S.m} = ${h % S.m}  →  posição inicial ${h % S.m}`;
+    }
+    function prev() { q("prev").textContent = explica(inp.value.trim()); }
+    function destaca(k, on) {
+      const f = find(k);
+      if (f.p < 0) return;
+      const row = vis.children[f.p];
+      if (!row) return;
+      row.querySelectorAll(".hl-cel").forEach((x) => { if (x.textContent === k) x.classList.toggle("dest", on); });
+    }
+    function drawChips() {
+      const c = q("chips");
+      c.textContent = "";
+      if (!S.keys.length) { c.append(mkEl("span", "hl-vazio", "Nenhuma chave na tabela ainda.")); return; }
+      S.keys.forEach((k) => {
+        const f = find(k);
+        const b = mkEl("button", "hl-chip", k);
+        b.type = "button";
+        b.title = `Está na posição ${f.p}. Clique para selecionar esta chave.`;
+        b.append(mkEl("small", "", `→ ${f.p}`));
+        b.addEventListener("click", () => { inp.value = k; inp.focus(); prev(); });
+        b.addEventListener("mouseenter", () => destaca(k, true));
+        b.addEventListener("focus", () => destaca(k, true));
+        b.addEventListener("mouseleave", () => destaca(k, false));
+        b.addEventListener("blur", () => destaca(k, false));
+        c.append(b);
+      });
+    }
+    function drawSug() {
+      const base = S.fn === "div" ? ["10", "17", "24", "31", "38", "45"] : ["ana", "bia", "caio", "dani", "edu", "lia"];
+      const box = q("sug");
+      box.textContent = "";
+      box.append(mkEl("span", "hl-rot", "Sugestões (clique para inserir):"));
+      const wrap = mkEl("span", "hl-chips");
+      renderSugChips(wrap, base, (k) => S.keys.indexOf(k) >= 0, (k) => { inp.value = k; doInsert(); });
+      box.append(wrap);
+    }
+    function drawCalc() {
+      const t = q("calc");
+      t.textContent = "";
+      const thead = mkEl("thead");
+      const h = mkEl("tr");
+      ["Chave", "Valor da função", "Posição inicial", "Onde está"].forEach((x) => h.append(mkEl("th", "", x)));
+      thead.append(h);
+      t.append(thead);
+      const tbody = mkEl("tbody");
+      if (!S.keys.length) {
+        const r0 = mkEl("tr");
+        const d = mkEl("td", "", "A tabela está vazia.");
+        d.colSpan = 4;
+        r0.append(d);
+        tbody.append(r0);
       } else {
-        const slot = st.slots[i];
-        let cls = "hl-cel";
-        let texto = "vazia";
-        if (slot === null) { cls += " vazia"; }
-        else if (slot.tomb) { cls += " rem"; texto = "removida"; }
-        else { texto = escapeHtml(slot.k); }
-        if (ehOk) cls += " ok";
-        else if (emSonda) cls += " sonda";
-        html += `<div class="hl-lin"><span class="hl-idx">${i}</span><span class="${cls}">${texto}</span></div>`;
+        S.keys.forEach((k) => {
+          const v = hashVal(k, S.fn);
+          const r = mkEl("tr");
+          [k, v, v % S.m, `posição ${find(k).p}`].forEach((x) => r.append(mkEl("td", "", x)));
+          tbody.append(r);
+        });
       }
+      t.append(tbody);
     }
-    el.querySelector('[data-hs="vis"]').innerHTML = html;
-  }
-
-  function acaoHashSim(el, acao) {
-    const st = initHashSim(el);
-    const input = el.querySelector('[data-hs="chave"]');
-    const msg = el.querySelector('[data-hs="msg"]');
-    const auto = el.querySelector('[data-hs="auto"]').checked;
-    const chave = input.value.trim();
-
-    if (acao === "cfg") {
-      const novoEst = el.querySelector('[data-hs="est"]').value;
-      const novaFn = el.querySelector('[data-hs="fn"]').value;
-      const novoM = Number(el.querySelector('[data-hs="m"]').value) || 7;
-      const chaves = simActiveKeys(st);
-      simResetTable(st, novoM, novoEst, novaFn);
-      let naoCoube = 0;
-      for (const k of chaves) if (simInsertOne(st, k).status === "full") naoCoube++;
-      msg.textContent = chaves.length
-        ? `Tabela recalculada (${HS_EST_LABEL[novoEst]}, ${HS_FN_LABEL[novaFn]}, m = ${novoM}).` + (naoCoube ? ` ${naoCoube} chave(s) não couberam.` : "")
-        : `Configuração atualizada: ${HS_EST_LABEL[novoEst]}, ${HS_FN_LABEL[novaFn]}, m = ${novoM}.`;
-      drawHashSim(el);
-      return;
+    function drawStats() {
+      const n = S.keys.length;
+      q("stats").innerHTML =
+        `<span>n = <b>${n}</b></span>` +
+        `<span>m = <b>${S.m}</b></span>` +
+        `<span>α = <b>${hashFmt(n / S.m, 2)}</b></span>` +
+        `<span>colisões: <b>${S.col}</b></span>`;
     }
-
-    if (acao === "lim") {
-      simResetTable(st, st.m, st.est, st.fn);
-      input.value = "";
-      msg.textContent = "Tabela limpa. Insira uma chave para começar.";
-      drawHashSim(el);
-      return;
-    }
-
-    if (acao === "reh") {
-      const novoM = nextPrime(st.m * 2);
-      if (st.m >= 59) {
-        msg.textContent = "Tamanho máximo do simulador atingido (m = 59).";
-        return;
-      }
-      simRehash(el, novoM, `Rehashing concluído: m foi de ${st.m} para ${novoM} e as ${simActiveKeys(st).length} chaves ativas foram reinseridas.`);
-      return;
-    }
-
-    if (acao === "ex") {
-      simResetTable(st, st.m, st.est, st.fn);
-      const chaves = hashExampleKeys(st.fn, st.m);
-      const h1 = hashIdx(chaves[0], st.fn, st.m);
-      let inseridas = 0;
-      for (const k of chaves) {
-        const r = simInsertOne(st, k);
-        if (r.status === "ok") {
-          inseridas++;
-          st.destaque = { sondas: r.sondas, okIdx: r.idx, okKey: k };
-        }
-      }
-      msg.textContent = `Exemplo carregado: ${chaves.slice(0, inseridas).join(", ")} (todas com h(k) = ${h1} em ${HS_FN_LABEL[st.fn]}). Alterne a estratégia acima para comparar encadeamento e sondagens.`;
-      drawHashSim(el);
-      return;
-    }
-
-    if (!chave) {
-      msg.textContent = "Digite uma chave (número ou texto) antes de executar a operação.";
-      input.focus();
-      return;
-    }
-
-    if (acao === "ins") {
-      const r = simInsertOne(st, chave);
-      if (r.status === "dup") {
-        st.destaque = { sondas: r.sondas, okIdx: r.idx, okKey: chave };
-        msg.textContent = `A chave "${chave}" já está na tabela, na posição ${r.idx}.`;
-        drawHashSim(el);
-        return;
-      }
-      if (r.status === "full") {
-        st.destaque = { sondas: r.sondas, okIdx: -1, okKey: null };
-        msg.textContent = `Não foi possível inserir "${chave}": a sequência de sondagem não encontrou posição livre. Clique em "Redimensionar agora".`;
-        drawHashSim(el);
-        return;
-      }
-      st.destaque = { sondas: r.sondas, okIdx: r.idx, okKey: chave };
-      if (st.est === "enc") {
-        msg.textContent = `Inserida "${chave}" na lista da posição ${r.idx} (h = ${r.h1})${r.colidiu ? " após colisão." : "."}`;
-      } else {
-        const extra = st.est === "dup" ? `, h₂ = ${r.step2}` : "";
-        msg.textContent = `Inserida "${chave}" na posição ${r.idx} (h₁ = ${r.h1}${extra}; caminho: ${r.caminho.join(" → ")})${r.reutilizou ? " reutilizando posição removida." : "."}`;
-      }
-      input.value = "";
-      drawHashSim(el);
-      if (auto && st.n / st.m > 0.75 && st.m < 59) {
-        const antigoM = st.m;
-        const novoM = nextPrime(antigoM * 2);
-        simRehash(el, novoM, `Inserida "${chave}". Como α ultrapassou 0,75, a tabela foi redimensionada automaticamente de m = ${antigoM} para m = ${novoM}.`);
-      }
-      return;
-    }
-
-    if (acao === "bus") {
-      const h1 = hashIdx(chave, st.fn, st.m);
-      const sondas = new Set([h1]);
-      if (st.est === "enc") {
-        const achou = st.buckets[h1].includes(chave);
-        st.destaque = { sondas, okIdx: achou ? h1 : -1, okKey: achou ? chave : null };
-        msg.textContent = achou
-          ? `Busca por "${chave}": encontrada na posição ${h1} após percorrer a lista (tamanho ${st.buckets[h1].length}).`
-          : `Busca por "${chave}": não encontrada na lista da posição ${h1}.`;
-        drawHashSim(el);
-        return;
-      }
-      const step2 = st.est === "dup" ? hashStep2(chave, st.fn, st.m) : 1;
-      const caminho = [];
-      let passouTomb = 0;
-      for (let i = 0; i < st.m; i++) {
-        const idx = probeIndex(st.est, h1, step2, i, st.m);
-        caminho.push(idx);
-        sondas.add(idx);
-        const slot = st.slots[idx];
-        if (slot === null) {
-          st.destaque = { sondas, okIdx: -1, okKey: null };
-          msg.textContent = `Busca por "${chave}": não encontrada. Parou na posição vazia ${idx} (caminho: ${caminho.join(" → ")}).`;
-          drawHashSim(el);
-          return;
-        }
-        if (slot.tomb) { passouTomb++; continue; }
-        if (slot.k === chave) {
-          st.destaque = { sondas, okIdx: idx, okKey: chave };
-          msg.textContent = `Busca por "${chave}": encontrada na posição ${idx} (caminho: ${caminho.join(" → ")})${passouTomb ? ` — passou por ${passouTomb} marcador(es) de remoção sem interromper a busca.` : "."}`;
-          drawHashSim(el);
-          return;
-        }
-      }
-      st.destaque = { sondas, okIdx: -1, okKey: null };
-      msg.textContent = `Busca por "${chave}": não encontrada após testar ${caminho.length} posições (${caminho.join(" → ")}).`;
-      drawHashSim(el);
-      return;
-    }
-
-    if (acao === "rem") {
-      const h1 = hashIdx(chave, st.fn, st.m);
-      const sondas = new Set([h1]);
-      if (st.est === "enc") {
-        const pos = st.buckets[h1].indexOf(chave);
-        if (pos < 0) {
-          st.destaque = { sondas, okIdx: -1, okKey: null };
-          msg.textContent = `Remoção: "${chave}" não foi encontrada na posição ${h1}.`;
+    function render(r, sem) {
+      vis.textContent = "";
+      const path = r && !sem ? r.path : [];
+      for (let i = 0; i < S.m; i++) {
+        const row = mkEl("div", "hl-lin");
+        row.append(mkEl("span", "hl-idx", i));
+        const c = S.t[i];
+        if (S.est === "enc") {
+          if (!c.length) row.append(mkEl("span", "hl-cel vazia", "vazia"));
+          c.forEach((k, j) => {
+            if (j) row.append(mkEl("span", "hl-seta", "→"));
+            row.append(mkEl("span", "hl-cel", k));
+          });
         } else {
-          st.buckets[h1].splice(pos, 1);
-          st.n--;
-          st.destaque = { sondas, okIdx: -1, okKey: null };
-          msg.textContent = `Chave "${chave}" removida da lista da posição ${h1}.`;
+          row.append(mkEl("span", "hl-cel" + (c === null ? " vazia" : c === R ? " rem" : ""), c === null ? "livre" : c === R ? "removida" : c));
         }
-        drawHashSim(el);
+        if (path.indexOf(i) >= 0) row.querySelectorAll(".hl-cel").forEach((x) => x.classList.add("sonda"));
+        if (r && !sem && r.hit === i && (r.ok || r.found)) {
+          row.querySelectorAll(".hl-cel").forEach((x) => { if (x.textContent === r.key) x.classList.add("ok"); });
+        }
+        vis.append(row);
+      }
+      drawStats();
+      drawChips();
+      drawSug();
+      drawCalc();
+    }
+    function anima(r) {
+      limpaT();
+      if (hashReduz() || !q("anim").checked || !r.path.length) { render(r); return; }
+      render(r, true);
+      r.path.forEach((p, j) => {
+        timers.push(setTimeout(() => {
+          const row = vis.children[p];
+          if (row) row.querySelectorAll(".hl-cel").forEach((x) => x.classList.add("sonda"));
+          if (j === r.path.length - 1) timers.push(setTimeout(() => render(r), 350));
+        }, j * 450));
+      });
+    }
+    function getKey() {
+      const k = inp.value.trim();
+      if (!k) { msg.textContent = "Digite uma chave primeiro, ou clique em uma sugestão."; return null; }
+      if (S.fn === "div" && !hashIsNum(k)) { msg.textContent = "A função divisão exige uma chave numérica (inteiro não negativo)."; return null; }
+      return k;
+    }
+    function autoRehash() {
+      if (q("auto").checked && S.keys.length / S.m > 0.75 && S.m < 59) {
+        const nm = setM(nextPrime(2 * S.m + 1));
+        rebuild(nm);
+        return ` Redimensionada automaticamente para m = ${nm} (α passou de 0,75).`;
+      }
+      return "";
+    }
+    function doInsert() {
+      const k = getKey();
+      if (k === null) return;
+      const r = ins(k);
+      const extra = r.ok ? autoRehash() : "";
+      r.msg += extra;
+      if (extra) r.path = [];
+      r.key = k;
+      msg.textContent = r.msg;
+      anima(r);
+      inp.value = "";
+      inp.focus();
+      prev();
+    }
+
+    q("ins").addEventListener("click", doInsert);
+    q("bus").addEventListener("click", () => {
+      const k = getKey();
+      if (k === null) return;
+      const f = find(k);
+      const r = {
+        ok: false, found: f.p >= 0, path: f.path, hit: f.p, key: k,
+        msg: f.p >= 0 ? `Encontrada na posição ${f.p} após ${f.path.length} verificação(ões).` : `Não encontrada após ${f.path.length} verificação(ões).`
+      };
+      msg.textContent = r.msg;
+      anima(r);
+    });
+    q("rem").addEventListener("click", () => {
+      const k = getKey();
+      if (k === null) return;
+      const r = rem(k);
+      r.key = k;
+      msg.textContent = r.msg;
+      anima(r);
+    });
+    q("lim").addEventListener("click", () => { limpaT(); reset(); S.keys = []; msg.textContent = "Tabela limpa."; render(); });
+    q("reh").addEventListener("click", () => {
+      limpaT();
+      if (S.m >= 59) { msg.textContent = "Tamanho máximo do simulador atingido (m = 59)."; return; }
+      const nm = setM(nextPrime(2 * S.m + 1));
+      rebuild(nm);
+      msg.textContent = `Redimensionada para m = ${nm}: todas as chaves foram reinseridas com o novo m.`;
+      render();
+    });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doInsert(); } });
+    inp.addEventListener("input", prev);
+
+    const EX = {
+      col: { fn: "div", m: 7, keys: ["10", "17", "24", "31"], t: "Colisões garantidas: 10, 17, 24 e 31 têm todos k mod 7 = 3, então disputam a mesma posição." },
+      nom: { fn: "poli", m: 7, keys: ["ana", "bia", "caio", "dani", "edu"], t: "Nomes de exemplo com a função polinomial e m = 7." },
+      num: { fn: "div", m: 11, keys: ["15", "22", "8", "37", "50", "3"], t: "Números variados com a função divisão e m = 11." }
+    };
+    q("exemplo").addEventListener("change", function () {
+      const e = EX[this.value];
+      this.value = "";
+      if (!e) return;
+      limpaT();
+      S.fn = e.fn; fnSel.value = e.fn;
+      S.m = setM(e.m);
+      reset(); S.keys = [];
+      e.keys.forEach(ins);
+      msg.textContent = `${e.t} Estratégia atual: ${HS_EST_LABEL[S.est]}. Troque a estratégia para comparar.`;
+      render(); prev();
+    });
+    estSel.addEventListener("change", () => {
+      limpaT();
+      S.est = estSel.value;
+      rebuild();
+      msg.textContent = `Estratégia: ${HS_EST_LABEL[S.est]}. As chaves foram reinseridas.`;
+      render();
+    });
+    fnSel.addEventListener("change", () => {
+      const v = fnSel.value;
+      if (v === "div" && S.keys.some((k) => !hashIsNum(k))) {
+        fnSel.value = S.fn;
+        msg.textContent = "Há chaves não numéricas na tabela. Limpe a tabela para usar a divisão.";
         return;
       }
-      const step2 = st.est === "dup" ? hashStep2(chave, st.fn, st.m) : 1;
-      const caminho = [];
-      for (let i = 0; i < st.m; i++) {
-        const idx = probeIndex(st.est, h1, step2, i, st.m);
-        caminho.push(idx);
-        sondas.add(idx);
-        const slot = st.slots[idx];
-        if (slot === null) break;
-        if (!slot.tomb && slot.k === chave) {
-          st.slots[idx] = { tomb: true };
-          st.n--;
-          st.destaque = { sondas, okIdx: -1, okKey: null };
-          msg.textContent = `Chave "${chave}" removida da posição ${idx} e marcada como removida (tombstone) para não quebrar a sequência de sondagem.`;
-          drawHashSim(el);
-          return;
-        }
-      }
-      st.destaque = { sondas, okIdx: -1, okKey: null };
-      msg.textContent = `Remoção: "${chave}" não encontrada (caminho: ${caminho.join(" → ")}).`;
-      drawHashSim(el);
-    }
+      limpaT();
+      S.fn = v;
+      rebuild();
+      msg.textContent = "Função trocada; as chaves foram reinseridas.";
+      render(); prev();
+    });
+    mSel.addEventListener("change", () => {
+      limpaT();
+      rebuild(Number(mSel.value) || 7);
+      msg.textContent = `Tamanho alterado para m = ${S.m}; as chaves foram reinseridas.`;
+      render(); prev();
+    });
+
+    reset();
+    render();
+    prev();
   }
 
+  /* ---- Laboratório 2: comparador de distribuição ---- */
   function renderHashDistribuicao(source) {
     const raw = String(source || "").trim();
     const data = raw ? parseJson(raw) : {};
@@ -1390,6 +1399,8 @@ const src = new URL(simulator.path, siteRoot).href;
         '<label>Chaves<select data-hd="dados">' +
           '<option value="mult">Múltiplos de 10 (10 a 300)</option>' +
           '<option value="nomes">30 nomes próprios</option>' +
+          '<option value="seq">Sequenciais (1000 a 1029)</option>' +
+          '<option value="custom">Personalizado (digite abaixo)</option>' +
         "</select></label>" +
         '<label>Função<select data-hd="fn">' +
           '<option value="div">Divisão (k mod m)</option>' +
@@ -1403,44 +1414,521 @@ const src = new URL(simulator.path, siteRoot).href;
           '<option value="17">17</option>' +
         "</select></label>" +
       "</div>" +
+      '<div class="hl-ctrl" data-hd="cbox" hidden><label class="hl-wide">Chaves separadas por vírgula (até 60)<input type="text" data-hd="custom" value="ana, bia, caio, dani, amor, roma, ramo, mora, 10, 20, 30" autocomplete="off"></label></div>' +
       '<div class="hl-stats" data-hd="stats"></div>' +
-      '<div class="hd-barras" data-hd="bar" role="img" aria-label="Quantidade de chaves em cada posição da tabela"></div>' +
+      '<div class="hd-barras" data-hd="bar" role="group" aria-label="Quantidade de chaves em cada posição da tabela"></div>' +
+      '<p class="hl-detalhe" data-hd="det">Clique em uma barra para ver quais chaves caíram naquela posição.</p>' +
       '<p class="hl-msg" data-hd="msg" role="status" aria-live="polite"></p>' +
+      '<div class="hl-chaves"><p class="hl-sub">Chaves do conjunto <small>(chave → posição)</small></p><div class="hl-chips" data-hd="chips"></div></div>' +
       "</section>";
   }
 
-  function drawHashDist(el) {
-    const dados = el.querySelector('[data-hd="dados"]').value;
-    const fn = el.querySelector('[data-hd="fn"]').value;
-    const m = Number(el.querySelector('[data-hd="m"]').value) || 11;
-    const chaves = dados === "mult" ? Array.from({ length: 30 }, (_, i) => String((i + 1) * 10)) : HD_NOMES;
-    const cont = Array(m).fill(0);
-    for (const k of chaves) cont[hashIdx(k, fn, m)]++;
-    const max = Math.max(...cont, 1);
-    const ocupadas = cont.filter((c) => c > 0).length;
-    const colisoes = cont.reduce((acc, c) => acc + Math.max(0, c - 1), 0);
-    const ideal = (chaves.length / m).toFixed(1).replace(".", ",");
+  function initHashDist(el) {
+    if (el.__hd) return;
+    el.__hd = { sel: -1 };
+    const MULT = Array.from({ length: 30 }, (_, i) => String((i + 1) * 10));
+    const SEQ = Array.from({ length: 30 }, (_, i) => String(1000 + i));
+    const q = (k) => el.querySelector(`[data-hd="${k}"]`);
 
-    el.querySelector('[data-hd="stats"]').innerHTML =
-      `<span>Chaves: <b>${chaves.length}</b></span>` +
-      `<span>Posições ocupadas: <b>${ocupadas} / ${m}</b></span>` +
-      `<span>Máximo em uma posição: <b>${max}</b></span>` +
-      `<span>Colisões: <b>${colisoes}</b></span>`;
-    el.querySelector('[data-hd="bar"]').innerHTML = cont.map((c, idx) => {
-      const pct = c ? Math.max(6, Math.round((c / max) * 100)) : 0;
-      return `<div class="hd-bc" title="Posição ${idx}: ${c} chave(s)"><b>${c}</b><i style="height:${pct}%"></i><small>${idx}</small></div>`;
-    }).join("");
-
-    let resumo;
-    if (max === chaves.length) {
-      resumo = `Agrupamento total: todas as ${chaves.length} chaves caíram na mesma posição! Experimente trocar m por um número primo (como 11 ou 17).`;
-    } else if (ocupadas <= Math.ceil(m / 2)) {
-      resumo = `Distribuição concentrada: apenas ${ocupadas} de ${m} posições foram usadas (máximo de ${max} chaves em um único índice; média ideal ≈ ${ideal}).`;
-    } else {
-      resumo = `Distribuição equilibrada: ${ocupadas} de ${m} posições ocupadas, com no máximo ${max} chaves em uma posição (média ideal ≈ ${ideal}).`;
+    function dataset() {
+      const d = q("dados").value;
+      if (d === "nomes") return HD_NOMES;
+      if (d === "seq") return SEQ;
+      if (d === "custom") return q("custom").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 60);
+      return MULT;
     }
-    el.querySelector('[data-hd="msg"]').textContent = resumo;
+    function draw() {
+      const ds = q("dados").value;
+      const fn = q("fn").value;
+      const m = Number(q("m").value) || 11;
+      const keys = dataset();
+      const bar = q("bar"), cm = q("msg"), ch = q("chips"), det = q("det");
+      bar.textContent = "";
+      ch.textContent = "";
+      q("cbox").hidden = ds !== "custom";
+      if (!keys.length) {
+        q("stats").textContent = "";
+        det.textContent = "";
+        cm.textContent = "Digite ao menos uma chave, separadas por vírgula.";
+        return;
+      }
+      if (fn === "div" && keys.some((k) => !hashIsNum(k))) {
+        q("stats").textContent = "";
+        det.textContent = "";
+        cm.textContent = "A divisão exige chaves numéricas. Escolha outra função ou outro conjunto de chaves.";
+        return;
+      }
+      const idx = keys.map((k) => hashVal(k, fn) % m);
+      const cnt = Array(m).fill(0);
+      idx.forEach((p) => { cnt[p]++; });
+      let max = 0, occ = 0;
+      cnt.forEach((c) => { if (c > max) max = c; if (c) occ++; });
+      if (el.__hd.sel >= m) el.__hd.sel = -1;
+
+      cnt.forEach((c, i) => {
+        const b = mkEl("button", "hd-bc");
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(el.__hd.sel === i));
+        b.setAttribute("aria-label", `Posição ${i}: ${c} chave(s). Clique para ver quais.`);
+        const bi = mkEl("i");
+        bi.style.height = (max ? (c / max) * 78 : 0) + "%";
+        b.append(mkEl("b", "", c), bi, mkEl("small", "", i));
+        b.addEventListener("click", () => {
+          el.__hd.sel = el.__hd.sel === i ? -1 : i;
+          draw();
+        });
+        bar.append(b);
+      });
+
+      keys.forEach((k, j) => {
+        const c = mkEl("span", "hl-chip passivo" + (idx[j] === el.__hd.sel ? " sel" : ""), k);
+        c.append(mkEl("small", "", `→ ${idx[j]}`));
+        c.title = `Chave ${k} → posição ${idx[j]}`;
+        ch.append(c);
+      });
+
+      if (el.__hd.sel < 0) {
+        det.textContent = "Clique em uma barra para ver quais chaves caíram naquela posição.";
+      } else {
+        const l = keys.filter((_, j) => idx[j] === el.__hd.sel);
+        det.textContent = `Posição ${el.__hd.sel}: ` + (l.length ? `${l.join(", ")} (${l.length} chave${l.length > 1 ? "s" : ""}).` : "nenhuma chave caiu aqui.");
+      }
+      q("stats").innerHTML =
+        `<span>chaves: <b>${keys.length}</b></span>` +
+        `<span>posições usadas: <b>${occ} de ${m}</b></span>` +
+        `<span>maior grupo: <b>${max}</b></span>` +
+        `<span>colisões: <b>${keys.length - occ}</b></span>`;
+      cm.textContent = max >= keys.length / 2 && keys.length > 2
+        ? "Quase todas as chaves caíram nas mesmas posições: distribuição muito ruim."
+        : max <= Math.ceil(keys.length / m) + 1
+          ? "Distribuição bem equilibrada."
+          : "Distribuição razoável, com alguns agrupamentos.";
+    }
+
+    ["dados", "fn", "m"].forEach((k) => q(k).addEventListener("change", () => { el.__hd.sel = -1; draw(); }));
+    q("custom").addEventListener("input", () => { el.__hd.sel = -1; draw(); });
+    draw();
   }
+
+  /* ---- Figuras interativas 1 a 4 e calculadora de apoio ---- */
+  function renderHashWidget(kind, defaultTitle, source) {
+    const raw = String(source || "").trim();
+    const data = raw ? parseJson(raw) : {};
+    if (raw && (!data || typeof data !== "object")) return blockError(`O bloco "${kind}" tem um erro de formato.`);
+    const title = String(data.title || defaultTitle);
+    return `<section class="hash-lab hash-widget" data-kind="${kind}" aria-label="${escapeHtml(title)}"><p class="stepper-title">${escapeHtml(title)}</p><div class="hw-body"></div></section>`;
+  }
+
+  function initFigFuncao(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const body = el.querySelector(".hw-body");
+    const st = { placed: [] };
+    body.innerHTML =
+      '<div class="hl-ctrl">' +
+        '<label>Chave<input type="text" class="f-k" value="ana" maxlength="12" autocomplete="off"></label>' +
+        '<label>Método<select class="f-met"><option value="poli">Polinomial (texto)</option><option value="div">Divisão (número)</option><option value="mul">Multiplicação (número)</option></select></label>' +
+        '<label>Tamanho m<select class="f-m"><option>7</option><option>11</option><option>13</option></select></label>' +
+        '<button class="hl-pri f-add" type="button">Adicionar ao vetor</button>' +
+        '<button class="f-clr" type="button">Limpar vetor</button>' +
+      "</div>" +
+      '<div class="hl-sugest"><span class="hl-rot">Exemplos (clique para testar):</span><span class="hl-chips f-ex"></span></div>' +
+      '<div class="hl-fluxo"><div class="hl-bloco f-chave"></div><span class="hl-seta-g" aria-hidden="true">→</span><div class="hl-bloco f-fn"></div><span class="hl-seta-g" aria-hidden="true">→</span><div class="hl-bloco hl-vetbox"><small>vetor da tabela</small><div class="hl-vis f-vet"></div></div></div>' +
+      '<p class="hl-msg f-msg" role="status" aria-live="polite">Digite uma chave, escolha o método e veja a posição destacada. Use "Adicionar ao vetor" para guardar várias chaves e perceber colisões.</p>';
+    const q = (c) => body.querySelector(c);
+    const kIn = q(".f-k"), met = q(".f-met"), mSel = q(".f-m"), msg = q(".f-msg");
+    const M = () => Number(mSel.value) || 7;
+
+    function calc(k) {
+      const m = M();
+      if (met.value === "poli") {
+        const lin = [];
+        let acc = 0;
+        k.split("").forEach((c) => {
+          const code = c.charCodeAt(0);
+          const nx = (acc * 31 + code) % 2147483647;
+          lin.push(`${c} (${code}):  ${acc} × 31 + ${code} = ${nx}`);
+          acc = nx;
+        });
+        const idx = acc % m;
+        lin.push(`valor = ${acc};  ${acc} mod ${m} = ${idx}`);
+        return { ok: true, idx, lin };
+      }
+      if (!hashIsNum(k)) return { ok: false, erro: "Este método exige um número inteiro, por exemplo 25." };
+      const n = Number(k);
+      if (met.value === "div") return { ok: true, idx: n % m, lin: [`${n} mod ${m} = ${n % m}`] };
+      const A = 0.6180339887;
+      const kA = n * A;
+      const fr = kA - Math.floor(kA);
+      const idx = Math.floor(m * fr);
+      return { ok: true, idx, lin: [`k·A = ${n} × 0,6180339887 = ${hashFmt(kA, 4)}`, `parte fracionária = ${hashFmt(fr, 4)}`, `⌊${m} × ${hashFmt(fr, 4)}⌋ = ${idx}`] };
+    }
+    function draw() {
+      const k = kIn.value.trim();
+      const r = k ? calc(k) : null;
+      const ch = q(".f-chave"), fn = q(".f-fn"), vet = q(".f-vet");
+      ch.textContent = "";
+      ch.append(mkEl("small", "", "chave"), mkEl("strong", "", k || "—"));
+      fn.textContent = "";
+      fn.append(mkEl("small", "", `função de dispersão (m = ${M()})`));
+      if (!k) fn.append(mkEl("p", "", "Digite uma chave."));
+      else if (!r.ok) fn.append(mkEl("p", "", r.erro));
+      else {
+        const ol = mkEl("ol");
+        r.lin.forEach((x) => ol.append(mkEl("li", "", x)));
+        fn.append(ol);
+      }
+      vet.textContent = "";
+      for (let i = 0; i < M(); i++) {
+        const row = mkEl("div", "hl-lin");
+        const on = r && r.ok && r.idx === i;
+        const here = st.placed.filter((p) => p.idx === i);
+        row.append(mkEl("span", "hl-idx", i));
+        if (!here.length) row.append(mkEl("span", "hl-cel vazia" + (on ? " sonda" : ""), on ? "← aqui" : "livre"));
+        else here.forEach((p) => row.append(mkEl("span", "hl-cel" + (on ? " sonda" : ""), p.k)));
+        if (here.length > 1) row.append(mkEl("span", "hl-aviso-col", "colisão"));
+        vet.append(row);
+      }
+      const l = met.value === "poli" ? ["ana", "bia", "caio", "dani", "abc", "cba"] : ["25", "47", "10", "17", "24", "31"];
+      renderSugChips(q(".f-ex"), l, (x) => st.placed.some((p) => p.k === x), (x) => { kIn.value = x; draw(); });
+    }
+    kIn.addEventListener("input", draw);
+    met.addEventListener("change", () => { st.placed = []; kIn.value = met.value === "poli" ? "ana" : "47"; msg.textContent = "Método trocado: o vetor foi limpo."; draw(); });
+    mSel.addEventListener("change", () => { st.placed = []; msg.textContent = `Tamanho trocado para m = ${M()}: o vetor foi limpo.`; draw(); });
+    q(".f-add").addEventListener("click", () => {
+      const k = kIn.value.trim();
+      const r = k ? calc(k) : null;
+      if (!k || !r.ok) { msg.textContent = r ? r.erro : "Digite uma chave primeiro."; return; }
+      if (st.placed.some((p) => p.k === k)) { msg.textContent = `A chave "${k}" já está no vetor.`; return; }
+      const antes = st.placed.filter((p) => p.idx === r.idx).map((p) => p.k);
+      st.placed.push({ k, idx: r.idx });
+      msg.textContent = antes.length
+        ? `Colisão! A posição ${r.idx} já guardava ${antes.join(", ")}. É para resolver isso que existem as estratégias do próximo tópico.`
+        : `A posição ${r.idx} estava livre: sem colisão.`;
+      draw();
+    });
+    q(".f-clr").addEventListener("click", () => { st.placed = []; msg.textContent = "Vetor limpo."; draw(); });
+    draw();
+  }
+
+  function initFigEnc(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const M = 5;
+    const t = Array.from({ length: M }, () => []);
+    const hist = [], tm = [];
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<div class="hl-ctrl">' +
+        '<label>Chave (número)<input type="text" inputmode="numeric" class="e-k" maxlength="6" placeholder="ex.: 34" autocomplete="off"></label>' +
+        '<button class="hl-pri e-ins" type="button">Inserir</button>' +
+        '<button class="e-bus" type="button">Buscar</button>' +
+        '<button class="e-des" type="button">Desfazer última</button>' +
+        '<button class="e-lim" type="button">Limpar</button>' +
+      "</div>" +
+      '<div class="hl-sugest"><span class="hl-rot">Sugestões (clique para inserir):</span><span class="hl-chips e-sug"></span></div>' +
+      '<p class="hl-prev e-prev">Digite uma chave para ver o cálculo k mod 5.</p>' +
+      '<div class="hl-vis e-vis"></div>' +
+      '<p class="hl-msg e-msg" role="status" aria-live="polite">A tabela tem m = 5 posições e usa h(k) = k mod 5. Cada posição guarda uma lista.</p>';
+    const q = (c) => body.querySelector(c);
+    const kIn = q(".e-k"), msg = q(".e-msg"), vis = q(".e-vis");
+
+    function render(hl) {
+      vis.textContent = "";
+      t.forEach((lista, p) => {
+        const row = mkEl("div", "hl-lin");
+        row.append(mkEl("span", "hl-idx", p));
+        if (!lista.length) row.append(mkEl("span", "hl-cel vazia" + (hl && hl.row === p ? " sonda" : ""), "vazia"));
+        lista.forEach((k, j) => {
+          if (j) row.append(mkEl("span", "hl-seta", "→"));
+          const on = hl && hl.row === p && j <= hl.upto;
+          row.append(mkEl("span", "hl-cel" + (on ? " sonda" : "") + (hl && hl.row === p && hl.ok === j ? " ok" : ""), k));
+        });
+        vis.append(row);
+      });
+      renderSugChips(q(".e-sug"), ["34", "12", "25", "15", "37", "9", "20", "44"], (k) => hist.indexOf(k) >= 0, (k) => { kIn.value = k; ins(); });
+    }
+    function chave() {
+      const k = kIn.value.trim();
+      if (!hashIsNum(k)) { msg.textContent = "Digite um número inteiro (por exemplo 34) ou clique em uma sugestão."; return null; }
+      return k;
+    }
+    function ins() {
+      const k = chave();
+      if (k === null) return;
+      const p = Number(k) % M;
+      const lista = t[p];
+      const col = lista.length > 0;
+      const antes = lista.join(", ");
+      tm.forEach(clearTimeout);
+      if (hist.indexOf(k) >= 0) { msg.textContent = `A chave ${k} já está na tabela.`; return; }
+      lista.push(k);
+      hist.push(k);
+      msg.textContent = `${k} mod 5 = ${p}. ` + (col ? `Colisão: a lista da posição ${p} já tinha ${antes}, então ${k} entrou no fim dela.` : `A posição ${p} estava vazia: ${k} inicia a lista.`);
+      render({ row: p, upto: lista.length - 1, ok: lista.length - 1 });
+      kIn.value = "";
+      q(".e-prev").textContent = "Digite uma chave para ver o cálculo k mod 5.";
+    }
+    function bus() {
+      const k = chave();
+      if (k === null) return;
+      const p = Number(k) % M;
+      const lista = t[p];
+      const fi = lista.indexOf(k);
+      const n = fi >= 0 ? fi + 1 : lista.length;
+      msg.textContent = `${k} mod 5 = ${p}: procurando na lista da posição ${p}…`;
+      runAnim(tm, n, (j) => render({ row: p, upto: j }), () => {
+        render({ row: p, upto: n - 1, ok: fi });
+        msg.textContent = fi >= 0
+          ? `${k} encontrada na posição ${p} após ${n} comparação(ões).`
+          : lista.length ? `${k} não está na lista da posição ${p} (${n} comparações).` : `A lista da posição ${p} está vazia: não encontrada, 0 comparações.`;
+      });
+    }
+    q(".e-ins").addEventListener("click", ins);
+    q(".e-bus").addEventListener("click", bus);
+    q(".e-des").addEventListener("click", () => {
+      const k = hist.pop();
+      tm.forEach(clearTimeout);
+      if (k === undefined) { msg.textContent = "Não há nada para desfazer."; return; }
+      t[Number(k) % M].splice(t[Number(k) % M].indexOf(k), 1);
+      msg.textContent = `Chave ${k} removida.`;
+      render();
+    });
+    q(".e-lim").addEventListener("click", () => { tm.forEach(clearTimeout); t.forEach((l) => { l.length = 0; }); hist.length = 0; msg.textContent = "Tabela limpa."; render(); });
+    kIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ins(); } });
+    kIn.addEventListener("input", () => {
+      const k = kIn.value.trim();
+      q(".e-prev").textContent = hashIsNum(k) ? `${k} mod 5 = ${Number(k) % M}  →  posição ${Number(k) % M}` : "Digite uma chave para ver o cálculo k mod 5.";
+    });
+    render();
+  }
+
+  function initFigSond(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const M = 7, R = {};
+    const t = Array(M).fill(null);
+    let keys = [];
+    const tm = [];
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<div class="hl-ctrl">' +
+        '<label>Estratégia<select class="o-est"><option value="lin">Sondagem linear</option><option value="qua">Sondagem quadrática</option><option value="dup">Hash duplo</option></select></label>' +
+        '<label>Chave (número)<input type="text" inputmode="numeric" class="o-k" maxlength="6" placeholder="ex.: 17" autocomplete="off"></label>' +
+        '<button class="hl-pri o-ins" type="button">Inserir</button>' +
+        '<button class="o-bus" type="button">Buscar</button>' +
+        '<button class="o-rem" type="button">Remover</button>' +
+        '<button class="o-lim" type="button">Limpar</button>' +
+      "</div>" +
+      '<div class="hl-sugest"><span class="hl-rot">Sugestões (clique para inserir):</span><span class="hl-chips o-sug"></span></div>' +
+      '<p class="hl-prev o-prev"></p>' +
+      '<div class="hl-hlin o-vis"></div>' +
+      '<ol class="hl-passos-sond o-pas"></ol>' +
+      '<p class="hl-msg o-msg" role="status" aria-live="polite">m = 7 posições. Insira 10, 17, 24 e 31 e compare como cada estratégia procura a próxima posição livre.</p>';
+    const q = (c) => body.querySelector(c);
+    const kIn = q(".o-k"), est = q(".o-est"), msg = q(".o-msg");
+
+    function pos(k, i) {
+      const n = Number(k), e = est.value;
+      if (e === "lin") return (n % M + i) % M;
+      if (e === "qua") return (n % M + i + i * i) % M;
+      return (n % M + i * (1 + (n % (M - 1)))) % M;
+    }
+    function desc(c) { return c === null ? "livre" : c === R ? "marcada como removida" : `ocupada por ${c}`; }
+    function busca(k) {
+      const passos = [];
+      for (let i = 0; i < M; i++) {
+        const p = pos(k, i), c = t[p];
+        passos.push({ p, txt: `tentativa ${i}: posição ${p} — ${desc(c)}` });
+        if (c !== null && c !== R && c === k) return { passos, achou: true, alvo: p };
+        if (c === null) break;
+      }
+      return { passos, achou: false, alvo: -1 };
+    }
+    function livre(k) {
+      const passos = [];
+      for (let i = 0; i < M; i++) {
+        const p = pos(k, i), c = t[p];
+        passos.push({ p, txt: `tentativa ${i}: posição ${p} — ${desc(c)}` });
+        if (c === null || c === R) return { passos, alvo: p };
+      }
+      return { passos, alvo: -1 };
+    }
+    function render(passos, upto, ok) {
+      const vis = q(".o-vis"), pas = q(".o-pas");
+      const vistos = passos ? passos.slice(0, upto + 1).map((s) => s.p) : [];
+      vis.textContent = "";
+      pas.textContent = "";
+      t.forEach((c, p) => {
+        const h = mkEl("div", "hl-hc");
+        h.append(mkEl("span", "hl-cel" + (c === null ? " vazia" : c === R ? " rem" : "") + (vistos.indexOf(p) >= 0 ? " sonda" : "") + (ok === p ? " ok" : ""), c === null ? "livre" : c === R ? "removida" : c));
+        h.append(mkEl("span", "hl-idx", p));
+        vis.append(h);
+      });
+      if (passos) passos.slice(0, upto + 1).forEach((s, j) => pas.append(mkEl("li", j === upto ? "on" : "", s.txt)));
+      renderSugChips(q(".o-sug"), ["10", "17", "24", "31", "38", "45", "3", "8"], (k) => keys.indexOf(k) >= 0, (k) => { kIn.value = k; ins(); });
+    }
+    function chave() {
+      const k = kIn.value.trim();
+      if (!hashIsNum(k)) { msg.textContent = "Digite um número inteiro (por exemplo 17) ou clique em uma sugestão."; return null; }
+      return k;
+    }
+    function prev() {
+      const k = kIn.value.trim();
+      if (!hashIsNum(k)) { q(".o-prev").textContent = "Digite uma chave para ver a sequência de posições."; return; }
+      const n = Number(k), e = est.value;
+      const seq = Array.from({ length: M }, (_, i) => pos(k, i));
+      const h2 = 1 + (n % (M - 1));
+      q(".o-prev").textContent = `${k} mod 7 = ${n % M}` + (e === "dup" ? ` · h₂ = 1 + (${k} mod 6) = ${h2}` : "") + `  →  sequência de tentativas: ${seq.join(", ")}` + (e === "qua" ? " (pode repetir posições)" : "");
+    }
+    function ins() {
+      const k = chave();
+      if (k === null) return;
+      tm.forEach(clearTimeout);
+      const b = busca(k);
+      if (b.achou) { msg.textContent = `A chave ${k} já está na tabela (posição ${b.alvo}).`; render(); return; }
+      const l = livre(k);
+      msg.textContent = `Inserindo ${k}: a posição inicial é ${l.passos[0].p}…`;
+      runAnim(tm, l.passos.length, (j) => render(l.passos, j), () => {
+        if (l.alvo >= 0) {
+          t[l.alvo] = k;
+          keys.push(k);
+          render(l.passos, l.passos.length - 1, l.alvo);
+          msg.textContent = `${k} ficou na posição ${l.alvo}` + (l.passos.length > 1 ? ` depois de ${l.passos.length - 1} tentativa(s) em posições ocupadas.` : ", sem colisão.");
+        } else {
+          render(l.passos, l.passos.length - 1);
+          msg.textContent = `Sem posição livre: a sequência de sondagem não encontrou espaço para ${k}. Tente outra estratégia ou limpe a tabela.`;
+        }
+      });
+      kIn.value = "";
+      prev();
+    }
+    function bus(rem) {
+      const k = chave();
+      if (k === null) return;
+      tm.forEach(clearTimeout);
+      const b = busca(k);
+      msg.textContent = (rem ? "Removendo " : "Buscando ") + `${k}…`;
+      runAnim(tm, b.passos.length, (j) => render(b.passos, j), () => {
+        if (b.achou) {
+          if (rem) {
+            t[b.alvo] = R;
+            keys.splice(keys.indexOf(k), 1);
+            render(b.passos, b.passos.length - 1);
+            msg.textContent = `${k} removida. A posição ${b.alvo} ficou marcada como removida, para a sequência de sondagem não ser interrompida.`;
+          } else {
+            render(b.passos, b.passos.length - 1, b.alvo);
+            msg.textContent = `${k} encontrada na posição ${b.alvo} após ${b.passos.length} verificação(ões).`;
+          }
+        } else {
+          render(b.passos, b.passos.length - 1);
+          msg.textContent = `${k} não está na tabela. A busca parou em uma posição livre após ${b.passos.length} verificação(ões).`;
+        }
+      });
+    }
+    q(".o-ins").addEventListener("click", ins);
+    q(".o-bus").addEventListener("click", () => bus(false));
+    q(".o-rem").addEventListener("click", () => bus(true));
+    q(".o-lim").addEventListener("click", () => { tm.forEach(clearTimeout); t.fill(null); keys = []; msg.textContent = "Tabela limpa."; render(); });
+    est.addEventListener("change", () => {
+      tm.forEach(clearTimeout);
+      const old = keys.slice();
+      keys = [];
+      t.fill(null);
+      old.forEach((k) => { const l = livre(k); if (l.alvo >= 0) { t[l.alvo] = k; keys.push(k); } });
+      msg.textContent = "Estratégia trocada; as chaves foram reinseridas na nova ordem de sondagem.";
+      render(); prev();
+    });
+    kIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ins(); } });
+    kIn.addEventListener("input", prev);
+    render(); prev();
+  }
+
+  function initFigCurva(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const X = (a) => 70 + 530 * a;
+    const Y = (p) => 300 - 14 * Math.min(p, 20);
+    const pts = [];
+    for (let i = 0; i <= 95; i++) pts.push(`${X(i / 100).toFixed(1)},${Y(1 / (1 - i / 100)).toFixed(1)}`);
+    let svg = '<svg viewBox="0 0 640 360" class="hl-cv" role="img" aria-label="Gráfico das sondagens esperadas em função do fator de carga">' +
+      `<rect class="cv-zona" x="${X(0.5)}" y="20" width="${X(0.7) - X(0.5)}" height="280"/><text x="${(X(0.5) + X(0.7)) / 2}" y="36" text-anchor="middle">α ≈ 0,5 a 0,7</text>`;
+    [0, 5, 10, 15, 20].forEach((p) => { svg += `<line class="cv-gr" x1="70" y1="${Y(p)}" x2="600" y2="${Y(p)}"/><text x="60" y="${Y(p) + 4}" text-anchor="end">${p}</text>`; });
+    [0, 0.25, 0.5, 0.75, 1].forEach((a) => { svg += `<text x="${X(a)}" y="320" text-anchor="middle">${hashFmt(a, 2)}</text>`; });
+    svg += `<path class="cv-ax" d="M70,20 V300 H600"/><polyline class="cv-ln" points="${pts.join(" ")}"/><line class="cv-dash" x1="${X(0)}" y1="${Y(1)}" x2="${X(1)}" y2="${Y(2)}"/>` +
+      '<line class="cv-v" x1="0" y1="20" x2="0" y2="300"/><circle class="cv-p1" r="7"/><circle class="cv-p2" r="6"/>' +
+      '<line class="cv-ln" x1="90" y1="50" x2="120" y2="50"/><text x="128" y="54">endereçamento aberto: 1/(1−α)</text>' +
+      '<line class="cv-dash" x1="90" y1="72" x2="120" y2="72"/><text x="128" y="76">encadeamento: 1+α</text>' +
+      '<text x="335" y="345" text-anchor="middle">fator de carga α</text><text transform="translate(20,160) rotate(-90)" text-anchor="middle">sondagens esperadas</text></svg>';
+
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<div class="hl-ctrl"><label class="hl-rng">Fator de carga α = <b class="c-val">0,50</b><input type="range" class="c-rng" min="0" max="0.99" step="0.01" value="0.5" aria-label="Fator de carga alfa"></label></div>' +
+      '<div class="hl-sugest"><span class="hl-rot">Valores de referência:</span><span class="hl-chips c-ref"></span></div>' +
+      svg +
+      '<div class="hl-stats c-out"></div>' +
+      '<p class="hl-msg c-st" role="status" aria-live="polite"></p>';
+    const q = (c) => body.querySelector(c);
+    const rng = q(".c-rng");
+    function up() {
+      const a = Number(rng.value);
+      const ab = 1 / (1 - a);
+      const ok = a === 0 ? 1 : (1 / a) * Math.log(1 / (1 - a));
+      const enc = 1 + a;
+      q(".c-val").textContent = hashFmt(a, 2);
+      const v = q(".cv-v");
+      v.setAttribute("x1", X(a));
+      v.setAttribute("x2", X(a));
+      q(".cv-p1").setAttribute("cx", X(a));
+      q(".cv-p1").setAttribute("cy", Y(ab));
+      q(".cv-p2").setAttribute("cx", X(a));
+      q(".cv-p2").setAttribute("cy", Y(enc));
+      q(".c-out").innerHTML =
+        `<span>α = <b>${hashFmt(a, 2)}</b></span>` +
+        `<span>aberto, sem sucesso: <b>${hashFmt(ab, 1)}</b> sondagens</span>` +
+        `<span>aberto, com sucesso: <b>${hashFmt(ok, 1)}</b></span>` +
+        `<span>encadeamento: <b>${hashFmt(enc, 2)}</b> acessos</span>`;
+      let st = a < 0.5
+        ? "Tabela folgada: poucas colisões e buscas rápidas."
+        : a <= 0.7
+          ? "Faixa recomendada (0,5 a 0,7): bom equilíbrio entre memória e velocidade."
+          : a <= 0.9
+            ? "Atenção: as sondagens crescem rápido. Considere redimensionar a tabela."
+            : "Crítico: tabela quase cheia, cada busca fica muito cara. Redimensione!";
+      if (ab > 20) st += " (O ponto do endereçamento aberto saiu da escala do gráfico.)";
+      q(".c-st").textContent = st;
+    }
+    renderSugChips(q(".c-ref"), ["0,50", "0,75", "0,90", "0,99"], () => false, (k) => { rng.value = k.replace(",", "."); up(); });
+    rng.addEventListener("input", up);
+    up();
+  }
+
+  function initHashApoio(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<details class="hl-apoio"><summary>Abrir calculadora e fórmulas de apoio</summary>' +
+      '<ul class="hl-formulas"><li><strong>Método da divisão:</strong> <code>h(k) = k mod m</code></li><li><strong>Fator de carga:</strong> <code>α = n / m</code></li><li><strong>Sondagens esperadas (busca sem sucesso, endereçamento aberto):</strong> <code>1 / (1 − α)</code></li></ul>' +
+      '<div class="hl-ctrl"><label>Chave k<input type="number" class="ap-k" min="0" placeholder="ex.: 47"></label><label>Tamanho m<input type="number" class="ap-m" min="1" placeholder="ex.: 13"></label><output class="ap-r1">k mod m = —</output></div>' +
+      '<div class="hl-ctrl"><label>Elementos n<input type="number" class="ap-n" min="0" placeholder="ex.: 15"></label><label>Posições m<input type="number" class="ap-m2" min="1" placeholder="ex.: 20"></label><output class="ap-r2">α = —</output></div>' +
+      '<div class="hl-ctrl"><label>Fator α (0 a 0,99)<input type="number" class="ap-a" min="0" max="0.99" step="0.01" placeholder="ex.: 0.75"></label><output class="ap-r3">1 / (1 − α) = —</output></div>' +
+      "</details>";
+    const q = (c) => body.querySelector(c);
+    const num = (c) => { const v = q(c).value; return v === "" ? NaN : Number(v); };
+    const r1 = () => { const k = num(".ap-k"), m = num(".ap-m"); q(".ap-r1").textContent = isNaN(k) || isNaN(m) || m < 1 ? "k mod m = —" : `${k} mod ${m} = ${k % m}`; };
+    const r2 = () => { const n = num(".ap-n"), m = num(".ap-m2"); q(".ap-r2").textContent = isNaN(n) || isNaN(m) || m < 1 ? "α = —" : `α = ${n} / ${m} = ${hashFmt(n / m, 2)}`; };
+    const r3 = () => { const a = num(".ap-a"); q(".ap-r3").textContent = isNaN(a) || a < 0 || a >= 1 ? "1 / (1 − α) = —" : `1 / (1 − ${hashFmt(a, 2)}) = ${hashFmt(1 / (1 - a), 2)}`; };
+    [".ap-k", ".ap-m"].forEach((c) => q(c).addEventListener("input", r1));
+    [".ap-n", ".ap-m2"].forEach((c) => q(c).addEventListener("input", r2));
+    q(".ap-a").addEventListener("input", r3);
+  }
+
+  function renderHashFigFuncao(source) { return renderHashWidget("hash-fig-funcao", "Visualizador interativo — Função de dispersão", source); }
+  function renderHashFigEnc(source) { return renderHashWidget("hash-fig-enc", "Simulador interativo — Encadeamento separado", source); }
+  function renderHashFigSond(source) { return renderHashWidget("hash-fig-sond", "Simulador interativo — Sondagem (endereçamento aberto)", source); }
+  function renderHashFigCurva(source) { return renderHashWidget("hash-fig-curva", "Gráfico interativo — Fator de carga α", source); }
+  function renderHashApoio(source) { return renderHashWidget("hash-apoio", "Apoio para cálculos", source); }
 
   function renderAvaliacao(source) {
     const data = parseJson(source);
@@ -1565,7 +2053,12 @@ const src = new URL(simulator.path, siteRoot).href;
 
   function hydrateHashBlocks(root) {
     root.querySelectorAll(".hash-sim").forEach(initHashSim);
-    root.querySelectorAll(".hash-dist").forEach(drawHashDist);
+    root.querySelectorAll(".hash-dist").forEach(initHashDist);
+    root.querySelectorAll('[data-kind="hash-fig-funcao"]').forEach(initFigFuncao);
+    root.querySelectorAll('[data-kind="hash-fig-enc"]').forEach(initFigEnc);
+    root.querySelectorAll('[data-kind="hash-fig-sond"]').forEach(initFigSond);
+    root.querySelectorAll('[data-kind="hash-fig-curva"]').forEach(initFigCurva);
+    root.querySelectorAll('[data-kind="hash-apoio"]').forEach(initHashApoio);
     root.querySelectorAll('.avaliacao[data-require-perfect="true"]').forEach((el) => updateAvaliacaoGate(el, false));
   }
 
@@ -3636,7 +4129,7 @@ const src = new URL(simulator.path, siteRoot).href;
     }
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, desafio: renderDesafio, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, avaliacao: renderAvaliacao, quadtree: renderQuadtree };
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -3802,8 +4295,6 @@ observeSimulatorTheme();
       if (campo) entradaRg(campo.closest(".rg"), campo);
     });
     root.addEventListener("click", (event) => {
-      const hsBtn = event.target.closest(".hash-sim button[data-hs]");
-      if (hsBtn) { acaoHashSim(hsBtn.closest(".hash-sim"), hsBtn.dataset.hs); return; }
       const avBtn = event.target.closest('.avaliacao button[data-av="check"]');
       if (avBtn && !avBtn.disabled) { checkAvaliacao(avBtn.closest(".avaliacao")); return; }
       const px = event.target.closest(".px [data-px], .px [data-px-no], .px [data-px-op], .px [data-px-letra], .px [data-px-bit]");
@@ -3835,10 +4326,6 @@ observeSimulatorTheme();
       showStep(stepper, button.dataset.stepper === "next" ? 1 : -1);
     });
     root.addEventListener("change", (event) => {
-      const hsSelect = event.target.closest('.hash-sim select[data-hs]');
-      if (hsSelect) { acaoHashSim(hsSelect.closest(".hash-sim"), "cfg"); return; }
-      const hdSelect = event.target.closest('.hash-dist select[data-hd]');
-      if (hdSelect) { drawHashDist(hdSelect.closest(".hash-dist")); return; }
       const avRadio = event.target.closest('.avaliacao .av-q input[type="radio"]');
       if (avRadio) {
         const q = avRadio.closest(".av-q");
@@ -3855,12 +4342,6 @@ observeSimulatorTheme();
         const el = dsIn.closest(".rg");
         const cfg = parseJson(el.dataset.cfg || "");
         if (cfg && el.__rg && !el.__rg.feito) verificarDsCalculo(el, cfg);
-        return;
-      }
-      const hsInput = event.target.closest('.hash-sim input[data-hs="chave"]');
-      if (hsInput && event.key === "Enter") {
-        event.preventDefault();
-        acaoHashSim(hsInput.closest(".hash-sim"), "ins");
         return;
       }
       const stepper = event.target.closest(".stepper");
