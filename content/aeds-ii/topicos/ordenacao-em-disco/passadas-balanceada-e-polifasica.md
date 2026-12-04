@@ -24,6 +24,17 @@ Na fase 1, em vez de ordenar blocos de `n` registros, dá para criar arquivos or
 
 Com dados em ordem aleatória, as runs saem com cerca de **2 × n** registros, em média. Esse é um resultado clássico, descrito por Knuth. Runs maiores significam menos arquivos (`k` menor) e menos trabalho na fase 2.
 
+Acompanhe um exemplo com `n = 3` e 16 registros. Clique em **Próximo passo** e repare nos registros listrados: são os que chegaram **menores** que o último gravado e esperam a próxima run. Depois teste **Já em ordem** (uma run só, com qualquer `n`) e **Ordem inversa** (o pior caso: runs de tamanho `n`, sem ganho nenhum).
+
+```selecao
+{
+  "title": "Seleção por substituição passo a passo",
+  "dica": "Mude o n e embaralhe os dados várias vezes. Em média, as runs ficam com cerca de 2 × n registros, mas a última costuma ser menor.",
+  "dados": [29, 14, 36, 8, 41, 22, 17, 50, 3, 33, 26, 45, 11, 38, 20, 31],
+  "n": 3
+}
+```
+
 
 ### Quantas passadas?
 
@@ -47,6 +58,17 @@ Na **intercalação balanceada de p vias** usamos `2p` arquivos: `p` de entrada 
 
 O ponto fraco é que cada passada **copia todos os dados**.
 
+Veja a balanceada de 2 vias, que usa 4 arquivos, com as mesmas 34 runs da polifásica. Clique em **Próxima passada** e compare o total de unidades gravadas com o da polifásica logo abaixo. Depois aumente o `p` e veja as passadas diminuírem.
+
+```balanceada
+{
+  "title": "Intercalação balanceada: 4 arquivos, 34 runs",
+  "dica": "Em cada passada, os arquivos de entrada esvaziam e os de saída viram a entrada da passada seguinte. Repare que todas as runs são copiadas a cada passada.",
+  "runs": 34,
+  "p": 2
+}
+```
+
 ### Intercalação polifásica
 
 A **polifásica** aproveita melhor os arquivos. Ela usa `p + 1` arquivos. Em cada fase, `p` arquivos são de entrada e **1 é de saída**. Quando um arquivo de entrada **esvazia**, ele vira a saída da fase seguinte. Assim, os dados não são copiados por inteiro a cada passada.
@@ -57,45 +79,14 @@ Veja a conta na demonstração abaixo. A polifásica com 3 arquivos ordena 34 ru
 
 ## Demonstração
 
-Esta demonstração mostra a polifásica com 3 arquivos e 34 runs.
+Clique em **Próxima fase** (ou em **Executar**) para ver a polifásica com 3 arquivos e 34 runs. Depois troque as quantidades de runs, e use **Usar Fibonacci** para voltar ao exemplo da aula.
 
-```demo
+```polifasica
 {
   "title": "Intercalação polifásica: 3 arquivos, 34 runs",
-  "steps": [
-    {
-      "caption": "Distribuição inicial: 21 runs no arquivo 1 e 13 no arquivo 2 (números de Fibonacci consecutivos). O arquivo 3 está vazio e será a primeira saída.",
-      "state": "Fase 0\n  arquivo 1: 21 runs\n  arquivo 2: 13 runs\n  arquivo 3:  0 runs"
-    },
-    {
-      "caption": "Intercala 13 runs do arquivo 1 com as 13 do arquivo 2, gravando no arquivo 3. O arquivo 2 esvazia.",
-      "state": "Fase 1\n  arquivo 1:  8 runs\n  arquivo 2:  0 runs   <- esvaziou, será a saída\n  arquivo 3: 13 runs"
-    },
-    {
-      "caption": "Intercala 8 runs dos arquivos 1 e 3, gravando no arquivo 2. O arquivo 1 esvazia.",
-      "state": "Fase 2\n  arquivo 1:  0 runs   <- esvaziou, será a saída\n  arquivo 2:  8 runs\n  arquivo 3:  5 runs"
-    },
-    {
-      "caption": "Intercala 5 runs dos arquivos 2 e 3, gravando no arquivo 1.",
-      "state": "Fase 3\n  arquivo 1:  5 runs\n  arquivo 2:  3 runs\n  arquivo 3:  0 runs   <- esvaziou"
-    },
-    {
-      "caption": "Intercala 3 runs dos arquivos 1 e 2, gravando no arquivo 3.",
-      "state": "Fase 4\n  arquivo 1:  2 runs\n  arquivo 2:  0 runs   <- esvaziou\n  arquivo 3:  3 runs"
-    },
-    {
-      "caption": "Intercala 2 runs dos arquivos 1 e 3, gravando no arquivo 2.",
-      "state": "Fase 5\n  arquivo 1:  0 runs   <- esvaziou\n  arquivo 2:  2 runs\n  arquivo 3:  1 run"
-    },
-    {
-      "caption": "Intercala 1 run dos arquivos 2 e 3, gravando no arquivo 1.",
-      "state": "Fase 6\n  arquivo 1:  1 run\n  arquivo 2:  1 run\n  arquivo 3:  0 runs"
-    },
-    {
-      "caption": "Última fase: intercala as duas últimas runs no arquivo 3. Sobrou uma só run com todos os dados ordenados.",
-      "state": "Fase 7\n  arquivo 1:  0 runs\n  arquivo 2:  0 runs\n  arquivo 3:  1 run   <- ARQUIVO ORDENADO\n\nTotal: 7 fases, 3 arquivos"
-    }
-  ]
+  "dica": "Comece com 21 e 13 (Fibonacci). Depois mude as quantidades com os controles e veja o que acontece quando a distribuição não é de Fibonacci.",
+  "a": 21,
+  "b": 13
 }
 ```
 
@@ -315,6 +306,47 @@ Clique em **Executar** e preste atenção em três coisas:
     }
   ]
 }
+```
+
+Se preferir ler o programa inteiro, com uma explicação em cada linha, passe o mouse (ou toque) sobre as linhas abaixo:
+
+```explicado c
+#include <stdio.h> @@ Para usar o `printf`.
+
+#define MAX 16 @@ Número máximo de runs que cada arquivo pode guardar.
+
+int run[3][MAX]; @@ `run[f][i]` é o tamanho da `i`-ésima run do arquivo `f` (em runs iniciais). São 3 arquivos.
+int qtd[3]; @@ Quantas runs cada arquivo tem agora.
+
+/* junta a última run de a com a última run de b em uma run maior, gravada em saida */ @@ Comentário: junta duas runs em uma run maior.
+void fundeUma(int a, int b, int saida) { @@ Junta a última run de `a` com a de `b` e grava em `saida`.
+    int tamanho = run[a][qtd[a] - 1] + run[b][qtd[b] - 1]; @@ O tamanho da run nova é a soma dos tamanhos das duas que foram juntadas.
+    qtd[a]--; @@ A run de `a` foi consumida.
+    qtd[b]--; @@ A run de `b` também.
+    run[saida][qtd[saida]++] = tamanho; @@ A run maior é gravada no arquivo de saída.
+} @@ Fim da função `fundeUma`.
+
+int main(void) { @@ Início do programa.
+    int saida = 2, fase = 0; @@ O arquivo 2 começa vazio e é a saída; `fase` conta as fases.
+    for (int i = 0; i < 5; i++) run[0][qtd[0]++] = 1; @@ Distribuição de Fibonacci: 5 runs de tamanho 1 no arquivo 0...
+    for (int i = 0; i < 3; i++) run[1][qtd[1]++] = 1; @@ ...e 3 runs de tamanho 1 no arquivo 1.
+    while (qtd[0] + qtd[1] + qtd[2] > 1) { @@ Repete enquanto houver mais de uma run no total.
+        int a = (saida + 1) % 3, b = (saida + 2) % 3; @@ `a` e `b` são os dois arquivos que **não** são a saída.
+        int vezes = qtd[a] < qtd[b] ? qtd[a] : qtd[b]; @@ Quantas junções fazer: até o arquivo menor esvaziar.
+        fase++; @@ Começou uma nova fase.
+        for (int i = 0; i < vezes; i++) @@ Faz todas as junções da fase.
+            fundeUma(a, b, saida); @@ Junta um par de runs, gravando o resultado na saída.
+        saida = qtd[a] == 0 ? a : b; @@ Quem esvaziou vira a saída da próxima fase.
+    } @@ Fim do `while`.
+    printf("fases: %d\n", fase); @@ Mostra quantas fases foram necessárias.
+    return 0; @@ Termina o programa sem erro.
+} @@ Fim do `main`.
+```
+
+Ao executar, o programa escreve na tela:
+
+```text
+fases: 4
 ```
 
 ## Teste rápido
