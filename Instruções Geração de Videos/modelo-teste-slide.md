@@ -1,16 +1,16 @@
-# Modelo Teste Slide — Padrão de Geração de Slides + Vídeos Explicativos (AEDS 2)
+# Padrão V3 — Aulas narradas com avatar ao vivo (AEDS 2)
 
-Este documento define o padrão operacional **Modelo Teste Slide** para transformar materiais teóricos de **AEDS 2 (Algoritmos e Estruturas de Dados II)** em aulas compostas por **slides estruturados no player da `learning-platform`** acompanhados por **vídeos/avatares 2D explicativos** (`Arquitetura A` por padrão, compatível com clipes `MP4`).
+Este documento detalha a organização pedagógica recomendada para aulas de **AEDS 2 (Algoritmos e Estruturas de Dados II)** no padrão V3 do `learning-platform`: slides do player acompanhados por áudio e avatar 2D em SVG animado ao vivo. Não use este documento para produzir aulas com clipes MP4.
 
 > **Regra de disciplina e público:** Sempre escrever **AEDS 2** (nunca `AED 2`). Público-alvo: **Ensino Superior (Graduação)**. Linguagem oficial de código: **C** (ANSI C / C99+, ponteiros, `struct`, alocação dinâmica e `FILE *` quando aplicável).
 
 ---
 
-## 1. Princípio Central: Slide × Vídeo Explicativo
+## 1. Princípio Central: Slide × Narração
 
-O slide e o vídeo têm papéis complementares — **o vídeo explica o conteúdo abordado no slide, nunca o lê palavra por palavra**.
+O slide e a narração têm papéis complementares — **a fala explica o conteúdo abordado no slide, nunca o lê palavra por palavra**.
 
-| O que vai no **Vídeo / Avatar 2D** (esquerda) | O que vai no **Slide** (direita) |
+| O que vai na **Narração / Avatar 2D** | O que vai no **Slide** |
 | :--- | :--- |
 | O **porquê** das escolhas estruturais, a intuição mental, a costura lógica entre etapas, alertas de prova/memória e comentários guiados. | Síntese visual escaneável: diagramas, definições curtas, fórmulas, tabelas enxutas e trechos de código **C** fiéis. |
 | Leitura guiada dos trechos decisivos usando `beats[]` (`linhas`, `item`, `nota`, `pose`). | Referência visual estável para o estudante acompanhar e revisar. |
@@ -27,18 +27,15 @@ O slide e o vídeo têm papéis complementares — **o vídeo explica o conteúd
 
 ---
 
-## 2. Mídia, Escala e Ritmo dos Vídeos (`Arquitetura A` padrão + `MP4`)
+## 2. Mídia, Escala e Ritmo da Narração (V3)
 
 Para atender aulas completas de graduação (~18 a 30 slides) com **custo baixo**, **fundo transparente adaptável ao tema claro/escuro** e **sincronia dinâmica**, o padrão do Modelo Teste Slide é a **Arquitetura A (`avatarLive: true`)**:
 
-- **Saída por clipe (Arquitetura A):** `audio/sNN-cN.mp3` (`64 kbps` mono `48 kHz`) + `audio/sNN-cN.words.json` (timestamps palavra por palavra do **Parakeet**) + Avatar 2D SVG animado em tempo real no navegador com caixa inferior dinâmica (`card` + `beats[]`).
-- **Compatibilidade com MP4:** Caso um episódio ou slide destaque opte por vídeo renderizado (`videoFolder: "videos"`), o mesmo JSON aceita clipes `videos/sNN-cN.mp4` (`9:16`, `720×1280`, HyperFrames).
-- **Duração alvo por clipe:** **25 a 30 segundos** (~65 a 85 palavras faladas, ~360 a 440 caracteres a `14.5 chars/s`).
-  - Faixa aceita: **12s a 40s** (sem o corte artificial de 10–15s do legado Flow).
-- **Quando usar 2 clipes no mesmo slide:** apenas quando houver **atividade interativa com `"pausa": true`** (Clipe 1 apresenta o desafio e pausa aguardando o aluno; Clipe 2 comenta a resposta após a interação) ou troca completa de foco visual que ultrapasse 40s.
+- **Saída por clipe:** `audio/sNN-cN.mp3` (`64 kbps` mono `48 kHz`) + `audio/sNN-cN.words.json` (timestamps por palavra reconhecidos pelo **Parakeet**) + avatar 2D em SVG animado no navegador, com caixa inferior dinâmica (`card` + `beats[]`).
+- **Duração:** escreva uma fala natural e completa; não force um tempo fixo por slide. Use como referência os clipes de 9–21 segundos da aula V3 [Introdução a AEDS I](../content/aeds-i/topicos/introducao-aeds-i/aula-narrada.md). Divida falas longas por ideia e confira a duração do áudio gerado.
+- **Quando usar 2 clipes no mesmo slide:** principalmente em uma atividade interativa com `"pausa": true` (Clipe 1 apresenta o desafio e pausa; Clipe 2 comenta a resposta após a interação). Use clipes adicionais apenas quando a fala tiver duas partes didáticas claramente distintas.
 - **Política de voz para escala e automação:**
-  - `--provider gemini` (`Charon` com `style` fixo da série): usa por padrão **lote + recorte automático (`--batch-size 5 --max-batch-seconds 180`)**, reduzindo ~20–25 slides para **~4–5 requisições** (até 2 aulas/dia no Free Tier de `10 req/dia`). Em caso de `HTTP 429` ou `--max-requests`, salva os clipes prontos e retoma no ciclo seguinte sem perder progresso.
-  - `--provider edge` (`pt-BR-AntonioNeural`, gratuito e ilimitado): padrão recomendado para rascunhos, validação de ritmo ou grandes lotes sem restrição de cota.
+  - `--provider edge` (voz `pt-BR-AntonioNeural`): padrão oficial para gerar todos os áudios da aula. Não exige chave de API nem `.env`.
 
 ---
 
@@ -112,7 +109,7 @@ Todo tópico gerado no **Modelo Teste Slide** deve percorrer os **6 módulos ofi
 
 ## 4. Blocos Opcionais de Fechamento (quando presentes no tópico)
 
-Se o Markdown teórico de origem também trouxer seções finais complementares (como ocorre na metodologia de 11 etapas em `docs/formato-didatico.md`), anexe-as após o Módulo 6 sem alterar a espinha dos 6 módulos:
+Quando o tópico-fonte trouxer conteúdo complementar que não coube naturalmente nos módulos, inclua-o na sequência em que melhor apoia a aprendizagem. Não adicione etapas de outra metodologia só para preencher um roteiro:
 
 1. **Análise de complexidade** (`tabela` ou `simulador`) — tempo/espaço/acessos a disco.
 2. **Aplicações e cenários reais** (`aplicacao` ou `caso-real`) — SGBDs, indexação, compiladores, redes.
@@ -143,7 +140,7 @@ Se o Markdown teórico de origem também trouxer seções finais complementares 
 ### Regras da caixa inferior dinâmica (`card` + `beats[]`)
 
 - **`card`:** `{ "titulo": "Título curto (≤ 32 chars)", "itens": ["tag 1", "tag 2", "tag 3"] }` (2 a 4 tags curtas que acendem conforme `item`).
-- **`beats[]`:** **3 a 5 beats** por clipe de ~25–30s, com timestamps `t` crescentes (em segundos a partir de `0`), alinhados às frases medidas pelo Parakeet:
+- **`beats[]`:** em geral 2 a 4 beats por clipe curto, com timestamps `t` crescentes (em segundos a partir de `0`). O exemplo AEDS I usa três beats; acrescente ou reduza conforme as mudanças de ideia e a duração real:
   - `pose`: `"wave"` | `"point"` | `"think"` | `"rest"` (use `"point"` quando o professor olhar/apontar para o slide ao lado).
   - `text`: manchete curta na caixa inferior (**≤ 38 caracteres**).
   - `nota`: detalhe ou trecho de código curto (**≤ 42 caracteres**).
@@ -259,17 +256,14 @@ Abaixo estão dois modelos reais no padrão **Modelo Teste Slide + Arquitetura A
 
 ### Pipeline automatizável (para execução manual ou via `/schedule`)
 
-1. **Entrada teórica:** ler o arquivo Markdown do tópico (`content/<trilha>/topicos/<topico>.md`).
+1. **Entrada teórica:** ler integralmente o arquivo Markdown do tópico (`content/<trilha>/topicos/<topico>.md`).
 2. **Geração do roteiro de slides:** produzir `content/<trilha>/topicos/<topico>/aula-narrada.md` cobrindo os **6 módulos** deste guia, com `avatarLive: true`, `card` e `beats` iniciais.
 3. **Síntese de áudio + alinhamento Parakeet:**
    ```powershell
-   # Versão oficial Gemini Charon em lote + recorte automático (com parada limpa em 429 / --max-requests):
-   node "Instruções Geração de Videos/scripts/gerar-avatar-live.mjs" --input "content/<trilha>/topicos/<topico>/aula-narrada.md" --provider gemini --batch-size 5 --max-batch-seconds 180 --max-requests 8 --update-md
-
-   # Rascunho / lote grande gratuito (Edge Neural):
+   # Voz padrão Edge TTS:
    node "Instruções Geração de Videos/scripts/gerar-avatar-live.mjs" --input "content/<trilha>/topicos/<topico>/aula-narrada.md" --provider edge --update-md
    ```
-4. **Ajuste fino e validação:** confirmar que o bloco ` ```aula-narrada ` é JSON válido em UTF-8 sem BOM, revisar timestamps dos `beats[]` com base nos `.words.json` e validar a duração dos MP3s via `ffprobe`.
+4. **Ajuste fino e validação:** confirmar que o bloco ` ```aula-narrada ` é JSON válido em UTF-8 sem BOM, ouvir os MP3s, tratar timestamps dos `.words.json` como alinhamento automático inicial e revisar beats e cortes manualmente.
 
 ---
 
@@ -279,7 +273,7 @@ Abaixo estão dois modelos reais no padrão **Modelo Teste Slide + Arquitetura A
 - [ ] Cobre os **6 módulos do Sumário Padrão** na ordem oficial (`1` Contextualização → `2` Fundamentação → `3` Arquitetura → `4` Funcionamento → `5` Implementação em C → `6` Demonstração Prática Progressiva).
 - [ ] Todas as ocorrências da disciplina usam **AEDS 2** (zero `"AED 2"` no visual; `"AEDS dois"` na fala `speech`).
 - [ ] Todos os códigos no slide são em **C** (ou pseudocódigo explícito no Módulo 4.3), fiéis à fonte, dentro de **14 linhas × 60 colunas**.
-- [ ] A narração **explica** o slide em vez de lê-lo, com duração típica de **25–30s** por clipe (12–40s máx.) e símbolos escritos por extenso.
+- [ ] A narração **explica** o slide em vez de lê-lo, tem duração adequada à fala e ao conteúdo, e pronuncia símbolos de forma legível.
 - [ ] Cada clipe `avatarLive: true` possui `audio`, `words`, `card` e `beats[]` (com `linhas` nos slides de `codigo`/`tabela`).
 - [ ] Slides com atividade interativa pausada têm `"pausa": true` no Clipe 1 e explicação no Clipe 2 + `motivoClipeExtra`.
 - [ ] Áudios `.mp3` e transcrições `.words.json` existem e passam na verificação sem erros.

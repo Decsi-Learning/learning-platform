@@ -1,28 +1,11 @@
 {
   "topics": [
     {
-      "id": "primeiros-passos",
-      "title": "Primeiros passos",
-      "summary": "Um tópico de exemplo para conferir a navegação, a busca e o registro de progresso da nova trilha.",
-      "file": "primeiros-passos.md"
-    },
-    {
-      "id": "pilhas-aula-narrada",
-      "title": "Tópico de Exemplo",
-      "summary": "Uma apresentação curta para experimentar os slides e a narração.",
-      "file": "modelo-aula-narrada.md"
-    },
-    {
-      "id": "piloto-arvore-trie-hyperframes",
-      "title": "Piloto HyperFrames — Árvore Trie (2D)",
-      "summary": "Teste dos 3 primeiros slides de Árvore Trie com vídeos 9:16 gerados no HyperFrames ao lado do slide.",
-      "file": "piloto-arvore-trie-hyperframes/aula-narrada.md"
-    },
-    {
-      "id": "piloto-trie-v2-30s",
-      "title": "Piloto v2 — Árvore Trie (Estúdio Claro + Avatar Ao Vivo)",
-      "summary": "6 slides: Slides 1–5 em MP4 (30s) + Slide 6 em Avatar 2D SVG transparente ao vivo (~220 KB).",
-      "file": "piloto-trie-v2-30s/aula-narrada.md"
+      "id": "criando-aulas-narradas-v3",
+      "title": "Como produzir uma aula narrada V3",
+      "summary": "Do preparo do computador à criação do roteiro, geração dos áudios e conferência de uma aula com avatar SVG ao vivo.",
+      "file": "criando-aulas-narradas-v3.md",
+      "narratedLesson": "criando-aulas-narradas-v3/aula-narrada.md"
     },
     {
       "id": "fila-lista-pilha",
@@ -30,5 +13,6 @@
       "summary": "18 slides nos 6 módulos oficiais com diagramas SVG, código em C, rastreamento, quiz interativo e Avatar 2D ao vivo (Charon).",
       "file": "fila-lista-pilha/aula-narrada.md"
     }
+    
   ]
 }
