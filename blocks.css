@@ -630,4 +630,40 @@ html[data-theme="dark"] .markdown .codigo-code code, html[data-theme="dark"] .ma
 .markdown .rg-num { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .markdown .rg-num strong { display: block; font: 800 22px ui-monospace, Consolas, monospace; }
 .markdown .rg-num span { color: var(--soft); font-size: 12px; }
+/* Exercícios interativos (bloco "desafio") */
+.markdown .rg-desafio { background: var(--paper); border-left: 4px solid var(--teal); }
+.markdown .rg-enun { margin: 0 0 14px; font-size: 16px; line-height: 1.55; }
+.markdown .rg-calc { display: grid; gap: 6px; margin-bottom: 12px; }
+.markdown .rg-calc-rot { font-weight: 700; font-size: 15px; }
+.markdown .rg-calc-in { display: flex; align-items: center; gap: 8px; }
+.markdown .rg-resp { width: 100%; max-width: 200px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 700 17px ui-monospace, Consolas, monospace; }
+.markdown .rg-resp:focus { outline: none; border-color: var(--teal); }
+.markdown .rg-resp.rg-certo { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+.markdown .rg-resp.rg-errado { border-color: #dc2626; }
+.markdown .rg-unid { color: var(--soft); font-size: 14px; font-weight: 700; }
+.markdown .rg-fb { margin: 0; min-height: 1.2em; color: #dc2626; font-size: 13.5px; font-weight: 600; }
+.markdown .rg-fb.rg-fb-ok { color: #16a34a; }
+.markdown .rg-fig { margin: 0 0 14px; }
+.markdown .rg-rec.rg-pergunta { border-color: #f59e0b; background: #fef3c7; color: #78350f; }
+.markdown .rg-rec.rg-pergunta small { color: #b45309; font-weight: 800; }
+.markdown .rg-res { margin-top: 14px; padding: 12px 16px; border: 2px solid #16a34a; border-radius: 12px; background: #f0fdf4; color: #14532d; }
+.markdown .rg-res p { margin: 6px 0 0; line-height: 1.55; }
+.markdown .rg-res-tit { display: block; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; }
+.markdown .rg-passos { display: grid; gap: 8px; }
+.markdown .rg-passo { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
+.markdown .rg-passo:hover:not(:disabled) { border-color: var(--teal); transform: translateY(-1px); }
+.markdown .rg-passo:disabled { cursor: default; }
+.markdown .rg-passo.rg-sel { border-color: var(--teal); background: var(--mint); }
+.markdown .rg-passo.rg-certo { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+.markdown .rg-passo.rg-errado { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+.markdown .rg-badge { flex: 0 0 28px; height: 28px; border: 2px dashed var(--line); border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font: 800 13px ui-monospace, Consolas, monospace; }
+.markdown .rg-passo.rg-sel .rg-badge { border-style: solid; border-color: var(--teal); background: var(--teal); color: #fff; }
+.markdown .rg-passo-tx { flex: 1; }
+.markdown .rg-cls { padding: 10px 12px; margin-bottom: 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); }
+.markdown .rg-cls.rg-certo { border-color: #16a34a; }
+.markdown .rg-cls.rg-errado { border-color: #dc2626; }
+.markdown .rg-cls-tx { margin: 0 0 8px; line-height: 1.5; }
+.markdown .rg-cls .rg-fb { margin-top: 6px; }
+.markdown .rg-desafio button:disabled { opacity: .6; cursor: not-allowed; }
+.markdown .rg-desafio .rg-passo:disabled { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .markdown .rg * { transition: none !important; } }
