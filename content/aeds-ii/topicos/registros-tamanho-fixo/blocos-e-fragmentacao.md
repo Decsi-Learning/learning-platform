@@ -6,11 +6,13 @@
 
 ## Blocos
 
-O disco lê **blocos** inteiros, não registros soltos.
+O disco lê **blocos** inteiros, não registros soltos. O custo de um acesso é, na prática, **quantos blocos precisam ser lidos**. Por isso importa quantos registros cabem em cada bloco.
 
 > **fator de bloco = ⌊ bloco ÷ registro ⌋** (divisão inteira)
 >
 > **blocos = ⌈ registros ÷ fator de bloco ⌉** (arredonda para cima)
+
+Exemplo: bloco de 200 bytes, registros de 70 bytes, 5 registros. Fator de bloco = ⌊200 ÷ 70⌋ = **2**. Sobram 200 − 2 × 70 = **60 bytes** por bloco. Blocos = ⌈5 ÷ 2⌉ = **3**.
 
 ## Encaixe os registros
 
@@ -23,6 +25,14 @@ O disco lê **blocos** inteiros, não registros soltos.
   "registros": 5
 }
 ```
+
+### Como usar
+
+- **Controles "bloco" e "registro"**: mudam o tamanho de cada um, em bytes.
+- **Botões "Não espalhada" e "Espalhada"**: escolhem a organização. O botão destacado é a que está ativa.
+- **Barras**: cada linha é um bloco e cada cor é um registro (R0, R1...). Em "sobra", os bytes ficam perdidos no fim do bloco. Um registro com a ponta cortada continua no bloco seguinte.
+- **Números**: fator de bloco, bytes de sobra por bloco, blocos usados e registros divididos em 2 blocos.
+- **Mensagem**: resume o que aconteceu. Se o registro for maior que o bloco, só a organização espalhada funciona.
 
 | Organização | Vantagem | Desvantagem |
 |:---|:---|:---|
@@ -48,28 +58,29 @@ Quem decide é o projeto: meça o maior valor esperado e dimensione o campo para
 
 ## Código em C
 
-Calcula fator de bloco, sobra e número de blocos. Passe o mouse (ou toque) em cada linha para ver a explicação.
+Calcula fator de bloco, sobra e número de blocos.
 
-```explicado c
-#include <stdio.h> @@ Traz o `printf`, para mostrar os resultados na tela.
+```c
+#include <stdio.h>
 
 int main(void) {
-    int bloco = 4096; @@ Tamanho do bloco do disco, em bytes (unidade que o disco lê de uma vez).
-    int reg = 70; @@ Tamanho de cada registro, em bytes.
-    int n = 1000; @@ Quantidade de registros do arquivo.
+    int bloco = 4096;                       /* tamanho do bloco, em bytes */
+    int reg = 70;                           /* tamanho de cada registro */
+    int n = 1000;                           /* número de registros */
 
-    int fb = bloco / reg; @@ **Fator de bloco**: quantos registros inteiros cabem em um bloco. A divisão de inteiros já descarta o resto: 4096 ÷ 70 = 58.
-    int sobra = bloco - fb * reg; @@ Bytes que sobram no fim de cada bloco (organização não espalhada): 4096 − 58 × 70 = 36.
-    int blocos = (n + fb - 1) / fb; @@ Blocos necessários, **arredondando para cima**. Somar `fb - 1` antes de dividir é o truque do teto com inteiros.
+    int fb = bloco / reg;                   /* fator de bloco: divisão inteira */
+    int sobra = bloco - fb * reg;           /* sobra no fim de cada bloco */
+    int blocos = (n + fb - 1) / fb;         /* blocos necessários (arredonda para cima) */
 
-    printf("fator de bloco: %d registros por bloco\n", fb); @@ Mostra quantos registros cabem em cada bloco.
-    printf("sobra por bloco: %d bytes\n", sobra); @@ Mostra o desperdício de cada bloco.
-    printf("blocos para %d registros: %d\n", n, blocos); @@ Mostra quantos blocos o arquivo inteiro ocupa.
-    printf("espaço ocupado: %d bytes (dados: %d bytes)\n", blocos * bloco, n * reg); @@ Compara o espaço em disco (blocos × tamanho do bloco) com o que são dados de verdade (n × registro).
-    return 0; @@ Termina o programa sem erro.
+    printf("fator de bloco: %d registros por bloco\n", fb);
+    printf("sobra por bloco: %d bytes\n", sobra);
+    printf("blocos para %d registros: %d\n", n, blocos);
+    printf("espaço ocupado: %d bytes (dados: %d bytes)\n", blocos * bloco, n * reg);
+    return 0;
 }
 ```
-Ao executar, o programa escreve na tela:
+
+A saída do programa é:
 
 ```text
 fator de bloco: 58 registros por bloco

@@ -4,9 +4,22 @@
 - Declarar a `struct` e medir com `sizeof`.
 - Descobrir por que o `sizeof` pode passar da soma dos campos.
 
+## Conceitos
+
+- **Campo**: a menor informação com nome (`nome`, `curso`).
+- **Registro**: o conjunto de campos de uma mesma entidade, como um aluno.
+- **Arquivo**: uma sequência de registros gravados em disco.
+
 ## O que é?
 
 > Todo registro tem **o mesmo número de bytes**. Todo campo também.
+
+O tamanho de cada campo é decidido **antes de gravar**. Isso gera dois casos:
+
+- **Sobrou espaço**: o dado é menor que o campo e o resto fica reservado sem uso. É a **fragmentação interna**.
+- **Faltou espaço**: o dado é maior que o campo e o excedente é **cortado** (truncado).
+
+Atenção: o campo é medido em **bytes**, não em letras. Em UTF-8, uma letra acentuada (`ã`, `é`) ocupa 2 bytes.
 
 | Campo | Tipo em C | Bytes |
 |:---|:---|---:|
@@ -34,16 +47,22 @@ Digite nos campos e mexa nos tamanhos. O que sobra é **fragmentação interna**
 - Campo **pequeno** demais: o dado é cortado.
 - Campo **grande** demais: o espaço é desperdiçado.
 
+### Como usar
+
+- **Caixa de texto**: digite o valor do campo.
+- **Controle "tamanho"**: muda quantos bytes o campo reserva. O texto ao lado mostra em que bytes do registro ele fica.
+- **Quadradinhos**: cada um é 1 byte. Os coloridos guardam dado; os vazios são fragmentação interna.
+- **Aviso ⚠**: aparece quando o texto não cabe e mostra o trecho que foi cortado.
+- **Resumo no fim**: bytes com dado, bytes reservados, a porcentagem de desperdício e quanto isso daria com 1 milhão de registros.
+
 ## A struct em C
 
-Passe o mouse (ou toque) em cada linha para ver o que ela faz.
-
-```explicado c
-typedef struct { @@ Define um novo tipo: um **registro** que agrupa vários campos.
-    char nome[30]; @@ Campo de texto com **30 bytes** reservados, qualquer que seja o nome.
-    char curso[20]; @@ Campo de texto com **20 bytes** reservados.
-    char cidade[20]; @@ Campo de texto com **20 bytes** reservados.
-} Aluno; @@ O tipo se chama `Aluno`. Total: 30 + 20 + 20 = **70 bytes** por registro.
+```c
+typedef struct {
+    char nome[30];
+    char curso[20];
+    char cidade[20];
+} Aluno;
 ```
 
 - Use `char nome[30]`, nunca `char *nome`: o ponteiro guarda só um endereço, não o texto.
@@ -51,7 +70,12 @@ typedef struct { @@ Define um novo tipo: um **registro** que agrupa vários camp
 
 ## Alinhamento
 
-O compilador pode inserir bytes de **preenchimento** (*padding*) para alinhar os campos. Por isso o `sizeof` pode ser maior que a soma deles.
+O processador lê a memória com mais eficiência quando um dado começa em um endereço **múltiplo do seu tamanho**: um `int` de 4 bytes começa no byte 0, 4, 8... Por isso o compilador segue duas regras:
+
+1. Cada campo começa em um múltiplo do **seu alinhamento**. Se não der, ele insere bytes de **preenchimento** (*padding*) antes do campo.
+2. O tamanho total da struct é múltiplo do **maior alinhamento** entre os campos. Se não for, o preenchimento vem no final.
+
+Por isso o `sizeof` pode ser maior que a soma dos campos, e a **ordem** dos campos muda quanto preenchimento aparece.
 
 ```alinhamento
 {
@@ -65,45 +89,53 @@ O compilador pode inserir bytes de **preenchimento** (*padding*) para alinhar os
 }
 ```
 
+### Como usar
+
+- **Lista de campos**: use ↑ e ↓ para trocar a ordem em que eles são declarados na struct.
+- **Faixa de memória**: cada quadrado é 1 byte, colorido pelo campo a que pertence. Os vermelhos (`pad`) são preenchimento. A régua embaixo numera os bytes.
+- **Resumo**: compara a soma dos campos com o `sizeof` e mostra quantos bytes são preenchimento.
+- **Mostrar uma boa ordem**: aplica uma ordem sem desperdício. **Reiniciar** volta à ordem original.
+
 > Nunca some os campos de cabeça. Use sempre `sizeof(Aluno)`.
 
 ## Código em C
 
-Grava dois registros e pergunta ao arquivo quantos bytes ele tem. Passe o mouse (ou toque) em cada linha para ver a explicação.
+Grava dois registros e pergunta ao arquivo quantos bytes ele tem.
 
-```explicado c
-#include <stdio.h> @@ Funções de arquivo e de tela: `fopen`, `fwrite`, `fseek`, `printf`.
-#include <string.h> @@ Funções de texto e de memória: `memset`, `strcpy`, `strlen`.
+```c
+#include <stdio.h>
+#include <string.h>
 
 typedef struct {
     char nome[30];
     char curso[20];
     char cidade[20];
-} Aluno; @@ O mesmo registro de 70 bytes mostrado acima.
+} Aluno;
 
 int main(void) {
-    Aluno a; @@ Reserva na memória um registro do tipo `Aluno` (ainda com lixo dentro).
-    memset(&a, 0, sizeof(a)); @@ Preenche todos os bytes com zero, para não gravar lixo no arquivo.
-    strcpy(a.nome, "Ana Souza"); @@ Copia o nome para o campo; os bytes que sobram continuam zerados.
-    strcpy(a.curso, "Sistemas"); @@ Copia o curso para o seu campo.
-    strcpy(a.cidade, "Mariana"); @@ Copia a cidade para o seu campo.
+    Aluno a;
+    memset(&a, 0, sizeof(a));          /* zera tudo: sem lixo no arquivo */
+    strcpy(a.nome, "Ana Souza");
+    strcpy(a.curso, "Sistemas");
+    strcpy(a.cidade, "Mariana");
 
-    printf("tamanho do registro: %zu bytes\n", sizeof(Aluno)); @@ Mostra o tamanho do registro. `sizeof` já inclui qualquer preenchimento do compilador.
-    printf("bytes usados pelos dados: %zu\n", strlen(a.nome) + strlen(a.curso) + strlen(a.cidade)); @@ Soma só as letras de verdade: 9 + 8 + 7 = 24. O resto dos 70 bytes é **fragmentação interna**.
+    printf("tamanho do registro: %zu bytes\n", sizeof(Aluno));
+    printf("bytes usados pelos dados: %zu\n", strlen(a.nome) + strlen(a.curso) + strlen(a.cidade));
 
-    FILE *f = fopen("alunos.dat", "wb"); @@ Abre (ou cria) o arquivo em modo **binário** para escrita (`wb`).
-    fwrite(&a, sizeof(Aluno), 1, f); @@ Grava **1** registro de `sizeof(Aluno)` bytes: cópia direta da memória para o disco.
-    fwrite(&a, sizeof(Aluno), 1, f); @@ Grava o segundo registro logo depois do primeiro.
-    fclose(f); @@ Fecha o arquivo e garante que tudo foi para o disco.
+    FILE *f = fopen("alunos.dat", "wb");
+    fwrite(&a, sizeof(Aluno), 1, f);
+    fwrite(&a, sizeof(Aluno), 1, f);
+    fclose(f);
 
-    f = fopen("alunos.dat", "rb"); @@ Abre o mesmo arquivo em modo binário para leitura (`rb`).
-    fseek(f, 0, SEEK_END); @@ Pula a posição de leitura direto para o **fim** do arquivo.
-    printf("tamanho do arquivo com 2 registros: %ld bytes\n", ftell(f)); @@ `ftell` informa em que byte estamos. No fim do arquivo, é o tamanho total: 2 × 70 = 140.
-    fclose(f); @@ Fecha o arquivo.
-    return 0; @@ Termina o programa sem erro.
+    f = fopen("alunos.dat", "rb");
+    fseek(f, 0, SEEK_END);
+    printf("tamanho do arquivo com 2 registros: %ld bytes\n", ftell(f));
+    fclose(f);
+    return 0;
 }
 ```
-Ao executar, o programa escreve na tela:
+
+A saída do programa é:
 
 ```text
 tamanho do registro: 70 bytes
