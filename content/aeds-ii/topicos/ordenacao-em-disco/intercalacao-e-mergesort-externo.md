@@ -1534,12 +1534,12 @@ static int criaArquivosOrdenados(const char *nome) { @@ Fase 1: divide o arquivo
     while (fscanf(f, "%d", &v[total]) == 1) { @@ Lê um número por vez e coloca na memória.
         if (++total == N) { @@ A memória encheu.
             sprintf(tmp, "Temp%d.txt", ++k); @@ Monta o nome: `Temp1.txt`, `Temp2.txt`...
-            qsort(v, total, sizeof(int), compara); @@ Ordena os `N` números na memória (ordenação interna).
+            qsort(v, total, sizeof(int), compara); @@ Ordena os N números na memória (ordenação interna).
             salva(tmp, v, total); @@ Grava essa run ordenada em um arquivo temporário.
             total = 0; @@ Esvazia a memória para o próximo pedaço.
         } @@ Fim do `if` da memória cheia.
     } @@ Fim do `while`.
-    if (total > 0) { @@ Sobrou um pedaço menor que `N` no final.
+    if (total > 0) { @@ Sobrou um pedaço menor que N no final.
         sprintf(tmp, "Temp%d.txt", ++k); @@ Monta o nome do último arquivo temporário.
         qsort(v, total, sizeof(int), compara); @@ Ordena o pedaço que sobrou.
         salva(tmp, v, total); @@ Também vira uma run ordenada.

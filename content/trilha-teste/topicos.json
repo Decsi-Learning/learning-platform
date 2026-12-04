@@ -1,16 +1,18 @@
 {
   "topics": [
     {
-      "id": "primeiros-passos",
-      "title": "Primeiros passos",
-      "summary": "Um tópico de exemplo para conferir a navegação, a busca e o registro de progresso da nova trilha.",
-      "file": "primeiros-passos.md"
+      "id": "criando-aulas-narradas-v3",
+      "title": "Como produzir uma aula narrada V3",
+      "summary": "Do preparo do computador à criação do roteiro, geração dos áudios e conferência de uma aula com avatar SVG ao vivo.",
+      "file": "criando-aulas-narradas-v3.md",
+      "narratedLesson": "criando-aulas-narradas-v3/aula-narrada.md"
     },
     {
-      "id": "pilhas-aula-narrada",
-      "title": "Tópico de Exemplo",
-      "summary": "Uma apresentação curta para experimentar os slides e a narração.",
-      "file": "modelo-aula-narrada.md"
+      "id": "fila-lista-pilha",
+      "title": "Listas, Pilhas e Filas (Modelo Teste Slide · 6 Módulos)",
+      "summary": "18 slides nos 6 módulos oficiais com diagramas SVG, código em C, rastreamento, quiz interativo e Avatar 2D ao vivo (Charon).",
+      "file": "fila-lista-pilha/aula-narrada.md"
     }
+    
   ]
 }

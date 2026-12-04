@@ -16,6 +16,7 @@
       "id": "arquivos",
       "title": "Arquivos",
       "summary": "Conceitos e estruturas de arquivos para armazenamento e processamento de dados.",
+      "narratedLesson": "arquivos/aula-narrada.md",
       "pages":[
         {
           "id": "arquivos",
@@ -37,6 +38,7 @@
       "id": "acesso-sequencial-randomico",
       "title": "Acesso sequencial e randômico",
       "summary": "Formas de localizar e acessar registros em arquivos.",
+      "narratedLesson": "acesso-sequencial-randomico/aula-narrada.md",
       "pages":[
         {
           "id": "Acesso Sequencial e Acesso Randômico em Arquivos",

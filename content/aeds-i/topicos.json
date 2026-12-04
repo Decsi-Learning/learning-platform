@@ -4,7 +4,8 @@
       "id": "introducao-aeds-i",
       "title": "Introdução aos Algoritmos e Estruturas de Dados I",
       "summary": "Introdução aos conceitos fundamentais de algoritmos e estruturas de dados.",
-      "file": "introducao-aeds-i.md"
+      "file": "introducao-aeds-i.md",
+      "narratedLesson": "introducao-aeds-i/aula-narrada.md"
     },
     
 {
@@ -141,6 +142,7 @@
 },
     {
       "id": "estruturas-dados-lineares-lista",
+      "narratedLesson": "lista-conceito-tad/aula-narrada.md",
       "title": "Estruturas de Dados lineares - Lista",
       "summary": "Listas: TAD, implementação por vetor e encadeadas (simples, dupla e circular); operações de inserção, remoção e busca.",
       "pages": [
