@@ -11,7 +11,7 @@ Não precisamos contar cada instrução de máquina. O objetivo é identificar o
 ```c
 void imprimir(int n) {
     for (int i = 0; i < n; i++) {
-        printf("%d\\n", i);
+        printf("%d\n", i);
     }
 }
 ```

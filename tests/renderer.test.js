@@ -369,9 +369,196 @@ test("patricia block rejects keys with the wrong number of bits", () => {
   assert.match(renderBlock("patricia", JSON.stringify({ bits: 5, chaves: [{ nome: "", bits: "01010" }] })), /quiz-error/);
 });
 
+
+// ---- blocos de Tabelas Hash: simulador, distribuição e avaliação ----
+test("hash-simulador block renders controls, strategies, functions and rejects broken json", () => {
+  const html = renderBlock("hash-simulador", JSON.stringify({ title: "Lab 1", m: 11, strategy: "lin", fn: "div" }));
+  assert.match(html, /data-kind="hash-simulador"/);
+  assert.match(html, /Lab 1/);
+  assert.match(html, /<option value="lin" selected>Sondagem linear<\/option>/);
+  assert.match(html, /<option value="div" selected>Divisão/);
+  assert.match(html, /<option value="11" selected>11<\/option>/);
+  assert.match(renderBlock("hash-simulador", "{nope"), /quiz-error/);
+});
+
+test("hash-distribuicao block renders dataset, function and size selectors", () => {
+  const html = renderBlock("hash-distribuicao", JSON.stringify({ title: "<b>Lab 2</b>" }));
+  assert.match(html, /data-kind="hash-distribuicao"/);
+  assert.match(html, /&lt;b&gt;Lab 2&lt;\/b&gt;/);
+  assert.doesNotMatch(html, /<b>Lab 2<\/b>/);
+  assert.match(html, /data-hd="bar"/);
+  assert.match(renderBlock("hash-distribuicao", "{nope"), /quiz-error/);
+});
+
+test("avaliacao block renders questions, progress bar, review links data and escapes html", () => {
+  const html = renderBlock("avaliacao", JSON.stringify({
+    title: "Revisão",
+    requirePerfect: true,
+    questions: [
+      { question: "<b>Q1</b>", options: ["A", "B"], correct: 1, topic: "Hash", section: "Base", page: "funcao-dispersao" },
+      { question: "Q2", options: ["C", "D"], correct: 0 },
+    ],
+  }));
+  assert.match(html, /data-kind="avaliacao" data-total="2" data-require-perfect="true"/);
+  assert.match(html, /0 de 2 corretas/);
+  assert.match(html, /data-r="1" data-t="Hash" data-s="Base" data-p="funcao-dispersao"/);
+  assert.doesNotMatch(html, /<b>Q1<\/b>/);
+  assert.match(html, /&lt;b&gt;Q1&lt;\/b&gt;/);
+});
+
+test("avaliacao block rejects invalid json or malformed questions", () => {
+  assert.match(renderBlock("avaliacao", "{nope"), /quiz-error/);
+  assert.match(renderBlock("avaliacao", JSON.stringify({ questions: [] })), /quiz-error/);
+  assert.match(renderBlock("avaliacao", JSON.stringify({ questions: [{ question: "Q", options: ["A", "B"], correct: 5 }] })), /quiz-error/);
+});
+
+test("hash interactive figures and support calculator render containers and reject broken json", () => {
+  for (const kind of ["hash-fig-funcao", "hash-fig-enc", "hash-fig-sond", "hash-fig-curva", "hash-apoio"]) {
+    const html = renderBlock(kind, JSON.stringify({ title: "<b>" + kind + "</b>" }));
+    assert.match(html, new RegExp(`data-kind="${kind}"`), kind);
+    assert.match(html, /class="hw-body"/, kind);
+    assert.doesNotMatch(html, /<b>/, kind);
+    assert.match(renderBlock(kind, "{nope"), /quiz-error/, kind);
+  }
+});
+
+test("upgraded hash-simulador and hash-distribuicao include presets, animation toggle, custom input and calc table", () => {
+  const sim = renderBlock("hash-simulador", "{}");
+  assert.match(sim, /data-hs="exemplo"/);
+  assert.match(sim, /data-hs="anim"/);
+  assert.match(sim, /data-hs="calc"/);
+  assert.match(sim, /data-hs="prev"/);
+  const dist = renderBlock("hash-distribuicao", "{}");
+  assert.match(dist, /value="seq"/);
+  assert.match(dist, /value="custom"/);
+  assert.match(dist, /data-hd="det"/);
+  assert.match(dist, /data-hd="chips"/);
+});
+
+// ---- bloco "segtree": planilha com Segment Tree ----
+test("segtree block draws the spreadsheet and one node per interval with its sum", () => {
+  const html = renderBlock("segtree", JSON.stringify({
+    title: "Vendas", coluna: "<b>Vendas</b>",
+    linhas: [{ rotulo: "Jan", valor: 2 }, { rotulo: "Fev", valor: 5 }, { rotulo: "Mar", valor: 1 }],
+    operacoes: [{ tipo: "soma", de: 0, ate: 1 }, { tipo: "editar", linha: 2, valor: 4 }],
+  }));
+  assert.match(html, /class="roteamento sg" data-kind="segtree"/);
+  assert.strictEqual((html.match(/class="rt-node sg-node/g) || []).length, 5);   // 2n − 1 nós
+  assert.match(html, /data-no="1" data-ini="0" data-fim="2"><rect[^>]*><\/rect><text class="rt-name"[^>]*>8<\/text>/);
+  assert.match(html, /<tr data-i="2" data-v="1"><td>4<\/td><td>Mar<\/td>/);       // linha de dados 2 = célula B4
+  assert.match(html, /data-ops="[^"]*&quot;editar&quot;/);
+  assert.doesNotMatch(html, /<b>Vendas<\/b>/);
+});
+
+test("segtree block rejects bad rows and operations outside the sheet", () => {
+  const linhas = [{ rotulo: "A", valor: 1 }, { rotulo: "B", valor: 2 }];
+  assert.match(renderBlock("segtree", "{nope"), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas: [linhas[0]], operacoes: [{ tipo: "soma", de: 0, ate: 0 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas: [{ rotulo: "A", valor: 1.5 }, linhas[1]], operacoes: [{ tipo: "soma", de: 0, ate: 1 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas, operacoes: [{ tipo: "soma", de: 1, ate: 0 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas, operacoes: [{ tipo: "editar", linha: 2, valor: 3 }] })), /quiz-error/);
+  assert.match(renderBlock("segtree", JSON.stringify({ linhas, operacoes: [] })), /quiz-error/);
+});
+
+// ---- bloco "pratica": questões interativas das árvores ----
+test("pratica block renders a shell with the escaped config for each tree type", () => {
+  const casos = [
+    { tipo: "segtree", vetor: [2, 5, 1], consulta: { de: 0, ate: 1 }, edicao: { pos: 2, valor: 7 } },
+    { tipo: "trie", palavras: ["sol", "solo"], busca: "so" },
+    { tipo: "radix", operacoes: [{ inserir: "romano" }, { inserir: "romance" }, { remover: "romance" }] },
+    { tipo: "patricia", bits: 3, pares: [[{ nome: "A", bits: "010" }, { nome: "B", bits: "011" }]], chaves: [{ nome: "A", bits: "010" }, { nome: "<b>B</b>", bits: "011" }], procurada: { nome: "C", bits: "110" } },
+  ];
+  for (const cfg of casos) {
+    const html = renderBlock("pratica", JSON.stringify(cfg));
+    assert.match(html, new RegExp('class="roteamento px" data-kind="pratica" data-tipo="' + cfg.tipo + '" data-cfg="'), cfg.tipo);
+    assert.doesNotMatch(html, /<b>B<\/b>/);
+  }
+});
+
+test("pratica block rejects invalid scenarios", () => {
+  const erro = (cfg) => assert.match(renderBlock("pratica", JSON.stringify(cfg)), /quiz-error/, JSON.stringify(cfg));
+  assert.match(renderBlock("pratica", "{nope"), /quiz-error/);
+  erro({ tipo: "avl" });
+  erro({ tipo: "segtree", vetor: [1, 2], consulta: { de: 1, ate: 0 }, edicao: { pos: 0, valor: 5 } });
+  erro({ tipo: "segtree", vetor: [1, 2], consulta: { de: 0, ate: 1 }, edicao: { pos: 0, valor: 1 } });   // valor igual ao atual
+  erro({ tipo: "trie", palavras: ["Sol"], busca: "so" });
+  erro({ tipo: "radix", operacoes: [{ inserir: "a" }, { remover: "b" }] });                              // remove palavra ausente
+  erro({ tipo: "patricia", bits: 3, pares: [[{ nome: "A", bits: "010" }, { nome: "B", bits: "011" }]], chaves: [{ nome: "A", bits: "010" }, { nome: "B", bits: "011" }], procurada: { nome: "A2", bits: "010" } });
+});
+
+// ---- bloco "quadtree" e prática tipo "quadtree" ----
+test("quadtree block draws the empty root, the places table and keeps the config", () => {
+  const html = renderBlock("quadtree", JSON.stringify({
+    lado: 8,
+    pontos: [{ nome: "Padaria", x: 1, y: 6 }, { nome: "<b>Escola</b>", x: 6, y: 2 }],
+    consultas: [{ nome: "centro", x0: 2, y0: 2, x1: 5, y1: 5 }],
+  }));
+  assert.match(html, /class="roteamento qt" data-kind="quadtree" data-cfg="/);
+  assert.match(html, /class="rt-tree qt-svg"/);
+  assert.strictEqual((html.match(/class="rt-node qt-vazia"/g) || []).length, 1);   // só a raiz, vazia
+  assert.match(html, /<tr data-i="0"><td><strong>P<\/strong> Padaria<\/td><td>\(1, 6\)<\/td><\/tr>/);
+  assert.doesNotMatch(html, /<b>Escola<\/b>/);
+});
+
+test("quadtree block and practice reject invalid planes, points and queries", () => {
+  const erro = (lang, cfg) => assert.match(renderBlock(lang, JSON.stringify(cfg)), /quiz-error/, JSON.stringify(cfg));
+  const pontos = [{ nome: "A", x: 1, y: 1 }, { nome: "B", x: 5, y: 5 }];
+  erro("quadtree", { lado: 6, pontos });
+  erro("quadtree", { lado: 8, pontos: [{ nome: "A", x: 1, y: 1 }, { nome: "B", x: 1, y: 1 }] });   // coordenadas repetidas
+  erro("quadtree", { lado: 8, pontos: [{ nome: "A", x: 8, y: 1 }, { nome: "B", x: 2, y: 2 }] });   // fora do plano
+  erro("quadtree", { lado: 8, pontos, consultas: [{ x0: 5, y0: 0, x1: 2, y1: 3 }] });
+  erro("pratica", { tipo: "quadtree", lado: 8, pontos, novo: { nome: "C", x: 5, y: 5 }, consulta: { x0: 0, y0: 0, x1: 3, y1: 3 } });
+  erro("pratica", { tipo: "quadtree", lado: 8, pontos, novo: { nome: "C", x: 2, y: 2 } });
+  assert.doesNotMatch(renderBlock("pratica", JSON.stringify({ tipo: "quadtree", lado: 8, pontos, novo: { nome: "C", x: 2, y: 2 }, consulta: { x0: 0, y0: 0, x1: 3, y1: 3 } })), /quiz-error/);
+});
+
 test("codigo accepts the code as a list of lines, same result as a single string", () => {
   const comoTexto = renderBlock("codigo", codigoBloco());
   const comoLista = renderBlock("codigo", codigoBloco({ code: ["int a = 1;", "int b = a + 2; // soma"] }));
   assert.strictEqual(comoLista, comoTexto);
   assert.match(renderBlock("codigo", codigoBloco({ code: ["ok", 3] })), /class="quiz-error"/);
+});
+
+// ---- blocos interativos de "Registros de tamanho fixo" ----
+const { renderBlock: renderBlockRg, calc } = require("../js/renderer.js");
+
+test("registro block renders a shell with its config and rejects bad input", () => {
+  const html = renderBlockRg("registro", JSON.stringify({ title: "T", campos: [{ nome: "nome", bytes: 30, valor: "Ana" }] }));
+  assert.match(html, /class="rg rg-registro"/);
+  assert.match(html, /data-cfg=/);
+  assert.match(renderBlockRg("registro", "{nope"), /quiz-error/);
+  assert.match(renderBlockRg("registro", JSON.stringify({ campos: [{ nome: "x", bytes: 1 }] })), /quiz-error/);
+});
+
+test("alinhamento, rrn and blocos blocks validate their config", () => {
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 4 }, { decl: "char b", bytes: 1, align: 1 }] })), /rg-alinhamento/);
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 3 }, { decl: "char b", bytes: 1, align: 1 }] })), /quiz-error/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ cab: 8, tam: 70, n: 8 })), /rg-rrn/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ n: 99 })), /quiz-error/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({})), /rg-blocos/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({ bloco: 5 })), /quiz-error/);
+});
+
+test("calcCampo counts bytes, cuts what does not fit and counts accents as 2 bytes", () => {
+  assert.strictEqual(calc.calcCampo("Ana Souza", 30).usados, 9);
+  assert.strictEqual(calc.calcCampo("abcdef", 4).corte, "ef");
+  assert.strictEqual(calc.calcCampo("João", 30).usados, 5);
+});
+
+test("calcStruct reproduces the lesson example: 12 bytes, and 8 after reordering", () => {
+  const campos = [{ bytes: 1, align: 1 }, { bytes: 4, align: 4 }, { bytes: 3, align: 1 }];
+  assert.strictEqual(calc.calcStruct(campos, [0, 1, 2]).sizeof, 12);
+  assert.strictEqual(calc.calcStruct(campos, [1, 0, 2]).sizeof, 8);
+  assert.strictEqual(calc.calcStruct(campos, calc.melhorOrdem(campos)).padding, 0);
+});
+
+test("calcOffset and calcBlocos match the lesson numbers", () => {
+  assert.strictEqual(calc.calcOffset(8, 70, 3), 218);
+  assert.strictEqual(calc.calcOffset(8, 70, 199), 13938);
+  const nao = calc.calcBlocos(200, 70, 5, false);
+  assert.deepStrictEqual([nao.fb, nao.sobra, nao.blocos.length], [2, 60, 3]);
+  const sim = calc.calcBlocos(200, 70, 5, true);
+  assert.strictEqual(sim.blocos.length, 2);
+  assert.strictEqual(sim.divididos, 1);
+  assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
 });
