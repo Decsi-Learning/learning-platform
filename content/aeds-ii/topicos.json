@@ -270,6 +270,7 @@
       "id": "Exercicios-avaliativos-Compressão",
       "title": "Exercícios avaliativos",
       "summary": "Exercícios com gabarito sobre todo o tópico.",
+      "requiresQuizAnswers": true,
       "file": "compressao/exercicios-avaliativos-compressao.md"
     }
   ]
