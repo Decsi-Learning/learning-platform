@@ -15,38 +15,14 @@ int m91(int n) {
 
 Para `n <= 100`, a função faz uma chamada interna e usa o resultado como argumento da chamada externa.
 
-### Rastreio resumido de `m91(99)`
-
-A chamada inicial avalia `m91(m91(110))`. A chamada interna `m91(110)` retorna `100`; então a externa vira `m91(100)`. Essa chamada segue a regra recursiva e, após as chamadas internas, retorna `91`.
+### Simulador de recursão aninhada
 
 **Ideia-chave:** uma chamada recursiva é avaliada dentro de outra chamada da mesma função.
 
-## Demonstração interativa
+Cada bonequinho representa uma chamada ativa. Observe como a chamada interna precisa retornar antes que a chamada externa possa começar. Experimente inicialmente `m91(99)`.
 
-Avance e volte pelos passos para acompanhar o rastreio.
-
-```demo
-{
-  "title": "Rastreie m91(99)",
-  "steps": [
-    {
-      "caption": "Como 99 ≤ 100, m91(99) avalia primeiro a chamada interna m91(110).",
-      "state": "m91(99)\n= m91(m91(110))\n\nchamada interna: m91(110)"
-    },
-    {
-      "caption": "m91(110) está acima de 100, então retorna 110 − 10 = 100.",
-      "state": "m91(110) → 100\n\nA chamada externa fica:\nm91(100)"
-    },
-    {
-      "caption": "m91(100) também entra na regra recursiva e calcula m91(111) primeiro.",
-      "state": "m91(100)\n= m91(m91(111))\n\nm91(111) → 101"
-    },
-    {
-      "caption": "A chamada externa agora é m91(101). Como 101 > 100, retorna 91.",
-      "state": "m91(101) → 91\n\nm91(100) → 91\nm91(99) → 91"
-    }
-  ]
-}
+```simulador
+recursao-aninhada
 ```
 
 ### Teste rápido
