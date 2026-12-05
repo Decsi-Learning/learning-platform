@@ -63,6 +63,7 @@
   "id": "analise-de-complexidade",
   "title": "Análise de Complexidade",
   "summary": "Estudo da eficiência dos algoritmos por meio da análise de tempo, espaço e crescimento assintótico.",
+  "narratedLesson": "analise-de-complexidade/aulas-narradas/aula-narrada.md",
   "pages": [
     {
       "id": "fundamentos-analise-complexidade",
