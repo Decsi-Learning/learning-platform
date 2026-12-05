@@ -110,7 +110,7 @@
               "item": 0
             },
             {
-              "t": 6.0,
+              "t": 6,
               "pose": "think",
               "text": "Salto direto ao ponto",
               "nota": "Sem ler registros anteriores",
@@ -1651,8 +1651,8 @@
       },
       "clips": [
         {
-          "speech": "Agora teste os números no simulador. Arraste o controle para aumentar a quantidade de registros até dez milhões. Veja como a busca sequencial dispara em milhares de blocos, enquanto a pesquisa binária mal passa de vinte leituras e o salto direto por érre érre ene fica sempre em uma leitura.",
-          "durationSeconds": 19,
+          "speech": "Agora teste os números no simulador, considerando cem registros por bloco. Arraste o controle para aumentar a quantidade de registros até dez milhões. Veja como a busca sequencial dispara para cem mil blocos no pior caso, enquanto a pesquisa binária mal passa de vinte leituras e o salto direto por érre érre ene fica sempre em uma leitura.",
+          "durationSeconds": 22,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 6 · Simulador",
@@ -1674,7 +1674,7 @@
               "t": 8.16,
               "pose": "point",
               "text": "Sequencial cresce com n",
-              "nota": "Dezenas de milhares de blocos",
+              "nota": "Até 100 mil blocos",
               "item": 1
             },
             {
@@ -1689,7 +1689,7 @@
           "words": "audio/s21-c1.words.json"
         }
       ],
-      "durationSeconds": 19
+      "durationSeconds": 22
     },
     {
       "id": "s22",
@@ -1715,7 +1715,7 @@
           },
           {
             "texto": "892 bytes",
-            "feedback": "892 bytes seria o início do RRN = 11 (ou RRN 10 se começasse em 1)."
+            "feedback": "892 bytes seria o início do RRN = 11."
           }
         ],
         "dica": "Aplique offset = tamanho_cabecalho + RRN × tamanho_registro com RRN a partir de zero.",

@@ -230,67 +230,11 @@ int main(void) {
 
 ---
 
-## 7. Exercícios de Fixação
-
-```quiz
-{
-  "question": "Por que um programa em memória secundária pode executar mais rápido mesmo fazendo mais instruções de CPU na RAM, desde que reduza o número de leituras de disco?",
-  "options": [
-    { "text": "Porque a CPU executa instruções apenas quando o disco está ocioso.", "correct": false },
-    { "text": "Porque operações em memória RAM levam nanossegundos, enquanto acessos a blocos em disco levam micro ou milissegundos — ordens de grandeza mais lentos.", "correct": true },
-    { "text": "Porque o disco rígido transfere 1 bit por vez para economizar energia.", "correct": false }
-  ],
-  "correctFeedback": "Correto! Como a latência do disco é ordens de grandeza maior que a da RAM, reduzir operações de E/S domina o desempenho total em AEDS 2.",
-  "incorrectFeedback": "Compare a ordem de grandeza do tempo de acesso à memória RAM (nanossegundos) com a de um HDD ou SSD (milissegundos/microssegundos)."
-}
-```
-
-```quiz
-{
-  "question": "Qual componente do tempo de acesso a um HDD costuma dominar quando lemos blocos espalhados em posições aleatórias do disco?",
-  "options": [
-    { "text": "O tempo de busca (seek) do braço atuador e a latência rotacional até alinhar trilha e setor.", "correct": true },
-    { "text": "O tempo de alocação de variáveis locais na pilha da função main.", "correct": false },
-    { "text": "Apenas o tempo de transferência elétrica dos bytes após o setor já estar sob a cabeça.", "correct": false }
-  ],
-  "correctFeedback": "Exato! Em leituras aleatórias de blocos de 4 KB, o posicionamento mecânico (seek + meia rotação) representa quase todo o tempo da operação.",
-  "incorrectFeedback": "Revise o exemplo numérico da Seção 3: compare os ~10,17 ms de posicionamento com os ~0,03 ms da transferência de 4 KB."
-}
-```
-
-```quiz
-{
-  "question": "Um arquivo usa blocos de 4.096 bytes e registros fixos de 250 bytes em organização não espalhada (unspanned). Qual é o Fator de Bloco (Bfr) e quantos blocos são necessários para 500 registros?",
-  "options": [
-    { "text": "Bfr = 17 registros/bloco e 30 blocos.", "correct": false },
-    { "text": "Bfr = 16 registros/bloco e 32 blocos.", "correct": true },
-    { "text": "Bfr = 16 registros/bloco e 31 blocos.", "correct": false }
-  ],
-  "correctFeedback": "Correto! Bfr = floor(4096 / 250) = 16 registros por bloco (sobrando 96 bytes). Para 500 registros, ceil(500 / 16) = 32 blocos (31 blocos cheios = 496 registros + 1 bloco com 4 registros).",
-  "incorrectFeedback": "Lembre-se de usar floor(4096 / 250) para o Fator de Bloco e ceil(500 / Bfr) para o total de blocos."
-}
-```
-
-```quiz
-{
-  "question": "Em um programa C que lê sequencialmente um arquivo de registros com Bfr = 64, o que acontece após o sistema operacional carregar o primeiro bloco para o buffer na RAM?",
-  "options": [
-    { "text": "O programa ainda precisa ir ao disco 63 vezes para ler cada um dos outros registros do mesmo bloco.", "correct": false },
-    { "text": "Os próximos 63 registros já estão no buffer em RAM e são lidos sem novos acessos físicos ao disco.", "correct": true },
-    { "text": "O buffer descarta os 63 registros seguintes para economizar memória RAM.", "correct": false }
-  ],
-  "correctFeedback": "Correto! Como a unidade de transferência é o bloco, todos os Bfr registros daquele bloco ficam disponíveis no buffer em RAM.",
-  "incorrectFeedback": "Pense no motivo de o hardware transferir blocos inteiros de 4 KB em vez de registros isolados."
-}
-```
-
----
-
-## 8. Ponte para o Próximo Módulo da Trilha
+## 7. Ponte para o Próximo Módulo da Trilha
 
 Agora você já conhece o comportamento físico da memória secundária, o custo das operações de E/S e como os registros são empacotados em blocos através do **Fator de Bloco** e dos **buffers** em RAM.
 
 A partir daqui, surge o próximo passo natural: **como o Sistema Operacional transforma um conjunto de blocos espalhados pelo disco em uma abstração contínua chamada Arquivo?**
 
 É exatamente isso que vamos abrir no próximo módulo:
-> **Próximo Módulo:** **Arquivos** (`topico2_arquivos.md`) — visão lógica vs. visão física, arquivos de texto vs. binários, estratégias de alocação de blocos, cabeçalhos (*File Headers*) e operações em disco.
+> **Próximo Módulo:** **Arquivos** — visão lógica vs. visão física, arquivos de texto vs. binários, estratégias de alocação de blocos, cabeçalhos (*File Headers*) e operações em disco.
