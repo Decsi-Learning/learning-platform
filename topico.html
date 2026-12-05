@@ -172,6 +172,7 @@
     let currentPageRef = null;
     let currentPageMarkedCompleted = false;
     let mountNarratedLessonInVideo = false;
+    let narratedPageSettled = false;
     let markdownUrl = new URL(".", window.location.href);
     function escapeHtml(value) {
       return value.replace(/[&<>"']/g, (character) => ({
@@ -855,10 +856,17 @@
           fetch(url).then(response => {
             if (!response.ok) throw new Error("Aula indisponível");
             return response.text();
-          }).then(source => renderMarkdownInto(source, target, url, false, !mountNarratedLessonInVideo))
-            .catch(() => { target.textContent = "Não foi possível carregar a aula narrada."; });
+          }).then(source => {
+            renderMarkdownInto(source, target, url, false, !mountNarratedLessonInVideo);
+            // Se a página já terminou de renderizar e a aula não foi movida para um espaço de vídeo,
+            // ela fica onde está e precisa dos próprios cliques.
+            if (mountNarratedLessonInVideo && narratedPageSettled && !lessonContainer.contains(target)) {
+              activateLessonBlocks(target, true);
+            }
+          }).catch(() => { target.textContent = "Não foi possível carregar a aula narrada."; });
         }
         if (!page.file) {
+          narratedPageSettled = true;
           currentPageRef = null;
           lessonContainer.innerHTML = '<p class="load-error">O assunto já está no plano da disciplina. O texto deste tópico será adicionado depois.</p>';
           return null;
@@ -880,9 +888,14 @@
           if (mountNarratedLessonInVideo) {
             const videoPlaceholder = lessonContainer.querySelector(".video-frame");
             const narratedLesson = document.getElementById("topic-narrated-lesson");
-            if (!videoPlaceholder) throw new Error("O espaço do vídeo explicativo não foi encontrado nesta página.");
-            videoPlaceholder.replaceWith(narratedLesson);
+            if (videoPlaceholder) {
+              videoPlaceholder.replaceWith(narratedLesson);
+            } else {
+              // Sem o bloco de vídeo no texto da página, mantém a aula narrada no lugar, com os cliques ativos.
+              activateLessonBlocks(narratedLesson, true);
+            }
           }
+          narratedPageSettled = true;
           restoreQuizAnswers();
         }
         updateQuizGate();
