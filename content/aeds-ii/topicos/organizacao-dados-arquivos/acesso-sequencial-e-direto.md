@@ -1,86 +1,105 @@
 ## Objetivos de aprendizagem
 
-Ao final desta página, você vai conseguir:
+- Diferenciar acesso **sequencial** e **direto**.
+- Comparar o número de acessos ao disco de cada **organização**.
+- Calcular a posição de um registro pelo **RRN** (byte offset).
+- Decidir quando a busca sequencial basta.
 
-- Explicar como funciona a busca sequencial e quando ela é razoável.
-- Explicar o acesso direto e calcular o byte offset a partir do RRN.
-- Comparar as organizações sequencial, ordenada, indexada e por hash.
-- Comparar o custo, em acessos ao disco, de cada forma de acesso.
+## Sequencial ou direto?
 
-## Conexão com a Trilha
+- **Sequencial**: lê do primeiro registro até achar o que procura. É como ler um livro desde a página 1.
+- **Direto**: vai direto à posição do registro. É como abrir o livro na página 150.
 
-Já sabemos como o disco entrega blocos e como os registros são agrupados neles. A pergunta agora é: como achar um registro? Comparamos a busca sequencial, o acesso direto e as organizações indexada e por hash, sempre contando acessos ao disco.
+Escolha o bloco onde está o registro e veja quantos acessos cada organização faz. Depois, aumente o arquivo!
 
-### Acesso sequencial e acesso direto
-
-- No acesso **sequencial**, você percorre os registros do primeiro ao último, na ordem em que estão no arquivo.
-- No acesso **direto** (ou randômico), você calcula ou consulta a posição e vai direto ao registro, sem passar pelos anteriores.
-
-Pense num livro. Ler do começo até achar a página é acesso sequencial. Abrir direto na página 150 é acesso direto.
-
-A **busca sequencial** lê registro por registro até achar a chave. Ela custa O(n). É fácil de programar e exige uma estrutura de arquivo simples. Seu uso é **razoável** quando:
-
-- o arquivo tem poucos registros (da ordem de 10);
-- o arquivo é pouco consultado, por exemplo porque fica guardado em fita;
-- procuramos um trecho de texto em um arquivo ASCII;
-- procuramos por uma chave secundária para a qual esperamos muitos registros.
-
-No **acesso direto**, fazemos um *seek* direto para o início do registro (ou do setor que o contém) e lemos o registro na hora. O custo é O(1): um único acesso traz o registro, não importa o tamanho do arquivo.
-
-Mas é preciso saber onde o registro começa. Essa posição pode estar em um **arquivo de índice**, separado. Ou pode ser calculada a partir do **RRN** (*relative record number*), a posição relativa do registro, contada a partir de 0. Quando todos os registros têm o mesmo tamanho:
-
-`byte offset = RRN × tamanho do registro`
-
-Se o arquivo começa com um cabeçalho, soma-se o tamanho do cabeçalho. Atenção: essa conta supõe registros colados um no outro. Se houver sobra no fim de cada bloco (organização não espalhada), a conta muda, como a demonstração mostra.
-
-Esses dois modos são detalhados no tópico "Acesso sequencial e randômico".
-
-### Principais formas de organizar um arquivo
-
-| Organização | Ideia | Pesquisa por chave | Veremos em |
-|---|---|---|---|
-| Sequencial (heap) | Registros um depois do outro, na ordem de chegada | Percorre tudo | Este tópico |
-| Sequencial ordenada | Registros ordenados pela chave | Pode usar busca binária | Ordenação em disco |
-| Indexada | Um arquivo auxiliar (índice) diz onde cada chave está | Poucos acessos | Árvores B e B+ |
-| Direta (hash) | Uma função transforma a chave na posição | Em geral 1 acesso | Tabelas hash |
-
-## Demonstração
-
-Esta demonstração compara quantos acessos ao disco são necessários para achar um registro de duas formas. Os tempos são só ilustrativos.
-
-```demo
+```corrida
 {
-  "title": "Pesquisa sequencial x acesso direto",
-  "steps": [
+  "title": "Corrida de acessos ao disco",
+  "dica": "Clique em um bloco e depois no botão do 1 milhão de blocos.",
+  "blocos": 24,
+  "alvo": 17,
+  "msAcesso": 10
+}
+```
+
+> Cada acesso ao disco custa milissegundos. Por isso **o número de acessos** é a medida que importa, mais do que o número de instruções do programa.
+
+## Quando a busca sequencial basta?
+
+```desafio
+{
+  "tipo": "classificar",
+  "title": "Sequencial ou índice/hash?",
+  "enunciado": "Escolha a solução mais razoável para cada situação.",
+  "opcoes": [
+    "Sequencial basta",
+    "Precisa de índice ou hash"
+  ],
+  "itens": [
     {
-      "caption": "O arquivo: 1000 registros, 10 registros por bloco. Queremos o registro número 537.",
-      "state": "Registros ..... 1000\nPor bloco ...... 10\nBlocos ......... 100\nProcurado ...... registro 537"
+      "texto": "Arquivo pequeno, com cerca de 10 registros",
+      "resposta": 0,
+      "dica": "Ler tudo custa poucos acessos."
     },
     {
-      "caption": "Pesquisa sequencial: lemos bloco por bloco, do início, até o registro aparecer.",
-      "state": "bloco  1  (regs   1 a  10)  não está\nbloco  2  (regs  11 a  20)  não está\n   ...\nbloco 53  (regs 521 a 530)  não está\nbloco 54  (regs 531 a 540)  ACHOU o 537\n\nacessos: 54"
+      "texto": "Milhões de clientes, consultados por CPF milhares de vezes por dia",
+      "resposta": 1,
+      "dica": "Ler tudo a cada consulta seria lento demais."
     },
     {
-      "caption": "Acesso direto: sabendo a posição, calculamos em que bloco o registro está e lemos só esse.",
-      "state": "bloco = piso((537 - 1) / 10) + 1 = 54\n\nlemos apenas o bloco 54\n\nacessos: 1"
+      "texto": "Arquivo de backup em fita, lido raramente",
+      "resposta": 0,
+      "dica": "A fita já é sequencial e quase ninguém consulta."
     },
     {
-      "caption": "Se cada acesso levasse 10 ms (valor ilustrativo), a diferença seria grande.",
-      "state": "sequencial: 54 acessos x 10 ms = 540 ms\ndireto:      1 acesso  x 10 ms =  10 ms\n\nno pior caso (registro 1000):\nsequencial lê 100 blocos = 1000 ms"
+      "texto": "Toda consulta precisa de resposta em 1 ou 2 acessos",
+      "resposta": 1
     },
     {
-      "caption": "Conclusão: quanto mais registros, maior a diferença. Por isso estudamos índices e hash.",
-      "state": "10 000 registros -> sequencial: até 1000 acessos\n                    direto:      1 acesso"
+      "texto": "Relatório que precisa percorrer todos os registros",
+      "resposta": 0,
+      "dica": "Se vai ler tudo mesmo, a ordem sequencial é a melhor."
     }
+  ],
+  "resolucao": [
+    "A busca sequencial é razoável com **poucos registros**, **consultas raras** ou quando **todos** os registros serão lidos. Quando há muitos registros e muitas consultas, use índice ou hash."
   ]
 }
 ```
 
+## RRN e byte offset
+
+O **RRN** (*Relative Record Number*) é a posição do registro no arquivo, contada a partir de 0. Com registros de **tamanho fixo e colados**, o programa pula direto para ele:
+
+`byte offset = cabeçalho + RRN × tamanho do registro`
+
+```rrn
+{
+  "title": "Para onde o ponteiro precisa ir?",
+  "dica": "Clique em um registro. Depois, mude o cabeçalho e o tamanho.",
+  "cab": 8,
+  "tam": 70,
+  "n": 8,
+  "rrn": 3
+}
+```
+
+Esse salto é a função `fseek` em C. Sem esse cálculo, só restaria ler tudo desde o início.
+
+## Formas de organizar um arquivo
+
+| Organização | Como acha um registro | Acessos típicos |
+|:--|:--|:--|
+| **Sequencial** | Lê do início até achar | Muitos |
+| **Ordenada** | Busca binária | Poucos (log₂ n) |
+| **Indexada** | Consulta um índice e vai ao dado | 2 a 4 |
+| **Hash** | Uma função calcula a posição | Em geral, 1 |
+
+Índice e hash aparecem nos próximos tópicos da trilha.
+
 ## Código em C
 
-O programa abaixo tem um arquivo com 40 registros, de chaves 100 a 139. O disco entrega blocos de 10 registros. O programa procura a chave 127 de duas formas e conta os acessos ao disco.
-
-Clique em **Executar**. Cada bichinho é um bloco. Repare quantos blocos cada forma precisa ler.
+Clique em **Executar** e compare a quantidade de blocos lidos pelos acessos sequencial e direto.
 
 ```codigo
 {
@@ -207,27 +226,26 @@ Clique em **Executar**. Cada bichinho é um bloco. Repare quantos blocos cada fo
 
 ```quiz
 {
-  "question": "Um arquivo tem 800 registros, com 10 registros por bloco. No pior caso, quantos blocos a pesquisa sequencial precisa ler?",
+  "question": "Um arquivo de registros de tamanho fixo (sem cabeçalho) tem registros de 100 bytes. Em qual byte começa o registro de RRN 7?",
   "options": [
-    { "text": "1", "correct": false },
-    { "text": "10", "correct": false },
-    { "text": "80", "correct": true },
-    { "text": "800", "correct": false }
+    { "text": "Byte 600", "correct": false },
+    { "text": "Byte 700", "correct": true },
+    { "text": "Byte 800", "correct": false }
   ],
-  "correctFeedback": "✅ Correto! 800 / 10 = 80 blocos. Cada leitura traz 10 registros de uma vez.",
-  "incorrectFeedback": "❌ Ainda não. O disco entrega blocos. Divida o total de registros pela quantidade de registros por bloco: 800 / 10."
+  "correctFeedback": "✅ Correto! byte offset = 7 × 100 = 700 (o RRN começa em 0).",
+  "incorrectFeedback": "❌ Ainda não. Sem cabeçalho, byte offset = RRN × tamanho = 7 × 100."
 }
 ```
 
 ```quiz
 {
-  "question": "Em qual destas situações a busca sequencial é razoável?",
+  "question": "Em um arquivo ordenado por chave, qual técnica reduz bastante o número de acessos em uma busca?",
   "options": [
-    { "text": "Um arquivo com cerca de 10 registros, consultado raramente", "correct": true },
-    { "text": "Um cadastro de milhões de clientes, consultado por CPF milhares de vezes por dia", "correct": false },
-    { "text": "Um arquivo em que cada consulta precisa de uma resposta em um único acesso ao disco", "correct": false }
+    { "text": "Busca sequencial a partir do fim", "correct": false },
+    { "text": "Busca binária", "correct": true },
+    { "text": "Copiar o arquivo inteiro para a RAM a cada consulta", "correct": false }
   ],
-  "correctFeedback": "✅ Correto! Com poucos registros ou pouca consulta, a simplicidade da busca sequencial compensa o custo O(n).",
-  "incorrectFeedback": "❌ Ainda não. Com muitos registros e muitas consultas, percorrer o arquivo todo é caro. A busca sequencial só é razoável em arquivos pequenos ou pouco consultados."
+  "correctFeedback": "✅ Correto! A busca binária descarta metade dos registros a cada passo: cerca de log₂ n acessos.",
+  "incorrectFeedback": "❌ Ainda não. Como o arquivo está ordenado, dá para descartar metade dos blocos a cada leitura: é a busca binária."
 }
 ```

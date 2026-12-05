@@ -1,60 +1,228 @@
 ## Exercícios avaliativos — Organização de dados em arquivos
 
-Marque uma alternativa em cada uma das 10 questões. Elas cobrem todas as páginas deste tópico. O botão para avançar só libera depois que todas forem respondidas.
+Resolva os **6 exercícios interativos** (eles mostram a resolução quando você acerta) e marque as **3 questões de múltipla escolha**. O botão para avançar só libera depois que todas as questões de marcar forem respondidas.
+
+## Exercícios interativos
+
+```desafio
+{
+  "tipo": "classificar",
+  "title": "1. Qual campo pode ser chave primária?",
+  "enunciado": "Uma biblioteca guarda código, título, autor e ano de cada livro em um único arquivo.",
+  "opcoes": [
+    "Boa chave primária",
+    "Só chave secundária"
+  ],
+  "itens": [
+    {
+      "texto": "Código do livro (diferente para cada livro)",
+      "resposta": 0,
+      "dica": "Identifica um único registro."
+    },
+    {
+      "texto": "Título",
+      "resposta": 1,
+      "dica": "Dois livros podem ter o mesmo título."
+    },
+    {
+      "texto": "Autor",
+      "resposta": 1,
+      "dica": "Um autor tem vários livros."
+    },
+    {
+      "texto": "Ano de publicação",
+      "resposta": 1,
+      "dica": "Muitos livros saem no mesmo ano."
+    }
+  ],
+  "resolucao": [
+    "Chave **primária** identifica **um** registro: só o código serve. Título, autor e ano se repetem, então são chaves **secundárias**."
+  ]
+}
+```
+
+```desafio
+{
+  "tipo": "calculo",
+  "title": "2. Blocos e acessos de uma busca sequencial",
+  "enunciado": "Um arquivo tem **2000 registros** e cada bloco comporta **8 registros**. A busca é sequencial por um registro que existe, com qualquer posição igualmente provável.",
+  "campos": [
+    {
+      "rotulo": "Blocos que o arquivo ocupa",
+      "resposta": 250,
+      "unidade": "blocos",
+      "dicas": [
+        {
+          "valor": 16000,
+          "texto": "16 000 é 2000 × 8. Para achar os blocos, divida os registros por 8."
+        }
+      ]
+    },
+    {
+      "rotulo": "Acessos no pior caso",
+      "resposta": 250,
+      "unidade": "acessos",
+      "dicas": [
+        {
+          "valor": 2000,
+          "texto": "O acesso é por bloco, não por registro."
+        }
+      ]
+    },
+    {
+      "rotulo": "Acessos em média",
+      "resposta": 125,
+      "unidade": "acessos",
+      "dicas": [
+        {
+          "valor": 250,
+          "texto": "250 é o pior caso. Em média, acha na metade do caminho."
+        }
+      ]
+    }
+  ],
+  "resolucao": [
+    "Blocos = 2000 / 8 = **250**. Cada acesso traz um bloco inteiro.",
+    "No pior caso lê os 250 blocos. Em média, lê a metade: **125 acessos**."
+  ]
+}
+```
+
+```desafio
+{
+  "tipo": "calculo",
+  "title": "3. Blocagem",
+  "enunciado": "Caso A: blocos de **1024 bytes** e registros de **100 bytes**. Caso B: blocos de **1000 bytes**, registros de **300 bytes** e **1000 registros**. Organização **não espalhada** nos dois.",
+  "campos": [
+    {
+      "rotulo": "Caso A: fator de blocagem",
+      "resposta": 10,
+      "unidade": "registros",
+      "dicas": [
+        {
+          "valor": 10.24,
+          "texto": "Só contam registros inteiros: arredonde para baixo."
+        }
+      ]
+    },
+    {
+      "rotulo": "Caso A: sobra por bloco",
+      "resposta": 24,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 1000,
+          "texto": "1000 bytes é o que os registros ocupam. A sobra é o resto do bloco."
+        }
+      ]
+    },
+    {
+      "rotulo": "Caso B: blocos do arquivo",
+      "resposta": 334,
+      "unidade": "blocos",
+      "dicas": [
+        {
+          "valor": 300,
+          "texto": "Cabem 3 registros por bloco (3 × 300 = 900). Divida 1000 por 3 e arredonde para cima."
+        }
+      ]
+    }
+  ],
+  "resolucao": [
+    "Caso A: `bfr = ⌊1024 / 100⌋ = 10` e a sobra é 1024 − 1000 = **24 bytes**.",
+    "Caso B: `bfr = ⌊1000 / 300⌋ = 3`. Blocos = ⌈1000 / 3⌉ = **334** (o último bloco, com 1 registro, também conta)."
+  ]
+}
+```
+
+```desafio
+{
+  "tipo": "calculo",
+  "title": "4. Texto ou binário: quantos bytes?",
+  "enunciado": "O número `123456789` é gravado em um arquivo de **texto** (1 byte por dígito) e em um arquivo **binário** (inteiro de 4 bytes).",
+  "campos": [
+    {
+      "rotulo": "No arquivo de texto",
+      "resposta": 9,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 4,
+          "texto": "4 bytes é o tamanho do inteiro binário. No texto, cada dígito é um caractere."
+        }
+      ]
+    },
+    {
+      "rotulo": "No arquivo binário",
+      "resposta": 4,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 9,
+          "texto": "No binário, o número inteiro cabe em um `int` de 4 bytes."
+        }
+      ]
+    }
+  ],
+  "resolucao": [
+    "Texto: 9 dígitos × 1 byte = **9 bytes**. Binário: um inteiro de **4 bytes**. O binário é mais compacto, mas não dá para ler no bloco de notas."
+  ]
+}
+```
+
+```desafio
+{
+  "tipo": "classificar",
+  "title": "5. Qual organização usar?",
+  "enunciado": "Um sistema consulta o cadastro de clientes pelo CPF milhares de vezes por dia. Para cada situação, escolha a solução.",
+  "opcoes": [
+    "Sequencial",
+    "Índice ou hash"
+  ],
+  "itens": [
+    {
+      "texto": "Consulta de um cliente pelo CPF, milhares de vezes por dia",
+      "resposta": 1,
+      "dica": "Muitas consultas pontuais."
+    },
+    {
+      "texto": "Relatório mensal que lê todos os clientes em ordem",
+      "resposta": 0,
+      "dica": "Vai ler tudo de qualquer jeito."
+    },
+    {
+      "texto": "Resposta em 1 ou 2 acessos, mesmo com milhões de registros",
+      "resposta": 1
+    },
+    {
+      "texto": "Arquivo de log lido uma vez por dia, do início ao fim",
+      "resposta": 0
+    }
+  ],
+  "resolucao": [
+    "Para consultas pontuais em arquivos grandes, **índice** ou **hash** dão poucos acessos. Quando todos os registros serão lidos de qualquer forma, o acesso **sequencial** é o ideal."
+  ]
+}
+```
+
+```desafio
+{
+  "tipo": "ordem",
+  "title": "6. Pular direto para o registro de RRN k",
+  "enunciado": "O arquivo binário tem registros de tamanho fixo e um cabeçalho. Coloque os passos na ordem.",
+  "passos": [
+    "Ler o cabeçalho para descobrir o tamanho do registro.",
+    "Calcular o byte offset: cabeçalho + RRN × tamanho.",
+    "Posicionar o ponteiro nesse byte com `fseek`.",
+    "Ler o registro com `fread`."
+  ],
+  "resolucao": [
+    "Sem o tamanho do registro (cabeçalho) não dá para calcular o offset; sem o offset não dá para posicionar o ponteiro; só então se lê o registro."
+  ]
+}
+```
 
 ## Questões de marcar
-
-```quiz
-{
-  "question": "Uma biblioteca guarda, para cada livro, o código, o título, o autor e o ano, todos em um único arquivo. Qual campo é a melhor chave?",
-  "options": [
-    { "text": "O título, que identifica o livro", "correct": false },
-    { "text": "O código, que é diferente para cada livro", "correct": true },
-    { "text": "O autor, que aparece em todos os livros dele", "correct": false }
-  ],
-  "correctFeedback": "✅ Correto! Uma chave deve identificar o registro de forma única. Título e autor podem se repetir, e o código não.",
-  "incorrectFeedback": "❌ Ainda não. Título e autor podem se repetir (dois livros com o mesmo título, um autor com vários livros). A chave precisa ser única."
-}
-```
-
-```quiz
-{
-  "question": "Um arquivo tem 2000 registros e cada bloco do disco comporta 8 registros. Quantos blocos o arquivo ocupa?",
-  "options": [
-    { "text": "200 blocos", "correct": false },
-    { "text": "16 000 blocos", "correct": false },
-    { "text": "250 blocos", "correct": true }
-  ],
-  "correctFeedback": "✅ Correto! 2000 / 8 = 250 blocos.",
-  "incorrectFeedback": "❌ Ainda não. Divida o número de registros pelo número de registros por bloco: 2000 / 8 = 250."
-}
-```
-
-```quiz
-{
-  "question": "Nesse mesmo arquivo (250 blocos), uma busca sequencial por um registro que existe, com qualquer posição igualmente provável, faz em média quantos acessos?",
-  "options": [
-    { "text": "Cerca de 125", "correct": true },
-    { "text": "250, o pior caso", "correct": false },
-    { "text": "Apenas 1", "correct": false }
-  ],
-  "correctFeedback": "✅ Correto! Em média o registro está no meio do arquivo: cerca de 250 / 2 = 125 acessos.",
-  "incorrectFeedback": "❌ Ainda não. 250 acessos é o pior caso (registro no último bloco). Em média, o registro está no meio do arquivo."
-}
-```
-
-```quiz
-{
-  "question": "O número 123456789 é guardado em um arquivo de texto (1 byte por dígito) e em um arquivo binário (inteiro de 4 bytes). Quantos bytes ocupa em cada um?",
-  "options": [
-    { "text": "4 bytes em texto e 9 bytes em binário", "correct": false },
-    { "text": "9 bytes em texto e 4 bytes em binário", "correct": true },
-    { "text": "9 bytes nos dois", "correct": false }
-  ],
-  "correctFeedback": "✅ Correto! São 9 dígitos de 1 byte cada. Em binário cabe em um inteiro de 32 bits, que usa 4 bytes.",
-  "incorrectFeedback": "❌ Ainda não. No texto, cada dígito é um caractere de 1 byte (9 bytes). No binário, o número cabe em um inteiro de 4 bytes."
-}
-```
 
 ```quiz
 {
@@ -66,45 +234,6 @@ Marque uma alternativa em cada uma das 10 questões. Elas cobrem todas as págin
   ],
   "correctFeedback": "✅ Correto! Sem o cabeçalho, supor um tamanho errado corta os registros no lugar errado e produz dados sem sentido.",
   "incorrectFeedback": "❌ Ainda não. Os bytes continuam no disco, mas sem o cabeçalho o programa não sabe como dividi-los em registros."
-}
-```
-
-```quiz
-{
-  "question": "Um sistema consulta o cadastro de clientes pelo CPF milhares de vezes por dia. Qual organização é mais adequada?",
-  "options": [
-    { "text": "Sequencial, lendo o arquivo inteiro a cada consulta", "correct": false },
-    { "text": "Indexada ou hash, para chegar ao registro com poucos acessos", "correct": true },
-    { "text": "Sequencial, porque é a mais simples de programar", "correct": false }
-  ],
-  "correctFeedback": "✅ Correto! Cada consulta busca um único registro pela chave. Um índice ou uma função hash evitam percorrer o arquivo todo.",
-  "incorrectFeedback": "❌ Ainda não. Percorrer o arquivo inteiro a cada consulta seria caro demais. A organização sequencial serve melhor quando todos os registros serão lidos."
-}
-```
-
-```quiz
-{
-  "question": "Os blocos do disco têm 1024 bytes e os registros têm 100 bytes (organização não espalhada). Qual é o fator de blocagem e quanto sobra em cada bloco?",
-  "options": [
-    { "text": "10 registros por bloco e 24 bytes de sobra", "correct": true },
-    { "text": "11 registros por bloco, sem sobra", "correct": false },
-    { "text": "10 registros por bloco e 100 bytes de sobra", "correct": false }
-  ],
-  "correctFeedback": "✅ Correto! bfr = ⌊1024 / 100⌋ = 10. Dez registros ocupam 1000 bytes, e sobram 1024 − 1000 = 24 bytes.",
-  "incorrectFeedback": "❌ Ainda não. O fator de blocagem arredonda para baixo: ⌊1024 / 100⌋ = 10. A sobra é 1024 − 10 × 100 = 24 bytes."
-}
-```
-
-```quiz
-{
-  "question": "Os blocos têm 1000 bytes, os registros têm 300 bytes e o arquivo tem 1000 registros. Quantos blocos ele ocupa na organização não espalhada?",
-  "options": [
-    { "text": "300 blocos", "correct": false },
-    { "text": "1000 blocos", "correct": false },
-    { "text": "334 blocos", "correct": true }
-  ],
-  "correctFeedback": "✅ Correto! bfr = ⌊1000 / 300⌋ = 3 registros por bloco, e ⌈1000 / 3⌉ = 334 blocos. Na espalhada seriam 300 blocos.",
-  "incorrectFeedback": "❌ Ainda não. 300 blocos é o resultado da organização espalhada. Na não espalhada, cabem só 3 registros por bloco: ⌈1000 / 3⌉ = 334."
 }
 ```
 

@@ -1,56 +1,72 @@
 ## Objetivos de aprendizagem
 
-Ao final desta página, você vai conseguir:
+- Classificar os níveis da **hierarquia de armazenamento**.
+- Explicar o **buffering duplo** e quando ele ajuda.
+- Comparar os métodos de **alocação** de blocos.
+- Reconhecer as **operações básicas** sobre arquivos.
 
-- Diferenciar armazenamento primário, secundário e terciário.
-- Explicar o buffering duplo e o que é um cluster.
-- Comparar os métodos de alocação de blocos (contígua, ligada, combinada e indexada).
-- Descrever as operações Open, Reset, Find e Read.
+## Hierarquia de armazenamento
 
-## Conexão com a Trilha
+Quanto mais perto da CPU, mais rápida e mais cara é a memória.
 
-Fechamos o tópico com um complemento do material de Banco de Dados II: a hierarquia de armazenamento, os buffers e a alocação de blocos. Ele mostra o que acontece por baixo do que vimos nas páginas anteriores e prepara o próximo tópico, sobre registros de tamanho fixo.
+```desafio
+{
+  "tipo": "classificar",
+  "title": "Em qual nível fica cada memória?",
+  "opcoes": [
+    "Primário",
+    "Secundário",
+    "Terciário"
+  ],
+  "itens": [
+    {
+      "texto": "Cache da CPU",
+      "resposta": 0,
+      "dica": "A CPU acessa direto, em nanossegundos."
+    },
+    {
+      "texto": "Memória principal (DRAM)",
+      "resposta": 0,
+      "dica": "É a RAM, de acesso direto pela CPU."
+    },
+    {
+      "texto": "Disco rígido",
+      "resposta": 1,
+      "dica": "Guarda os arquivos, é não volátil."
+    },
+    {
+      "texto": "CD / DVD",
+      "resposta": 2,
+      "dica": "Mídia removível, consultada de vez em quando."
+    },
+    {
+      "texto": "Fita magnética",
+      "resposta": 2,
+      "dica": "Mídia removível, de acesso sequencial, usada em backup."
+    }
+  ],
+  "resolucao": [
+    "**Primário**: cache e DRAM, rápidos e voláteis. **Secundário**: disco, grande e não volátil. **Terciário**: mídias removíveis (óptica e fita), as mais lentas.",
+    "Dados em disco precisam ser copiados para a RAM antes de a CPU usá-los."
+  ]
+}
+```
 
-### Complemento: a hierarquia de armazenamento
+## Buffering duplo
 
-- **Armazenamento primário:** é a memória que a CPU acessa diretamente. Inclui a *cache* (RAM estática, a mais cara) e a DRAM, chamada de memória principal. É rápida, mas pequena e **volátil**, isto é, perde o conteúdo quando falta energia.
-- **Armazenamento secundário e terciário:** são os discos magnéticos, os discos ópticos (CD, DVD) e as fitas. Têm mais capacidade, custam menos, são mais lentos e **não são voláteis**. A CPU não processa esses dados diretamente. Eles precisam ser copiados para a memória primária. O disco rígido é secundário. A mídia removível (óptica e fita) é terciária.
-- **Memória flash:** fica entre a DRAM e o disco magnético. Tem acesso rápido e usa a tecnologia EEPROM. Uma desvantagem é que um bloco inteiro precisa ser apagado e gravado de uma só vez.
-- **Fita magnética:** é um dispositivo de acesso **sequencial**. Para chegar ao n-ésimo bloco é preciso passar pelos n − 1 anteriores. Os blocos costumam ser maiores que os do disco. A fita é muito usada em *backup*, por causa do custo.
+Com **dois buffers**, o disco enche um enquanto a CPU processa o outro. Os dois trabalham ao mesmo tempo.
 
-### Complemento: buffers, cluster e buffering duplo
+```buffering
+{
+  "title": "Um buffer ou dois?",
+  "dica": "Mude o tempo do disco e o da CPU. Quando o buffering duplo mais ajuda?",
+  "blocos": 5,
+  "leitura": 2,
+  "cpu": 1
+}
+```
 
-Um **buffer** é uma área contígua da memória principal que guarda um bloco. Em um comando de leitura, o bloco é copiado do disco para o buffer. Em um comando de gravação, o conteúdo do buffer é copiado para o bloco.
-
-Às vezes vários blocos contíguos são transferidos como uma unidade só, chamada de **cluster**. Nesse caso, o buffer passa a ter o tamanho do cluster.
-
-No **buffering duplo** usamos dois buffers, A e B. Enquanto a CPU processa o bloco que está em A, o controlador de E/S já está enchendo B com o próximo. Isso funciona em paralelo quando processar um bloco leva menos tempo que ler o seguinte. É mais útil quando existe um processador de E/S separado ou várias CPUs. Com blocos consecutivos, elimina o *seek* e a latência de todas as transferências, exceto a primeira.
-
-### Complemento: como os blocos de um arquivo ficam no disco
-
-| Alocação | Como funciona | Consequência |
-|---|---|---|
-| **Alocação contígua** | Os blocos do arquivo ocupam blocos consecutivos do disco | A leitura do arquivo inteiro é muito rápida, mas é difícil expandir |
-| **Alocação ligada** | Cada bloco guarda um ponteiro para o próximo | É fácil expandir, mas a leitura é mais lenta |
-| **Alocação combinada** | Clusters (segmentos ou extensões) de blocos consecutivos, ligados entre si | Mistura as duas vantagens |
-| **Alocação indexada** | Blocos de índice guardam ponteiros para os blocos do arquivo | Dá acesso direto a qualquer bloco. Também se combinam as técnicas |
-
-### Complemento: operações básicas em arquivos
-
-- **Open:** prepara o arquivo para leitura ou gravação, reserva buffers (em geral pelo menos dois), lê o cabeçalho e coloca o ponteiro no início do arquivo.
-- **Reset:** volta o ponteiro do arquivo aberto para o início.
-- **Find** (ou *Locate*): procura o primeiro registro que satisfaz uma condição, traz o bloco dele para o buffer e o torna o registro atual.
-- **Read** (ou *Get*): copia o registro atual do buffer para uma variável do programa. Pode também avançar para o próximo registro.
-
-As operações de **recuperação** só localizam registros. As de **atualização** inserem, excluem ou modificam. Elas usam uma **condição de seleção**.
-
-A condição simples compara igualdade, como `CPF = '12345678966'`. A condição complexa usa outros operadores e combinações, como `Salario > 30000 AND Departamento = 'Pesquisa'`. Nesse caso extraímos a condição simples e localizamos os registros que a satisfazem. Depois testamos a condição inteira em cada um deles.
-
-## Código em C
-
-O programa abaixo simula o buffering duplo com 5 blocos. O disco leva 2 unidades de tempo para entregar um bloco, e a CPU leva 1 unidade para processá-lo.
-
-Clique em **Executar**. Repare que, enquanto a CPU processa um buffer, o disco já está enchendo o outro. No fim, o tempo total é 11, contra 15 sem o buffering duplo.
+Clique em **Executar** e confira os mesmos números no código em C.
 
 ```codigo
 {
@@ -208,40 +224,101 @@ Clique em **Executar**. Repare que, enquanto a CPU processa um buffer, o disco j
 }
 ```
 
+> **Cluster**: grupo de blocos vizinhos que o sistema operacional trata como uma unidade. Ler vários blocos em sequência economiza seeks.
+
+## Como os blocos ficam no disco?
+
+Escolha um método e tente **crescer** o arquivo A.
+
+```alocacao
+{
+  "title": "Métodos de alocação",
+  "dica": "Compare como cada método lê o arquivo, vai direto a um bloco e cresce."
+}
+```
+
+## Operações básicas
+
+```desafio
+{
+  "tipo": "ordem",
+  "title": "Buscar um registro",
+  "enunciado": "Coloque as operações na ordem em que um programa as usa para ler um registro de aluno.",
+  "passos": [
+    "**Open**: abre o arquivo, reserva buffers e lê o cabeçalho.",
+    "**Find**: localiza o registro e traz o bloco dele para o buffer.",
+    "**Read**: copia o registro atual do buffer para uma variável.",
+    "**Reset**: volta ao início do arquivo para fazer uma nova busca."
+  ],
+  "resolucao": [
+    "Primeiro **abre**, depois **localiza**, então **lê**. O **Reset** só entra se for preciso recomeçar a busca."
+  ]
+}
+```
+
+Uma **condição de seleção** pode ser:
+
+- **Simples**: compara um campo com um valor, usando `=`.
+- **Complexa**: usa outros operadores (`>`, `<`, `≥`) ou combina condições com `AND` e `OR`.
+
+```desafio
+{
+  "tipo": "classificar",
+  "title": "Simples ou complexa?",
+  "opcoes": [
+    "Simples",
+    "Complexa"
+  ],
+  "itens": [
+    {
+      "texto": "CPF = '12345678966'",
+      "resposta": 0
+    },
+    {
+      "texto": "Salario > 30000 AND Departamento = 'Pesquisa'",
+      "resposta": 1,
+      "dica": "Tem dois testes ligados por AND."
+    },
+    {
+      "texto": "Matricula = 1001",
+      "resposta": 0
+    },
+    {
+      "texto": "Idade >= 18",
+      "resposta": 1,
+      "dica": "Não é uma comparação de igualdade."
+    }
+  ],
+  "resolucao": [
+    "Condição simples compara **um** campo por igualdade. Qualquer outro operador, ou mais de um teste, é complexa."
+  ]
+}
+```
+
 ## Teste rápido
 
 ```quiz
 {
-  "question": "Qual método de alocação de blocos facilita a expansão do arquivo, mas torna a leitura dele mais lenta?",
+  "question": "Qual é a vantagem de usar dois buffers (buffering duplo) em vez de um?",
   "options": [
-    {
-      "text": "Alocação contígua",
-      "correct": false
-    },
-    {
-      "text": "Alocação ligada",
-      "correct": true
-    },
-    {
-      "text": "Nenhum: todos deixam a leitura rápida",
-      "correct": false
-    }
+    { "text": "Cada bloco fica menor", "correct": false },
+    { "text": "A CPU processa um bloco enquanto o disco lê o próximo", "correct": true },
+    { "text": "O arquivo passa a ficar ordenado", "correct": false }
   ],
-  "correctFeedback": "✅ Correto! Na alocação ligada cada bloco aponta para o próximo: expandir é fácil, mas a leitura segue os ponteiros e é mais lenta.",
-  "incorrectFeedback": "❌ Ainda não. Na contígua é a expansão que é difícil. A que expande fácil e lê mais devagar é a ligada."
+  "correctFeedback": "✅ Correto! A leitura do disco e o processamento da CPU se sobrepõem, e o tempo total diminui.",
+  "incorrectFeedback": "❌ Ainda não. Com dois buffers, enquanto a CPU usa um, o disco já enche o outro."
 }
 ```
 
 ```quiz
 {
-  "question": "Qual afirmação sobre a fita magnética é verdadeira?",
+  "question": "Qual método de alocação permite ir direto ao k-ésimo bloco lendo só o índice e o próprio bloco?",
   "options": [
-    { "text": "Permite ir direto a qualquer bloco, como o disco", "correct": false },
-    { "text": "É de acesso sequencial: para chegar ao n-ésimo bloco é preciso passar pelos n − 1 anteriores", "correct": true },
-    { "text": "É memória volátil: perde o conteúdo quando falta energia", "correct": false }
+    { "text": "Alocação ligada", "correct": false },
+    { "text": "Alocação indexada", "correct": true },
+    { "text": "Nenhum: sempre é preciso ler os blocos anteriores", "correct": false }
   ],
-  "correctFeedback": "✅ Correto! Por isso a fita é muito usada em backup, em que se lê tudo em sequência.",
-  "incorrectFeedback": "❌ Ainda não. A fita não é volátil e não permite acesso direto. Ela é um dispositivo sequencial."
+  "correctFeedback": "✅ Correto! O índice guarda a posição de cada bloco, então basta ler o índice e ir direto ao bloco.",
+  "incorrectFeedback": "❌ Ainda não. Na ligada é preciso seguir os ponteiros. Na indexada, o índice aponta direto para cada bloco."
 }
 ```
-

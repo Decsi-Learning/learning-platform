@@ -6237,6 +6237,758 @@ const src = new URL(simulator.path, siteRoot).href;
 
 
 
+  // ==== Organização de dados em arquivos: blocos interativos ====
+  // busca-chave, tecnicas-campos, disco, corrida, buffering e alocacao. Mesma ideia dos blocos acima:
+  // o renderizador só emite a "casca" (data-cfg) e iniciarWidgets() monta a parte interativa depois.
+
+  // ---- contas puras (testadas em tests/renderer.test.js) ----
+  function chaveCanonica(t) { return String(t).trim().toUpperCase(); }
+
+  function calcBusca(regs, campo, texto, canonica) {
+    // chave primária (matrícula): para no primeiro achado. Chave secundária (nome): lê o arquivo todo.
+    const q = campo === "nome" && canonica ? chaveCanonica(texto) : String(texto).trim();
+    if (!q) return { chave: q, lidos: 0, achados: [], vazio: true, quase: false };
+    const achados = [];
+    let lidos = 0;
+    for (let i = 0; i < regs.length; i++) {
+      lidos++;
+      const v = String(campo === "nome" ? regs[i].nome : regs[i].matricula);
+      if (v === q) {
+        achados.push(i);
+        if (campo === "matricula") break;
+      }
+    }
+    const quase = campo === "nome" && !canonica && !achados.length && regs.some((r) => String(r.nome) === chaveCanonica(q));
+    return { chave: q, lidos, achados, vazio: false, quase };
+  }
+
+  const TECNICAS_CAMPO = ["estrutura", "comprimento", "delimitador", "keyword"];
+
+  function bytesTexto(t) { return new TextEncoder().encode(String(t)).length; }
+
+  function calcTecnica(campos, valores, tecnica) {
+    // devolve os pedaços (segs) do registro, em ordem, com o tamanho em bytes de cada um
+    const segs = [];
+    const cortes = [];
+    let util = 0;
+    campos.forEach((c, i) => {
+      const v = String(valores[i] === undefined ? "" : valores[i]);
+      if (tecnica === "estrutura") {
+        const r = calcCampo(v, c.bytes);
+        const dado = r.cels.filter((k) => !k.cont).map((k) => k.ch).join("");
+        if (r.usados) segs.push({ tipo: "dado", texto: dado, i, bytes: r.usados });
+        if (c.bytes - r.usados) segs.push({ tipo: "vazio", texto: "", i, bytes: c.bytes - r.usados });
+        if (r.corte) cortes.push({ i, texto: r.corte });
+        util += r.usados;
+        return;
+      }
+      const n = bytesTexto(v);
+      if (tecnica === "comprimento") {
+        const p = String(n).padStart(2, "0");
+        segs.push({ tipo: "len", texto: p, i, bytes: bytesTexto(p) });
+      }
+      if (tecnica === "keyword") segs.push({ tipo: "chave", texto: c.nome + "=", i, bytes: bytesTexto(c.nome + "=") });
+      if (n) segs.push({ tipo: "dado", texto: v, i, bytes: n });
+      if (tecnica === "delimitador" || tecnica === "keyword") segs.push({ tipo: "sep", texto: "|", i, bytes: 1 });
+      util += n;
+    });
+    const total = segs.reduce((a, s) => a + s.bytes, 0);
+    // com delimitador, um "|" dentro do dado vira separador falso: o programa enxerga campos a mais
+    const lidos = (tecnica === "delimitador" || tecnica === "keyword")
+      ? campos.reduce((a, _, i) => a + String(valores[i] === undefined ? "" : valores[i]).split("|").length, 0)
+      : campos.length;
+    return { segs, total, util, extra: total - util, cortes, lidos };
+  }
+
+  function calcAcessoDisco(cfg, cabeca, alvo) {
+    // seek: trilhas atravessadas; latência: setores que passam até chegar no alvo; transferência: ler o setor
+    const S = cfg.setores;
+    const porSetor = cfg.rotacao / S;
+    const espera = (((alvo.s - cabeca.s) % S) + S) % S;
+    const seek = Math.abs(alvo.t - cabeca.t) * cfg.seekTrilha;
+    return { seek, espera, rot: espera * porSetor, transf: porSetor, total: seek + espera * porSetor + porSetor };
+  }
+
+  function calcMuitos(n, seek, lat, transf) {
+    // n blocos em sequência pagam seek e latência uma vez; espalhados, pagam em todos
+    return { seq: seek + lat + n * transf, esp: n * (seek + lat + transf) };
+  }
+
+  function alturaIndice(n) {
+    // quantos níveis um índice em árvore (cerca de 100 filhos por nó) precisa para cobrir n blocos
+    let h = 0;
+    let cap = 1;
+    while (cap < n) { cap *= 100; h++; }
+    return Math.max(1, h);
+  }
+
+  function calcCorrida(n, alvo) {
+    const bin = [];
+    let lo = 0;
+    let hi = n - 1;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      bin.push(mid);
+      if (mid === alvo) break;
+      if (alvo < mid) hi = mid - 1; else lo = mid + 1;
+    }
+    const h = alturaIndice(n);
+    return { seq: alvo + 1, bin, indice: h + 1, alturaIndice: h, hash: 1 };
+  }
+
+  function fmtDec(x) { return String(Number(x.toFixed(1))).replace(".", ","); }
+
+  function fmtTempo(ms) {
+    if (ms < 1000) return fmtDec(ms) + " ms";
+    const s = ms / 1000;
+    if (s < 60) return fmtDec(s) + " s";
+    const min = s / 60;
+    if (min < 60) return fmtNum(Math.round(min)) + " min";
+    return fmtDec(min / 60) + " h";
+  }
+
+  function calcBuffering(n, l, c) {
+    // simples: lê, depois processa, e repete. Duplo: enquanto a CPU usa um buffer, o disco enche o outro.
+    const simples = { leit: [], proc: [], total: n * (l + c) };
+    for (let i = 0; i < n; i++) {
+      const ini = i * (l + c);
+      simples.leit.push([ini, ini + l]);
+      simples.proc.push([ini + l, ini + l + c]);
+    }
+    const duplo = { leit: [], proc: [], total: 0 };
+    let discoLivre = 0;
+    let cpuLivre = 0;
+    const bufLivre = [0, 0];
+    for (let i = 0; i < n; i++) {
+      const ini = Math.max(discoLivre, bufLivre[i % 2]);
+      const fimLeit = ini + l;
+      duplo.leit.push([ini, fimLeit]);
+      discoLivre = fimLeit;
+      const iniProc = Math.max(fimLeit, cpuLivre);
+      const fimProc = iniProc + c;
+      duplo.proc.push([iniProc, fimProc]);
+      cpuLivre = fimProc;
+      bufLivre[i % 2] = fimProc;
+    }
+    duplo.total = cpuLivre;
+    return { simples, duplo };
+  }
+
+  // ---- as cascas ----
+  function numEm(v, padrao, min, max) {
+    if (v === undefined) return padrao;
+    return Number.isInteger(v) && v >= min && v <= max ? v : null;
+  }
+
+  function renderBuscaChave(source) {
+    const data = parseJson(source);
+    const regs = data && data.registros;
+    if (!Array.isArray(regs) || regs.length < 3 || regs.length > 8) return blockError("O bloco busca-chave precisa de 3 a 8 registros.");
+    for (const r of regs) {
+      const okMat = r && (typeof r.matricula === "number" || typeof r.matricula === "string") && String(r.matricula).trim();
+      if (!okMat || typeof r.nome !== "string" || !r.nome.trim()) return blockError("Cada registro do bloco busca-chave precisa de matricula e nome.");
+    }
+    const cfg = {
+      registros: regs.map((r) => ({ matricula: String(r.matricula).trim(), nome: r.nome.trim() })),
+      campo: data.campo === "matricula" ? "matricula" : "nome",
+      busca: typeof data.busca === "string" ? data.busca : "",
+    };
+    return cascaRg("busca-chave", data, cfg);
+  }
+
+  function renderTecnicasCampos(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 2 || campos.length > 4) return blockError("O bloco tecnicas-campos precisa de 2 a 4 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.nome !== "string" || !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(c.nome) || !Number.isInteger(c.bytes) || c.bytes < 4 || c.bytes > 40) {
+        return blockError("Cada campo do bloco tecnicas-campos precisa de um nome simples (sem espaços, | ou =) e de bytes (4 a 40).");
+      }
+    }
+    const tecnica = data.tecnica === undefined ? "delimitador" : data.tecnica;
+    if (!TECNICAS_CAMPO.includes(tecnica)) return blockError("A técnica do bloco tecnicas-campos deve ser: " + TECNICAS_CAMPO.join(", ") + ".");
+    return cascaRg("tecnicas-campos", data, {
+      campos: campos.map((c) => ({ nome: c.nome, bytes: c.bytes, valor: String(c.valor === undefined ? "" : c.valor).slice(0, 40) })),
+      tecnica,
+    });
+  }
+
+  function renderDisco(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco disco tem um erro de formato.");
+    const trilhas = numEm(data.trilhas, 5, 3, 6);
+    const setores = numEm(data.setores, 8, 6, 12);
+    const pratos = numEm(data.pratos, 3, 2, 4);
+    const seekTrilha = numEm(data.seekTrilha, 2, 1, 5);
+    const rotacao = numEm(data.rotacao, 8, 4, 20);
+    const seekMedio = numEm(data.seekMedio, 9, 1, 30);
+    if ([trilhas, setores, pratos, seekTrilha, rotacao, seekMedio].includes(null)) {
+      return blockError("O bloco disco aceita trilhas (3 a 6), setores (6 a 12), pratos (2 a 4), seekTrilha (1 a 5), rotacao (4 a 20) e seekMedio (1 a 30).");
+    }
+    const transfBloco = data.transfBloco === undefined ? 0.1 : data.transfBloco;
+    if (!(typeof transfBloco === "number" && transfBloco >= 0.01 && transfBloco <= 1)) return blockError("O bloco disco aceita transfBloco de 0,01 a 1 ms.");
+    return cascaRg("disco", data, { trilhas, setores, pratos, seekTrilha, rotacao, seekMedio, transfBloco });
+  }
+
+  function renderCorrida(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco corrida tem um erro de formato.");
+    const blocos = numEm(data.blocos, 24, 8, 48);
+    const ms = numEm(data.msAcesso, 10, 1, 100);
+    if (blocos === null || ms === null) return blockError("O bloco corrida aceita blocos (8 a 48) e msAcesso (1 a 100).");
+    const alvo = data.alvo === undefined ? Math.round(blocos * 0.7) : data.alvo;
+    if (!Number.isInteger(alvo) || alvo < 0 || alvo >= blocos) return blockError("O alvo do bloco corrida precisa estar entre 0 e blocos - 1.");
+    return cascaRg("corrida", data, { blocos, alvo, ms });
+  }
+
+  function renderBuffering(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco buffering tem um erro de formato.");
+    const blocos = numEm(data.blocos, 5, 3, 8);
+    const leitura = numEm(data.leitura, 2, 1, 5);
+    const cpu = numEm(data.cpu, 1, 1, 5);
+    if ([blocos, leitura, cpu].includes(null)) return blockError("O bloco buffering aceita blocos (3 a 8), leitura (1 a 5) e cpu (1 a 5).");
+    return cascaRg("buffering", data, { blocos, leitura, cpu });
+  }
+
+  function renderAlocacao(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco alocacao tem um erro de formato.");
+    return cascaRg("alocacao", data, {});
+  }
+
+  // ---- busca-chave: primária x secundária x forma canônica ----
+  function iniciarBuscaChave(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { campo: cfg.campo, texto: cfg.busca, canonica: true };
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Campo da pesquisa");
+    for (const [v, t] of [["matricula", "Por matrícula (chave primária)"], ["nome", "Por nome (chave secundária)"]]) {
+      const b = botaoRg(t, "campo", true);
+      b.dataset.v = v;
+      modo.append(b);
+    }
+    const linha = mk("div", "rg-ctrl");
+    const rot = mk("label", "rg-slide", "Pesquisar ");
+    const inp = mk("input", "rg-texto");
+    inp.type = "text"; inp.value = cfg.busca; inp.dataset.rg = "texto";
+    inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.setAttribute("aria-label", "Texto da pesquisa");
+    rot.append(inp);
+    linha.append(rot, botaoRg("", "canon", true));
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    app.append(modo, linha, mk("p", "rg-chave"), mk("div", "rg-tabela"), msg);
+    atualizarBuscaChave(el, cfg);
+  }
+
+  function atualizarBuscaChave(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const r = calcBusca(cfg.registros, st.campo, st.texto, st.canonica);
+    app.querySelectorAll('[data-rg="campo"]').forEach((b) => {
+      const on = b.dataset.v === st.campo;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const canon = app.querySelector('[data-rg="canon"]');
+    canon.hidden = st.campo !== "nome";
+    canon.textContent = "Forma canônica: " + (st.canonica ? "ligada (MAIÚSCULAS)" : "desligada");
+    canon.classList.toggle("rg-on", st.canonica);
+    canon.setAttribute("aria-pressed", String(st.canonica));
+    const ch = app.querySelector(".rg-chave");
+    ch.replaceChildren();
+    if (!r.vazio) {
+      ch.append("Chave usada na busca: ", mk("code", "", "“" + r.chave + "”"));
+      if (r.chave !== st.texto.trim()) ch.append(" (você digitou “" + st.texto.trim() + "”)");
+    }
+    const tab = app.querySelector(".rg-tabela");
+    tab.replaceChildren();
+    const cab = mk("div", "rg-reg rg-reg-cab");
+    cab.append(mk("span", "rg-reg-n", "RRN"), mk("span", "rg-reg-c", "matrícula"), mk("span", "rg-reg-c", "nome"), mk("span", "rg-reg-s", ""));
+    tab.append(cab);
+    cfg.registros.forEach((reg, i) => {
+      const achou = r.achados.includes(i);
+      const lido = i < r.lidos;
+      const linha = mk("div", "rg-reg" + (achou ? " rg-achou" : lido ? " rg-leu" : ""));
+      linha.append(mk("span", "rg-reg-n", "R" + i), mk("span", "rg-reg-c", reg.matricula), mk("span", "rg-reg-c", reg.nome), mk("span", "rg-reg-s", achou ? "✔ achou" : lido ? "lido" : ""));
+      tab.append(linha);
+    });
+    const n = cfg.registros.length;
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.toggle("rg-ok", r.achados.length > 0);
+    if (r.vazio) msg.textContent = "Digite uma chave para pesquisar.";
+    else if (st.campo === "matricula") {
+      msg.textContent = r.achados.length
+        ? "Achou com " + r.lidos + " leitura(s) e parou: a matrícula é única, então não existe outro registro igual."
+        : "Não existe essa matrícula. Foi preciso ler o arquivo inteiro (" + n + " leituras) para ter certeza.";
+    } else if (r.achados.length) {
+      msg.textContent = r.achados.length + " registro(s) com esse nome. Leu o arquivo inteiro (" + n + " leituras), porque podia haver mais um.";
+    } else if (r.quase) {
+      msg.textContent = "Nenhum! Os nomes estão guardados em MAIÚSCULAS e a chave “" + r.chave + "” não está. Ligue a forma canônica.";
+    } else {
+      msg.textContent = "Nenhum registro com esse nome. Leu o arquivo inteiro (" + n + " leituras).";
+    }
+  }
+
+  // ---- tecnicas-campos: o mesmo registro guardado de quatro jeitos ----
+  const TECNICAS_ROTULO = { estrutura: "Tamanho fixo", comprimento: "Indicador de comprimento", delimitador: "Delimitador", keyword: "keyword=value" };
+  const TECNICAS_NOTA = {
+    estrutura: "Cada campo tem um tamanho combinado de antemão: o que sobra é desperdício e o que passa é cortado.",
+    comprimento: "Cada campo guarda o próprio tamanho (2 bytes) antes do dado. Não desperdiça, mas gasta bytes com os tamanhos.",
+    delimitador: "Um caractere especial (aqui, |) marca o fim de cada campo. Gasta 1 byte por campo. Experimente digitar | em um valor!",
+    keyword: "Cada campo diz o próprio nome. É fácil de ler e de achar um campo perdido, mas é o que mais gasta bytes.",
+  };
+
+  function iniciarTecnicas(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { tec: cfg.tecnica, valor: cfg.campos.map((c) => c.valor) };
+    const ctrl = mk("div", "rg-ctrl");
+    cfg.campos.forEach((c, i) => {
+      const l = mk("label", "rg-slide");
+      l.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const inp = mk("input", "rg-texto");
+      inp.type = "text"; inp.value = c.valor; inp.maxLength = 40;
+      inp.dataset.rg = "valor"; inp.dataset.i = String(i);
+      inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.setAttribute("aria-label", "Valor do campo " + c.nome);
+      l.append(inp);
+      ctrl.append(l);
+    });
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Técnica para manter os campos");
+    for (const t of TECNICAS_CAMPO) {
+      const b = botaoRg(TECNICAS_ROTULO[t], "tec", true);
+      b.dataset.v = t;
+      modo.append(b);
+    }
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    app.append(ctrl, modo, mk("div", "rg-cells rg-bytes"), mk("p", "rg-legenda"), mk("p", "rg-linha"), mk("div", "rg-comp"), msg);
+    atualizarTecnicas(el, cfg);
+  }
+
+  function atualizarTecnicas(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    app.querySelectorAll('[data-rg="tec"]').forEach((b) => {
+      const on = b.dataset.v === st.tec;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const r = calcTecnica(cfg.campos, st.valor, st.tec);
+    const faixa = app.querySelector(".rg-bytes");
+    faixa.replaceChildren();
+    for (const s of r.segs) {
+      if (s.tipo === "vazio") { for (let k = 0; k < s.bytes; k++) faixa.append(celula("rg-vazio")); continue; }
+      const cls = s.tipo === "dado" ? "rg-c" + (s.i % 4) : s.tipo === "len" ? "rg-t-len" : s.tipo === "sep" ? "rg-t-sep" : "rg-t-chave";
+      for (const k of calcCampo(s.texto, 1e6).cels) faixa.append(celula(cls + (k.cont ? " rg-cont" : ""), k.cont ? "" : k.ch === " " ? "\u00b7" : k.ch));
+    }
+    const leg = app.querySelector(".rg-legenda");
+    leg.replaceChildren();
+    const chip = (cls, t) => { const c = mk("span", "rg-chip " + cls, t); leg.append(c, " "); };
+    cfg.campos.forEach((c, i) => chip("rg-c" + (i % 4), "dado: " + c.nome));
+    if (st.tec === "estrutura") chip("rg-vazio", "sem uso");
+    if (st.tec === "comprimento") chip("rg-t-len", "tamanho");
+    if (st.tec === "keyword") chip("rg-t-chave", "nome=");
+    if (st.tec === "delimitador" || st.tec === "keyword") chip("rg-t-sep", "separador");
+    app.querySelector(".rg-linha").innerHTML = "<strong>" + r.total + "</strong> bytes no total · <strong>" + r.util + "</strong> de dado · <strong class=\"" + (r.extra ? "rg-ruim" : "rg-bom") + "\">" + r.extra + "</strong> " + (st.tec === "estrutura" ? "sem uso" : "só de organização");
+    const comp = app.querySelector(".rg-comp");
+    comp.replaceChildren();
+    const totais = TECNICAS_CAMPO.map((t) => calcTecnica(cfg.campos, st.valor, t).total);
+    const maior = Math.max(...totais, 1);
+    TECNICAS_CAMPO.forEach((t, k) => {
+      const linha = mk("div", "rg-comp-l" + (t === st.tec ? " rg-sel" : ""));
+      const barra = mk("span", "rg-comp-b");
+      barra.style.width = Math.max(4, Math.round((totais[k] * 100) / maior)) + "%";
+      linha.append(mk("span", "rg-comp-t", TECNICAS_ROTULO[t]), barra, mk("span", "rg-comp-v", totais[k] + " bytes"));
+      comp.append(linha);
+    });
+    const msg = app.querySelector(".rg-msg");
+    let aviso = "";
+    if (r.cortes.length) aviso = " ⚠ Dado cortado: “" + r.cortes.map((c) => c.texto).join("”, “") + "” não coube no campo.";
+    if (r.lidos !== cfg.campos.length) aviso = " ⚠ O programa vai ler " + r.lidos + " campos em vez de " + cfg.campos.length + ": o | dentro do dado foi confundido com um separador!";
+    msg.textContent = TECNICAS_NOTA[st.tec] + aviso;
+    msg.classList.toggle("rg-ok", !aviso);
+  }
+
+  // ---- disco: pratos, trilhas, setores e o custo de um acesso ----
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function svgEl(tag, attrs) {
+    const e = document.createElementNS(SVG_NS, tag);
+    for (const k of Object.keys(attrs || {})) e.setAttribute(k, String(attrs[k]));
+    return e;
+  }
+
+  function caminhoSetor(cx, cy, r1, r2, a1, a2) {
+    const p = (r, a) => (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2);
+    return "M " + p(r2, a1) + " A " + r2 + " " + r2 + " 0 0 1 " + p(r2, a2) + " L " + p(r1, a2) + " A " + r1 + " " + r1 + " 0 0 0 " + p(r1, a1) + " Z";
+  }
+
+  function iniciarDisco(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { cab: { t: 0, s: 0 }, ult: null, n: 20 };
+    const topo = mk("div", "rg-disco-topo");
+    const fig = mk("div", "rg-disco-fig");
+    const svg = svgEl("svg", { viewBox: "0 0 260 260", role: "group", "aria-label": "Prato do disco visto de cima: " + cfg.trilhas + " trilhas e " + cfg.setores + " setores. Clique em um setor para lê-lo." });
+    svg.setAttribute("class", "rg-svg-disco");
+    fig.append(svg, mk("p", "rg-nota", "Clique (ou Tab + Enter) em um setor para lê-lo."));
+    const lat = mk("div", "rg-disco-lat");
+    const svg2 = svgEl("svg", { viewBox: "0 0 " + (cfg.trilhas * 34 + 8) + " " + (cfg.pratos * 30 + 8), role: "img", "aria-label": "Vista lateral: os mesmos números de trilha em todos os pratos formam um cilindro." });
+    svg2.setAttribute("class", "rg-svg-cil");
+    lat.append(svg2, mk("p", "rg-nota rg-cil-nota"));
+    topo.append(fig, lat);
+    const acoes = mk("div", "rg-acoes");
+    acoes.append(botaoRg("Ler o próximo setor", "proximo"), botaoRg("Reiniciar", "reinicia", true));
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    const muitos = mk("div", "rg-muitos");
+    const sl = mk("label", "rg-slide", "blocos lidos ");
+    const rng = mk("input");
+    rng.type = "range"; rng.min = "2"; rng.max = "60"; rng.value = "20"; rng.dataset.rg = "n";
+    rng.setAttribute("aria-label", "Quantidade de blocos lidos");
+    sl.append(rng, mk("output", "rg-tamval"));
+    muitos.append(mk("p", "rg-sub", "E se forem vários blocos? (valores típicos de um disco real)"), sl, mk("div", "rg-barras"));
+    app.append(topo, acoes, mk("div", "rg-custo"), msg, muitos);
+    el.__rg.svg = svg;
+    el.__rg.svg2 = svg2;
+    desenharDisco(el, cfg);
+  }
+
+  function lerDisco(el, cfg, t, s) {
+    // a cabeça termina o setor lido e fica sobre o seguinte: ler o vizinho não custa seek nem espera
+    const st = el.__rg;
+    st.ult = { de: st.cab, alvo: { t, s }, custo: calcAcessoDisco(cfg, st.cab, { t, s }) };
+    st.cab = { t, s: (s + 1) % cfg.setores };
+    desenharDisco(el, cfg);
+  }
+
+  function desenharDisco(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const { trilhas: T, setores: S } = cfg;
+    const cx = 130, cy = 130, rOut = 122, rIn = 30;
+    const w = (rOut - rIn) / T;
+    const ang = (s) => -Math.PI / 2 + (s * 2 * Math.PI) / S;
+    const ult = st.ult;
+    const espera = new Set();
+    if (ult) for (let k = 0; k < ult.custo.espera; k++) espera.add((ult.de.s + k) % S);
+    const svg = st.svg;
+    svg.replaceChildren();
+    for (let t = 0; t < T; t++) {
+      for (let s = 0; s < S; s++) {
+        const r2 = rOut - t * w;
+        const p = svgEl("path", { d: caminhoSetor(cx, cy, r2 - w, r2, ang(s), ang(s + 1)), tabindex: 0, role: "button", "aria-label": "trilha " + t + ", setor " + s });
+        let cls = "rg-set" + ((t + s) % 2 ? " rg-set-b" : "");
+        if (ult && ult.alvo.t === t && ult.alvo.s === s) cls += " rg-set-alvo";
+        else if (ult && ult.alvo.t === t && espera.has(s)) cls += " rg-set-espera";
+        p.setAttribute("class", cls);
+        const ler = () => {
+          lerDisco(el, cfg, t, s);
+          const foco = st.svg.querySelector('path[aria-label="trilha ' + t + ", setor " + s + '"]');
+          if (foco) foco.focus();
+        };
+        p.addEventListener("click", ler);
+        p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ler(); } });
+        svg.append(p);
+      }
+    }
+    svg.append(svgEl("circle", { cx, cy, r: rIn - 2, class: "rg-eixo" }));
+    // trajeto do seek (de onde a cabeça estava até a trilha do alvo) e posição atual da cabeça
+    const rMeio = (t) => rOut - (t + 0.5) * w;
+    const ponto = (t, s) => [cx + rMeio(t) * Math.cos(ang(s)), cy + rMeio(t) * Math.sin(ang(s))];
+    if (ult && ult.de.t !== ult.alvo.t) {
+      const [x1, y1] = ponto(ult.de.t, ult.de.s);
+      const [x2, y2] = ponto(ult.alvo.t, ult.de.s);
+      svg.append(svgEl("line", { x1, y1, x2, y2, class: "rg-seek-linha" }));
+      svg.append(svgEl("circle", { cx: x1, cy: y1, r: 5, class: "rg-cab-antes" }));
+    }
+    const [hx, hy] = ponto(st.cab.t, st.cab.s);
+    const [bx, by] = [cx + (rOut + 6) * Math.cos(ang(st.cab.s)), cy + (rOut + 6) * Math.sin(ang(st.cab.s))];
+    svg.append(svgEl("line", { x1: bx, y1: by, x2: hx, y2: hy, class: "rg-braco" }));
+    svg.append(svgEl("circle", { cx: hx, cy: hy, r: 5, class: "rg-cab" }));
+
+    // vista lateral: a trilha escolhida em todos os pratos é um cilindro
+    const sel = ult ? ult.alvo.t : st.cab.t;
+    const svg2 = st.svg2;
+    svg2.replaceChildren();
+    for (let p = 0; p < cfg.pratos; p++) {
+      for (let t = 0; t < T; t++) {
+        svg2.append(svgEl("rect", { x: 4 + t * 34, y: 4 + p * 30, width: 30, height: 22, rx: 4, class: "rg-cil" + (t === sel ? " rg-cil-sel" : "") }));
+      }
+    }
+    app.querySelector(".rg-cil-nota").textContent = "Vista lateral: " + cfg.pratos + " pratos. As trilhas de número " + sel + " formam o cilindro " + sel + ".";
+
+    const custo = app.querySelector(".rg-custo");
+    custo.replaceChildren();
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (!ult) {
+      msg.textContent = "A cabeça de leitura (o ponto na ponta da haste) está na trilha 0. Clique em um setor distante e depois no setor logo ao lado do que você leu.";
+    } else {
+      const c = ult.custo;
+      const barra = mk("div", "rg-pilha");
+      for (const [cls, v, rot] of [["rg-p-seek", c.seek, "seek"], ["rg-p-lat", c.rot, "latência"], ["rg-p-tr", c.transf, "transf."]]) {
+        if (v <= 0) continue;
+        const seg = mk("span", "rg-pseg " + cls, rot);
+        seg.style.flexGrow = String(v);
+        barra.append(seg);
+      }
+      const linha = mk("p", "rg-linha");
+      linha.innerHTML = "Trilha <strong>" + ult.alvo.t + "</strong>, setor <strong>" + ult.alvo.s + "</strong>: " +
+        "<span class=\"rg-k-seek\">seek " + fmtDec(c.seek) + " ms</span> + <span class=\"rg-k-lat\">latência " + fmtDec(c.rot) + " ms</span> + <span class=\"rg-k-tr\">transferência " + fmtDec(c.transf) + " ms</span> = <strong>" + fmtDec(c.total) + " ms</strong>";
+      custo.append(barra, linha);
+      if (!c.seek && !c.espera) { msg.textContent = "Setor vizinho: sem seek e sem espera. Só a transferência! É por isso que ler em sequência é rápido."; msg.classList.add("rg-ok"); }
+      else if (!c.seek) msg.textContent = "Mesma trilha: sem seek, mas " + c.espera + " setor(es) tiveram de passar sob a cabeça (latência rotacional).";
+      else msg.textContent = "A cabeça atravessou " + (c.seek / cfg.seekTrilha) + " trilha(s) (seek) e ainda esperou o setor girar até ela. Pular de lugar é a parte cara.";
+    }
+    const nBlocos = st.n;
+    const m = calcMuitos(nBlocos, cfg.seekMedio, cfg.rotacao / 2, cfg.transfBloco);
+    app.querySelector(".rg-muitos output").textContent = nBlocos + " blocos";
+    const barras = app.querySelector(".rg-barras");
+    barras.replaceChildren();
+    for (const [rot, v, cls] of [["Em sequência (vizinhos)", m.seq, "rg-p-tr"], ["Espalhados pelo disco", m.esp, "rg-p-seek"]]) {
+      const l = mk("div", "rg-comp-l");
+      const b = mk("span", "rg-comp-b " + cls);
+      b.style.width = Math.max(2, Math.round((v * 100) / m.esp)) + "%";
+      l.append(mk("span", "rg-comp-t", rot), b, mk("span", "rg-comp-v", fmtTempo(v)));
+      barras.append(l);
+    }
+    const razao = m.esp / m.seq;
+    const resumo = mk("p", "rg-linha");
+    resumo.innerHTML = "Espalhados custam <strong class=\"rg-ruim\">" + fmtDec(razao) + " vezes</strong> mais. (seek " + cfg.seekMedio + " ms, latência " + fmtDec(cfg.rotacao / 2) + " ms, transferência " + String(cfg.transfBloco).replace(".", ",") + " ms por bloco)";
+    barras.append(resumo);
+  }
+
+  // ---- corrida: quantos acessos cada organização precisa para achar um registro ----
+  const GRANDE_BLOCOS = 1000000;
+
+  function iniciarCorrida(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { alvo: cfg.alvo, grande: false };
+    app.append(mk("p", "rg-sub", "Clique no bloco onde está o registro procurado:"));
+    const faixa = mk("div", "rg-pick");
+    faixa.setAttribute("role", "group");
+    faixa.setAttribute("aria-label", "Blocos do arquivo");
+    for (let i = 0; i < cfg.blocos; i++) {
+      const b = mk("button", "rg-bq", String(i));
+      b.type = "button"; b.dataset.rg = "alvo"; b.dataset.i = String(i);
+      b.setAttribute("aria-label", "Bloco " + i);
+      faixa.append(b);
+    }
+    app.append(faixa);
+    const pistas = mk("div", "rg-pistas");
+    pistas.setAttribute("aria-live", "polite");
+    for (const [k, nome, nota] of [
+      ["seq", "Sequencial", "lê do início até achar"],
+      ["bin", "Ordenado + busca binária", "arquivo ordenado pela chave"],
+      ["ind", "Indexado", "um índice diz onde está"],
+      ["hash", "Hash", "uma função calcula a posição"],
+    ]) {
+      const p = mk("div", "rg-lane rg-pista");
+      p.dataset.k = k;
+      p.append(mk("span", "rg-lbl", nome), mk("span", "rg-nota", nota), mk("div", "rg-mini-faixa"), mk("p", "rg-conta"));
+      for (let i = 0; i < cfg.blocos; i++) p.querySelector(".rg-mini-faixa").append(mk("span", "rg-quad"));
+      pistas.append(p);
+    }
+    const acoes = mk("div", "rg-acoes");
+    acoes.append(botaoRg("E se o arquivo tivesse 1 milhão de blocos?", "grande"));
+    app.append(pistas, acoes, mk("p", "rg-nota rg-rodape"));
+    atualizarCorrida(el, cfg);
+  }
+
+  function atualizarCorrida(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const N = st.grande ? GRANDE_BLOCOS : cfg.blocos;
+    const alvo = st.grande ? Math.round((st.alvo * (N - 1)) / (cfg.blocos - 1)) : st.alvo;
+    const r = calcCorrida(N, alvo);
+    app.classList.toggle("rg-grande", st.grande);
+    app.querySelectorAll(".rg-pick .rg-bq").forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.classList.toggle("rg-sel", i === st.alvo);
+      b.setAttribute("aria-pressed", String(i === st.alvo));
+    });
+    const pinta = (pista, lidos, achou) => {
+      pista.querySelectorAll(".rg-quad").forEach((q, i) => { q.className = "rg-quad" + (i === achou ? " rg-alvo" : lidos.has(i) ? " rg-lido" : ""); });
+    };
+    const lerSeq = new Set();
+    for (let i = 0; i < r.seq; i++) lerSeq.add(i);
+    const seqSet = st.grande ? new Set() : lerSeq;
+    const binSet = st.grande ? new Set() : new Set(r.bin);
+    const mostra = (k, qtd, detalhe) => {
+      const p = app.querySelector('.rg-pista[data-k="' + k + '"]');
+      p.querySelector(".rg-conta").innerHTML = "<strong class=\"" + (qtd > 20 ? "rg-ruim" : "rg-bom") + "\">" + fmtNum(qtd) + "</strong> acesso" + (qtd === 1 ? "" : "s") + " · ≈ " + fmtTempo(qtd * cfg.ms) + (detalhe ? "<small>" + detalhe + "</small>" : "");
+      return p;
+    };
+    pinta(mostra("seq", r.seq, ""), seqSet, st.grande ? -1 : alvo);
+    pinta(mostra("bin", r.bin.length, ""), binSet, st.grande ? -1 : alvo);
+    pinta(mostra("ind", r.indice, r.alturaIndice + " do índice + 1 do dado"), new Set(), st.grande ? -1 : alvo);
+    pinta(mostra("hash", r.hash, ""), new Set(), st.grande ? -1 : alvo);
+    app.querySelector('[data-rg="grande"]').textContent = st.grande ? "Voltar ao exemplo pequeno" : "E se o arquivo tivesse 1 milhão de blocos?";
+    app.querySelector(".rg-rodape").textContent = "Cada acesso ao disco custa " + cfg.ms + " ms (valor ilustrativo)." + (st.grande ? " Com " + fmtNum(N) + " blocos, o registro está no bloco " + fmtNum(alvo) + "." : "");
+  }
+
+  // ---- buffering: um buffer x dois buffers ----
+  function iniciarBuffering(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { l: cfg.leitura, c: cfg.cpu };
+    const ctrl = mk("div", "rg-ctrl");
+    for (const [rot, ch, v] of [["disco leva", "leitura", cfg.leitura], ["CPU leva", "cpu", cfg.cpu]]) {
+      const l = mk("label", "rg-slide", rot + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = "1"; r.max = "5"; r.step = "1"; r.value = String(v); r.dataset.rg = ch;
+      r.setAttribute("aria-label", rot + " por bloco");
+      l.append(r, mk("output", "rg-tamval"));
+      ctrl.append(l);
+    }
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    app.append(ctrl, mk("div", "rg-gantts"), mk("div", "rg-nums"), msg);
+    atualizarBuffering(el, cfg);
+  }
+
+  function desenharGantt(titulo, d, escala) {
+    const caixa = mk("div", "rg-gantt");
+    caixa.append(mk("p", "rg-lbl", titulo + ": termina no tempo " + d.total));
+    for (const [rot, lista, prefixo] of [["Disco", d.leit, "lê"], ["CPU", d.proc, "processa"]]) {
+      const linha = mk("div", "rg-gl");
+      linha.append(mk("span", "rg-gl-rot", rot));
+      const trilho = mk("div", "rg-gl-trilho");
+      lista.forEach(([ini, fim], i) => {
+        const b = mk("span", "rg-gb rg-c" + (i % 4), "B" + (i + 1));
+        b.style.left = (ini * 100) / escala + "%";
+        b.style.width = ((fim - ini) * 100) / escala + "%";
+        b.title = prefixo + " o bloco " + (i + 1) + ": do tempo " + ini + " ao " + fim;
+        trilho.append(b);
+      });
+      linha.append(trilho);
+      caixa.append(linha);
+    }
+    return caixa;
+  }
+
+  function atualizarBuffering(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const sliders = app.querySelectorAll(".rg-slide");
+    sliders[0].querySelector("output").textContent = st.l + " un.";
+    sliders[1].querySelector("output").textContent = st.c + " un.";
+    const r = calcBuffering(cfg.blocos, st.l, st.c);
+    const escala = r.simples.total;
+    const g = app.querySelector(".rg-gantts");
+    g.replaceChildren(desenharGantt("1 buffer", r.simples, escala), desenharGantt("2 buffers (buffering duplo)", r.duplo, escala));
+    const ganho = r.simples.total - r.duplo.total;
+    const nums = app.querySelector(".rg-nums");
+    nums.replaceChildren();
+    const item = (rot, val, cls) => { const d = mk("div", "rg-num"); d.append(mk("strong", cls || "", String(val)), mk("span", "", rot)); return d; };
+    nums.append(item("tempo com 1 buffer", r.simples.total), item("tempo com 2 buffers", r.duplo.total, "rg-bom"), item("tempo economizado", ganho + " (" + Math.round((ganho * 100) / r.simples.total) + "%)", ganho ? "rg-bom" : ""));
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (st.l > st.c) msg.textContent = "O disco é o gargalo: a CPU termina cada bloco e espera o próximo. O buffering duplo esconde o tempo da CPU.";
+    else if (st.l < st.c) msg.textContent = "A CPU é o gargalo: o disco enche um buffer e precisa esperar o outro ficar livre.";
+    else msg.textContent = "Disco e CPU levam o mesmo tempo: os dois trabalham o tempo todo, sem espera.";
+  }
+
+  // ---- alocacao: como os blocos de um arquivo ficam no disco ----
+  const ALOC_TOTAL = 12;
+  const ALOCACOES = [
+    {
+      id: "contigua", nome: "Contígua",
+      A: [2, 3, 4, 5], outros: { 0: "B", 6: "C", 7: "C", 10: "D" },
+      leitura: "1 posicionamento: os blocos são vizinhos.", direto: "Sim: bloco inicial + posição.",
+      bloqueia: "Bloqueado: o bloco 6 já é de outro arquivo (C). Para crescer, seria preciso copiar o arquivo inteiro para outro lugar.",
+    },
+    {
+      id: "ligada", nome: "Ligada",
+      A: [1, 4, 6, 9], ptr: { 1: "4", 4: "6", 6: "9", 9: "fim" }, outros: { 0: "B", 2: "C", 5: "D", 7: "B", 10: "C" },
+      leitura: "Até 4 posicionamentos: um por bloco, seguindo os ponteiros.", direto: "Não: para chegar ao 3º bloco, passa pelo 1º e pelo 2º.",
+      depois: { A: [1, 4, 6, 9, 11], ptr: { 1: "4", 4: "6", 6: "9", 9: "11", 11: "fim" }, nota: "Fácil: pegou o bloco livre 11 e ligou o 9 a ele." },
+    },
+    {
+      id: "combinada", nome: "Combinada (clusters)",
+      A: [1, 2, 6, 7], ptr: { 2: "6", 7: "fim" }, clusters: [[1, 2], [6, 7]], outros: { 0: "B", 3: "C", 4: "C", 5: "D", 8: "B", 9: "B" },
+      leitura: "2 posicionamentos: um por grupo de blocos vizinhos.", direto: "Quase: pula de grupo em grupo, e dentro do grupo é direto.",
+      depois: { A: [1, 2, 6, 7, 10, 11], ptr: { 2: "6", 7: "10", 11: "fim" }, clusters: [[1, 2], [6, 7], [10, 11]], nota: "Fácil: alocou outro grupo (10 e 11) e ligou o 7 a ele." },
+    },
+    {
+      id: "indexada", nome: "Indexada",
+      A: [1, 4, 6, 9], idx: 11, outros: { 0: "B", 2: "C", 3: "C", 5: "D", 7: "B" },
+      leitura: "1 acesso ao índice + 1 por bloco de dados.", direto: "Sim: lê o índice e vai direto ao bloco (2 acessos).",
+      depois: { A: [1, 4, 6, 9, 8], nota: "Fácil: o bloco livre 8 entrou e o índice ganhou mais uma entrada." },
+    },
+  ];
+
+  function iniciarAlocacao(el) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { m: 0, cresceu: false, aviso: "" };
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Método de alocação");
+    ALOCACOES.forEach((a, i) => {
+      const b = botaoRg(a.nome, "metodo", true);
+      b.dataset.i = String(i);
+      modo.append(b);
+    });
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    const info = mk("dl", "rg-info");
+    app.append(modo, mk("div", "rg-aloc"), mk("p", "rg-legenda"), info, mk("div", "rg-acoes"), msg);
+    app.querySelector(".rg-acoes").append(botaoRg("Crescer o arquivo A em 1 bloco", "cresce"));
+    atualizarAlocacao(el);
+  }
+
+  function atualizarAlocacao(el) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const L = ALOCACOES[st.m];
+    app.querySelectorAll('[data-rg="metodo"]').forEach((b) => {
+      const on = Number(b.dataset.i) === st.m;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const dep = st.cresceu && L.depois ? L.depois : null;
+    const A = dep ? dep.A : L.A;
+    const ptr = dep && dep.ptr ? dep.ptr : L.ptr || {};
+    const clusters = dep && dep.clusters ? dep.clusters : L.clusters || [];
+    const faixa = app.querySelector(".rg-aloc");
+    faixa.replaceChildren();
+    for (let b = 0; b < ALOC_TOTAL; b++) {
+      const ehA = A.includes(b);
+      const ehIdx = L.idx === b;
+      const outro = L.outros[b];
+      const cel = mk("div", "rg-ab" + (ehA ? " rg-ab-a" : ehIdx ? " rg-ab-idx" : outro ? " rg-ab-o" : " rg-ab-livre"));
+      for (const par of clusters) { if (par[0] === b) cel.classList.add("rg-cl-e"); if (par[1] === b) cel.classList.add("rg-cl-d"); }
+      const novo = dep && (dep.A.length > L.A.length) && !L.A.includes(b) && ehA;
+      if (novo) cel.classList.add("rg-ab-novo");
+      cel.append(mk("small", "", String(b)), mk("b", "", ehA ? "A" : ehIdx ? "índ." : outro || "·"));
+      if (ehA && ptr[b] !== undefined) cel.append(mk("small", "rg-ab-p", "→ " + ptr[b]));
+      if (ehIdx) cel.append(mk("small", "rg-ab-p", A.join(",")));
+      cel.setAttribute("aria-label", "Bloco " + b + ": " + (ehA ? "arquivo A" : ehIdx ? "bloco de índice" : outro ? "outro arquivo" : "livre"));
+      faixa.append(cel);
+    }
+    app.querySelector(".rg-legenda").innerHTML = "<span class=\"rg-chip rg-ab-a\">A</span> nosso arquivo &nbsp;<span class=\"rg-chip rg-ab-o\">B C D</span> outros arquivos &nbsp;<span class=\"rg-chip rg-ab-livre\">·</span> livre" + (L.idx !== undefined ? " &nbsp;<span class=\"rg-chip rg-ab-idx\">índ.</span> índice de A" : "");
+    const info = app.querySelector(".rg-info");
+    info.replaceChildren();
+    const par = (t, d) => { info.append(mk("dt", "", t), mk("dd", "", d)); };
+    par("Ler o arquivo todo", L.leitura);
+    par("Ir direto ao 3º bloco", L.direto);
+    const cresce = app.querySelector('[data-rg="cresce"]');
+    cresce.textContent = st.cresceu ? "Desfazer" : "Crescer o arquivo A em 1 bloco";
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.toggle("rg-ok", !!dep);
+    msg.textContent = st.aviso || (dep ? dep.nota : "Escolha um método e tente crescer o arquivo.");
+  }
+
   // ---- exercícios interativos: montagem e verificação ----
   function botaoRg(texto, acao, sec) {
     const b = mk("button", "rg-btn" + (sec ? " rg-sec" : ""), texto);
@@ -6650,7 +7402,11 @@ const src = new URL(simulator.path, siteRoot).href;
     }
   }
 
-  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, delimitacao: iniciarDelim, leituraprefixo: iniciarLeitura, arquivomisto: iniciarMisto, fixovariavel: iniciarFv, blob: iniciarBlob, blocosvariavel: iniciarBv, mergeexterno: iniciarMe, intercalacao: iniciarInter, polifasica: iniciarPoli, listalivres: iniciarLv, selecao: iniciarSel, balanceada: iniciarBal, desafio: iniciarDesafio };
+  const RG_INICIAL = {
+    registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, desafio: iniciarDesafio,
+    delimitacao: iniciarDelim, leituraprefixo: iniciarLeitura, arquivomisto: iniciarMisto, fixovariavel: iniciarFv, blob: iniciarBlob, blocosvariavel: iniciarBv, mergeexterno: iniciarMe, intercalacao: iniciarInter, polifasica: iniciarPoli, listalivres: iniciarLv, selecao: iniciarSel, balanceada: iniciarBal,
+    "busca-chave": iniciarBuscaChave, "tecnicas-campos": iniciarTecnicas, disco: iniciarDisco, corrida: iniciarCorrida, buffering: iniciarBuffering, alocacao: iniciarAlocacao,
+  };
 
   function iniciarWidgets(root) {
     for (const el of root.querySelectorAll(".rg:not([data-ok])")) {
@@ -6786,6 +7542,27 @@ const src = new URL(simulator.path, siteRoot).href;
       atualizarLeitura(el, cfg);
     } else if (el.dataset.kind === "desafio") {
       acaoDesafio(el, cfg, alvo);
+    } else if (el.dataset.kind === "busca-chave") {
+      if (acao === "campo") st.campo = alvo.dataset.v;
+      if (acao === "canon") st.canonica = !st.canonica;
+      atualizarBuscaChave(el, cfg);
+    } else if (el.dataset.kind === "tecnicas-campos") {
+      if (acao === "tec") st.tec = alvo.dataset.v;
+      atualizarTecnicas(el, cfg);
+    } else if (el.dataset.kind === "disco") {
+      if (acao === "proximo") lerDisco(el, cfg, st.cab.t, st.cab.s);
+      if (acao === "reinicia") { st.cab = { t: 0, s: 0 }; st.ult = null; desenharDisco(el, cfg); }
+    } else if (el.dataset.kind === "corrida") {
+      if (acao === "alvo") { st.alvo = Number(alvo.dataset.i); }
+      if (acao === "grande") st.grande = !st.grande;
+      atualizarCorrida(el, cfg);
+    } else if (el.dataset.kind === "alocacao") {
+      if (acao === "metodo") { st.m = Number(alvo.dataset.i); st.cresceu = false; st.aviso = ""; }
+      if (acao === "cresce") {
+        const L = ALOCACOES[st.m];
+        if (L.bloqueia) { st.aviso = L.bloqueia; st.cresceu = false; } else { st.cresceu = !st.cresceu; st.aviso = ""; }
+      }
+      atualizarAlocacao(el);
     }
   }
 
@@ -6867,10 +7644,23 @@ const src = new URL(simulator.path, siteRoot).href;
       st.textos[Number(alvo.dataset.i)] = alvo.value;
       st.passo = 0;
       atualizarLeitura(el, cfg);
+    } else if (el.dataset.kind === "busca-chave" && acao === "texto") {
+      st.texto = alvo.value;
+      atualizarBuscaChave(el, cfg);
+    } else if (el.dataset.kind === "tecnicas-campos" && acao === "valor") {
+      st.valor[Number(alvo.dataset.i)] = alvo.value;
+      atualizarTecnicas(el, cfg);
+    } else if (el.dataset.kind === "disco" && acao === "n") {
+      st.n = Number(alvo.value);
+      desenharDisco(el, cfg);
+    } else if (el.dataset.kind === "buffering") {
+      if (acao === "leitura") st.l = Number(alvo.value);
+      if (acao === "cpu") st.c = Number(alvo.value);
+      atualizarBuffering(el, cfg);
     }
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, delimitacao: renderDelimitacao, leituraprefixo: renderLeituraPrefixo, arquivomisto: renderArquivoMisto, fixovariavel: renderFixoVariavel, blob: renderBlob, blocosvariavel: renderBlocosVar, mergeexterno: renderMergeExterno, intercalacao: renderIntercalacao, polifasica: renderPolifasica, listalivres: renderListaLivres, selecao: renderSelecao, balanceada: renderBalanceada, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, delimitacao: renderDelimitacao, leituraprefixo: renderLeituraPrefixo, arquivomisto: renderArquivoMisto, fixovariavel: renderFixoVariavel, blob: renderBlob, blocosvariavel: renderBlocosVar, mergeexterno: renderMergeExterno, intercalacao: renderIntercalacao, polifasica: renderPolifasica, listalivres: renderListaLivres, selecao: renderSelecao, balanceada: renderBalanceada, "busca-chave": renderBuscaChave, "tecnicas-campos": renderTecnicasCampos, disco: renderDisco, corrida: renderCorrida, buffering: renderBuffering, alocacao: renderAlocacao, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -7189,5 +7979,5 @@ observeSimulatorTheme();
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto, calcDelimitacao, calcArquivoPrefixo, calcLeitura, calcMisto, calcFixoVariavel, calcBlob, calcBlocosVar, calcMergeExterno, calcIntercalacao, calcPolifasica, calcListaLivres, calcSelecao, calcBalanceada } };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto, calcDelimitacao, calcArquivoPrefixo, calcLeitura, calcMisto, calcFixoVariavel, calcBlob, calcBlocosVar, calcMergeExterno, calcIntercalacao, calcPolifasica, calcListaLivres, calcSelecao, calcBalanceada, calcBusca, calcTecnica, calcAcessoDisco, calcMuitos, alturaIndice, calcCorrida, calcBuffering, fmtTempo } };
 });

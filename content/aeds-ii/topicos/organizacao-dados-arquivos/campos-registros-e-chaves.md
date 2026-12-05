@@ -1,90 +1,200 @@
 ## Objetivos de aprendizagem
 
-Ao final desta página, você vai conseguir:
+- Diferenciar **campo**, **registro**, **arquivo** e **chave**.
+- Distinguir chave **primária**, **secundária** e **forma canônica**.
+- Comparar as técnicas para **manter os campos** e **agrupar registros**.
+- Comparar arquivo de **texto** e **binário** e explicar o **cabeçalho**.
 
-- Diferenciar campo, registro, arquivo e chave.
-- Distinguir chave primária de chave secundária e explicar a forma canônica.
-- Descrever as técnicas para manter os campos e os métodos para agrupar registros.
-- Comparar arquivos de texto e binários e explicar o papel do cabeçalho.
+## Por que arquivos?
 
-## Conexão com a Trilha
+| | Memória (RAM) | Disco |
+|:--|:--|:--|
+| Guarda os dados com o PC desligado? | Não | **Sim** |
+| Tamanho | Pequena | Enorme |
+| Tempo de acesso | nanossegundos | **milissegundos** |
 
-Nos tópicos anteriores você viu como os arquivos guardam dados e como acessá-los em sequência ou direto. Agora damos nome às peças que formam um arquivo: campo, registro e chave. Elas são o vocabulário de todo o resto da disciplina.
+> A pergunta central deste tópico: **quantas vezes preciso ir ao disco?** Quase toda técnica de arquivos tenta diminuir esse número.
 
-### Por que precisamos de arquivos?
+## Campo, registro, arquivo e chave
 
-A memória principal (a RAM) é rápida, mas tem dois problemas. Ela some quando o computador desliga, e é pequena perto da quantidade de dados que um sistema real guarda. A **memória secundária** (disco rígido, SSD, fita) guarda muito mais e **não perde os dados**. Para usá-la, organizamos os dados em **arquivos**.
+Pense numa agenda de papel:
 
-O ponto central deste tópico é o custo. Ler um dado da RAM leva nanossegundos. Ler de um disco giratório leva milissegundos, dezenas de milhares de vezes mais. Por isso, quando trabalhamos com arquivos, a pergunta mais importante é: **quantas vezes preciso ir ao disco?** Quase toda técnica da disciplina tenta diminuir esse número.
+- **Campo**: uma informação com significado (o telefone).
+- **Registro**: os campos de uma coisa só (a página de um contato).
+- **Arquivo**: um conjunto de registros no disco (a agenda inteira).
+- **Chave**: o campo que **identifica** o registro. É por ela que pesquisamos.
 
-### Campo, registro e arquivo
+Teste se você já separa bem os conceitos:
 
-Existe uma hierarquia simples:
+```desafio
+{
+  "tipo": "classificar",
+  "title": "Campo, registro ou arquivo?",
+  "enunciado": "Escolha o nível de cada item.",
+  "opcoes": [
+    "Campo",
+    "Registro",
+    "Arquivo"
+  ],
+  "itens": [
+    {
+      "texto": "O telefone de um aluno",
+      "resposta": 0,
+      "dica": "É uma única informação."
+    },
+    {
+      "texto": "Todos os dados de um aluno (matrícula, nome, curso)",
+      "resposta": 1,
+      "dica": "É um conjunto de campos de uma coisa só."
+    },
+    {
+      "texto": "O cadastro de todos os alunos",
+      "resposta": 2,
+      "dica": "É um conjunto de registros guardado no disco."
+    },
+    {
+      "texto": "O nome de um livro",
+      "resposta": 0,
+      "dica": "Uma informação só, dentro do registro do livro."
+    }
+  ],
+  "resolucao": [
+    "Campo = uma informação. Registro = campos de uma coisa só. Arquivo = registros guardados em memória secundária."
+  ]
+}
+```
 
-- **Campo:** a menor unidade de informação com significado, como o nome ou o telefone de uma pessoa.
-- **Registro:** um conjunto de campos que descreve uma coisa só, como todos os dados de um aluno.
-- **Arquivo:** um conjunto de registros guardado em memória secundária, como o cadastro de todos os alunos.
-- **Chave:** o campo (ou os campos) que identifica um registro, como a matrícula. É com ela que pesquisamos.
+## Chave de pesquisa
 
-Pense numa agenda de papel. Cada informação (nome, telefone) é um campo. Cada página de contato é um registro. A agenda inteira é o arquivo.
+- **Primária**: identifica **um único** registro (matrícula, CPF).
+- **Secundária**: pode se repetir (nome, cidade) e serve para achar **vários** de uma vez.
+- **Forma canônica**: uma só maneira de escrever a chave, definida por uma regra (por exemplo, MAIÚSCULAS). O arquivo guarda a chave assim, e a busca converte o que o usuário digitou para a mesma forma.
 
-### Chave de pesquisa
+```busca-chave
+{
+  "title": "Pesquise um aluno",
+  "dica": "Veja quantos registros cada tipo de chave precisa ler.",
+  "campo": "nome",
+  "busca": "ana",
+  "registros": [
+    {
+      "matricula": 1001,
+      "nome": "ANA"
+    },
+    {
+      "matricula": 1002,
+      "nome": "BETO"
+    },
+    {
+      "matricula": 1003,
+      "nome": "LUIZ"
+    },
+    {
+      "matricula": 1004,
+      "nome": "ANA"
+    },
+    {
+      "matricula": 1005,
+      "nome": "EVA"
+    }
+  ]
+}
+```
 
-Para achar um registro sem ler o arquivo inteiro, damos a ele uma **chave**. A chave é um campo, ou um conjunto de campos, que identifica o registro.
+Experimente:
 
-- **Chave primária:** identifica **um único** registro. O ideal é uma relação de um para um entre chave e registro, ou seja, **chaves distintas**. Exemplos: matrícula e CPF.
-- **Chave secundária:** em geral **não** identifica um único registro. Ela serve para buscar vários de uma vez. Exemplo: todos os "Alexandre" que moram em Belo Horizonte.
-- O **nome** não é uma boa chave primária, porque duas pessoas podem ter o mesmo nome. Mas é uma boa chave secundária, porque muitas vezes queremos mesmo achar todos os registros com aquele nome.
-- **Forma canônica da chave:** é uma única maneira de escrever a chave, definida por uma regra. Se a regra diz "letras maiúsculas", tudo o que o usuário digitar ("ana", "Ana") vira "ANA" antes da pesquisa. O arquivo também deve guardar a chave nessa forma. Sem isso, "ana" e "ANA" seriam chaves diferentes.
+1. Pesquise `ana` **desligando** a forma canônica. O que acontece?
+2. Troque para **matrícula** e pesquise `1002`. A busca para cedo. Por quê?
+3. Pesquise uma matrícula que não existe.
 
-### Fluxo de bytes e arquivo de registros
+## O arquivo é só uma sequência de bytes
 
-Para o sistema operacional, um arquivo é só uma **sequência de bytes**. Ele não sabe o que é "campo" nem "registro". Quem dá essa estrutura é o **seu programa**, com regras como "cada registro tem 100 bytes" ou "os campos são separados por ponto e vírgula". Por isso falamos em *organizar dados em arquivos*: escolher e documentar essas regras.
+Para o sistema operacional, um arquivo é apenas uma **sequência de bytes**. Ele não sabe o que é campo ou registro: **quem dá essa estrutura é o seu programa**.
 
-### Como não perder os campos e os registros
+### Como não perder os campos
 
-Em um arquivo em *stream* não há como separar o nome do endereço sozinho. Para manter os campos existem quatro técnicas:
+Digite nos campos e compare as quatro técnicas. Repare no total de bytes de cada uma.
 
-| Técnica | Ideia |
-|---|---|
-| Estrutura (campos de tamanho fixo) | Cada campo tem um tamanho combinado de antemão, como em uma `struct` de C |
-| Indicador de comprimento | O tamanho de cada campo é guardado logo antes do dado |
-| Delimitadores | Um caractere especial separa um campo do próximo |
-| *keyword=value* | Cada campo vem com o nome, como `nome=Ana`. O campo informa o próprio significado |
+```tecnicas-campos
+{
+  "title": "O mesmo registro, quatro jeitos de guardar",
+  "dica": "Tente um nome longo e depois digite | em um campo.",
+  "tecnica": "delimitador",
+  "campos": [
+    {
+      "nome": "nome",
+      "bytes": 14,
+      "valor": "Ana Souza"
+    },
+    {
+      "nome": "curso",
+      "bytes": 10,
+      "valor": "Sistemas"
+    },
+    {
+      "nome": "cidade",
+      "bytes": 10,
+      "valor": "Mariana"
+    }
+  ]
+}
+```
 
-A técnica *keyword=value* facilita identificar o conteúdo do arquivo e perceber campos perdidos. Em troca, os nomes ocupam espaço. Esse custo extra (*overhead*) é desprezível em algumas aplicações.
+### Como agrupar os campos em registros
 
-Para agrupar os campos em registros existem cinco métodos:
+1. Registros de **tamanho fixo**.
+2. **Número fixo de campos** por registro.
+3. Um **indicador** com o tamanho do registro.
+4. Um **índice** com a posição inicial de cada registro.
+5. Um **delimitador** entre os registros.
 
-1. registros de tamanho fixo;
-2. número fixo de campos por registro;
-3. um indicador com o tamanho do registro;
-4. um índice com a posição inicial de cada registro;
-5. um delimitador entre os registros.
-
-Os próximos tópicos detalham o método 1 (tamanho fixo) e os métodos de 2 a 5 (tamanho variável).
+O método 1 é o tema do tópico "Registros de tamanho fixo". Os métodos de 2 a 5 aparecem em "Registros de tamanho variável".
 
 ### Arquivo de texto ou binário?
 
-| Característica | Texto | Binário |
-|---|---|---|
-| Como o número 123456789 é guardado | 9 caracteres, ou seja, 9 bytes | 1 inteiro de 4 bytes |
-| Dá para abrir em um editor de texto | Sim | Não, aparece lixo |
-| Tamanho do arquivo | Maior | Menor |
-| Facilidade de depurar | Alta | Baixa |
-| Acesso direto a um registro | Difícil, pois os tamanhos variam | Fácil se o tamanho for fixo |
-
-Arquivos binários são mais compactos e permitem acesso direto. Arquivos de texto são mais fáceis de ler e de trocar entre programas.
+```desafio
+{
+  "tipo": "classificar",
+  "title": "Texto ou binário?",
+  "enunciado": "Guardar o número `123456789`: no texto, cada dígito é 1 caractere de 1 byte. No binário, o número cabe em 1 inteiro de 4 bytes.",
+  "opcoes": [
+    "Texto",
+    "Binário"
+  ],
+  "itens": [
+    {
+      "texto": "Abre no bloco de notas e dá para ler",
+      "resposta": 0
+    },
+    {
+      "texto": "O número 123456789 ocupa 4 bytes",
+      "resposta": 1,
+      "dica": "Um inteiro de 32 bits."
+    },
+    {
+      "texto": "O número 123456789 ocupa 9 bytes",
+      "resposta": 0,
+      "dica": "9 dígitos, 1 byte cada."
+    },
+    {
+      "texto": "Com registros de tamanho fixo, permite acesso direto fácil",
+      "resposta": 1,
+      "dica": "No texto os tamanhos costumam variar."
+    },
+    {
+      "texto": "É mais fácil de trocar entre programas diferentes",
+      "resposta": 0
+    }
+  ],
+  "resolucao": [
+    "**Texto**: legível e fácil de trocar, mas maior. **Binário**: compacto e bom para acesso direto, mas ilegível em um editor."
+  ]
+}
+```
 
 ### Cabeçalho do arquivo
 
-Muitos arquivos começam com um **cabeçalho**. É uma área com informações sobre o próprio arquivo, como o tamanho de cada registro, a quantidade de registros e a versão do formato. Sem ele, quem abre o arquivo depois precisa adivinhar a estrutura.
-
-Em sistemas de arquivos e bancos de dados, o cabeçalho também se chama **descritor de arquivo**. Ele registra ainda os endereços dos blocos do arquivo, o formato dos campos (tamanhos e ordem), os caracteres separadores e, quando existem, os códigos de tipo de registro.
-
-## Estrutura
-
-Veja como um arquivo binário de registros de tamanho fixo pode ser organizado. Os números mostram os bytes ocupados e os deslocamentos (*offsets*), contados a partir do início do arquivo.
+O **cabeçalho** (ou *descritor de arquivo*) fica no início e descreve o próprio arquivo: tamanho do registro, quantidade de registros, versão do formato. Sem ele, quem abre o arquivo precisa **adivinhar** a estrutura.
 
 ```estrutura
 ARQUIVO alunos.dat
@@ -112,14 +222,9 @@ ARQUIVO alunos.dat
 
 ## Código em C
 
-### Chave primária, chave secundária e forma canônica
+### Chaves em ação
 
-O programa abaixo guarda 5 alunos. A matrícula é a chave primária. O nome é uma chave secundária, e os nomes ficam em letras maiúsculas.
-
-O usuário digita `ana` em minúsculas. Clique em **Executar** e veja duas coisas:
-
-- A forma canônica transforma `ana` em `ANA` antes da comparação.
-- A chave secundária acha **dois** alunos. A chave primária (a matrícula) acha **um** só e pode parar assim que o encontra.
+Clique em **Executar**. Veja a forma canônica transformar `ana` em `ANA` e a diferença entre as duas buscas: a secundária lê tudo, a primária para ao achar.
 
 ```codigo
 {
@@ -284,40 +389,38 @@ O usuário digita `ana` em minúsculas. Clique em **Executar** e veja duas coisa
 }
 ```
 
-### Lendo campos separados por um delimitador
+### Lendo campos separados por `|`
 
-Este programa lê um arquivo em que os campos são separados por `|`. A função `lerCampo` devolve um campo de cada vez, e o programa principal imprime todos.
+Passe o mouse (ou toque) em cada linha para ver o que ela faz.
 
-```c
+```explicado c
 #include <stdio.h>
 #include <string.h>
 
-/* Lê o próximo campo: devolve o tamanho dele, ou -1 se acabou o arquivo.
-   Os campos são separados pelo caractere delimitador (aqui, '|'). */
-int lerCampo(FILE *f, char *campo, char delimitador) {
-    int tam = 0, c;
-    while ((c = fgetc(f)) != EOF) {
-        if (c == delimitador) {
-            campo[tam] = '\0';
-            return tam;                    /* terminou um campo (pode ser vazio) */
+int lerCampo(FILE *f, char *campo, char delimitador) { @@ Lê o próximo campo e devolve o tamanho dele, ou -1 se o arquivo acabou.
+    int tam = 0, c; @@ `tam` conta os caracteres do campo; `c` guarda cada caractere lido.
+    while ((c = fgetc(f)) != EOF) { @@ Lê um caractere por vez até o fim do arquivo.
+        if (c == delimitador) { @@ Achou o separador: o campo terminou.
+            campo[tam] = '\0'; @@ Fecha o texto do campo.
+            return tam; @@ Devolve o tamanho (pode ser 0, se o campo estiver vazio).
         }
-        campo[tam++] = (char)c;
+        campo[tam++] = (char)c; @@ Ainda é dado do campo: guarda o caractere e avança.
     }
-    campo[tam] = '\0';
-    return tam > 0 ? tam : -1;             /* último campo, sem delimitador no fim */
+    campo[tam] = '\0'; @@ Fim do arquivo: fecha o último campo, que não tem `|` no final.
+    return tam > 0 ? tam : -1; @@ Se não sobrou nada, devolve -1 e o laço do programa principal termina.
 }
 
 int main(void) {
-    FILE *f = fopen("campos.txt", "w+");
-    fputs("Ana Souza|Sistemas|Mariana", f);
-    rewind(f);
-    char campo[50];
-    int contador = 0;
-    while (lerCampo(f, campo, '|') >= 0) {
-        contador++;
-        printf("Campo #%d: %s\n", contador, campo);
+    FILE *f = fopen("campos.txt", "w+"); @@ Abre (e cria) um arquivo de texto para escrever e ler.
+    fputs("Ana Souza|Sistemas|Mariana", f); @@ Grava três campos separados por `|`.
+    rewind(f); @@ Volta ao início do arquivo para poder ler.
+    char campo[50]; @@ Área onde cada campo lido será guardado.
+    int contador = 0; @@ Conta quantos campos já foram lidos.
+    while (lerCampo(f, campo, '|') >= 0) { @@ Repete enquanto ainda existir campo para ler.
+        contador++; @@ Mais um campo lido.
+        printf("Campo #%d: %s\n", contador, campo); @@ Mostra o número e o conteúdo do campo.
     }
-    fclose(f);
+    fclose(f); @@ Fecha o arquivo.
     return 0;
 }
 ```

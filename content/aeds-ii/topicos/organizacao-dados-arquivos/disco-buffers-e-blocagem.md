@@ -1,121 +1,36 @@
 ## Objetivos de aprendizagem
 
-Ao final desta página, você vai conseguir:
+- Descrever **pratos, trilhas, setores e cilindros**.
+- Explicar as **três partes do custo** de um acesso ao disco.
+- Calcular o **fator de blocagem** e a **sobra** de cada bloco.
+- Comparar a organização **espalhada** e a **não espalhada**.
 
-- Descrever como o disco é organizado (pratos, trilhas, setores e cilindros).
-- Explicar as três partes do custo de um acesso e por que o número de acessos importa.
-- Calcular o fator de blocagem e o espaço perdido em cada bloco.
-- Comparar a organização espalhada e a não espalhada.
+## O disco por dentro
 
-## Conexão com a Trilha
+- Um disco é uma pilha de **pratos**. Cada prato tem **trilhas** (círculos), divididas em **setores**.
+- As trilhas de mesmo número, em todos os pratos, formam um **cilindro**.
+- O sistema lê e escreve **blocos** inteiros, mesmo que você peça só 1 byte.
 
-Na página anterior definimos campos, registros e chaves. Agora olhamos onde eles ficam guardados de verdade: no disco. Como o disco entrega blocos inteiros, precisamos entender o custo de cada acesso e como agrupar registros em blocos.
-
-### Como o disco guarda e entrega os dados
-
-Um disco rígido é uma pilha de **pratos**. Os dados ficam nas faces desses pratos. Cada prato é dividido em **trilhas** (círculos), e cada trilha é dividida em **setores**. As trilhas que ficam uma sobre a outra, em todos os pratos, formam um **cilindro**.
-
-Sempre que possível, um arquivo é gravado por cilindro. O motivo é que mover o braço de leitura de um cilindro para outro (o *seek*) é a parte mais cara do acesso.
-
-O sistema operacional divide o disco em **blocos** de tamanho fixo. Ele lê e escreve blocos inteiros, mesmo que você peça só 1 byte. O custo de um acesso tem três partes:
-
-1. **Seek:** mover a cabeça de leitura até a trilha certa.
-2. **Latência rotacional:** esperar o setor girar até chegar na cabeça.
-3. **Transferência:** ler os bytes de fato.
-
-O seek e a latência são os mais caros. Quando a cabeça já está no lugar, ler bytes vizinhos é barato. Por isso **ler em sequência é muito mais rápido do que pular de lugar em lugar**.
-
-> Os SSDs não têm seek mecânico. Mesmo assim, o acesso continua sendo em blocos e continua muito mais lento que a RAM. A ideia de reduzir o número de acessos vale do mesmo jeito.
-
-### Buffers
-
-Um **buffer** é uma área da RAM que guarda um bloco inteiro lido do disco. Quando o programa pede o registro seguinte, ele muitas vezes já está no buffer. Então não é preciso ir ao disco de novo.
-
-Gravar funciona ao contrário. Os registros se acumulam no buffer, e só depois o bloco é escrito.
-
-### Blocagem: vários registros por bloco
-
-O bloco é a unidade de transferência entre o disco e a memória. Por isso, os registros de um arquivo precisam ser distribuídos em blocos. Seja `B` o tamanho do bloco e `R` o tamanho do registro, com `B ≥ R`. O **fator de blocagem** (`bfr`) é quantos registros inteiros cabem em um bloco:
-
-`bfr = ⌊B / R⌋` (o símbolo ⌊x⌋ quer dizer "arredondar x para baixo")
-
-Em geral `R` não divide `B` exatamente. Então sobra, em cada bloco, um espaço sem uso de `B − bfr × R` bytes.
-
-Exemplo: com `B = 512` e `R = 71`, temos `bfr = ⌊512 / 71⌋ = 7`. Sete registros ocupam 497 bytes, e sobram 15 bytes em cada bloco.
-
-Há duas formas de tratar essa sobra:
-
-- **Organização espalhada** (*spanned*): usa a sobra. Guarda parte de um registro em um bloco e o resto em outro. No fim do primeiro bloco fica um ponteiro para onde o registro continua, se não for o bloco seguinte. Ela é **obrigatória** quando o registro é maior que o bloco.
-- **Organização não espalhada** (*unspanned*): nenhum registro atravessa o limite do bloco. Cada registro começa em um lugar conhecido dentro do bloco. Isso simplifica o processamento, mas a sobra fica sem uso. É a mais usada com registros de tamanho fixo e `B > R`. Com registros de tamanho variável, dá para usar qualquer uma das duas.
-
-## Estrutura
-
-A **blocagem** com `B = 512` bytes e `R = 71` bytes, o que dá `bfr = 7`:
-
-```estrutura
-ORGANIZAÇÃO NÃO ESPALHADA (unspanned): nenhum registro atravessa o limite do bloco
-
- bloco i   +-----+-----+-----+-----+-----+-----+-----+-----------------+
-           | r1  | r2  | r3  | r4  | r5  | r6  | r7  | 15 bytes SEM USO|
-           +-----+-----+-----+-----+-----+-----+-----+-----------------+
-             71    71    71    71    71    71    71    (7 x 71 = 497)
-
- bloco i+1 +-----+-----+-----+-----+-----+-----+-----+-----------------+
-           | r8  | r9  | ...                                           |
-
-
-ORGANIZAÇÃO ESPALHADA (spanned): aproveita a sobra; P = ponteiro para o resto
-
- bloco i   +-----+-----+-----+-----+-----+-----+-----+---------+---+
-           | r1  | r2  | r3  | r4  | r5  | r6  | r7  | r8 (ini)| P |--+
-           +-----+-----+-----+-----+-----+-----+-----+---------+---+  |
-                                                                       |
- bloco i+1 +---------------+-----+-----+...                            |
-           | r8 (resto)    | r9  | r10 |  <----------------------------+
-           +---------------+-----+-----+
-```
-
-## Demonstração
-
-Esta demonstração mostra a blocagem e a posição de um registro.
-
-```demo
+```disco
 {
-  "title": "Blocagem: quantos registros por bloco?",
-  "steps": [
-    {
-      "caption": "Dados do problema: bloco de 512 bytes, registro de 71 bytes e 10 000 registros.",
-      "state": "B = 512 bytes\nR =  71 bytes\nregistros = 10 000"
-    },
-    {
-      "caption": "Fator de blocagem: quantos registros inteiros cabem em um bloco.",
-      "state": "bfr = piso(512 / 71) = 7\n7 x 71 = 497 bytes usados\nsobra por bloco = 512 - 497 = 15 bytes"
-    },
-    {
-      "caption": "Organização NÃO espalhada: nenhum registro atravessa dois blocos.",
-      "state": "blocos = teto(10 000 / 7) = 1429\nespaço em disco = 1429 x 512 = 731 648 bytes\ndados úteis = 10 000 x 71 = 710 000 bytes"
-    },
-    {
-      "caption": "Organização ESPALHADA: usa a sobra de cada bloco para começar o registro seguinte (ponteiros ignorados nesta conta).",
-      "state": "blocos = teto(710 000 / 512) = 1387\neconomia = 1429 - 1387 = 42 blocos"
-    },
-    {
-      "caption": "Localizar o registro de RRN 20 (contando de 0) na organização não espalhada.",
-      "state": "bloco = piso(20 / 7) = 2\nposição no bloco = 20 mod 7 = 6\nbyte dentro do bloco = 6 x 71 = 426\nbyte no arquivo = 2 x 512 + 426 = 1450"
-    },
-    {
-      "caption": "Cuidado: RRN x R só vale quando os registros ficam colados, sem sobras.",
-      "state": "RRN x R = 20 x 71 = 1420\nnão espalhada: 1450, ou seja, 30 bytes a mais,\nporque cada um dos 2 blocos anteriores perdeu 15 bytes"
-    }
-  ]
+  "title": "Dentro do disco",
+  "dica": "Clique em um setor distante e, depois, no setor ao lado do que você leu. Compare os custos."
 }
 ```
 
-## Código em C
+### Os três custos de um acesso
 
-### Um buffer na prática
+1. **Seek**: mover a cabeça até a trilha certa.
+2. **Latência rotacional**: esperar o setor girar até a cabeça.
+3. **Transferência**: ler os bytes de fato.
 
-O programa abaixo lê 10 registros (os números de 1 a 10). O disco entrega blocos de 4 registros (`BFR = 4`). A função `lerRegistro` só vai ao disco quando o buffer acaba. Clique em **Executar** e conte os acessos ao disco.
+> O seek e a latência são os mais caros. **Ler em sequência é muito mais rápido do que pular de lugar em lugar.** Os SSDs não têm seek mecânico, mas também leem em blocos e são bem mais lentos que a RAM.
+
+## Buffers
+
+Um **buffer** é uma área da RAM que guarda um bloco inteiro lido do disco. Quando o programa pede o registro seguinte, ele muitas vezes **já está no buffer** e não precisa ir ao disco de novo. Gravar funciona ao contrário: os registros se acumulam no buffer e o bloco é escrito de uma vez.
+
+Clique em **Executar** e conte os acessos ao disco: são 10 registros, mas só 3 idas ao disco.
 
 ```codigo
 {
@@ -357,31 +272,171 @@ O programa abaixo lê 10 registros (os números de 1 a 10). O disco entrega bloc
 }
 ```
 
-### Calculando a blocagem
+## Blocagem: vários registros por bloco
 
-O programa abaixo faz as contas desta página: o fator de blocagem, a sobra por bloco, o número de blocos nas duas organizações e a posição do registro de RRN 20.
+Seja `B` o tamanho do bloco e `R` o do registro (`B ≥ R`).
 
-```c
+- **Fator de blocagem**: `bfr = ⌊B / R⌋` registros inteiros por bloco.
+- **Sobra** em cada bloco: `B − bfr × R` bytes.
+
+Mexa nos tamanhos e alterne entre as duas organizações:
+
+```blocos
+{
+  "title": "Blocagem na prática",
+  "dica": "Aumente o registro até ele não caber no bloco. Depois, mude para a organização espalhada.",
+  "bloco": 300,
+  "registro": 70,
+  "registros": 8,
+  "espalhada": false
+}
+```
+
+- **Não espalhada** (*unspanned*): nenhum registro atravessa o limite do bloco. É simples, mas a **sobra se perde**. É a mais usada com registros de tamanho fixo.
+- **Espalhada** (*spanned*): usa a sobra, guardando parte do registro em um bloco e o resto em outro (com um ponteiro). É **obrigatória** quando o registro é maior que o bloco.
+
+```desafio
+{
+  "tipo": "classificar",
+  "title": "Espalhada ou não espalhada?",
+  "opcoes": [
+    "Espalhada",
+    "Não espalhada"
+  ],
+  "itens": [
+    {
+      "texto": "É obrigatória quando o registro é maior que o bloco",
+      "resposta": 0
+    },
+    {
+      "texto": "Nenhum registro atravessa o limite de um bloco",
+      "resposta": 1
+    },
+    {
+      "texto": "Aproveita a sobra do fim de cada bloco",
+      "resposta": 0
+    },
+    {
+      "texto": "Mais simples de processar, mas a sobra fica sem uso",
+      "resposta": 1
+    }
+  ],
+  "resolucao": [
+    "**Espalhada** aproveita o espaço, mas um registro pode custar duas leituras. **Não espalhada** é mais simples e desperdiça a sobra."
+  ]
+}
+```
+
+### Faça as contas
+
+```desafio
+{
+  "tipo": "calculo",
+  "title": "Blocagem com B = 512 e R = 71",
+  "enunciado": "Blocos de **512 bytes**, registros de **71 bytes** e **10 000 registros**, na organização não espalhada.",
+  "campos": [
+    {
+      "rotulo": "Fator de blocagem (registros por bloco)",
+      "resposta": 7,
+      "unidade": "registros",
+      "dicas": [
+        {
+          "valor": 8,
+          "texto": "Arredonde para baixo: só contam registros inteiros."
+        }
+      ]
+    },
+    {
+      "rotulo": "Sobra em cada bloco",
+      "resposta": 15,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 497,
+          "texto": "497 é o que os registros ocupam. A sobra é 512 menos isso."
+        }
+      ]
+    },
+    {
+      "rotulo": "Quantos blocos o arquivo ocupa?",
+      "resposta": 1429,
+      "unidade": "blocos",
+      "dicas": [
+        {
+          "valor": 1428,
+          "texto": "Arredonde para cima: o último bloco, mesmo incompleto, conta."
+        }
+      ]
+    }
+  ],
+  "resolucao": [
+    "`bfr = ⌊512 / 71⌋ = 7`. Sete registros ocupam 497 bytes, e sobram 512 − 497 = **15 bytes**.",
+    "Blocos = ⌈10 000 / 7⌉ = **1 429**. Na espalhada, sem perder a sobra, seriam ⌈710 000 / 512⌉ = 1 387."
+  ]
+}
+```
+
+```desafio
+{
+  "tipo": "calculo",
+  "title": "Onde está o registro de RRN 20?",
+  "enunciado": "Mesmo arquivo (B = 512, R = 71, **não espalhada**, sem cabeçalho). O RRN começa em 0 e o `bfr` é 7.",
+  "campos": [
+    {
+      "rotulo": "Em que bloco ele está? (blocos contados de 0)",
+      "resposta": 2,
+      "unidade": "",
+      "dicas": [
+        {
+          "valor": 3,
+          "texto": "Divida o RRN pelo bfr e arredonde para baixo: 20 ÷ 7."
+        }
+      ]
+    },
+    {
+      "rotulo": "Em que byte do arquivo ele começa?",
+      "resposta": 1450,
+      "unidade": "byte",
+      "dicas": [
+        {
+          "valor": 1420,
+          "texto": "20 × 71 supõe registros colados. Aqui cada bloco anterior perdeu 15 bytes de sobra."
+        }
+      ]
+    }
+  ],
+  "resolucao": [
+    "Bloco = ⌊20 / 7⌋ = 2. Posição no bloco = 20 mod 7 = 6, ou seja, byte 6 × 71 = 426 dentro do bloco.",
+    "Byte no arquivo = 2 × 512 + 426 = **1 450**. A conta RRN × R (1 420) falha porque os 2 blocos anteriores perderam 15 bytes cada."
+  ]
+}
+```
+
+### As mesmas contas em C
+
+Passe o mouse (ou toque) em cada linha.
+
+```explicado c
 #include <stdio.h>
 
 int main(void) {
-    int B = 512;                         /* tamanho do bloco, em bytes */
-    int R = 71;                          /* tamanho do registro, em bytes */
-    int total = 10000;                   /* quantos registros o arquivo tem */
+    int B = 512; @@ Tamanho do bloco, em bytes.
+    int R = 71; @@ Tamanho do registro, em bytes.
+    int total = 10000; @@ Quantos registros o arquivo tem.
 
-    int bfr = B / R;                     /* fator de blocagem (a divisão de inteiros arredonda para baixo) */
-    int sobra = B - bfr * R;             /* bytes sem uso em cada bloco (não espalhada) */
-    int blocosNao = (total + bfr - 1) / bfr;               /* teto de total / bfr */
-    int blocosEsp = (total * R + B - 1) / B;               /* espalhada: aproveita a sobra */
+    int bfr = B / R; @@ Fator de blocagem. A divisão de inteiros já **arredonda para baixo**.
+    int sobra = B - bfr * R; @@ Bytes sem uso em cada bloco (organização não espalhada).
+    int blocosNao = (total + bfr - 1) / bfr; @@ Teto de `total / bfr`: o último bloco, mesmo incompleto, conta.
+    int blocosEsp = (total * R + B - 1) / B; @@ Espalhada: aproveita a sobra, então basta dividir os bytes totais pelo bloco.
 
-    printf("bfr = %d, sobra por bloco = %d bytes\n", bfr, sobra);
-    printf("blocos (nao espalhada) = %d\n", blocosNao);
-    printf("blocos (espalhada)     = %d\n", blocosEsp);
+    printf("bfr = %d, sobra por bloco = %d bytes\n", bfr, sobra); @@ Mostra o fator de blocagem e a sobra.
+    printf("blocos (nao espalhada) = %d\n", blocosNao); @@ Mostra os blocos da organização não espalhada.
+    printf("blocos (espalhada)     = %d\n", blocosEsp); @@ Mostra os blocos da organização espalhada.
 
-    int rrn = 20;                        /* onde está o registro de RRN 20? */
-    int bloco = rrn / bfr;               /* número do bloco, contado de 0 */
-    int dentro = (rrn % bfr) * R;        /* byte dentro do bloco */
-    printf("RRN %d: bloco %d, byte %d do bloco, byte %d do arquivo\n", rrn, bloco, dentro, bloco * B + dentro);
+    int rrn = 20; @@ Onde está o registro de RRN 20?
+    int bloco = rrn / bfr; @@ Número do bloco, contado a partir de 0.
+    int dentro = (rrn % bfr) * R; @@ Byte dentro do bloco: posição no bloco vezes o tamanho do registro.
+    printf("RRN %d: bloco %d, byte %d do bloco, byte %d do arquivo\n", rrn, bloco, dentro, bloco * B + dentro); @@ Mostra a posição do registro no bloco e no arquivo.
     return 0;
 }
 ```
@@ -422,4 +477,3 @@ RRN 20: bloco 2, byte 426 do bloco, byte 1450 do arquivo
   "incorrectFeedback": "❌ Ainda não. Divida o tamanho do bloco pelo do registro e arredonde PARA BAIXO: 1024 / 200 = 5,12."
 }
 ```
-
