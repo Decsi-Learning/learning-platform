@@ -413,6 +413,7 @@
       "id": "arvore-patricia",
       "title": "Árvore Patricia",
       "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
+      "narratedLesson": "arvore-patricia/aula-narrada.md",
       "pages": [
         {
           "id": "arvore-patricia",
