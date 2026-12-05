@@ -9,7 +9,7 @@
     ['Estruturas de árvores','AEDS I','simuladores-arvores/',[
       ['Árvore binária de busca (ABB)','abb/simulador-abb','estruturas-dados-hierarquicas','arvores-binarias'],['Árvore rubro-negra','arvore-vermelho-preto/simulador-rubro-negra','estruturas-dados-hierarquicas','arvores-vermelho-preto'],['Heap binário','heap/simulador-heap','estruturas-dados-hierarquicas','heaps'],['Árvore AVL','avl/simulador-avl','estruturas-dados-hierarquicas','arvores-avl']]],
     ['Árvores avançadas','AEDS II','simuladores-arvores/',[
-      ['Trie','trie/simulador-trie','arvore-trie','arvore-trie'],['Radix','radix/simulador-radix','arvore-radix','arvore-radix'],['Patricia','patricia/simulador-patricia','arvore-patricia','arvore-patricia'],['Segment Tree','segment/simulador-segment','segment-tree','segment-tree'],['QuadTree e Octree','quadtree-octree/simulador-quadtree-octree','quadtree-octree','quadtree-octree']]],
+      ['Trie','trie/simulador-trie','arvores-avancadas','arvore-trie'],['Radix','radix/simulador-radix','arvores-avancadas','arvore-radix'],['Patricia','patricia/simulador-patricia','arvores-avancadas','arvore-patricia'],['Segment Tree','segment/simulador-segment','arvores-avancadas','segment-tree'],['QuadTree e Octree','quadtree-octree/simulador-quadtree-octree','arvores-avancadas','quadtree-octree']]],
     ['Indexação de dados em disco','AEDS II','simuladores-arvores/arvores-b/',[
       ['Árvore B','simulador-arvore-b','indexacao-arquivos','arvore-b'],['Árvore B+','simulador-arvore-b-plus','indexacao-arquivos','arvore-b-plus'],['Árvore B*','simulador-arvore-b-estrela','indexacao-arquivos','arvore-b-star']]]
   ];
