@@ -532,7 +532,32 @@
     }
 
     // Depois de inserir o conteúdo: cria os iframes de vídeo (o DOMPurify os remove) e liga os botões dos slides.
+    // Figuras SVG marcadas com data-tema="auto" entram direto na página (em vez de <img>),
+    // para que o fundo, os títulos e as linhas sigam o tema claro/escuro do site.
+    // As outras imagens continuam como estão.
+    function inlineThemedSvgs(target) {
+      if (!window.DOMPurify?.sanitize) return;
+      for (const image of target.querySelectorAll('img.markdown-image[src$=".svg"]')) {
+        fetch(image.src).then(response => (response.ok ? response.text() : "")).then(source => {
+          if (!source.includes('data-tema="auto"') || !image.isConnected) return;
+          const clean = window.DOMPurify.sanitize(source, { USE_PROFILES: { svg: true } });
+          const holder = document.createElement("template");
+          holder.innerHTML = clean;
+          const svg = holder.content.querySelector("svg");
+          if (!svg) return;
+          svg.removeAttribute("aria-labelledby");
+          for (const node of svg.querySelectorAll("[id]")) node.removeAttribute("id");
+          svg.setAttribute("role", "img");
+          svg.setAttribute("aria-label", image.alt || "");
+          svg.setAttribute("class", image.className + " svg-tema");
+          if (image.style.width) svg.style.width = image.style.width;
+          image.replaceWith(svg);
+        }).catch(() => {});
+      }
+    }
+
     function activateLessonBlocks(target, attachInteractions = true) {
+      inlineThemedSvgs(target);
       if (!window.LessonRenderer) return;
       window.LessonRenderer.hydrateVideoEmbeds(target);
       window.LessonRenderer.hydrateSimulatorEmbeds(target);
