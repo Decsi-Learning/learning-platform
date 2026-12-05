@@ -45,7 +45,7 @@
             "titulo": "Apresentação do professor",
             "itens": [
               "Rafael Alexandre",
-              "Professor de AEDS 2"
+              "Professor · AEDS 2"
             ]
           },
           "beats": [
@@ -57,7 +57,7 @@
               "item": 0
             },
             {
-              "t": 3,
+              "t": 2.6,
               "pose": "point",
               "text": "Professor de AEDS 2",
               "nota": "Pronúncia: AÉDIS dois",
@@ -87,7 +87,7 @@
               "item": 0
             },
             {
-              "t": 2.5,
+              "t": 2,
               "pose": "point",
               "text": "Campos e registros fixos",
               "nota": "Tema da aula",
@@ -104,9 +104,9 @@
           "card": {
             "titulo": "Módulo 1 · Contexto",
             "itens": [
-              "Muitos registros",
-              "Uma consulta",
-              "Posição calculável"
+              "Milhões de registros",
+              "Um registro-alvo",
+              "Acesso pelo endereço"
             ]
           },
           "beats": [
@@ -115,21 +115,33 @@
               "pose": "wave",
               "text": "Um arquivo pode crescer muito",
               "nota": "Milhões de registros",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 5.2,
+              "t": 6.08,
               "pose": "think",
-              "text": "Ler tudo seria necessário?",
-              "nota": "Buscamos apenas um registro",
-              "item": 1
+              "text": "Evite ler os anteriores",
+              "nota": "A consulta quer só um registro",
+              "item": 1,
+              "linhas": [
+                2,
+                3
+              ]
             },
             {
-              "t": 10.1,
+              "t": 8.56,
               "pose": "point",
-              "text": "Calcular a posição muda tudo",
-              "nota": "Tamanho fixo dá regularidade",
-              "item": 2
+              "text": "Calcule onde ele começa",
+              "nota": "Tamanho fixo revela o endereço",
+              "item": 2,
+              "linhas": [
+                4,
+                4
+              ]
             }
           ]
         }
@@ -160,9 +172,9 @@
           "card": {
             "titulo": "Objetivos",
             "itens": [
-              "Estrutura em C",
-              "Acesso pelo RRN",
-              "Blocos e limites"
+              "struct → arquivo",
+              "RRN × tamanho",
+              "Benefícios ↔ custos"
             ]
           },
           "beats": [
@@ -171,21 +183,33 @@
               "pose": "point",
               "text": "Da struct ao arquivo",
               "nota": "Campos e tamanho real",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                2
+              ]
             },
             {
-              "t": 5.1,
+              "t": 4.4,
               "pose": "point",
-              "text": "Calcular para acessar",
+              "text": "Calcule posição e blocos",
               "nota": "RRN e fator de bloco",
-              "item": 1
+              "item": 1,
+              "linhas": [
+                3,
+                4
+              ]
             },
             {
-              "t": 10.2,
+              "t": 11.4,
               "pose": "wave",
-              "text": "Conhecer vantagens e custos",
-              "nota": "Escolher com critério",
-              "item": 2
+              "text": "Avalie vantagens e custos",
+              "nota": "Escolha com critério",
+              "item": 2,
+              "linhas": [
+                4,
+                4
+              ]
             }
           ]
         }
@@ -196,14 +220,22 @@
       "id": "s03",
       "fase": "conceito",
       "title": "Campos agrupados formam registros",
-      "layout": "definicao",
+      "layout": "processo",
       "body": "Módulo 2 · Vocabulário fundamental",
       "visual": {
-        "pontos": [
-          "Campo: informação nomeada, como nome ou curso.",
-          "Registro: conjunto de campos de uma entidade.",
-          "Arquivo: sequência de registros armazenados.",
-          "Exemplo: um aluno é representado por um registro."
+        "etapas": [
+          {
+            "titulo": "Campo",
+            "detalhe": "Uma informação nomeada, como nome ou curso."
+          },
+          {
+            "titulo": "Registro",
+            "detalhe": "Campos que descrevem a mesma entidade: um aluno."
+          },
+          {
+            "titulo": "Arquivo",
+            "detalhe": "Uma sequência de registros armazenados."
+          }
         ]
       },
       "clips": [
@@ -216,9 +248,9 @@
           "card": {
             "titulo": "Conceitos básicos",
             "itens": [
-              "Campo",
-              "Registro",
-              "Arquivo"
+              "Campo → informação",
+              "Registro → entidade",
+              "Arquivo → sequência"
             ]
           },
           "beats": [
@@ -227,21 +259,33 @@
               "pose": "point",
               "text": "Um campo guarda uma informação",
               "nota": "Nome, curso ou cidade",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 4.3,
+              "t": 4.64,
               "pose": "point",
-              "text": "Campos descrevem uma entidade",
+              "text": "Campos descrevem a entidade",
               "nota": "Juntos formam um registro",
-              "item": 1
+              "item": 1,
+              "linhas": [
+                2,
+                2
+              ]
             },
             {
-              "t": 8.6,
+              "t": 10.2,
               "pose": "wave",
-              "text": "Registros compõem o arquivo",
+              "text": "Registros formam o arquivo",
               "nota": "Uma sequência armazenada",
-              "item": 2
+              "item": 2,
+              "linhas": [
+                3,
+                3
+              ]
             }
           ]
         }
@@ -272,9 +316,9 @@
           "card": {
             "titulo": "Capacidade fixa",
             "itens": [
-              "Reserva prévia",
-              "Sobra interna",
-              "Risco de truncamento"
+              "Capacidade definida antes",
+              "Dado menor → espaço livre",
+              "Dado maior → truncamento"
             ]
           },
           "beats": [
@@ -283,21 +327,33 @@
               "pose": "point",
               "text": "A capacidade é definida antes",
               "nota": "Não depende do valor atual",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                2
+              ]
             },
             {
-              "t": 5.5,
+              "t": 5.6,
               "pose": "think",
               "text": "Dado menor deixa espaço livre",
               "nota": "Fragmentação dentro do campo",
-              "item": 1
+              "item": 1,
+              "linhas": [
+                3,
+                3
+              ]
             },
             {
-              "t": 10.8,
+              "t": 10.2,
               "pose": "think",
               "text": "Dado maior pode ser cortado",
               "nota": "Avalie o limite do campo",
-              "item": 2
+              "item": 2,
+              "linhas": [
+                4,
+                4
+              ]
             }
           ]
         }
@@ -349,16 +405,17 @@
           "card": {
             "titulo": "Capacidade em bytes",
             "itens": [
-              "Nome: 30",
-              "Curso: 20",
-              "Total: 70"
+              "Nome: 30 B",
+              "Curso + cidade: 40 B",
+              "Registro: 70 B",
+              "UTF-8: bytes ≠ letras"
             ]
           },
           "beats": [
             {
-              "t": 0,
+              "t": 1.12,
               "pose": "point",
-              "text": "Nome reserva trinta bytes",
+              "text": "Nome reserva 30 bytes",
               "nota": "A capacidade não muda",
               "item": 0,
               "linhas": [
@@ -367,10 +424,10 @@
               ]
             },
             {
-              "t": 5.1,
+              "t": 2.88,
               "pose": "point",
-              "text": "Curso reserva vinte bytes",
-              "nota": "Cidade também reserva vinte",
+              "text": "Curso e cidade somam 40",
+              "nota": "20 bytes reservados em cada",
               "item": 1,
               "linhas": [
                 2,
@@ -378,13 +435,24 @@
               ]
             },
             {
-              "t": 10.2,
+              "t": 5.52,
               "pose": "think",
-              "text": "O total reservado é setenta",
-              "nota": "Bytes não são letras",
+              "text": "O registro ocupa 70 bytes",
+              "nota": "30 + 20 + 20",
               "item": 2,
               "linhas": [
                 4,
+                4
+              ]
+            },
+            {
+              "t": 9.36,
+              "pose": "point",
+              "text": "Byte não é o mesmo que letra",
+              "nota": "Acentos podem ocupar 2 bytes",
+              "item": 3,
+              "linhas": [
+                1,
                 4
               ]
             }
@@ -413,9 +481,9 @@
           "card": {
             "titulo": "struct e sizeof",
             "itens": [
-              "Campos char",
-              "Tipo Aluno",
-              "Medida real"
+              "Vetores char",
+              "sizeof(Aluno)",
+              "70 bytes neste exemplo"
             ]
           },
           "beats": [
@@ -431,10 +499,10 @@
               ]
             },
             {
-              "t": 4.7,
+              "t": 5.5,
               "pose": "point",
-              "text": "O tipo se chama Aluno",
-              "nota": "Registro definido em C",
+              "text": "Meça com sizeof",
+              "nota": "Evite somar de cabeça",
               "item": 1,
               "linhas": [
                 5,
@@ -442,10 +510,10 @@
               ]
             },
             {
-              "t": 9.4,
-              "pose": "think",
-              "text": "Meça com sizeof",
-              "nota": "Não some sem verificar",
+              "t": 9,
+              "pose": "wave",
+              "text": "Só há campos char",
+              "nota": "A soma resulta em 70 bytes",
               "item": 2,
               "linhas": [
                 7,
@@ -492,8 +560,9 @@
           "card": {
             "titulo": "Alinhamento em C",
             "itens": [
-              "Padding interno",
-              "Ordem dos campos",
+              "Padding entre campos",
+              "char → int → char[3]",
+              "Reordenar reduz espaços",
               "sizeof confirma"
             ]
           },
@@ -510,10 +579,10 @@
               ]
             },
             {
-              "t": 5.8,
+              "t": 5.9,
               "pose": "point",
-              "text": "A ordem altera os offsets",
-              "nota": "Agrupe campos com critério",
+              "text": "Observe a ordem dos campos",
+              "nota": "char, int e três caracteres",
               "item": 1,
               "linhas": [
                 1,
@@ -521,11 +590,22 @@
               ]
             },
             {
-              "t": 11.6,
+              "t": 12.7,
               "pose": "think",
-              "text": "Use o tamanho medido",
-              "nota": "sizeof inclui o padding",
+              "text": "Reordenar pode reduzir padding",
+              "nota": "A posição dos campos importa",
               "item": 2,
+              "linhas": [
+                1,
+                2
+              ]
+            },
+            {
+              "t": 16.4,
+              "pose": "point",
+              "text": "Confirme sempre com sizeof",
+              "nota": "Ele inclui o padding",
+              "item": 3,
               "linhas": [
                 1,
                 2
@@ -561,8 +641,8 @@
             "titulo": "Organização física",
             "itens": [
               "Cabeçalho",
-              "Sequência",
-              "RRN começa em zero"
+              "R0 → R1 → R2",
+              "RRN começa em 0"
             ]
           },
           "beats": [
@@ -571,21 +651,33 @@
               "pose": "point",
               "text": "Cabeçalho descreve o arquivo",
               "nota": "Quantidade e tamanho",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 5.1,
+              "t": 5.4,
               "pose": "point",
               "text": "Registros seguem em ordem",
               "nota": "R0, R1, R2...",
-              "item": 1
+              "item": 1,
+              "linhas": [
+                2,
+                2
+              ]
             },
             {
-              "t": 10.2,
+              "t": 10.4,
               "pose": "think",
               "text": "RRN é posição, não chave",
               "nota": "A contagem começa em zero",
-              "item": 2
+              "item": 2,
+              "linhas": [
+                3,
+                4
+              ]
             }
           ]
         }
@@ -637,8 +729,9 @@
           "card": {
             "titulo": "Arquivo em bytes",
             "itens": [
-              "Cabeçalho: 8",
-              "Registro: 70",
+              "Cabeçalho: 8 B",
+              "R0: byte 8",
+              "R1: byte 78",
               "R3: byte 218"
             ]
           },
@@ -655,10 +748,10 @@
               ]
             },
             {
-              "t": 4.7,
+              "t": 7.6,
               "pose": "point",
-              "text": "Cada registro ocupa setenta",
-              "nota": "R0 começa no byte oito",
+              "text": "R0 começa no byte 8",
+              "nota": "Cabeçalho de 8 bytes",
               "item": 1,
               "linhas": [
                 2,
@@ -666,13 +759,24 @@
               ]
             },
             {
-              "t": 9.4,
+              "t": 9.6,
               "pose": "think",
-              "text": "R3 começa no byte 218",
-              "nota": "Cabeçalho + três registros",
+              "text": "R1 começa no byte 78",
+              "nota": "Cada registro ocupa 70 bytes",
               "item": 2,
               "linhas": [
                 4,
+                4
+              ]
+            },
+            {
+              "t": 12,
+              "pose": "point",
+              "text": "R3 começa no byte 218",
+              "nota": "Cabeçalho + 3 × 70 bytes",
+              "item": 3,
+              "linhas": [
+                1,
                 4
               ]
             }
@@ -716,9 +820,9 @@
           "card": {
             "titulo": "Registros nos blocos",
             "itens": [
-              "Não espalhada",
-              "Espalhada",
-              "Trade-off"
+              "Disco transfere blocos",
+              "Inteiro + sobra",
+              "Registro pode cruzar"
             ]
           },
           "beats": [
@@ -734,10 +838,10 @@
               ]
             },
             {
-              "t": 5.5,
+              "t": 4,
               "pose": "point",
-              "text": "Não espalhada mantém integridade",
-              "nota": "Sobra no fim do bloco",
+              "text": "Não espalhada mantém o registro",
+              "nota": "Pode sobrar espaço no fim",
               "item": 1,
               "linhas": [
                 1,
@@ -786,7 +890,8 @@
             "itens": [
               "Cabeçalho",
               "RRN × tamanho",
-              "Salto direto"
+              "Sem ler anteriores",
+              "Custo O(1)"
             ]
           },
           "beats": [
@@ -795,21 +900,44 @@
               "pose": "point",
               "text": "Some o cabeçalho",
               "nota": "Posição inicial dos dados",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 5.5,
+              "t": 3.4,
               "pose": "point",
-              "text": "Avance RRN registros",
-              "nota": "Multiplique pelo tamanho fixo",
-              "item": 1
+              "text": "Multiplique RRN pelo tamanho",
+              "nota": "Some o cabeçalho",
+              "item": 1,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 11,
+              "t": 7.1,
+              "pose": "point",
+              "text": "O tamanho fixo permite o salto",
+              "nota": "Sem ler os registros anteriores",
+              "item": 2,
+              "linhas": [
+                3,
+                4
+              ]
+            },
+            {
+              "t": 12.6,
               "pose": "wave",
-              "text": "Calcule sem leitura intermediária",
-              "nota": "Acesso direto pelo offset",
-              "item": 2
+              "text": "Acesso direto: custo O(1)",
+              "nota": "Em relação ao RRN",
+              "item": 3,
+              "linhas": [
+                4,
+                4
+              ]
             }
           ]
         }
@@ -857,6 +985,7 @@
             "titulo": "Operações no arquivo",
             "itens": [
               "Busca direta",
+              "Inserção no fim",
               "Atualização no lugar",
               "Remoção lógica"
             ]
@@ -874,22 +1003,33 @@
               ]
             },
             {
-              "t": 5.5,
+              "t": 5.9,
+              "pose": "point",
+              "text": "Nova inserção pode ir ao fim",
+              "nota": "Atualize a quantidade no cabeçalho",
+              "item": 1,
+              "linhas": [
+                2,
+                2
+              ]
+            },
+            {
+              "t": 8.7,
               "pose": "point",
               "text": "Atualização mantém a posição",
               "nota": "Tamanho novo continua fixo",
-              "item": 1,
+              "item": 2,
               "linhas": [
                 3,
                 3
               ]
             },
             {
-              "t": 11,
+              "t": 12.8,
               "pose": "think",
               "text": "Remoção evita deslocamentos",
               "nota": "Marque o registro",
-              "item": 2,
+              "item": 3,
               "linhas": [
                 4,
                 4
@@ -935,21 +1075,33 @@
               "pose": "think",
               "text": "Deslocar mudaria os RRNs",
               "nota": "Evite mover registros seguintes",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 5.1,
+              "t": 6.6,
               "pose": "point",
               "text": "Marque como removido",
               "nota": "Posição continua reservada",
-              "item": 1
+              "item": 1,
+              "linhas": [
+                1,
+                2
+              ]
             },
             {
-              "t": 10.2,
+              "t": 10.7,
               "pose": "point",
               "text": "Reutilize espaços disponíveis",
               "nota": "Cabeçalho aponta para a lista",
-              "item": 2
+              "item": 2,
+              "linhas": [
+                3,
+                4
+              ]
             }
           ]
         }
@@ -992,9 +1144,9 @@
           "card": {
             "titulo": "Contas de blocagem",
             "itens": [
-              "Fator",
-              "Arredondar para cima",
-              "Sobra"
+              "Fator = bloco ÷ registro",
+              "Quantidade ÷ fator",
+              "Arredonde para cima"
             ]
           },
           "beats": [
@@ -1010,10 +1162,10 @@
               ]
             },
             {
-              "t": 5.1,
+              "t": 6.2,
               "pose": "think",
-              "text": "O último bloco pode ficar parcial",
-              "nota": "Arredonde para cima",
+              "text": "Conte os blocos necessários",
+              "nota": "Divida a quantidade pelo fator",
               "item": 1,
               "linhas": [
                 2,
@@ -1021,10 +1173,10 @@
               ]
             },
             {
-              "t": 10.2,
+              "t": 12,
               "pose": "point",
-              "text": "Calcule o espaço restante",
-              "nota": "Bloco menos registros inteiros",
+              "text": "Arredonde para cima",
+              "nota": "O último bloco pode ficar parcial",
               "item": 2,
               "linhas": [
                 3,
@@ -1056,17 +1208,18 @@
           "card": {
             "titulo": "Implementação em C",
             "itens": [
-              "struct Aluno",
-              "Vetores fixos",
-              "Inicialização"
+              "Registro Aluno",
+              "memset → zeros",
+              "Sem bytes antigos",
+              "Vetor, não ponteiro"
             ]
           },
           "beats": [
             {
               "t": 0,
               "pose": "point",
-              "text": "A struct agrupa os campos",
-              "nota": "Capacidades fixas",
+              "text": "Prepare o registro",
+              "nota": "Antes de preencher os campos",
               "item": 0,
               "linhas": [
                 3,
@@ -1074,10 +1227,10 @@
               ]
             },
             {
-              "t": 4.7,
+              "t": 3.4,
               "pose": "think",
-              "text": "Vetores guardam o texto",
-              "nota": "Não substitua por ponteiros",
+              "text": "Inicialize com memset",
+              "nota": "Zere a memória do registro",
               "item": 1,
               "linhas": [
                 4,
@@ -1085,14 +1238,25 @@
               ]
             },
             {
-              "t": 9.4,
+              "t": 4.9,
               "pose": "point",
-              "text": "Zere antes de preencher",
-              "nota": "memset inicializa os bytes",
+              "text": "Bytes vazios não guardam lixo",
+              "nota": "Os campos começam zerados",
               "item": 2,
               "linhas": [
                 9,
                 10
+              ]
+            },
+            {
+              "t": 9.7,
+              "pose": "point",
+              "text": "Use vetores para guardar texto",
+              "nota": "Campos char, não ponteiros",
+              "item": 3,
+              "linhas": [
+                4,
+                7
               ]
             }
           ]
@@ -1120,9 +1284,10 @@
           "card": {
             "titulo": "Leitura direta em C",
             "itens": [
-              "Validar RRN",
-              "Calcular posição",
-              "Conferir fread"
+              "Entradas da função",
+              "Validar limites",
+              "Calcular offset",
+              "fseek + fread"
             ]
           },
           "beats": [
@@ -1138,22 +1303,33 @@
               ]
             },
             {
-              "t": 5.5,
+              "t": 6.7,
+              "pose": "point",
+              "text": "Valide ponteiros e limites",
+              "nota": "RRN precisa estar dentro da faixa",
+              "item": 1,
+              "linhas": [
+                6,
+                6
+              ]
+            },
+            {
+              "t": 9.8,
               "pose": "point",
               "text": "Calcule o deslocamento",
               "nota": "Cabeçalho + RRN × sizeof",
-              "item": 1,
+              "item": 2,
               "linhas": [
                 7,
                 7
               ]
             },
             {
-              "t": 11,
+              "t": 11.6,
               "pose": "point",
               "text": "Verifique o resultado da leitura",
               "nota": "fseek e fread podem falhar",
-              "item": 2,
+              "item": 3,
               "linhas": [
                 8,
                 9
@@ -1185,8 +1361,9 @@
             "titulo": "Atualização no lugar",
             "itens": [
               "Mesmo offset",
+              "fseek → fwrite",
               "Mesmo tamanho",
-              "Checar fwrite"
+              "Vizinhos no lugar"
             ]
           },
           "beats": [
@@ -1202,10 +1379,10 @@
               ]
             },
             {
-              "t": 5.1,
+              "t": 4.1,
               "pose": "point",
-              "text": "Grave o registro completo",
-              "nota": "fwrite usa sizeof",
+              "text": "Posicione no offset calculado",
+              "nota": "Depois use fwrite",
               "item": 1,
               "linhas": [
                 9,
@@ -1213,13 +1390,24 @@
               ]
             },
             {
-              "t": 10.2,
-              "pose": "think",
-              "text": "Os vizinhos não se movem",
-              "nota": "O tamanho continua fixo",
+              "t": 5.9,
+              "pose": "point",
+              "text": "Grave o registro completo",
+              "nota": "fwrite usa o mesmo sizeof",
               "item": 2,
               "linhas": [
-                1,
+                8,
+                9
+              ]
+            },
+            {
+              "t": 10,
+              "pose": "think",
+              "text": "Os vizinhos não se movem",
+              "nota": "O tamanho do registro não muda",
+              "item": 3,
+              "linhas": [
+                7,
                 9
               ]
             }
@@ -1266,7 +1454,7 @@
               ]
             },
             {
-              "t": 4.7,
+              "t": 5,
               "pose": "point",
               "text": "Restam sessenta bytes",
               "nota": "200 menos 2 vezes 70",
@@ -1277,7 +1465,7 @@
               ]
             },
             {
-              "t": 9.4,
+              "t": 8.1,
               "pose": "think",
               "text": "Cinco registros exigem três blocos",
               "nota": "A última parte é arredondada",
@@ -1299,12 +1487,22 @@
       "layout": "exemplo-resolvido",
       "body": "Módulo 6 · Exemplo de acesso direto",
       "visual": {
-        "pontos": [
-          "Cabeçalho: 8 bytes; tamanho do registro: 70 bytes.",
-          "RRN desejado: 3; a contagem começa em zero.",
-          "offset = 8 + 3 × 70 = 218 bytes.",
-          "Um fseek posiciona no início do registro."
-        ]
+        "problema": "Localize o registro de RRN 3 no arquivo.",
+        "passos": [
+          {
+            "titulo": "Identifique o alvo",
+            "detalhe": "RRN 3: há três registros antes dele."
+          },
+          {
+            "titulo": "Leia os tamanhos",
+            "detalhe": "Cabeçalho: 8 bytes · Registro: 70 bytes."
+          },
+          {
+            "titulo": "Calcule o offset",
+            "detalhe": "8 + 3 × 70 = 218 bytes."
+          }
+        ],
+        "resultado": "R3 começa no byte 218; um fseek vai direto ao alvo."
       },
       "clips": [
         {
@@ -1316,32 +1514,56 @@
           "card": {
             "titulo": "Exemplo · RRN 3",
             "itens": [
-              "Cabeçalho: 8",
-              "RRN × tamanho",
-              "Offset: 218"
+              "Alvo: RRN 3",
+              "Cabeçalho: 8 B",
+              "Offset: 8 + 3 × 70 = 218",
+              "Um fseek até o alvo"
             ]
           },
           "beats": [
             {
-              "t": 0,
+              "t": 0.2,
               "pose": "point",
-              "text": "O cabeçalho ocupa oito bytes",
-              "nota": "Dados começam no byte oito",
-              "item": 0
+              "text": "Vamos localizar o RRN 3",
+              "nota": "A contagem começa em zero",
+              "item": 0,
+              "linhas": [
+                1,
+                2
+              ]
             },
             {
-              "t": 4.7,
+              "t": 4.4,
               "pose": "think",
-              "text": "Três registros antes do alvo",
-              "nota": "RRN começa em zero",
-              "item": 1
+              "text": "O cabeçalho ocupa 8 bytes",
+              "nota": "Cada registro ocupa 70 bytes",
+              "item": 1,
+              "linhas": [
+                1,
+                3
+              ]
             },
             {
-              "t": 9.4,
+              "t": 9,
               "pose": "wave",
-              "text": "O registro começa no byte 218",
-              "nota": "Um salto com fseek",
-              "item": 2
+              "text": "8 + 3 × 70 = 218 bytes",
+              "nota": "Esse é o offset do registro",
+              "item": 2,
+              "linhas": [
+                3,
+                4
+              ]
+            },
+            {
+              "t": 11.8,
+              "pose": "wave",
+              "text": "Um fseek chega direto ao alvo",
+              "nota": "Sem ler os registros anteriores",
+              "item": 3,
+              "linhas": [
+                4,
+                5
+              ]
             }
           ]
         }
@@ -1355,12 +1577,26 @@
       "layout": "exemplo-resolvido",
       "body": "Módulo 6 · Cinco registros de 70 bytes em blocos de 200",
       "visual": {
-        "pontos": [
-          "Fator: ⌊200 ÷ 70⌋ = 2 registros por bloco.",
-          "Sobra: 200 − 2 × 70 = 60 bytes por bloco.",
-          "Blocos necessários: ⌈5 ÷ 2⌉ = 3.",
-          "Organização não espalhada: o último bloco tem uma vaga."
-        ]
+        "problema": "Guarde 5 registros de 70 bytes em blocos de 200 bytes.",
+        "passos": [
+          {
+            "titulo": "Fator de bloco",
+            "detalhe": "⌊200 ÷ 70⌋ = 2 registros por bloco."
+          },
+          {
+            "titulo": "Espaço que sobra",
+            "detalhe": "200 − 2 × 70 = 60 bytes por bloco."
+          },
+          {
+            "titulo": "Blocos necessários",
+            "detalhe": "⌈5 ÷ 2⌉ = 3 blocos."
+          },
+          {
+            "titulo": "Último bloco",
+            "detalhe": "1 registro ocupa 70 B; 130 B ficam livres."
+          }
+        ],
+        "resultado": "3 blocos reservam 600 bytes para 350 bytes de dados."
       },
       "clips": [
         {
@@ -1372,9 +1608,10 @@
           "card": {
             "titulo": "Exemplo · Blocos",
             "itens": [
-              "Fator: 2",
-              "Três blocos",
-              "Sobra final: 130"
+              "Fator: 2 registros",
+              "Sobra: 60 bytes",
+              "Total: 3 blocos",
+              "Último: 130 bytes livres"
             ]
           },
           "beats": [
@@ -1383,21 +1620,44 @@
               "pose": "point",
               "text": "Dois registros por bloco",
               "nota": "200 dividido por 70",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                2,
+                2
+              ]
             },
             {
-              "t": 5.1,
+              "t": 4.6,
+              "pose": "point",
+              "text": "Sobram 60 bytes por bloco",
+              "nota": "200 − 2 × 70",
+              "item": 1,
+              "linhas": [
+                3,
+                3
+              ]
+            },
+            {
+              "t": 6.9,
               "pose": "point",
               "text": "São necessários três blocos",
               "nota": "Cinco dividido por dois",
-              "item": 1
+              "item": 2,
+              "linhas": [
+                4,
+                4
+              ]
             },
             {
-              "t": 10.2,
+              "t": 12.7,
               "pose": "think",
               "text": "O último bloco fica parcial",
-              "nota": "130 bytes ficam livres",
-              "item": 2
+              "nota": "130 bytes ficam sem ocupar",
+              "item": 3,
+              "linhas": [
+                5,
+                6
+              ]
             }
           ]
         }
@@ -1430,31 +1690,37 @@
           "card": {
             "titulo": "Desafio de cálculo",
             "itens": [
-              "Inclua o cabeçalho",
-              "RRN começa em zero",
-              "Faça a conta"
+              "Calcule o offset",
+              "RRN 4 + cabeçalho",
+              "Escolha a alternativa"
             ]
           },
           "beats": [
             {
               "t": 0,
+              "pose": "wave",
+              "text": "Agora é sua vez",
+              "nota": "Resolva antes de continuar"
+            },
+            {
+              "t": 2.1,
               "pose": "point",
-              "text": "Calcule o offset",
-              "nota": "Cabeçalho de 16 bytes",
+              "text": "Calcule o deslocamento",
+              "nota": "Use a fórmula do offset",
               "item": 0
             },
             {
-              "t": 4.4,
+              "t": 3.8,
               "pose": "think",
-              "text": "Use o RRN quatro",
-              "nota": "Registro de 50 bytes",
+              "text": "O alvo é o RRN 4",
+              "nota": "Inclua o cabeçalho de 16 bytes",
               "item": 1
             },
             {
               "t": 8.8,
               "pose": "think",
-              "text": "Escolha antes de continuar",
-              "nota": "Pausa para responder",
+              "text": "Escolha sua resposta",
+              "nota": "Vou pausar para você calcular",
               "item": 2
             }
           ]
@@ -1468,9 +1734,9 @@
           "card": {
             "titulo": "Correção comentada",
             "itens": [
-              "Cabeçalho: 16",
-              "Quatro × 50",
-              "Offset: 216"
+              "Resposta: 216 bytes",
+              "RRN 4 → 4 anteriores",
+              "16 + 4 × 50 = 216"
             ]
           },
           "beats": [
@@ -1482,11 +1748,18 @@
               "item": 2
             },
             {
-              "t": 6.1,
+              "t": 3,
               "pose": "point",
               "text": "RRN quatro tem quatro anteriores",
               "nota": "A contagem começa em zero",
               "item": 1
+            },
+            {
+              "t": 8.1,
+              "pose": "point",
+              "text": "Some 16 + 4 × 50",
+              "nota": "Não esqueça o cabeçalho",
+              "item": 2
             }
           ]
         }
@@ -1519,8 +1792,9 @@
             "titulo": "Síntese final",
             "itens": [
               "Acesso direto",
-              "Espaço reservado",
-              "Escolha consciente"
+              "Vantagens ↔ limites",
+              "24 úteis / 70 B",
+              "46 livres · tamanhos previsíveis"
             ]
           },
           "beats": [
@@ -1529,21 +1803,44 @@
               "pose": "point",
               "text": "RRN permite acesso direto",
               "nota": "Atualização no mesmo lugar",
-              "item": 0
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
             },
             {
-              "t": 7,
+              "t": 4.2,
               "pose": "think",
-              "text": "Quarenta e seis bytes sem uso",
-              "nota": "24 de dados em 70 reservados",
-              "item": 1
+              "text": "Espaço e limites precisam de cuidado",
+              "nota": "Dimensione os campos com atenção",
+              "item": 1,
+              "linhas": [
+                2,
+                2
+              ]
             },
             {
-              "t": 14,
+              "t": 9.8,
+              "pose": "point",
+              "text": "24 bytes de dados em 70",
+              "nota": "O registro mantém o tamanho fixo",
+              "item": 2,
+              "linhas": [
+                3,
+                3
+              ]
+            },
+            {
+              "t": 13.3,
               "pose": "wave",
-              "text": "Prefira tamanhos previsíveis",
-              "nota": "Revise blocos e fragmentação",
-              "item": 2
+              "text": "46 bytes ficam sem uso",
+              "nota": "Prefira tamanhos previsíveis",
+              "item": 3,
+              "linhas": [
+                3,
+                4
+              ]
             }
           ]
         }
