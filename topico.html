@@ -839,9 +839,10 @@
 
         const contentDirectory = track.contentDirectory || `content/${trackId}/topicos/`;
         const contentUrl = file => new URL(`${contentDirectory.replace(/\/?$/, "/")}${file.split("/").map(encodeURIComponent).join("/")}`, window.location.href);
-        if (pageIndex === 0 && topic.narratedLesson) {
+        const narratedLesson = page.narratedLesson || (pageIndex === 0 ? topic.narratedLesson : null);
+        if (narratedLesson) {
           const target = document.getElementById("topic-narrated-lesson");
-          const url = contentUrl(topic.narratedLesson);
+          const url = contentUrl(narratedLesson);
           target.hidden = false;
           target.textContent = "Carregando aula narrada…";
           fetch(url).then(response => {

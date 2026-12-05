@@ -156,25 +156,29 @@
           "id": "lista-por-vetor",
           "title": "Lista por vetor",
           "summary": "Posições contíguas, deslocamentos na inserção e remoção e o custo de cada operação.",
-          "file": "lista-por-vetor.md"
+          "file": "lista-por-vetor.md",
+          "narratedLesson": "lista-por-vetor/aula-narrada.md"
         },
         {
           "id": "listas-simplesmente-encadeadas",
           "title": "Lista simplesmente encadeada",
           "summary": "Nós ligados em uma direção, com referência para o próximo elemento.",
-          "file": "listas-simplesmente-encadeadas.md"
+          "file": "listas-simplesmente-encadeadas.md",
+          "narratedLesson": "listas-simplesmente-encadeadas/aula-narrada.md"
         },
         {
           "id": "listas-duplamente-encadeadas",
           "title": "Lista duplamente encadeada",
           "summary": "Nós com referências para o elemento anterior e para o próximo.",
-          "file": "listas-duplamente-encadeadas.md"
+          "file": "listas-duplamente-encadeadas.md",
+          "narratedLesson": "listas-duplamente-encadeadas/aula-narrada.md"
         },
         {
           "id": "listas-circulares",
           "title": "Lista circular",
           "summary": "A referência do último nó retorna ao primeiro e fecha o ciclo.",
-          "file": "listas-circulares.md"
+          "file": "listas-circulares.md",
+          "narratedLesson": "listas-circulares/aula-narrada.md"
         },
         {
           "id": "lista-exercicios",
