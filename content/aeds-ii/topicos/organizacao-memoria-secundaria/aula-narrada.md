@@ -1052,11 +1052,11 @@
           },
           {
             "titulo": "1.000 blocos contíguos",
-            "detalhe": "1 posicionamento (10,17 ms) + transferência contínua (~26,7 ms)",
-            "resultado": "~36,9 milissegundos"
+            "detalhe": "1 posicionamento (10,17 ms) + transferência contínua (1.000 × 0,03 ms = 30 ms)",
+            "resultado": "~40,2 milissegundos"
           }
         ],
-        "resultado": "Ler blocos contíguos é cerca de 276 vezes mais rápido do que saltos aleatórios no mesmo disco!"
+        "resultado": "Ler blocos contíguos é cerca de 255 vezes mais rápido do que saltos aleatórios no mesmo disco!"
       },
       "clips": [
         {
@@ -1090,15 +1090,15 @@
           "words": "audio/s16-c1.words.json"
         },
         {
-          "speech": "Agora veja os mesmos mil blocos gravados lado a lado. Pagamos o posicionamento inicial uma só vez e transferimos os quase quatro megabaites seguidos: cerca de trinta e sete milissegundos no total. É quase trezentas vezes mais rápido graças à localidade física.",
+          "speech": "Agora veja os mesmos mil blocos gravados lado a lado. Pagamos o posicionamento inicial uma só vez e transferimos os mil blocos seguidos: cerca de quarenta milissegundos no total. É cerca de duzentas e cinquenta e cinco vezes mais rápido graças à localidade física.",
           "durationSeconds": 18,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 6 · Contíguo",
             "itens": [
               "1 posicionamento",
-              "~36,9 ms total",
-              "276× mais rápido"
+              "~40,2 ms total",
+              "~255× mais rápido"
             ]
           },
           "beats": [
@@ -1112,14 +1112,14 @@
             {
               "t": 9.76,
               "pose": "point",
-              "text": "Total cai para ~36,9 ms!",
+              "text": "Total cai para ~40,2 ms!",
               "nota": "Transferência contínua na trilha",
               "item": 1
             },
             {
               "t": 12.8,
               "pose": "wave",
-              "text": "276× mais rápido",
+              "text": "~255× mais rápido",
               "nota": "Poder da localidade física",
               "item": 2
             }
@@ -1622,7 +1622,7 @@
         ]
       },
       "conexao": {
-        "texto": "Próximo módulo: Arquivos (topico2_arquivos.md) — visão lógica vs. física, texto vs. binário e cabeçalhos."
+        "texto": "Próximo módulo: Arquivos — visão lógica vs. física, texto vs. binário e cabeçalhos."
       },
       "clips": [
         {
