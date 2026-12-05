@@ -9,9 +9,9 @@ Use os botões ou as setas do teclado para passar os slides.
 ```slides
 {
   "slides": [
-    { "title": "O problema", "bullets": ["Como ordenar um arquivo maior que a memória principal?", "O custo é o número de passadas pelo disco.", "Intercalação = 'Interpolação' no plano de ensino."] },
+    { "title": "O problema", "bullets": ["Como ordenar um arquivo maior que a memória principal?", "O custo é o número de passadas pelo disco."] },
     { "title": "Intercalar duas listas ordenadas", "bullets": ["Compare as cabeças das duas listas.", "Copie o menor e avance.", "Cada lista é lida uma vez, em sequência."] },
-    { "title": "Mergesort externo: fase 1", "bullets": ["A RAM comporta n registros.", "Carrega n registros, ordena na RAM (Quicksort) e salva em um arquivo.", "Repete até acabar: k = T / n arquivos ordenados."] },
+    { "title": "Mergesort externo: fase 1", "bullets": ["A RAM comporta n registros.", "Carrega n registros, ordena na RAM (Quicksort) e salva em um arquivo.", "Repete até acabar: k = ⌈T / n⌉ arquivos ordenados."] },
     { "title": "Mergesort externo: fase 2", "bullets": ["Multi-way merging com k + 1 buffers de tamanho n / (k + 1).", "1 buffer de saída e k de entrada.", "Entrada vazio: lê mais. Saída cheio: grava.", "O menor é achado olhando a cabeça dos k buffers."] },
     { "title": "Custo da escolha do menor", "bullets": ["Varredura linear: até k - 1 comparações por registro.", "Um heap reduziria para O(log k).", "Se k + 1 > n, intercala p arquivos por vez em várias passadas."] },
     { "title": "Seleção por substituição", "bullets": ["Mantém n registros em memória.", "Tira o menor e lê o próximo.", "Se o novo for menor, espera a próxima run.", "Runs com cerca de 2n registros, em média."] },

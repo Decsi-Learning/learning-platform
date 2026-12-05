@@ -4466,6 +4466,1775 @@ const src = new URL(simulator.path, siteRoot).href;
     else msg.textContent = r.sobra ? "Não espalhada: cada registro fica inteiro em um bloco, mas sobram " + r.sobra + " bytes em cada bloco cheio." : "A divisão é exata: não sobra nada!";
   }
 
+  // ---- bloco "delimitacao": o mesmo registro guardado de cinco formas (registros de tamanho variável) ----
+  const DELIM_FORMAS = [
+    ["fixo", "Tamanho fixo"],
+    ["sep", "Separadores ; e #"],
+    ["pregistro", "Prefixo no registro"],
+    ["pcampo", "Prefixo em cada campo"],
+    ["kv", "keyword=value"]
+  ];
+
+  function nBytes(texto) { return new TextEncoder().encode(String(texto)).length; }
+
+  function celsTexto(texto, campo, tipo) {
+    const enc = new TextEncoder();
+    const out = [];
+    for (const ch of Array.from(String(texto))) {
+      const n = enc.encode(ch).length;
+      for (let k = 0; k < n; k++) out.push({ t: tipo || "dado", ch, campo, cont: k > 0 });
+    }
+    return out;
+  }
+
+  function celsPrefixo(valor, tam) {
+    const out = [];
+    for (let k = 0; k < tam; k++) out.push({ t: "pref", ch: k === 0 ? String(valor) : "", cont: k > 0 });
+    return out;
+  }
+
+  // Monta o registro na forma escolhida e simula como um leitor ingênuo o interpretaria.
+  function calcDelimitacao(forma, valores, nomes, tams) {
+    const n = valores.length;
+    const cels = [];
+    const avisos = [];
+    const dados = valores.reduce((s, v) => s + nBytes(v), 0);
+    let leitura = null;
+    if (forma === "fixo") {
+      valores.forEach((v, i) => {
+        const r = calcCampo(v, tams[i]);
+        for (const c of r.cels) cels.push({ t: "dado", ch: c.ch, campo: i, cont: c.cont });
+        for (let k = r.usados; k < tams[i]; k++) cels.push({ t: "vazio" });
+        if (r.corte) avisos.push("“" + r.corte + "” não coube no campo " + nomes[i] + " (" + tams[i] + " bytes) e foi cortado.");
+      });
+    } else if (forma === "sep" || forma === "kv") {
+      const kv = forma === "kv";
+      valores.forEach((v, i) => {
+        if (kv) cels.push(...celsTexto(nomes[i] + "=", i, "chave"));
+        cels.push(...celsTexto(v, i));
+        cels.push({ t: "sep", ch: i === n - 1 ? "#" : ";" });
+      });
+      const texto = valores.map((v, i) => (kv ? nomes[i] + "=" : "") + v).join(";") + "#";
+      const campos = texto.slice(0, texto.indexOf("#")).split(";");
+      leitura = { campos, ok: campos.length === n && campos.every((c, i) => c === (kv ? nomes[i] + "=" : "") + valores[i]) };
+    } else if (forma === "pregistro") {
+      cels.push(...celsPrefixo(nBytes(valores.join(";")), 2));
+      valores.forEach((v, i) => {
+        cels.push(...celsTexto(v, i));
+        if (i < n - 1) cels.push({ t: "sep", ch: ";" });
+      });
+      const campos = valores.join(";").split(";");
+      leitura = { campos, ok: campos.length === n && campos.every((c, i) => c === valores[i]) };
+    } else {
+      valores.forEach((v, i) => {
+        cels.push(...celsPrefixo(nBytes(v), 1));
+        cels.push(...celsTexto(v, i));
+      });
+    }
+    // Um ; ou # dentro do dado é indistinguível de um separador para quem lê: marca esses bytes como conflito.
+    const perigoso = forma === "sep" || forma === "kv" ? /[;#]/ : forma === "pregistro" ? /;/ : null;
+    if (perigoso) for (const x of cels) if (x.t === "dado" && perigoso.test(x.ch)) x.conflito = true;
+    return { cels, total: cels.length, dados, avisos, leitura };
+  }
+
+  function renderDelimitacao(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 2 || campos.length > 4) return blockError("O bloco delimitacao precisa de 2 a 4 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.nome !== "string" || !c.nome.trim() || /[=;#]/.test(c.nome)) {
+        return blockError("Cada campo do bloco delimitacao precisa de um nome (sem =, ; ou #).");
+      }
+    }
+    const padrao = [30, 20, 20, 20];
+    const tams = Array.isArray(data.tamanhos) ? data.tamanhos : padrao.slice(0, campos.length);
+    if (tams.length !== campos.length || !tams.every((t) => Number.isInteger(t) && t >= 2 && t <= 64)) {
+      return blockError("O bloco delimitacao precisa de um tamanho (2 a 64) para cada campo em tamanhos.");
+    }
+    const forma = data.forma === undefined ? "sep" : data.forma;
+    if (!DELIM_FORMAS.some(([k]) => k === forma)) return blockError("A forma inicial do bloco delimitacao não existe.");
+    const cfg = { campos: campos.map((c) => ({ nome: c.nome, valor: String(c.valor || "").slice(0, 40) })), tamanhos: tams, forma };
+    return cascaRg("delimitacao", data, cfg);
+  }
+
+  function iniciarDelim(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { valor: cfg.campos.map((c) => c.valor), forma: cfg.forma };
+    cfg.campos.forEach((c, i) => {
+      const row = mk("div", "rg-head");
+      row.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const texto = mk("input", "rg-texto");
+      texto.type = "text"; texto.value = c.valor; texto.maxLength = 40;
+      texto.dataset.rg = "texto"; texto.dataset.i = String(i);
+      texto.autocomplete = "off"; texto.spellcheck = false;
+      texto.setAttribute("aria-label", "Valor do campo " + c.nome);
+      row.append(texto);
+      app.append(row);
+    });
+    const modo = mk("div", "rg-modo rg-dformas");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Forma de guardar o registro");
+    for (const [v, t] of DELIM_FORMAS) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "forma"; b.dataset.v = v;
+      modo.append(b);
+    }
+    const area = mk("div", "rg-cells rg-dcells");
+    area.setAttribute("role", "img");
+    const legenda = mk("p", "rg-dleg");
+    for (const [cls, t] of [["rg-c0", "dado"], ["rg-sep", "separador"], ["rg-conflito", "separador dentro do dado"], ["rg-pref", "prefixo de tamanho"], ["rg-chave", "nome do campo"], ["rg-vazio", "sem uso"]]) {
+      legenda.append(celula(cls, ""), document.createTextNode(" " + t + "  "));
+    }
+    app.append(modo, area, legenda, mk("p", "rg-linha rg-dtotal"), mk("div", "rg-dtab"), mk("p", "rg-msg rg-dmsg"));
+    app.querySelector(".rg-dtotal").setAttribute("aria-live", "polite");
+    app.querySelector(".rg-dmsg").setAttribute("aria-live", "polite");
+    atualizarDelim(el, cfg);
+  }
+
+  function atualizarDelim(el, cfg) {
+    const st = el.__rg;
+    const nomes = cfg.campos.map((c) => c.nome);
+    const r = calcDelimitacao(st.forma, st.valor, nomes, cfg.tamanhos);
+    el.querySelectorAll('[data-rg="forma"]').forEach((b) => {
+      const on = b.dataset.v === st.forma;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const area = el.querySelector(".rg-dcells");
+    area.replaceChildren();
+    const cls = { dado: (c) => "rg-c" + (c.campo % 4) + (c.cont ? " rg-cont" : "") + (c.conflito ? " rg-conflito" : ""), sep: () => "rg-sep", pref: (c) => "rg-pref" + (c.cont ? " rg-cont" : ""), chave: () => "rg-chave" + (c.cont ? " rg-cont" : ""), vazio: () => "rg-vazio" };
+    for (const c of r.cels) area.append(celula(cls[c.t](c), c.cont || c.t === "vazio" ? "" : c.ch === " " ? "\u00b7" : c.ch));
+    area.setAttribute("aria-label", "Registro na forma “" + DELIM_FORMAS.find(([k]) => k === st.forma)[1] + "”: " + r.total + " bytes");
+    const total = el.querySelector(".rg-dtotal");
+    total.replaceChildren();
+    const extra = r.total - r.dados;
+    const forte = (txt, c) => { const s = mk("strong", c || "", String(txt)); return s; };
+    total.append(forte(r.total), " bytes no arquivo para guardar ", forte(r.dados), " bytes de dado · ", forte(extra, extra > r.dados ? "rg-ruim" : ""), " bytes a mais (separadores, prefixos, nomes ou espaço sem uso)");
+    const tab = el.querySelector(".rg-dtab");
+    tab.replaceChildren();
+    const todas = DELIM_FORMAS.map(([k, t]) => ({ k, t, r: calcDelimitacao(k, st.valor, nomes, cfg.tamanhos) }));
+    const maior = Math.max(...todas.map((x) => x.r.total), 1);
+    for (const x of todas) {
+      const linha = mk("div", "rg-dlin" + (x.k === st.forma ? " rg-dsel" : ""));
+      const barra = mk("span", "rg-dbarra");
+      const cheio = mk("span");
+      cheio.style.width = Math.round((x.r.total * 100) / maior) + "%";
+      barra.append(cheio);
+      linha.append(mk("span", "rg-dnome", x.t), barra, mk("span", "rg-dbytes", x.r.total + " bytes"));
+      tab.append(linha);
+    }
+    const msg = el.querySelector(".rg-dmsg");
+    msg.classList.remove("rg-ok");
+    const lista = (campos) => campos.map((c) => "“" + c + "”").join(", ");
+    if (r.avisos.length) msg.textContent = "⚠ " + r.avisos.join(" ");
+    else if (r.leitura && !r.leitura.ok) msg.textContent = "⚠ O separador apareceu dentro do dado! Um leitor que procura " + (st.forma === "pregistro" ? "o ;" : "o ; e o #") + " entenderia " + r.leitura.campos.length + " campo(s): " + lista(r.leitura.campos) + ", em vez dos " + cfg.campos.length + " campos que você digitou. Experimente o prefixo em cada campo.";
+    else if (st.forma === "pcampo" && st.valor.some((v) => /[;#]/.test(v))) { msg.textContent = "Com o prefixo em cada campo, ; e # dentro do dado não atrapalham: o leitor lê exatamente o tamanho indicado."; msg.classList.add("rg-ok"); }
+    else if (st.forma === "fixo") msg.textContent = "No tamanho fixo cada campo reserva o espaço máximo, usando ou não. Quanto mais curto o dado, maior o desperdício.";
+    else if (st.forma === "pregistro") msg.textContent = "O prefixo de 2 bytes diz quantos bytes de dado vêm a seguir; os campos ainda precisam de ; entre eles. Dica: digite um ; em algum campo.";
+    else if (st.forma === "pcampo") msg.textContent = "Cada campo começa com 1 byte que diz o seu tamanho (de 0 a 255). Dica: digite um ; ou # em algum campo e compare com os separadores.";
+    else msg.textContent = st.forma === "kv" ? "Cada campo carrega o próprio nome (nome=valor): ocupa mais espaço, mas o registro se explica sozinho. Dica: digite um ; em algum campo." : "Os campos terminam em ; e o registro em #. Dica: digite um ; ou # em algum campo.";
+  }
+
+  // ---- bloco "leituraprefixo": arquivo de registros com prefixo de 2 bytes e a leitura passo a passo ----
+  function calcArquivoPrefixo(textos) {
+    let off = 0;
+    const regs = textos.map((texto) => {
+      const tam = nBytes(texto);
+      const r = { texto, tam, ini: off, dados: off + 2, fim: off + 2 + tam };
+      off = r.fim;
+      return r;
+    });
+    return { regs, total: off };
+  }
+
+  // Passos de leitura do registro "alvo": sem índice (pulando de prefixo em prefixo) ou com índice de offsets.
+  function calcLeitura(textos, alvo, modo) {
+    const { regs } = calcArquivoPrefixo(textos);
+    const passos = [];
+    let c = { prefixos: 0, saltos: 0, lidos: 0, pulados: 0 };
+    const add = (cab, msg, marca, delta) => {
+      const d = delta || {};
+      c = { prefixos: c.prefixos + (d.prefixos || 0), saltos: c.saltos + (d.saltos || 0), lidos: c.lidos + (d.lidos || 0), pulados: c.pulados + (d.pulados || 0) };
+      passos.push({ cab, msg, marca: marca || null, ...c });
+    };
+    const faixa = (r) => "bytes " + r.ini + " e " + (r.ini + 1);
+    if (modo === "indice") {
+      add(0, "Antes de tudo, uma varredura montou o índice de byte offsets: [" + regs.map((r) => r.ini).join(", ") + "]. Ele guarda o byte onde cada registro começa e é pequeno o bastante para ficar na memória. Queremos o registro " + alvo + ".");
+      add(regs[alvo].ini, "fseek(f, indice[" + alvo + "], SEEK_SET): um único salto leva a cabeça direto ao byte " + regs[alvo].ini + ". Nenhum registro anterior foi lido.", null, { saltos: 1 });
+    } else {
+      add(0, "Abrimos o arquivo e voltamos ao início (rewind): a cabeça de leitura está no byte 0. Queremos o registro " + alvo + ", mas sem índice não há conta que leve até ele.");
+      for (let i = 0; i < alvo; i++) {
+        const r = regs[i];
+        add(r.dados, "fread: lemos o prefixo do registro " + i + " (" + faixa(r) + "). Ele vale " + r.tam + ": o registro tem " + r.tam + " bytes de dado.", { t: "lido", de: r.ini, ate: r.dados }, { prefixos: 1 });
+        add(r.fim, "fseek(f, " + r.tam + ", SEEK_CUR): pulamos os " + r.tam + " bytes de dado sem lê-los. A cabeça vai para o byte " + r.fim + ", onde começa o registro " + (i + 1) + ".", { t: "pulado", de: r.dados, ate: r.fim }, { saltos: 1, pulados: r.tam });
+      }
+    }
+    const a = regs[alvo];
+    add(a.dados, "Chegamos ao registro " + alvo + " (byte " + a.ini + "). fread do prefixo (" + faixa(a) + "): vale " + a.tam + ", então sabemos quantos bytes ler.", { t: "lido", de: a.ini, ate: a.dados }, { prefixos: 1 });
+    add(a.fim, "fread de " + a.tam + " bytes: lemos o registro " + alvo + " inteiro, “" + a.texto + "”. Pronto!", { t: "lido", de: a.dados, ate: a.fim }, { lidos: a.tam });
+    return passos;
+  }
+
+  function renderLeituraPrefixo(source) {
+    const data = parseJson(source);
+    const regs = data && data.registros;
+    if (!Array.isArray(regs) || regs.length < 2 || regs.length > 5 || !regs.every((r) => typeof r === "string" && r.trim())) {
+      return blockError("O bloco leituraprefixo precisa de 2 a 5 registros em texto.");
+    }
+    const alvo = data.alvo === undefined ? regs.length - 1 : data.alvo;
+    if (!Number.isInteger(alvo) || alvo < 0 || alvo >= regs.length) return blockError("O alvo do bloco leituraprefixo precisa ser o número de um registro.");
+    const modo = data.modo === undefined ? "sem" : data.modo;
+    if (modo !== "sem" && modo !== "indice") return blockError("O modo do bloco leituraprefixo é sem ou indice.");
+    return cascaRg("leituraprefixo", data, { registros: regs.map((r) => r.slice(0, 40)), alvo, modo });
+  }
+
+  function iniciarLeitura(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { textos: cfg.registros.slice(), alvo: cfg.alvo, modo: cfg.modo, passo: 0 };
+    cfg.registros.forEach((t, i) => {
+      const row = mk("div", "rg-head");
+      row.append(mk("span", "rg-nome rg-c" + (i % 4), "registro " + i));
+      const texto = mk("input", "rg-texto");
+      texto.type = "text"; texto.value = t; texto.maxLength = 40;
+      texto.dataset.rg = "texto"; texto.dataset.i = String(i);
+      texto.autocomplete = "off"; texto.spellcheck = false;
+      texto.setAttribute("aria-label", "Texto do registro " + i);
+      row.append(texto);
+      app.append(row);
+    });
+    const grupo = (rotulo, itens, chave) => {
+      const g = mk("div", "rg-modo rg-dformas");
+      g.setAttribute("role", "group");
+      g.setAttribute("aria-label", rotulo);
+      for (const [v, t] of itens) {
+        const b = mk("button", "rg-btn rg-sec", t);
+        b.type = "button"; b.dataset.rg = chave; b.dataset.v = String(v);
+        g.append(b);
+      }
+      return g;
+    };
+    app.append(
+      grupo("Registro a ler", cfg.registros.map((_, i) => [i, "Ler o registro " + i]), "alvo"),
+      grupo("Como achar o registro", [["sem", "Sem índice (pular prefixos)"], ["indice", "Com índice de offsets"]], "modo"),
+      mk("div", "rg-aarq"),
+      (() => { const l = mk("p", "rg-dleg"); for (const [cls, t] of [["rg-pref", "prefixo (2 bytes)"], ["rg-c0", "dado"], ["rg-sep", "separador ;"], ["rg-lido", "já lido"], ["rg-pulado", "pulado"], ["rg-cab", "cabeça de leitura"]]) l.append(celula(cls, ""), document.createTextNode(" " + t + "  ")); return l; })(),
+      mk("p", "rg-linha rg-aidx"),
+      grupo("Passos da leitura", [["ant", "‹ Anterior"], ["prox", "Próximo passo ›"], ["fim", "Ver tudo"], ["zera", "Recomeçar"]], "passo"),
+      mk("p", "rg-msg rg-amsg"),
+      mk("p", "rg-linha rg-acont")
+    );
+    app.querySelector(".rg-amsg").setAttribute("aria-live", "polite");
+    atualizarLeitura(el, cfg);
+  }
+
+  function atualizarLeitura(el, cfg) {
+    const st = el.__rg;
+    const arq = calcArquivoPrefixo(st.textos);
+    const passos = calcLeitura(st.textos, st.alvo, st.modo);
+    st.passo = Math.max(0, Math.min(st.passo, passos.length - 1));
+    const atual = passos[st.passo];
+    el.querySelectorAll('[data-rg="alvo"]').forEach((b) => { const on = Number(b.dataset.v) === st.alvo; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    el.querySelectorAll('[data-rg="modo"]').forEach((b) => { const on = b.dataset.v === st.modo; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    el.querySelector('[data-rg="passo"][data-v="ant"]').disabled = st.passo === 0;
+    el.querySelector('[data-rg="passo"][data-v="prox"]').disabled = st.passo === passos.length - 1;
+    el.querySelector('[data-rg="passo"][data-v="fim"]').disabled = st.passo === passos.length - 1;
+    const lido = new Set();
+    const pulado = new Set();
+    for (let k = 0; k <= st.passo; k++) {
+      const m = passos[k].marca;
+      if (m) for (let b = m.de; b < m.ate; b++) (m.t === "lido" ? lido : pulado).add(b);
+    }
+    const cls = { dado: (c) => "rg-c" + (c.campo % 4) + (c.cont ? " rg-cont" : ""), sep: () => "rg-sep", pref: (c) => "rg-pref" + (c.cont ? " rg-cont" : "") };
+    const area = el.querySelector(".rg-aarq");
+    area.replaceChildren();
+    arq.regs.forEach((r, i) => {
+      const linha = mk("div", "rg-arow" + (i === st.alvo ? " rg-aalvo" : ""));
+      const rot = mk("span", "rg-alabel");
+      rot.append(mk("strong", "", "registro " + i), mk("small", "", "byte " + r.ini + (i === st.alvo ? " · alvo" : "")));
+      const cels = mk("div", "rg-cells");
+      const todas = [...celsPrefixo(r.tam, 2), ...celsTexto(r.texto, i).map((c) => (c.ch === ";" ? { t: "sep", ch: ";" } : c))];
+      todas.forEach((c, k) => {
+        const b = r.ini + k;
+        const e = celula(cls[c.t](c) + (lido.has(b) ? " rg-lido" : "") + (pulado.has(b) ? " rg-pulado" : "") + (b === atual.cab ? " rg-cab" : ""), c.cont ? "" : c.ch === " " ? "\u00b7" : c.ch);
+        e.title = "byte " + b;
+        cels.append(e);
+      });
+      linha.append(rot, cels);
+      area.append(linha);
+    });
+    area.setAttribute("aria-label", "Arquivo de " + arq.total + " bytes com " + arq.regs.length + " registros");
+    const idx = el.querySelector(".rg-aidx");
+    idx.textContent = st.modo === "indice" ? "Índice de offsets: [" + arq.regs.map((r) => r.ini).join(", ") + "]" : "Sem índice: a cabeça precisa passar pelo prefixo de cada registro anterior.";
+    const msg = el.querySelector(".rg-amsg");
+    msg.textContent = "Passo " + (st.passo + 1) + " de " + passos.length + " · cabeça no byte " + atual.cab + " de " + arq.total + ". " + atual.msg;
+    msg.classList.toggle("rg-ok", st.passo === passos.length - 1);
+    el.querySelector(".rg-acont").textContent = "Até aqui: " + atual.prefixos + " prefixo(s) lido(s) · " + atual.saltos + " fseek · " + atual.lidos + " bytes de dado lidos · " + atual.pulados + " bytes de dado pulados.";
+  }
+
+  // ---- bloco "arquivomisto": registros de tipos diferentes no mesmo arquivo ----
+  const MISTO_TIPOS = [
+    { codigo: "A", nome: "aluno", campos: ["nome", "curso"], exemplo: "A Davi;Minas" },
+    { codigo: "D", nome: "disciplina", campos: ["nome", "carga horária"], exemplo: "D Redes;45" }
+  ];
+
+  // Cada linha é "<código> <campos separados por ;>". Com o código o programa escolhe o layout; sem ele, só conhece o primeiro tipo.
+  function calcMisto(linhas, tipos, modo) {
+    return linhas.map((linha) => {
+      const codigo = linha.charAt(0);
+      const campos = linha.slice(2).split(";");
+      const real = tipos.find((t) => t.codigo === codigo) || null;
+      const usado = modo === "com" ? real : tipos[0];
+      let status = "ok";
+      let msg = "";
+      if (modo === "com" && !real) {
+        status = "desconhecido";
+        msg = "Tipo “" + codigo + "” desconhecido: o programa não sabe quantos campos há nem o que eles significam.";
+      } else if (modo !== "com" && real !== tipos[0]) {
+        status = "errado";
+        const cobra = real ? " Na verdade o campo “" + (real.campos[1] || real.campos[0]) + "” foi lido como “" + (usado.campos[1] || usado.campos[0]) + "”." : " O tipo nem existe.";
+        msg = "Sem o código de tipo, o programa só conhece o layout de " + usado.nome + " e leu esta linha como " + usado.nome + "." + cobra;
+      }
+      if (status === "ok" && campos.length !== usado.campos.length) {
+        status = "campos";
+        msg = "O tipo " + usado.nome + " tem " + usado.campos.length + " campo(s), mas a linha tem " + campos.length + ".";
+      }
+      return { linha, codigo, real, usado, campos, status, msg, indice: real ? tipos.indexOf(real) : -1 };
+    });
+  }
+
+  function renderArquivoMisto(source) {
+    const data = parseJson(source);
+    const linhas = data && data.linhas;
+    if (!Array.isArray(linhas) || linhas.length < 1 || linhas.length > 6 || !linhas.every((l) => typeof l === "string" && l.length >= 1)) {
+      return blockError("O bloco arquivomisto precisa de 1 a 6 linhas em texto.");
+    }
+    const tipos = data.tipos === undefined ? MISTO_TIPOS : data.tipos;
+    const tiposOk = Array.isArray(tipos) && tipos.length >= 2 && tipos.length <= 4 && tipos.every((t) =>
+      t && typeof t.codigo === "string" && t.codigo.length === 1 && t.codigo !== " " && typeof t.nome === "string" && t.nome.trim() &&
+      Array.isArray(t.campos) && t.campos.length >= 1 && t.campos.length <= 3 && t.campos.every((c) => typeof c === "string" && c.trim())) &&
+      new Set(tipos.map((t) => t.codigo)).size === tipos.length;
+    if (!tiposOk) return blockError("Os tipos do bloco arquivomisto precisam de codigo (1 letra, sem repetir), nome e de 1 a 3 campos.");
+    const modo = data.modo === undefined ? "com" : data.modo;
+    if (modo !== "com" && modo !== "sem") return blockError("O modo do bloco arquivomisto é com ou sem.");
+    return cascaRg("arquivomisto", data, { linhas: linhas.map((l) => l.slice(0, 40)), tipos: tipos.map((t) => ({ codigo: t.codigo, nome: t.nome, campos: t.campos, exemplo: typeof t.exemplo === "string" ? t.exemplo.slice(0, 40) : t.codigo + " " + t.campos.map(() => "x").join(";") })), modo });
+  }
+
+  function iniciarMisto(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { linhas: cfg.linhas.slice(), modo: cfg.modo };
+    const grupo = (rotulo, itens, chave) => {
+      const g = mk("div", "rg-modo rg-dformas");
+      g.setAttribute("role", "group");
+      g.setAttribute("aria-label", rotulo);
+      for (const [v, t] of itens) {
+        const b = mk("button", "rg-btn rg-sec", t);
+        b.type = "button"; b.dataset.rg = chave; b.dataset.v = String(v);
+        g.append(b);
+      }
+      return g;
+    };
+    const cab = mk("p", "rg-linha rg-mcab");
+    cab.append(mk("strong", "", "Cabeçalho do arquivo: "), document.createTextNode(cfg.tipos.map((t) => t.codigo + " = " + t.nome + " (" + t.campos.join(";") + ")").join("  ·  ")));
+    const leg = mk("p", "rg-dleg");
+    cfg.tipos.forEach((t, i) => leg.append(celula("rg-c" + (i % 4), ""), document.createTextNode(" " + t.nome + "  ")));
+    leg.append(celula("rg-conflito", ""), document.createTextNode(" tipo desconhecido  "), celula("rg-pulado rg-chave", ""), document.createTextNode(" não existe sem o código"));
+    app.append(
+      cab,
+      grupo("Como o programa lê", [["com", "Com o código do tipo"], ["sem", "Sem o código do tipo"]], "modo"),
+      mk("div", "rg-mlinhas"),
+      grupo("Acrescentar uma linha", [...cfg.tipos.map((t) => [t.codigo, "+ " + t.nome]), ["?", "+ tipo desconhecido"]], "add"),
+      leg
+    );
+    desenharMisto(el, cfg);
+  }
+
+  function desenharMisto(el, cfg) {
+    const st = el.__rg;
+    const area = el.querySelector(".rg-mlinhas");
+    area.replaceChildren();
+    st.linhas.forEach((l, i) => {
+      const row = mk("div", "rg-mrow");
+      row.dataset.i = String(i);
+      const topo = mk("div", "rg-head");
+      const texto = mk("input", "rg-texto");
+      texto.type = "text"; texto.value = l; texto.maxLength = 40;
+      texto.dataset.rg = "texto"; texto.dataset.i = String(i);
+      texto.autocomplete = "off"; texto.spellcheck = false;
+      texto.setAttribute("aria-label", "Linha " + (i + 1) + " do arquivo");
+      const del = mk("button", "rg-mini", "✕");
+      del.type = "button"; del.dataset.rg = "remove"; del.dataset.i = String(i);
+      del.setAttribute("aria-label", "Remover a linha " + (i + 1));
+      del.disabled = st.linhas.length === 1;
+      topo.append(texto, del);
+      row.append(topo, mk("div", "rg-cells"), mk("p", "rg-mint"));
+      area.append(row);
+    });
+    atualizarMisto(el, cfg);
+  }
+
+  function atualizarMisto(el, cfg) {
+    const st = el.__rg;
+    el.querySelectorAll('[data-rg="modo"]').forEach((b) => { const on = b.dataset.v === st.modo; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    el.querySelectorAll('[data-rg="add"]').forEach((b) => { b.disabled = st.linhas.length >= 6; });
+    const res = calcMisto(st.linhas, cfg.tipos, st.modo);
+    res.forEach((r, i) => {
+      const row = el.querySelector('.rg-mrow[data-i="' + i + '"]');
+      const cels = row.querySelector(".rg-cells");
+      cels.replaceChildren();
+      const cor = r.real ? "rg-c" + (r.indice % 4) : "rg-conflito";
+      Array.from(r.linha).forEach((ch, k) => {
+        const apagada = st.modo === "sem" && k < 2;
+        cels.append(celula((k === 1 ? "rg-chave" : cor) + (apagada ? " rg-pulado" : ""), ch === " " ? "\u00b7" : ch));
+      });
+      const int = row.querySelector(".rg-mint");
+      int.replaceChildren();
+      const nome = r.usado ? r.usado.nome : "?";
+      if (r.status === "desconhecido") int.append(mk("strong", "rg-ruim", "tipo desconhecido: " + r.codigo));
+      else {
+        int.append(mk("strong", r.status === "ok" ? "rg-bom" : "rg-ruim", nome + ": "), document.createTextNode(r.campos.map((v, k) => (r.usado.campos[k] || "?") + " = " + v).join(", ")));
+      }
+      if (r.msg) int.append(mk("span", "rg-mmsg", " " + r.msg));
+    });
+  }
+
+  // ---- bloco "fixovariavel": os mesmos registros guardados com tamanho fixo e com tamanho variável ----
+  function calcFixoVariavel(regs, tams, cab, alvo, removido, novo) {
+    const T = tams.reduce((a, b) => a + b, 0);
+    const itens = regs.map((txt) => {
+      const p = String(txt).split(";");
+      const usados = tams.reduce((s, t, i) => s + Math.min(nBytes(p[i] === undefined ? "" : p[i]), t), 0);
+      const dados = nBytes(txt);
+      return { usados, dados, var: 2 + dados };
+    });
+    let ini = cab;
+    const offsets = itens.map((it) => { const o = ini; ini += it.var; return o; });
+    const fixoTotal = itens.length * T;
+    const varTotal = itens.reduce((s, it) => s + it.var, 0);
+    const dadosFixo = itens.reduce((s, it) => s + it.usados, 0);
+    const buraco = itens[removido].var;
+    const preciso = 2 + nBytes(novo);
+    return {
+      T, itens, fixoTotal, varTotal, dadosFixo, desperdicio: fixoTotal - dadosFixo,
+      achar: { fixo: cab + alvo * T, varSem: offsets[alvo], prefixos: alvo + 1, saltos: alvo },
+      buraco: { fixo: T, var: buraco, preciso, cabe: preciso <= buraco, sobra: buraco - preciso }
+    };
+  }
+
+  function renderFixoVariavel(source) {
+    const data = parseJson(source);
+    const regs = data && data.registros;
+    const campos = data && data.campos;
+    if (!Array.isArray(regs) || regs.length < 3 || regs.length > 5 || !regs.every((r) => typeof r === "string")) return blockError("O bloco fixovariavel precisa de 3 a 5 registros em texto.");
+    if (!Array.isArray(campos) || campos.length < 2 || campos.length > 4 || !campos.every((c) => typeof c === "string" && c.trim())) return blockError("O bloco fixovariavel precisa de 2 a 4 nomes de campos.");
+    const tams = Array.isArray(data.tamanhos) ? data.tamanhos : [30, 20, 20, 20].slice(0, campos.length);
+    if (tams.length !== campos.length || !tams.every((t) => Number.isInteger(t) && t >= 2 && t <= 64)) return blockError("O bloco fixovariavel precisa de um tamanho (2 a 64) para cada campo.");
+    const cab = data.cab === undefined ? 0 : data.cab;
+    if (!Number.isInteger(cab) || cab < 0 || cab > 64) return blockError("O cab do bloco fixovariavel vai de 0 a 64.");
+    return cascaRg("fixovariavel", data, { campos, tamanhos: tams, cab, registros: regs.map((r) => r.slice(0, 60)), alvo: Math.min(Number.isInteger(data.alvo) ? Math.max(data.alvo, 0) : regs.length - 1, regs.length - 1), removido: Math.min(Number.isInteger(data.removido) ? Math.max(data.removido, 0) : 1, regs.length - 1), novo: String(data.novo === undefined ? "" : data.novo).slice(0, 60) });
+  }
+
+  function iniciarFv(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { regs: cfg.registros.slice(), alvo: cfg.alvo, rem: cfg.removido, novo: cfg.novo };
+    app.append(mk("p", "rg-dica", "Escreva cada registro com os campos (" + cfg.campos.join(", ") + ") separados por ;"));
+    cfg.registros.forEach((r, i) => {
+      const row = mk("div", "rg-head");
+      row.append(mk("span", "rg-nome rg-c" + (i % 4), "registro " + i));
+      const t = mk("input", "rg-texto");
+      t.type = "text"; t.value = r; t.maxLength = 60;
+      t.dataset.rg = "texto"; t.dataset.i = String(i);
+      t.autocomplete = "off"; t.spellcheck = false;
+      t.setAttribute("aria-label", "Registro " + i);
+      row.append(t);
+      app.append(row);
+    });
+    const grupo = (rotulo, chave) => {
+      const g = mk("div", "rg-modo rg-dformas");
+      g.setAttribute("role", "group");
+      g.setAttribute("aria-label", rotulo);
+      cfg.registros.forEach((_, i) => { const b = mk("button", "rg-btn rg-sec", String(i)); b.type = "button"; b.dataset.rg = chave; b.dataset.v = String(i); g.append(b); });
+      return g;
+    };
+    const novo = mk("input", "rg-texto");
+    novo.type = "text"; novo.value = cfg.novo; novo.maxLength = 60; novo.dataset.rg = "novo";
+    novo.autocomplete = "off"; novo.spellcheck = false;
+    novo.setAttribute("aria-label", "Registro novo a gravar no buraco");
+    const leg = mk("p", "rg-dleg");
+    for (const [cls, t] of [["rg-fv-dado", "dado"], ["rg-fv-pref", "prefixo de tamanho"], ["rg-fv-sobra", "espaço sem uso (fragmentação interna)"]]) leg.append(mk("span", "rg-fv-chip " + cls), document.createTextNode(" " + t + "  "));
+    app.append(
+      mk("h4", "rg-fv-tit", "1. Espaço ocupado"), leg, mk("div", "rg-fv-esp"), mk("p", "rg-msg rg-fv-resumo"),
+      mk("h4", "rg-fv-tit", "2. Achar o registro número…"), grupo("Registro a achar", "alvo"), mk("div", "rg-fv-achar"),
+      mk("h4", "rg-fv-tit", "3. Remover um registro e gravar outro no buraco"), grupo("Registro a remover", "rem"),
+      (() => { const l = mk("label", "rg-slide rg-fv-novo", "registro novo "); l.append(novo); return l; })(), mk("div", "rg-fv-buraco")
+    );
+    app.querySelector(".rg-fv-resumo").setAttribute("aria-live", "polite");
+    atualizarFv(el, cfg);
+  }
+
+  function atualizarFv(el, cfg) {
+    const st = el.__rg;
+    const r = calcFixoVariavel(st.regs, cfg.tamanhos, cfg.cab, st.alvo, st.rem, st.novo);
+    el.querySelectorAll('[data-rg="alvo"]').forEach((b) => { const on = Number(b.dataset.v) === st.alvo; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    el.querySelectorAll('[data-rg="rem"]').forEach((b) => { const on = Number(b.dataset.v) === st.rem; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    const maior = Math.max(r.T, ...r.itens.map((it) => it.var), 1);
+    const barra = (segs) => {
+      const b = mk("span", "rg-fv-barra");
+      for (const [bytes, cls] of segs) if (bytes > 0) { const s = mk("span", "rg-fv-seg " + cls); s.style.width = (bytes * 100) / maior + "%"; b.append(s); }
+      return b;
+    };
+    const esp = el.querySelector(".rg-fv-esp");
+    esp.replaceChildren();
+    r.itens.forEach((it, i) => {
+      const bloco = mk("div", "rg-fv-reg");
+      const fx = mk("div", "rg-fv-lin");
+      fx.append(mk("span", "rg-fv-rot", "reg " + i + " fixo"), barra([[it.usados, "rg-fv-dado"], [r.T - it.usados, "rg-fv-sobra"]]), mk("span", "rg-fv-val", r.T + " bytes"));
+      const vr = mk("div", "rg-fv-lin");
+      vr.append(mk("span", "rg-fv-rot", "reg " + i + " variável"), barra([[2, "rg-fv-pref"], [it.dados, "rg-fv-dado"]]), mk("span", "rg-fv-val", it.var + " bytes"));
+      bloco.append(fx, vr);
+      esp.append(bloco);
+    });
+    const pct = r.fixoTotal ? Math.round((r.desperdicio * 100) / r.fixoTotal) : 0;
+    const eco = r.fixoTotal ? Math.round(((r.fixoTotal - r.varTotal) * 100) / r.fixoTotal) : 0;
+    el.querySelector(".rg-fv-resumo").textContent = "Tamanho fixo: " + r.fixoTotal + " bytes, dos quais " + r.desperdicio + " (" + pct + "%) são espaço sem uso. Tamanho variável: " + r.varTotal + " bytes, com só 2 bytes de prefixo por registro." + (eco > 0 ? " Economia de " + eco + "%." : eco < 0 ? " Aqui o variável gastou mais: os registros são grandes e parecidos, o caso em que o tamanho fixo compensa." : "");
+    const achar = el.querySelector(".rg-fv-achar");
+    achar.replaceChildren();
+    const linha = (rot, txt, bom) => { const p = mk("p", "rg-linha"); p.append(mk("strong", bom ? "rg-bom" : "rg-ruim", rot + ": "), document.createTextNode(txt)); return p; };
+    achar.append(
+      linha("Tamanho fixo", "offset = " + cfg.cab + " + " + st.alvo + " × " + r.T + " = byte " + r.achar.fixo + ". Um único fseek, sem ler nenhum registro antes.", true),
+      linha("Variável sem índice", st.alvo === 0 ? "o registro 0 é o primeiro: começa no byte " + r.achar.varSem + ", sem pular nada. Tente os outros registros para ver o custo." : "não há conta. É preciso ler o prefixo de " + r.achar.saltos + " registro(s) e pular os dados deles (" + r.achar.saltos + " fseek) até chegar ao byte " + r.achar.varSem + ".", st.alvo === 0),
+      linha("Variável com índice", "o índice guarda o byte " + r.achar.varSem + ". Um único fseek, como no tamanho fixo, mas é preciso manter o índice.", true)
+    );
+    const bur = el.querySelector(".rg-fv-buraco");
+    bur.replaceChildren();
+    bur.append(
+      linha("Tamanho fixo", "o buraco tem " + r.buraco.fixo + " bytes, igual ao de qualquer registro: o novo sempre cabe.", true),
+      linha("Variável", "o buraco tem " + r.buraco.var + " bytes (2 do prefixo + " + (r.buraco.var - 2) + " de dado) e o registro novo precisa de " + r.buraco.preciso + ". " + (r.buraco.cabe ? "Cabe" + (r.buraco.sobra ? ", mas sobram " + r.buraco.sobra + " bytes que ninguém usa (fragmentação)." : " exatamente.") : "NÃO cabe: faltam " + (-r.buraco.sobra) + " bytes. É preciso procurar outro buraco ou gravar no fim do arquivo."), r.buraco.cabe && r.buraco.sobra === 0)
+    );
+  }
+
+  // ---- bloco "blob": campo grande guardado dentro do registro ou separado, com um ponteiro ----
+  function fmtBytes(n) {
+    if (n < 1024) return n + " bytes";
+    if (n < 1048576) return Number((n / 1024).toFixed(1)) + " KB";
+    if (n < 1073741824) return Number((n / 1048576).toFixed(1)) + " MB";
+    return Number((n / 1073741824).toFixed(1)) + " GB";
+  }
+
+  function calcBlob(nome, curso, foto, alunos, bloco) {
+    const PTR = 8;
+    const dados = nBytes(nome) + 1 + nBytes(curso);
+    const recSep = 2 + dados + PTR;
+    const recDentro = (foto + dados > 65535 ? 4 : 2) + dados + foto;
+    const blocosFoto = Math.ceil(foto / bloco);
+    const sep = alunos * recSep;
+    const dentro = alunos * recDentro;
+    return {
+      dados, recSep, recDentro, blocosFoto, sobraFoto: blocosFoto * bloco - foto,
+      sep: { arquivo: sep, blocos: Math.ceil(sep / bloco) },
+      dentro: { arquivo: dentro, blocos: Math.ceil(dentro / bloco) },
+      verFoto: { sep: Math.ceil(recSep / bloco) + blocosFoto, dentro: Math.ceil(recDentro / bloco) },
+      prefixoGrande: foto + dados > 65535
+    };
+  }
+
+  function renderBlob(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco blob tem um erro de formato.");
+    const fotos = data.fotos === undefined ? [10240, 102400, 512000, 2097152, 5242880] : data.fotos;
+    const alunos = data.alunos === undefined ? [100, 10000, 1000000] : data.alunos;
+    const bloco = data.bloco === undefined ? 4096 : data.bloco;
+    const lista = (a, max) => Array.isArray(a) && a.length >= 2 && a.length <= max && a.every((x) => Number.isInteger(x) && x >= 1 && x <= 1e10);
+    if (!lista(fotos, 6) || !lista(alunos, 4) || !Number.isInteger(bloco) || bloco < 512 || bloco > 65536) {
+      return blockError("O bloco blob precisa de fotos (2 a 6 tamanhos em bytes), alunos (2 a 4 quantidades) e bloco (512 a 65536).");
+    }
+    const idx = (v, n, pad) => Math.min(Number.isInteger(v) ? Math.max(v, 0) : pad, n - 1);
+    return cascaRg("blob", data, { nome: String(data.nome === undefined ? "Ana Souza" : data.nome).slice(0, 30), curso: String(data.curso === undefined ? "Sistemas" : data.curso).slice(0, 20), fotos, alunos, bloco, foto: idx(data.foto, fotos.length, 2), qtd: idx(data.qtd, alunos.length, 1) });
+  }
+
+  function iniciarBlob(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { nome: cfg.nome, curso: cfg.curso, foto: cfg.foto, qtd: cfg.qtd };
+    for (const [i, rot, v] of [[0, "nome", cfg.nome], [1, "curso", cfg.curso]]) {
+      const row = mk("div", "rg-head");
+      row.append(mk("span", "rg-nome rg-c" + i, rot));
+      const t = mk("input", "rg-texto");
+      t.type = "text"; t.value = v; t.maxLength = 30; t.dataset.rg = "texto"; t.dataset.i = String(i);
+      t.autocomplete = "off"; t.spellcheck = false;
+      t.setAttribute("aria-label", "Campo " + rot);
+      row.append(t);
+      app.append(row);
+    }
+    const grupo = (rotulo, itens, chave) => {
+      const g = mk("div", "rg-modo rg-dformas");
+      g.setAttribute("role", "group");
+      g.setAttribute("aria-label", rotulo);
+      itens.forEach((t, i) => { const b = mk("button", "rg-btn rg-sec", t); b.type = "button"; b.dataset.rg = chave; b.dataset.v = String(i); g.append(b); });
+      return g;
+    };
+    app.append(
+      mk("p", "rg-lbl", "Tamanho da foto (o BLOB) de cada aluno"), grupo("Tamanho da foto", cfg.fotos.map(fmtBytes), "foto"),
+      mk("p", "rg-lbl", "Quantidade de alunos"), grupo("Quantidade de alunos", cfg.alunos.map(fmtNum), "qtd"),
+      mk("h4", "rg-fv-tit", "1. Como fica no disco"), mk("div", "rg-blob-mapa"),
+      mk("h4", "rg-fv-tit", "2. Listar só o nome de todos os alunos"), mk("div", "rg-blob-lista"),
+      mk("h4", "rg-fv-tit", "3. Ver a foto de um aluno"), mk("p", "rg-msg rg-blob-ver")
+    );
+    atualizarBlob(el, cfg);
+  }
+
+  function atualizarBlob(el, cfg) {
+    const st = el.__rg;
+    const foto = cfg.fotos[st.foto];
+    const alunos = cfg.alunos[st.qtd];
+    const r = calcBlob(st.nome, st.curso, foto, alunos, cfg.bloco);
+    el.querySelectorAll('[data-rg="foto"]').forEach((b) => { const on = Number(b.dataset.v) === st.foto; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    el.querySelectorAll('[data-rg="qtd"]').forEach((b) => { const on = Number(b.dataset.v) === st.qtd; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    const mapa = el.querySelector(".rg-blob-mapa");
+    mapa.replaceChildren();
+    const exemplos = [st.nome + ";" + st.curso, "Bruno Lima;Civil", "Carla;Minas"];
+    exemplos.forEach((txt, i) => {
+      const linha = mk("div", "rg-blob-linha");
+      const reg = mk("div", "rg-blob-reg rg-c" + (i % 4));
+      reg.append(mk("strong", "", "aluno " + i + ": "), document.createTextNode(txt + " · ponteiro → bloco " + i * r.blocosFoto));
+      const blocos = mk("div", "rg-blob-blocos");
+      const mostra = Math.min(r.blocosFoto, 28);
+      for (let k = 0; k < mostra; k++) blocos.append(mk("span", "rg-blob-q rg-c" + (i % 4)));
+      blocos.append(mk("span", "rg-blob-n", (r.blocosFoto > mostra ? "… " : "") + r.blocosFoto + " bloco(s) de " + fmtBytes(cfg.bloco)));
+      linha.append(reg, blocos);
+      mapa.append(linha);
+    });
+    mapa.append(mk("p", "rg-linha", "No arquivo de registros cada registro tem só " + r.recSep + " bytes (2 de prefixo, " + r.dados + " de nome;curso e 8 do ponteiro), seja qual for a foto. A foto ocupa " + r.blocosFoto + " bloco(s) próprio(s), sobrando " + fmtBytes(r.sobraFoto) + " no último."));
+    const lista = el.querySelector(".rg-blob-lista");
+    lista.replaceChildren();
+    const maior = Math.max(r.sep.blocos, r.dentro.blocos, 1);
+    const linha = (rot, ctx, blocos, cls) => {
+      const l = mk("div", "rg-fv-lin rg-blob-cmp");
+      const b = mk("span", "rg-fv-barra");
+      const s = mk("span", "rg-fv-seg " + cls);
+      s.style.width = Math.max(2, (blocos * 100) / maior) + "%";
+      b.append(s);
+      l.append(mk("span", "rg-fv-rot", rot), b, mk("span", "rg-fv-val", fmtNum(blocos) + " blocos"));
+      const w = mk("div", "rg-blob-wrap");
+      w.append(l, mk("p", "rg-nota", ctx));
+      return w;
+    };
+    lista.append(
+      linha("BLOB separado", "Registros de " + r.recSep + " bytes: o arquivo tem " + fmtBytes(r.sep.arquivo) + ".", r.sep.blocos, "rg-fv-dado"),
+      linha("BLOB dentro", "Registros de " + fmtBytes(r.recDentro) + ": o arquivo tem " + fmtBytes(r.dentro.arquivo) + ", e para chegar a cada nome é preciso passar pela foto.", r.dentro.blocos, "rg-fv-sobra")
+    );
+    const veces = r.sep.blocos ? (r.dentro.blocos / r.sep.blocos >= 10 ? Math.round(r.dentro.blocos / r.sep.blocos) : Math.round((r.dentro.blocos / r.sep.blocos) * 10) / 10) : 0;
+    lista.append(mk("p", "rg-linha", veces > 1 ? "Guardar a foto dentro do registro faz a lista de nomes custar cerca de " + String(fmtNum(veces)).replace(".", ",") + " vezes mais leituras de bloco." : "Com uma foto tão pequena a diferença quase não aparece. Aumente o tamanho da foto."));
+    const ver = el.querySelector(".rg-blob-ver");
+    ver.classList.remove("rg-ok");
+    ver.textContent = "Com o ponteiro: " + r.verFoto.sep + " leitura(s) de bloco (o registro e depois a foto, que está em " + r.blocosFoto + " bloco(s)). Com a foto dentro do registro: " + r.verFoto.dentro + " leitura(s). O ponteiro custa uma leitura a mais para ver a foto, mas deixa todas as outras operações baratas." + (r.prefixoGrande ? " Repare também que um prefixo de 2 bytes só conta até 65 535: com uma foto desse tamanho dentro do registro, o prefixo teria de ter 4 bytes." : "");
+  }
+
+  // ---- bloco "blocosvariavel": registros de tamanhos diferentes em blocos, espalhada e não espalhada ----
+  function calcBlocosVar(tams, B, espalhada) {
+    const blocos = [[]];
+    let livre = B;
+    const naoCabe = [];
+    const partes = new Map();
+    const atual = () => blocos[blocos.length - 1];
+    tams.forEach((t, rec) => {
+      if (!espalhada) {
+        if (t > B) { naoCabe.push(rec); return; }
+        if (t > livre) {
+          if (livre) atual().push({ livre, sobra: true });
+          blocos.push([]);
+          livre = B;
+        }
+        atual().push({ rec, bytes: t });
+        livre -= t;
+      } else {
+        let resto = t;
+        let comeco = true;
+        while (resto > 0) {
+          if (livre === 0) { blocos.push([]); livre = B; }
+          const pega = Math.min(resto, livre);
+          atual().push({ rec, bytes: pega, cont: !comeco, corta: pega < resto });
+          partes.set(rec, (partes.get(rec) || 0) + 1);
+          resto -= pega;
+          livre -= pega;
+          comeco = false;
+        }
+      }
+    });
+    if (!atual().length) blocos.pop();
+    else if (livre > 0) atual().push({ livre, sobra: false });
+    let sobra = 0;
+    for (const segs of blocos) for (const s of segs) if (s.sobra) sobra += s.livre;
+    let divididos = 0;
+    for (const n of partes.values()) if (n > 1) divididos++;
+    return { blocos, sobra, divididos, naoCabe, usados: blocos.length };
+  }
+
+  function renderBlocosVar(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco blocosvariavel tem um erro de formato.");
+    const tams = data.tamanhos === undefined ? [30, 45, 28, 60, 38, 50] : data.tamanhos;
+    const B = data.bloco === undefined ? 100 : data.bloco;
+    if (!Array.isArray(tams) || tams.length < 3 || tams.length > 8 || !tams.every((t) => Number.isInteger(t) && t >= 5 && t <= 300) || !Number.isInteger(B) || B < 50 || B > 400) {
+      return blockError("O bloco blocosvariavel precisa de tamanhos (3 a 8 registros de 5 a 300 bytes) e bloco (50 a 400).");
+    }
+    return cascaRg("blocosvariavel", data, { tamanhos: tams, B, espalhada: data.espalhada === true });
+  }
+
+  function iniciarBv(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { tams: cfg.tamanhos.slice(), B: cfg.B, espalhada: cfg.espalhada };
+    const ctrl = mk("div", "rg-ctrl");
+    const l = mk("label", "rg-slide", "bloco ");
+    const r = mk("input");
+    r.type = "range"; r.min = "50"; r.max = "400"; r.step = "10"; r.value = String(cfg.B);
+    r.dataset.rg = "B"; r.setAttribute("aria-label", "Tamanho do bloco em bytes");
+    l.append(r, mk("output", "rg-tamval"));
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Organização");
+    for (const [v, t] of [["nao", "Não espalhada"], ["sim", "Espalhada"]]) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "modo"; b.dataset.v = v;
+      modo.append(b);
+    }
+    ctrl.append(l, modo);
+    const tams = mk("div", "rg-bv-tams");
+    tams.append(mk("span", "rg-lbl", "Tamanho de cada registro (bytes):"));
+    cfg.tamanhos.forEach((t, i) => {
+      const w = mk("label", "rg-bv-tam rg-c" + (i % 4), "R" + i + " ");
+      const n = mk("input");
+      n.type = "number"; n.min = "5"; n.max = "300"; n.value = String(t);
+      n.dataset.rg = "tam"; n.dataset.i = String(i);
+      n.setAttribute("aria-label", "Tamanho do registro " + i + " em bytes");
+      w.append(n);
+      tams.append(w);
+    });
+    app.append(ctrl, tams, mk("div", "rg-area"), mk("div", "rg-nums"), mk("div", "rg-bv-cmp"), mk("p", "rg-msg"));
+    app.querySelector(".rg-nums").setAttribute("aria-live", "polite");
+    atualizarBv(el, cfg);
+  }
+
+  function atualizarBv(el, cfg) {
+    const st = el.__rg;
+    const tams = st.tams.map((t) => Math.max(5, Math.min(300, Number.isFinite(t) ? t : 5)));
+    const r = calcBlocosVar(tams, st.B, st.espalhada);
+    el.querySelector(".rg-slide output").textContent = st.B + " bytes";
+    el.querySelectorAll('[data-rg="modo"]').forEach((b) => { const on = (b.dataset.v === "sim") === st.espalhada; b.classList.toggle("rg-on", on); b.setAttribute("aria-pressed", String(on)); });
+    const area = el.querySelector(".rg-area");
+    area.replaceChildren();
+    r.blocos.forEach((segs, b) => {
+      const linha = mk("div", "rg-bloco");
+      linha.append(mk("span", "rg-bnome", "bloco " + b));
+      const barra = mk("div", "rg-bbarra");
+      for (const s of segs) {
+        const seg = mk("span", "rg-seg");
+        if (s.livre !== undefined) {
+          seg.classList.add(s.sobra ? "rg-sobra" : "rg-livre");
+          seg.textContent = s.sobra ? "sobra " + s.livre : "vazio";
+          seg.style.flex = s.livre + " 1 0";
+        } else {
+          seg.classList.add("rg-c" + (s.rec % 4));
+          if (s.cont) seg.classList.add("rg-cortaE");
+          if (s.corta) seg.classList.add("rg-cortaD");
+          seg.textContent = "R" + s.rec + (s.cont || s.corta ? "" : " · " + s.bytes);
+          seg.style.flex = s.bytes + " 1 0";
+        }
+        barra.append(seg);
+      }
+      linha.append(barra);
+      area.append(linha);
+    });
+    const nums = el.querySelector(".rg-nums");
+    nums.replaceChildren();
+    const item = (rot, val, cls) => { const d = mk("div", "rg-num"); d.append(mk("strong", cls || "", String(val)), mk("span", "", rot)); return d; };
+    nums.append(
+      item("blocos usados", r.usados),
+      item("bytes de sobra (fora o último bloco)", r.sobra, r.sobra ? "rg-ruim" : "rg-bom"),
+      item("registros em 2 blocos", r.divididos, r.divididos ? "rg-ruim" : "rg-bom")
+    );
+    const outro = calcBlocosVar(tams, st.B, !st.espalhada);
+    const cmp = el.querySelector(".rg-bv-cmp");
+    cmp.replaceChildren();
+    const lin = (rot, x, atualModo) => { const p = mk("p", "rg-linha" + (atualModo ? " rg-bv-atual" : "")); p.append(mk("strong", "", rot + ": "), document.createTextNode(x.usados + " bloco(s), " + x.sobra + " bytes de sobra, " + x.divididos + " registro(s) em dois blocos" + (x.naoCabe.length ? ", " + x.naoCabe.length + " não cabe(m)" : ""))); return p; };
+    cmp.append(lin("Não espalhada", st.espalhada ? outro : r, !st.espalhada), lin("Espalhada", st.espalhada ? r : outro, st.espalhada));
+    const msg = el.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (r.naoCabe.length) msg.textContent = "O registro " + r.naoCabe.map((i) => "R" + i).join(", ") + " é maior que o bloco: não cabe! Só a organização espalhada resolve (ou um bloco maior).";
+    else if (st.espalhada) msg.textContent = r.divididos ? "Espalhada: não sobra espaço no meio do arquivo, mas " + r.divididos + " registro(s) ficam em dois blocos, e ler cada um custa duas leituras." : "Espalhada: aqui nenhum registro ficou dividido entre dois blocos.";
+    else msg.textContent = r.sobra ? "Não espalhada: cada registro fica inteiro em um bloco, mas a sobra no fim de cada bloco é diferente (" + r.blocos.map((s) => { const x = s.find((q) => q.sobra); return x ? x.livre : 0; }).slice(0, -1).join(", ") + "…), porque os registros têm tamanhos diferentes." : "Os registros couberam sem sobrar espaço entre os blocos.";
+  }
+
+  // ---- bloco "mergeexterno": as duas fases do mergesort externo, passo a passo ----
+  // Simula o mesmo algoritmo do programa em C: fase 1 cria k arquivos ordenados; fase 2 intercala com k + 1 buffers de tamanho b.
+  function calcMergeExterno(dados, n) {
+    const T = dados.length;
+    const k = Math.ceil(T / n);
+    const b = Math.max(1, Math.floor(n / (k + 1)));
+    const passos = [];
+    const temps = [];
+    let cons = [];
+    let buffers = [];
+    let out = [];
+    let final = [];
+    let ram = [];
+    let lidos = 0;
+    let gravados = 0;
+    const snap = (fase, msg, extra) => passos.push({
+      fase, msg, ram: ram.slice(), temps: temps.map((t) => t.slice()), cons: cons.slice(), buffers: buffers.map((x) => x.slice()),
+      out: out.slice(), final: final.slice(), lidos, gravados, ...(extra || {})
+    });
+    snap(1, "Fase 1: o arquivo tem T = " + T + " registros e a memória comporta n = " + n + ". Vamos gerar k = ⌈T / n⌉ = " + k + " arquivos temporários, cada um já ordenado.");
+    for (let j = 0; j < k; j++) {
+      const ini = j * n;
+      const fim = Math.min(T, ini + n);
+      ram = dados.slice(ini, fim);
+      lidos += ram.length;
+      snap(1, "Lê " + ram.length + " registros (posições " + ini + " a " + (fim - 1) + ") do arquivo de entrada para a memória.", { lendo: [ini, fim] });
+      ram = ram.slice().sort((x, y) => x - y);
+      temps.push(ram.slice());
+      gravados += ram.length;
+      snap(1, "Ordena os " + ram.length + " registros na memória (Quicksort) e grava o arquivo Temp" + (j + 1) + ".", { lendo: [ini, fim] });
+      ram = [];
+    }
+    cons = temps.map(() => 0);
+    buffers = temps.map(() => []);
+    snap(2, "Fase 2: a memória é dividida em k + 1 = " + (k + 1) + " buffers de tamanho b = ⌊n / (k + 1)⌋ = " + b + ": " + k + " de entrada (um para cada Temp) e 1 de saída.");
+    const enche = (i, msg) => {
+      const pega = temps[i].slice(cons[i], cons[i] + b);
+      buffers[i] = pega;
+      cons[i] += pega.length;
+      lidos += pega.length;
+      snap(2, msg(pega.length), { encheu: i });
+    };
+    for (let i = 0; i < k; i++) enche(i, (q) => "Buffer de entrada " + (i + 1) + ": lê os primeiros " + q + " registro(s) de Temp" + (i + 1) + ".");
+    while (buffers.some((x) => x.length)) {
+      const cabecas = buffers.map((x) => (x.length ? x[0] : null));
+      let idx = -1;
+      cabecas.forEach((v, i) => { if (v !== null && (idx === -1 || v < cabecas[idx])) idx = i; });
+      const v = buffers[idx].shift();
+      out.push(v);
+      snap(2, "As cabeças dos buffers são [" + cabecas.filter((x) => x !== null).join(", ") + "]. O menor é " + v + ", do buffer " + (idx + 1) + ": vai para o buffer de saída.", { hot: idx });
+      if (out.length === b) {
+        final.push(...out);
+        gravados += out.length;
+        out = [];
+        snap(2, "Buffer de saída cheio: grava " + b + " registro(s) no arquivo ordenado.", { gravou: true });
+      }
+      if (!buffers[idx].length && cons[idx] < temps[idx].length) enche(idx, (q) => "O buffer de entrada " + (idx + 1) + " esvaziou: lê mais " + q + " registro(s) de Temp" + (idx + 1) + ".");
+    }
+    if (out.length) {
+      final.push(...out);
+      gravados += out.length;
+      const q = out.length;
+      out = [];
+      snap(2, "Grava no arquivo ordenado os " + q + " registro(s) que sobraram no buffer de saída.", { gravou: true });
+    }
+    snap(2, "Pronto! O arquivo está ordenado. Cada registro foi lido " + (lidos / T) + " vezes e gravado " + (gravados / T) + " vezes: uma na fase 1 e outra na fase 2.", { fim: true });
+    return { T, n, k, b, passos };
+  }
+
+  const ME_DADOS = [17, 5, 23, 9, 14, 2, 21, 8, 19, 11, 3, 24, 7, 16, 1, 13, 22, 6, 18, 12, 4, 20, 10, 15];
+
+  function renderMergeExterno(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco mergeexterno tem um erro de formato.");
+    const dados = data.dados === undefined ? ME_DADOS : data.dados;
+    if (!Array.isArray(dados) || dados.length < 8 || dados.length > 30 || !dados.every((x) => Number.isInteger(x) && x >= 0 && x <= 999) || new Set(dados).size !== dados.length) {
+      return blockError("O bloco mergeexterno precisa de dados: de 8 a 30 números inteiros (0 a 999) sem repetição.");
+    }
+    const T = data.T === undefined ? dados.length : data.T;
+    const n = data.n === undefined ? 8 : data.n;
+    if (!Number.isInteger(T) || T < 6 || T > dados.length || !Number.isInteger(n) || n < 3 || n > 12) {
+      return blockError("O bloco mergeexterno precisa de T (6 até a quantidade de dados) e n (3 a 12).");
+    }
+    return cascaRg("mergeexterno", data, { dados, T, n });
+  }
+
+  function iniciarMe(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { dados: cfg.dados.slice(), T: cfg.T, n: cfg.n, passo: 0, timer: null };
+    const ctrl = mk("div", "rg-ctrl");
+    const slide = (rot, chave, min, max, v) => {
+      const l = mk("label", "rg-slide", rot + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = String(min); r.max = String(max); r.step = "1"; r.value = String(v);
+      r.dataset.rg = chave; r.setAttribute("aria-label", rot);
+      l.append(r, mk("output", "rg-tamval"));
+      return l;
+    };
+    ctrl.append(slide("T (registros no arquivo)", "T", 6, cfg.dados.length, cfg.T), slide("n (cabem na memória)", "n", 3, 12, cfg.n));
+    const emb = mk("button", "rg-btn rg-sec", "Embaralhar dados");
+    emb.type = "button"; emb.dataset.rg = "embaralha";
+    ctrl.append(emb);
+    const nav = mk("div", "rg-modo rg-dformas");
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", "Passos do mergesort externo");
+    for (const [v, t] of [["ant", "‹ Anterior"], ["prox", "Próximo passo ›"], ["play", "▶ Executar"], ["fim", "Ver tudo"], ["zera", "Recomeçar"]]) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "passo"; b.dataset.v = v;
+      nav.append(b);
+    }
+    app.append(ctrl, mk("p", "rg-linha rg-mefor"), nav, mk("div", "rg-me-area"), mk("p", "rg-msg rg-memsg"), mk("p", "rg-linha rg-mecont"));
+    app.querySelector(".rg-memsg").setAttribute("aria-live", "polite");
+    atualizarMe(el, cfg);
+  }
+
+  function pararMe(el) {
+    const st = el.__rg;
+    if (st && st.timer) { clearInterval(st.timer); st.timer = null; }
+  }
+
+  function atualizarMe(el, cfg) {
+    const st = el.__rg;
+    const dados = st.dados.slice(0, st.T);
+    const r = calcMergeExterno(dados, st.n);
+    st.total = r.passos.length;
+    st.passo = Math.max(0, Math.min(st.passo, r.passos.length - 1));
+    if (st.timer && st.passo === r.passos.length - 1) pararMe(el);
+    const p = r.passos[st.passo];
+    const outs = el.querySelectorAll(".rg-slide output");
+    outs[0].textContent = st.T;
+    outs[1].textContent = st.n;
+    el.querySelector('[data-rg="passo"][data-v="ant"]').disabled = st.passo === 0;
+    el.querySelector('[data-rg="passo"][data-v="prox"]').disabled = st.passo === r.passos.length - 1;
+    el.querySelector('[data-rg="passo"][data-v="fim"]').disabled = st.passo === r.passos.length - 1;
+    el.querySelector('[data-rg="passo"][data-v="play"]').textContent = st.timer ? "⏸ Pausar" : "▶ Executar";
+    el.querySelector(".rg-mefor").textContent = "k = ⌈T / n⌉ = ⌈" + st.T + " / " + st.n + "⌉ = " + r.k + " arquivos temporários · b = ⌊n / (k + 1)⌋ = ⌊" + st.n + " / " + (r.k + 1) + "⌋ = " + Math.floor(st.n / (r.k + 1)) + (st.n < r.k + 1 ? " ⚠ não cabe nem 1 registro por buffer. Na prática juntaríamos só alguns arquivos por vez, em várias passadas (próxima página); aqui usamos b = 1 só para a animação." : "");
+    const area = el.querySelector(".rg-me-area");
+    area.replaceChildren();
+    const secao = (titulo) => { const h = mk("p", "rg-lbl", titulo); area.append(h); };
+    const fila = (rot, vals, cap, cls) => {
+      const l = mk("div", "rg-me-lin");
+      l.append(mk("span", "rg-me-rot", rot));
+      const cels = mk("div", "rg-cells");
+      vals.forEach((v, i) => cels.append(celula(cls(v, i), String(v))));
+      for (let i = vals.length; i < cap; i++) cels.append(celula("rg-vazio"));
+      l.append(cels);
+      area.append(l);
+    };
+    const neutro = () => "rg-chave";
+    secao("Arquivo de entrada (" + st.T + " registros)");
+    fila("entrada", dados, dados.length, (v, i) => {
+      if (p.lendo && i >= p.lendo[0] && i < p.lendo[1]) return "rg-c0 rg-lido";
+      return p.fase === 2 || (p.lendo && i < p.lendo[0]) || (!p.lendo && p.temps.length) ? "rg-chave rg-pulado" : "rg-chave";
+    });
+    secao("Fase 1: memória (n = " + st.n + " posições)");
+    fila("RAM", p.ram, st.n, () => "rg-c2");
+    secao("Arquivos temporários, cada um ordenado");
+    for (let j = 0; j < r.k; j++) {
+      const t = p.temps[j];
+      if (!t) { const l = mk("div", "rg-me-lin"); l.append(mk("span", "rg-me-rot", "Temp" + (j + 1)), mk("span", "rg-nota", "ainda não existe")); area.append(l); continue; }
+      const gasto = p.fase === 2 ? p.cons[j] - p.buffers[j].length : 0;
+      const noBuf = p.fase === 2 ? p.buffers[j].length : 0;
+      fila("Temp" + (j + 1), t, t.length, (v, i) => (i < gasto ? "rg-chave rg-pulado" : i < gasto + noBuf ? "rg-c1 rg-lido" : "rg-c1"));
+    }
+    secao("Fase 2: " + r.k + " buffers de entrada, de tamanho b = " + r.b);
+    for (let j = 0; j < r.k; j++) fila("buffer " + (j + 1), p.buffers[j] || [], r.b, (v, i) => (i === 0 ? (p.hot === j ? "rg-c2 rg-cab" : "rg-c1 rg-lido") : "rg-c1"));
+    secao("Buffer de saída (b = " + r.b + ") e arquivo ordenado");
+    fila("saída", p.out, r.b, () => "rg-c3");
+    fila("ordenado", p.final, st.T, () => "rg-c0");
+    const msg = el.querySelector(".rg-memsg");
+    msg.textContent = "Passo " + (st.passo + 1) + " de " + r.passos.length + ": " + p.msg;
+    msg.classList.toggle("rg-ok", !!p.fim);
+    el.querySelector(".rg-mecont").textContent = "Até aqui: " + p.lidos + " registros lidos do disco · " + p.gravados + " registros gravados no disco.";
+  }
+
+  // ---- bloco "intercalacao": intercalar duas runs ordenadas, uma comparação por passo ----
+  function calcIntercalacao(A, B) {
+    const passos = [];
+    const out = [];
+    let i = 0;
+    let j = 0;
+    let comps = 0;
+    const snap = (msg, extra) => passos.push({ msg, i, j, out: out.slice(), comps, ...(extra || {}) });
+    snap("Duas runs ordenadas. Em cada uma, o próximo elemento a sair é o que está marcado em verde.");
+    while (i < A.length && j < B.length) {
+      comps++;
+      const a = A[i];
+      const b = B[j];
+      const ia = i;
+      const jb = j;
+      if (a <= b) {
+        out.push(a); i++;
+        snap("Compara " + a + " (de A) com " + b + " (de B)." + (a === b ? " São iguais: sai o de A." : " O " + a + " é menor:") + " Vai para a saída. Avança em A.", { saiu: ["A", ia], outro: ["B", jb] });
+      } else {
+        out.push(b); j++;
+        snap("Compara " + a + " (de A) com " + b + " (de B). O " + b + " é menor: vai para a saída. Avança em B.", { saiu: ["B", jb], outro: ["A", ia] });
+      }
+    }
+    const sobra = i < A.length ? ["A", A.slice(i)] : j < B.length ? ["B", B.slice(j)] : null;
+    if (sobra) {
+      const q = sobra[1].length;
+      snap("A run " + (sobra[0] === "A" ? "B" : "A") + " acabou. Sobrou(aram) " + q + " elemento(s) em " + sobra[0] + " (" + sobra[1].join(", ") + "): são copiados para a saída sem comparar.");
+      out.push(...sobra[1]);
+      if (sobra[0] === "A") i = A.length; else j = B.length;
+    }
+    snap("Fim: " + out.length + " elementos na saída e " + comps + " comparações. Cada run foi lida uma única vez, por isso o custo é linear.", { fim: true });
+    return passos;
+  }
+
+  function parseRun(texto) {
+    const partes = String(texto).split(/[\s,;]+/).filter(Boolean);
+    if (!partes.length || partes.length > 8 || !partes.every((x) => /^\d{1,3}$/.test(x))) return null;
+    return partes.map(Number);
+  }
+
+  function renderIntercalacao(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco intercalacao tem um erro de formato.");
+    const A = data.a === undefined ? [2, 5, 9, 14] : data.a;
+    const B = data.b === undefined ? [3, 4, 10, 11] : data.b;
+    const ok = (r) => Array.isArray(r) && r.length >= 1 && r.length <= 8 && r.every((x, k) => Number.isInteger(x) && x >= 0 && x <= 999 && (k === 0 || r[k - 1] <= x));
+    if (!ok(A) || !ok(B)) return blockError("O bloco intercalacao precisa de a e b: de 1 a 8 inteiros (0 a 999) em ordem crescente.");
+    return cascaRg("intercalacao", data, { a: A, b: B });
+  }
+
+  function iniciarInter(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { a: cfg.a.slice(), b: cfg.b.slice(), passo: 0, timer: null, nota: "" };
+    for (const [i, rot, v] of [[0, "run A", cfg.a], [1, "run B", cfg.b]]) {
+      const row = mk("div", "rg-head");
+      row.append(mk("span", "rg-nome rg-c" + (i === 0 ? 0 : 1), rot));
+      const t = mk("input", "rg-texto");
+      t.type = "text"; t.value = v.join(" "); t.maxLength = 40;
+      t.dataset.rg = "run"; t.dataset.i = String(i);
+      t.autocomplete = "off"; t.spellcheck = false;
+      t.setAttribute("aria-label", "Elementos da " + rot + ", em ordem crescente");
+      row.append(t);
+      app.append(row);
+    }
+    const nav = mk("div", "rg-modo rg-dformas");
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", "Passos da intercalação");
+    for (const [v, t] of [["ant", "‹ Anterior"], ["prox", "Próximo passo ›"], ["play", "▶ Executar"], ["fim", "Ver tudo"], ["zera", "Recomeçar"]]) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "ipasso"; b.dataset.v = v;
+      nav.append(b);
+    }
+    const sorteia = mk("button", "rg-btn rg-sec", "Sortear novas runs");
+    sorteia.type = "button"; sorteia.dataset.rg = "sorteia";
+    app.append(mk("p", "rg-nota rg-inota"), nav, sorteia, mk("div", "rg-me-area"), mk("p", "rg-msg rg-imsg"), mk("p", "rg-linha rg-icont"));
+    app.querySelector(".rg-imsg").setAttribute("aria-live", "polite");
+    atualizarInter(el, cfg);
+  }
+
+  function atualizarInter(el, cfg) {
+    const st = el.__rg;
+    const passos = calcIntercalacao(st.a, st.b);
+    st.total = passos.length;
+    st.passo = Math.max(0, Math.min(st.passo, passos.length - 1));
+    if (st.timer && st.passo === passos.length - 1) pararMe(el);
+    const p = passos[st.passo];
+    const q = (v) => el.querySelector('[data-rg="ipasso"][data-v="' + v + '"]');
+    q("ant").disabled = st.passo === 0;
+    q("prox").disabled = q("fim").disabled = st.passo === passos.length - 1;
+    q("play").textContent = st.timer ? "⏸ Pausar" : "▶ Executar";
+    el.querySelector(".rg-inota").textContent = st.nota;
+    const area = el.querySelector(".rg-me-area");
+    area.replaceChildren();
+    const fila = (rot, vals, cap, cls) => {
+      const l = mk("div", "rg-me-lin");
+      l.append(mk("span", "rg-me-rot", rot));
+      const cels = mk("div", "rg-cells");
+      vals.forEach((v, k) => cels.append(celula(cls(k), String(v))));
+      for (let k = vals.length; k < cap; k++) cels.append(celula("rg-vazio"));
+      l.append(cels);
+      area.append(l);
+    };
+    const run = (nome, vals, pos, cor) => fila("run " + nome, vals, vals.length, (k) => {
+      if (p.saiu && p.saiu[0] === nome && p.saiu[1] === k) return cor + " rg-cab rg-pulado";
+      if (k < pos) return "rg-chave rg-pulado";
+      if (!p.fim && k === pos) return cor + " rg-lido";
+      return cor;
+    });
+    run("A", st.a, p.i, "rg-c0");
+    run("B", st.b, p.j, "rg-c1");
+    fila("saída", p.out, st.a.length + st.b.length, (k) => (k === p.out.length - 1 && !p.fim ? "rg-c2 rg-cab" : "rg-c2"));
+    const msg = el.querySelector(".rg-imsg");
+    msg.textContent = "Passo " + (st.passo + 1) + " de " + passos.length + ": " + p.msg;
+    msg.classList.toggle("rg-ok", !!p.fim);
+    el.querySelector(".rg-icont").textContent = "Comparações até aqui: " + p.comps + " · elementos na saída: " + p.out.length + " de " + (st.a.length + st.b.length) + ".";
+  }
+
+  // ---- bloco "polifasica": intercalação polifásica com 3 arquivos ----
+  const POLI_FIB = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+
+  function calcPolifasica(a, b) {
+    const arq = [new Array(a).fill(1), new Array(b).fill(1), []];
+    const total = a + b;
+    const passos = [];
+    const copia = () => arq.map((x) => x.slice());
+    const fibo = POLI_FIB.indexOf(Math.max(a, b)) > 0 && POLI_FIB[POLI_FIB.indexOf(Math.max(a, b)) - 1] === Math.min(a, b);
+    passos.push({
+      fase: 0, arq: copia(), saida: 2, novas: 0, esvaziou: [], unidades: 0,
+      msg: "Distribuição inicial: " + a + " run(s) no arquivo 1 e " + b + " no arquivo 2. O arquivo 3 está vazio e será a primeira saída. " +
+        (fibo ? "São dois números de Fibonacci consecutivos: é a distribuição ideal." : "Não são dois números de Fibonacci consecutivos: veja o que acontece no final."),
+    });
+    let unidades = 0;
+    let fase = 0;
+    let travou = false;
+    for (let g = 0; g < 200; g++) {
+      const cheios = [0, 1, 2].filter((i) => arq[i].length > 0);
+      const vazios = [0, 1, 2].filter((i) => arq[i].length === 0);
+      if (cheios.length < 2) { travou = arq[cheios[0]].length > 1; break; }
+      if (vazios.length !== 1) break;
+      const saida = vazios[0];
+      const m = Math.min(arq[cheios[0]].length, arq[cheios[1]].length);
+      let escrito = 0;
+      for (let k = 0; k < m; k++) {
+        const s = arq[cheios[0]].pop() + arq[cheios[1]].pop();
+        arq[saida].push(s);
+        escrito += s;
+      }
+      unidades += escrito;
+      fase++;
+      const esvaziou = cheios.filter((i) => arq[i].length === 0);
+      passos.push({
+        fase, arq: copia(), saida, novas: m, esvaziou, unidades,
+        msg: "Intercala " + m + " run" + (m === 1 ? "" : "s") + " dos arquivos " + (cheios[0] + 1) + " e " + (cheios[1] + 1) + ", gravando no arquivo " + (saida + 1) + ". " +
+          (esvaziou.length === 1 ? "O arquivo " + (esvaziou[0] + 1) + " esvazia e será a próxima saída." : "Os arquivos " + (esvaziou[0] + 1) + " e " + (esvaziou[1] + 1) + " esvaziam ao mesmo tempo."),
+      });
+      if (arq[0].length + arq[1].length + arq[2].length === 1) break;
+    }
+    const resto = arq[0].length + arq[1].length + arq[2].length;
+    const balanceada = Math.ceil(Math.log2(total)) * total;
+    const ult = passos[passos.length - 1];
+    ult.fim = true;
+    if (resto === 1) {
+      ult.msg += " Sobrou uma só run, com todos os dados ordenados. Total: " + fase + " fase(s) e " + unidades + " unidades escritas (cada unidade é o tamanho de uma run inicial). A balanceada de 2 vias, com 4 arquivos, faria " + Math.ceil(Math.log2(total)) + " passadas completas: " + Math.ceil(Math.log2(total)) + " × " + total + " = " + balanceada + " unidades.";
+    } else if (travou) {
+      ult.msg += " Travou: sobraram " + resto + " runs em um único arquivo e não há outro arquivo com runs para intercalar. A distribuição não era de Fibonacci. Na prática, completam-se as runs que faltam com runs fictícias (vazias).";
+    }
+    return { passos, ok: resto === 1, travou, fases: fase, unidades, total, balanceada };
+  }
+
+  function renderPolifasica(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco polifasica tem um erro de formato.");
+    const a = data.a === undefined ? 21 : data.a;
+    const b = data.b === undefined ? 13 : data.b;
+    const ok = (x) => Number.isInteger(x) && x >= 1 && x <= 55;
+    if (!ok(a) || !ok(b)) return blockError("O bloco polifasica precisa de a e b: inteiros de 1 a 55 (runs nos arquivos 1 e 2).");
+    return cascaRg("polifasica", data, { a, b });
+  }
+
+  function iniciarPoli(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { a: cfg.a, b: cfg.b, passo: 0, timer: null };
+    const ctrl = mk("div", "rg-ctrl");
+    const slide = (rot, chave, v) => {
+      const l = mk("label", "rg-slide", rot + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = "1"; r.max = "55"; r.step = "1"; r.value = String(v);
+      r.dataset.rg = chave; r.setAttribute("aria-label", rot);
+      l.append(r, mk("output", "rg-tamval"));
+      return l;
+    };
+    ctrl.append(slide("Runs no arquivo 1", "pa", cfg.a), slide("Runs no arquivo 2", "pb", cfg.b));
+    const fib = mk("button", "rg-btn rg-sec", "Usar Fibonacci (21 e 13)");
+    fib.type = "button"; fib.dataset.rg = "fibo";
+    ctrl.append(fib);
+    const nav = mk("div", "rg-modo rg-dformas");
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", "Fases da intercalação polifásica");
+    for (const [v, t] of [["ant", "‹ Anterior"], ["prox", "Próxima fase ›"], ["play", "▶ Executar"], ["fim", "Ver tudo"], ["zera", "Recomeçar"]]) {
+      const bt = mk("button", "rg-btn rg-sec", t);
+      bt.type = "button"; bt.dataset.rg = "ppasso"; bt.dataset.v = v;
+      nav.append(bt);
+    }
+    app.append(ctrl, nav, mk("div", "rg-me-area"), mk("p", "rg-msg rg-pmsg"), mk("p", "rg-linha rg-pcont"), mk("p", "rg-linha rg-pleg", "O número em cada quadrado é o tamanho da run, em runs iniciais."));
+    app.querySelector(".rg-pmsg").setAttribute("aria-live", "polite");
+    atualizarPoli(el, cfg);
+  }
+
+  function atualizarPoli(el, cfg) {
+    const st = el.__rg;
+    const r = calcPolifasica(st.a, st.b);
+    st.total = r.passos.length;
+    st.passo = Math.max(0, Math.min(st.passo, r.passos.length - 1));
+    if (st.timer && st.passo === r.passos.length - 1) pararMe(el);
+    const p = r.passos[st.passo];
+    const q = (v) => el.querySelector('[data-rg="ppasso"][data-v="' + v + '"]');
+    q("ant").disabled = st.passo === 0;
+    q("prox").disabled = q("fim").disabled = st.passo === r.passos.length - 1;
+    q("play").textContent = st.timer ? "⏸ Pausar" : "▶ Executar";
+    const sa = el.querySelector('input[data-rg="pa"]');
+    const sb = el.querySelector('input[data-rg="pb"]');
+    sa.value = String(st.a); sb.value = String(st.b);
+    sa.nextElementSibling.textContent = String(st.a);
+    sb.nextElementSibling.textContent = String(st.b);
+    const area = el.querySelector(".rg-me-area");
+    area.replaceChildren();
+    p.arq.forEach((runs, i) => {
+      const l = mk("div", "rg-me-lin");
+      l.append(mk("span", "rg-me-rot", "arquivo " + (i + 1)));
+      const cels = mk("div", "rg-cells");
+      runs.forEach((t, k) => cels.append(celula(p.fase > 0 && i === p.saida && k >= runs.length - p.novas ? "rg-c2" : "rg-c0", String(t))));
+      if (!runs.length) cels.append(celula("rg-vazio"));
+      l.append(cels);
+      let tag = "";
+      if (p.fase === 0 && i === 2) tag = "← será a saída";
+      else if (p.fase > 0 && i === p.saida) tag = p.fim && !runs.length ? "" : "← saída";
+      else if (p.esvaziou.includes(i)) tag = "← esvaziou";
+      if (p.fim && r.ok && runs.length === 1) tag = "← ARQUIVO ORDENADO";
+      l.append(mk("span", "rg-pf-tag", tag));
+      area.append(l);
+    });
+    const msg = el.querySelector(".rg-pmsg");
+    msg.textContent = "Fase " + p.fase + " (passo " + (st.passo + 1) + " de " + r.passos.length + "): " + p.msg;
+    msg.classList.toggle("rg-ok", !!p.fim && r.ok);
+    const rest = p.arq[0].length + p.arq[1].length + p.arq[2].length;
+    el.querySelector(".rg-pcont").textContent = "Runs restantes: " + rest + " · unidades escritas até aqui: " + p.unidades + ".";
+  }
+
+  // ---- bloco "listalivres": lista de espaços livres e estratégias first/best/worst-fit ----
+  const LV_ESTRATEGIAS = [["first", "First-fit"], ["best", "Best-fit"], ["worst", "Worst-fit"]];
+
+  function lvVisao(vagas, est) {
+    const v = vagas.map((x, i) => ({ off: x.off, tam: x.tam, i }));
+    if (est === "best") v.sort((a, b) => a.tam - b.tam || a.i - b.i);
+    if (est === "worst") v.sort((a, b) => b.tam - a.tam || a.i - b.i);
+    return v;
+  }
+
+  // vagas: lista na ordem de armazenamento ({off, tam}); devolve a busca e o resultado de gravar o pedido
+  function calcListaLivres(vagas, pedido, est, minimo) {
+    const visao = lvVisao(vagas, est);
+    const visitadas = [];
+    let escolhida = -1;
+    for (let k = 0; k < visao.length; k++) {
+      visitadas.push(k);
+      if (visao[k].tam >= pedido) { escolhida = k; break; }
+    }
+    const total = vagas.reduce((s, x) => s + x.tam, 0);
+    if (escolhida < 0) return { visao, visitadas, escolhida, total, depois: vagas.map((x) => ({ off: x.off, tam: x.tam })) };
+    const v = visao[escolhida];
+    const sobra = v.tam - pedido;
+    const divide = sobra >= minimo;
+    const depois = vagas.map((x) => ({ off: x.off, tam: x.tam }));
+    if (divide) depois[v.i] = { off: v.off + pedido, tam: sobra };
+    else depois.splice(v.i, 1);
+    return { visao, visitadas, escolhida, total, sobra, divide, perdido: divide ? 0 : sobra, off: v.off, depois };
+  }
+
+  function lvLigacoes(visao) {
+    const m = new Map();
+    visao.forEach((x, k) => m.set(x.off, k + 1 < visao.length ? visao[k + 1].off : -1));
+    return { topo: visao.length ? visao[0].off : -1, prox: m };
+  }
+
+  const LV_PADRAO = [
+    { nome: "A", tamanho: 120 }, { vaga: true, tamanho: 100 }, { nome: "B", tamanho: 80 }, { vaga: true, tamanho: 40 },
+    { nome: "C", tamanho: 200 }, { vaga: true, tamanho: 70 }, { nome: "D", tamanho: 90 }, { vaga: true, tamanho: 30 }, { nome: "E", tamanho: 70 },
+  ];
+
+  function renderListaLivres(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco listalivres tem um erro de formato.");
+    const arq = data.arquivo === undefined ? LV_PADRAO : data.arquivo;
+    const pedido = data.pedido === undefined ? 35 : data.pedido;
+    const estrategia = data.estrategia === undefined ? "first" : data.estrategia;
+    const minimo = data.minimo === undefined ? 8 : data.minimo;
+    const okItem = (x) => x && typeof x === "object" && Number.isInteger(x.tamanho) && x.tamanho >= 1 && x.tamanho <= 500 &&
+      (x.vaga === true || (typeof x.nome === "string" && /^[A-Za-z0-9]{1,3}$/.test(x.nome)));
+    if (!Array.isArray(arq) || arq.length < 2 || arq.length > 14 || !arq.every(okItem) || arq.reduce((s, x) => s + x.tamanho, 0) > 1500 ||
+        new Set(arq.filter((x) => !x.vaga).map((x) => x.nome)).size !== arq.filter((x) => !x.vaga).length || !arq.some((x) => !x.vaga) ||
+        !Number.isInteger(pedido) || pedido < 1 || pedido > 150 || !LV_ESTRATEGIAS.some(([v]) => v === estrategia) || !Number.isInteger(minimo) || minimo < 1 || minimo > 50) {
+      return blockError("O bloco listalivres precisa de arquivo (2 a 14 itens: registros com nome de até 3 letras e vagas com \"vaga\": true, tamanhos de 1 a 500, soma até 1500, pelo menos um registro), pedido (1 a 150), estrategia (first, best ou worst) e minimo (1 a 50).");
+    }
+    const regs = [];
+    const vagas = [];
+    let off = 0;
+    for (const x of arq) {
+      if (x.vaga) vagas.push({ off, tam: x.tamanho });
+      else regs.push({ nome: x.nome, off, tam: x.tamanho, perdido: 0 });
+      off += x.tamanho;
+    }
+    return cascaRg("listalivres", data, { regs, vagas, pedido, estrategia, minimo });
+  }
+
+  function iniciarLv(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { regs: cfg.regs.map((x) => ({ ...x })), vagas: cfg.vagas.map((x) => ({ ...x })), est: cfg.estrategia, pedido: cfg.pedido, nota: "" };
+    const modo = mk("div", "rg-modo rg-dformas");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Estratégia de escolha da vaga");
+    for (const [v, t] of LV_ESTRATEGIAS) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "est"; b.dataset.v = v;
+      modo.append(b);
+    }
+    const l = mk("label", "rg-slide", "Novo registro (bytes) ");
+    const r = mk("input");
+    r.type = "range"; r.min = "1"; r.max = "150"; r.step = "1"; r.value = String(cfg.pedido);
+    r.dataset.rg = "pedido"; r.setAttribute("aria-label", "Tamanho do novo registro, em bytes");
+    l.append(r, mk("output", "rg-tamval"));
+    const mapa = mk("div", "rg-fm");
+    mapa.setAttribute("role", "group");
+    mapa.setAttribute("aria-label", "Mapa do arquivo: clique num registro para removê-lo");
+    const regua = mk("div", "rg-fm rg-fm-regua");
+    regua.setAttribute("aria-hidden", "true");
+    const acoes = mk("div", "rg-modo");
+    for (const [a, t, cls] of [["gravar", "Gravar novo registro", ""], ["junta", "Juntar vagas vizinhas", " rg-sec"], ["compacta", "Compactar o arquivo", " rg-sec"], ["restaura", "Restaurar", " rg-sec"]]) {
+      const b = mk("button", "rg-btn" + cls, t);
+      b.type = "button"; b.dataset.rg = a;
+      acoes.append(b);
+    }
+    app.append(modo, l, mk("p", "rg-linha rg-lvdica"), mapa, regua, mk("p", "rg-linha rg-lvleg"), mk("p", "rg-msg rg-lvmsg"), mk("p", "rg-nota rg-lvnota"), acoes,
+      mk("p", "rg-linha rg-lvord"), mk("div", "rg-lv-area"), mk("p", "rg-linha rg-lvtot"));
+    app.querySelector(".rg-lvmsg").setAttribute("aria-live", "polite");
+    atualizarLv(el, cfg);
+  }
+
+  function atualizarLv(el, cfg) {
+    const st = el.__rg;
+    const r = calcListaLivres(st.vagas, st.pedido, st.est, cfg.minimo);
+    el.querySelectorAll('[data-rg="est"]').forEach((b) => {
+      const on = b.dataset.v === st.est;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const sl = el.querySelector('input[data-rg="pedido"]');
+    sl.value = String(st.pedido);
+    sl.nextElementSibling.textContent = st.pedido + " bytes";
+    el.querySelector(".rg-lvdica").textContent = "Clique num registro do arquivo para removê-lo: o espaço dele vira uma vaga na lista.";
+    // mapa do arquivo
+    const segs = [];
+    st.regs.forEach((x, i) => segs.push({ tipo: "reg", off: x.off, tam: x.tam + x.perdido, x, i }));
+    st.vagas.forEach((x) => segs.push({ tipo: "vaga", off: x.off, tam: x.tam }));
+    segs.sort((a, b) => a.off - b.off);
+    const escOff = r.escolhida >= 0 ? r.visao[r.escolhida].off : -1;
+    const mapa = el.querySelector(".rg-fm:not(.rg-fm-regua)");
+    const regua = el.querySelector(".rg-fm-regua");
+    mapa.replaceChildren();
+    regua.replaceChildren();
+    segs.forEach((s) => {
+      const base = { flex: s.tam + " 1 0" };
+      let seg;
+      if (s.tipo === "reg") {
+        seg = mk("button", "rg-fm-seg rg-fm-reg rg-c" + (s.i % 4));
+        seg.type = "button"; seg.dataset.rg = "remove"; seg.dataset.i = String(s.i);
+        seg.setAttribute("aria-label", "Remover o registro " + s.x.nome + " (" + s.x.tam + " bytes, a partir do byte " + s.off + ")");
+        seg.title = "Remover o registro " + s.x.nome;
+        seg.append(mk("span", "rg-fm-nome", s.x.nome), mk("span", "rg-fm-tam", String(s.x.tam)));
+        if (s.x.perdido) {
+          const p = mk("span", "rg-fm-perda");
+          p.style.width = Math.round((s.x.perdido / s.tam) * 100) + "%";
+          p.title = s.x.perdido + " bytes perdidos (fragmentação interna)";
+          seg.append(p);
+        }
+      } else if (s.off === escOff) {
+        seg = mk("span", "rg-fm-seg rg-fm-vaga rg-fm-esc");
+        seg.setAttribute("aria-label", "Vaga escolhida: " + s.tam + " bytes no byte " + s.off);
+        const novo = mk("span", "rg-fm-novo");
+        novo.style.flex = st.pedido + " 1 0";
+        seg.append(novo);
+        const sobra = s.tam - st.pedido;
+        if (sobra > 0) {
+          const so = mk("span", r.divide ? "rg-fm-sobra" : "rg-fm-sobra rg-fm-perdida");
+          so.style.flex = sobra + " 1 0";
+          seg.append(so);
+        }
+      } else {
+        seg = mk("span", "rg-fm-seg rg-fm-vaga");
+        seg.setAttribute("aria-label", "Vaga livre: " + s.tam + " bytes no byte " + s.off);
+        seg.append(mk("span", "rg-fm-nome", "livre"), mk("span", "rg-fm-tam", String(s.tam)));
+      }
+      Object.assign(seg.style, base);
+      mapa.append(seg);
+      const rot = mk("span", "rg-fm-off", String(s.off));
+      rot.style.flex = s.tam + " 1 0";
+      regua.append(rot);
+    });
+    const fimArq = segs.length ? segs[segs.length - 1].off + segs[segs.length - 1].tam : 0;
+    el.querySelector(".rg-lvleg").textContent = "Arquivo de " + fimArq + " bytes. Verde: o novo registro; faixa listrada vermelha: bytes perdidos dentro do registro (fragmentação interna).";
+    // lista de vagas
+    el.querySelector(".rg-lvord").textContent = st.est === "first" ? "Lista de vagas, sem ordem especial (a ordem em que as vagas surgiram): a busca vai da primeira para a última." :
+      st.est === "best" ? "Lista de vagas mantida em ordem crescente de tamanho: a primeira que cabe é a menor que cabe." : "Lista de vagas mantida em ordem decrescente de tamanho: a primeira é a maior de todas.";
+    const area = el.querySelector(".rg-lv-area");
+    area.replaceChildren();
+    area.append(mk("div", "rg-lv-cab", "CABEÇALHO:  topoLivres → " + (r.visao.length ? "byte " + r.visao[0].off : "-1 (lista vazia)")));
+    const maior = Math.max(1, ...r.visao.map((x) => x.tam));
+    r.visao.forEach((x, k) => {
+      const olhada = r.visitadas.includes(k);
+      const esc = k === r.escolhida;
+      const no = mk("div", "rg-lv-no " + (esc ? "rg-lv-esc" : olhada ? "rg-lv-nao" : "rg-lv-fora"));
+      const prox = k + 1 < r.visao.length ? "byte " + r.visao[k + 1].off : "-1";
+      no.append(mk("span", "rg-lv-txt", "byte " + x.off + ":  [* | tamanho " + x.tam + " | próximo → " + prox + "]"));
+      no.append(mk("span", "rg-lv-chip", esc ? "ESCOLHIDA: " + x.tam + " ≥ " + st.pedido : olhada ? "olhada: " + x.tam + " < " + st.pedido + ", não cabe" : "nem foi olhada"));
+      const barra = mk("span", "rg-lv-barra");
+      const bi = mk("span", "rg-lv-bi");
+      bi.style.width = Math.round((x.tam / maior) * 100) + "%";
+      barra.append(bi);
+      no.append(barra);
+      area.append(no);
+    });
+    const msg = el.querySelector(".rg-lvmsg");
+    const v = r.escolhida >= 0 ? r.visao[r.escolhida] : null;
+    if (!v) {
+      msg.textContent = "Nenhuma vaga comporta " + st.pedido + " bytes" + (r.total >= st.pedido ? ", embora haja " + r.total + " bytes livres no total, espalhados em vagas pequenas demais (fragmentação externa)" : "") + ". O registro iria para o fim do arquivo.";
+    } else {
+      const olhou = r.visitadas.length;
+      msg.textContent = "A busca olhou " + olhou + " vaga" + (olhou === 1 ? "" : "s") + " e escolheu a do byte " + v.off + " (" + v.tam + " bytes). " +
+        (r.divide ? "Sobram " + r.sobra + " bytes, que voltam à lista como uma vaga nova no byte " + (v.off + st.pedido) + "." :
+          r.sobra === 0 ? "O registro ocupa a vaga inteira, sem sobra." : "Sobram " + r.sobra + " bytes, menos que o mínimo de " + cfg.minimo + " para guardar a marca *, o tamanho e o ponteiro. Eles ficam perdidos dentro do registro (fragmentação interna).");
+    }
+    msg.classList.toggle("rg-ok", !!v);
+    el.querySelector(".rg-lvnota").textContent = st.nota;
+    const perdido = st.regs.reduce((s, x) => s + x.perdido, 0);
+    el.querySelector(".rg-lvtot").textContent = "Livre na lista: " + r.total + " bytes em " + st.vagas.length + " vaga(s), maior vaga: " + Math.max(0, ...st.vagas.map((x) => x.tam)) +
+      " bytes · fragmentação externa (livre fora da maior vaga): " + (r.total - Math.max(0, ...st.vagas.map((x) => x.tam))) + " bytes · fragmentação interna: " + perdido + " bytes.";
+  }
+
+  function lvProximoNome(regs) {
+    const usados = new Set(regs.map((x) => x.nome));
+    for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") if (!usados.has(c)) return c;
+    for (let n = 1; ; n++) if (!usados.has("R" + n)) return "R" + n;
+  }
+
+  function lvAcao(el, cfg, acao, alvo) {
+    const st = el.__rg;
+    st.nota = "";
+    if (acao === "est") st.est = alvo.dataset.v;
+    if (acao === "remove") {
+      const i = Number(alvo.dataset.i);
+      const x = st.regs[i];
+      if (!x) return;
+      st.regs.splice(i, 1);
+      st.vagas.push({ off: x.off, tam: x.tam + x.perdido });
+      st.nota = "Registro " + x.nome + " removido. O espaço dele (" + (x.tam + x.perdido) + " bytes, no byte " + x.off + ") entrou na lista de vagas.";
+    }
+    if (acao === "gravar") {
+      const r = calcListaLivres(st.vagas, st.pedido, st.est, cfg.minimo);
+      const nome = lvProximoNome(st.regs);
+      if (r.escolhida < 0) {
+        const fim = Math.max(0, ...st.regs.map((x) => x.off + x.tam + x.perdido), ...st.vagas.map((x) => x.off + x.tam));
+        st.regs.push({ nome, off: fim, tam: st.pedido, perdido: 0 });
+        st.nota = "Registro " + nome + " (" + st.pedido + " bytes) gravado no fim do arquivo, no byte " + fim + ". A lista não mudou.";
+      } else {
+        const antes = lvLigacoes(r.visao);
+        const dep = lvLigacoes(lvVisao(r.depois, st.est));
+        const partes = ["Registro " + nome + " (" + st.pedido + " bytes) gravado a partir do byte " + r.off + "."];
+        if (dep.topo !== antes.topo) partes.push("topoLivres passou de " + antes.topo + " para " + dep.topo + ".");
+        for (const [off, prox] of dep.prox) {
+          if (!antes.prox.has(off)) partes.push("Nova vaga no byte " + off + " (próximo → " + prox + ").");
+          else if (antes.prox.get(off) !== prox) partes.push("A vaga do byte " + off + " passou a apontar para " + prox + ".");
+        }
+        st.regs.push({ nome, off: r.off, tam: st.pedido, perdido: r.perdido });
+        st.vagas = r.depois;
+        st.nota = partes.join(" ");
+      }
+    }
+    if (acao === "junta") {
+      const ord = st.vagas.map((x, k) => ({ ...x, k })).sort((a, b) => a.off - b.off);
+      const grupos = [];
+      for (const x of ord) {
+        const g = grupos[grupos.length - 1];
+        if (g && g.off + g.tam === x.off) { g.tam += x.tam; g.k = Math.min(g.k, x.k); g.n++; } else grupos.push({ off: x.off, tam: x.tam, k: x.k, n: 1 });
+      }
+      const unidas = st.vagas.length - grupos.length;
+      st.vagas = grupos.sort((a, b) => a.k - b.k).map((g) => ({ off: g.off, tam: g.tam }));
+      st.nota = unidas ? unidas + " vaga(s) vizinha(s) foram somadas em vagas maiores." : "Não há vagas lado a lado para juntar. Remova registros vizinhos e tente de novo.";
+    }
+    if (acao === "compacta") {
+      const ord = st.regs.slice().sort((a, b) => a.off - b.off);
+      let off = 0;
+      for (const x of ord) { x.off = off; off += x.tam + x.perdido; }
+      const livre = st.vagas.reduce((s, x) => s + x.tam, 0);
+      st.vagas = [];
+      st.nota = "Compactação feita: os registros foram copiados para o começo, sem buracos, e " + livre + " bytes de vagas foram devolvidos. A lista de vagas ficou vazia.";
+    }
+    if (acao === "restaura") { st.regs = cfg.regs.map((x) => ({ ...x })); st.vagas = cfg.vagas.map((x) => ({ ...x })); }
+  }
+
+  // ---- navegação passo a passo compartilhada (blocos selecao e balanceada) ----
+  function rgNav(el, cfg, v, atualizar, ms) {
+    const st = el.__rg;
+    if (v === "play") {
+      if (st.timer) pararMe(el);
+      else {
+        if (st.passo >= st.total - 1) st.passo = 0;
+        st.timer = setInterval(() => { if (!el.isConnected) { pararMe(el); return; } st.passo++; atualizar(el, cfg); }, ms);
+      }
+    } else {
+      pararMe(el);
+      st.passo = v === "zera" ? 0 : v === "fim" ? 1e9 : st.passo + (v === "prox" ? 1 : -1);
+    }
+  }
+
+  function rgBotoesNav(acao, proximo, rotulo) {
+    const nav = mk("div", "rg-modo rg-dformas");
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", rotulo);
+    for (const [v, t] of [["ant", "‹ Anterior"], ["prox", proximo], ["play", "▶ Executar"], ["fim", "Ver tudo"], ["zera", "Recomeçar"]]) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = acao; b.dataset.v = v;
+      nav.append(b);
+    }
+    return nav;
+  }
+
+  function rgAtualizaNav(el, acao, st, ultimo) {
+    const q = (v) => el.querySelector('[data-rg="' + acao + '"][data-v="' + v + '"]');
+    q("ant").disabled = st.passo === 0;
+    q("prox").disabled = q("fim").disabled = st.passo === ultimo;
+    q("play").textContent = st.timer ? "⏸ Pausar" : "▶ Executar";
+  }
+
+  function rgLinha(area, rot, cels) {
+    const l = mk("div", "rg-me-lin");
+    l.append(mk("span", "rg-me-rot", rot));
+    const c = mk("div", "rg-cells");
+    cels.forEach((x) => c.append(x));
+    l.append(c);
+    area.append(l);
+    return l;
+  }
+
+  // ---- bloco "selecao": seleção por substituição (runs maiores que a memória) ----
+  const SEL_DADOS = [29, 14, 36, 8, 41, 22, 17, 50, 3, 33, 26, 45, 11, 38, 20, 31];
+
+  function calcSelecao(dados, n) {
+    const mem = dados.slice(0, n).map((v) => ({ v, cong: false }));
+    let idx = mem.length;
+    const runs = [];
+    let atual = [];
+    const passos = [];
+    const snap = (msg, extra) => passos.push({
+      msg, mem: mem.map((x) => (x ? { ...x } : null)), entrada: dados.slice(idx), runs: runs.map((r) => r.slice()), atual: atual.slice(), run: runs.length + 1, ...(extra || {}),
+    });
+    snap("Carrega os " + mem.length + " primeiros registros do arquivo na memória. Ainda não saiu nada.");
+    for (let g = 0; g < 1000; g++) {
+      const ativos = mem.map((x, s) => (x && !x.cong ? s : -1)).filter((s) => s >= 0);
+      if (!ativos.length) {
+        if (mem.every((x) => !x)) break;
+        runs.push(atual);
+        const fechada = runs.length;
+        atual = [];
+        mem.forEach((x) => { if (x) x.cong = false; });
+        snap("Todos os registros da memória estão congelados: a run " + fechada + " termina (" + runs[fechada - 1].length + " registros). Começa a run " + (fechada + 1) + ", e todos os congelados voltam a valer.", { fechou: true });
+        continue;
+      }
+      const s = ativos.reduce((m, k) => (mem[k].v < mem[m].v ? k : m), ativos[0]);
+      const v = mem[s].v;
+      atual.push(v);
+      let msg = "O menor registro ativo da memória é o " + v + ": vai para a run " + (runs.length + 1) + ". ";
+      let entrou = null;
+      if (idx < dados.length) {
+        const x = dados[idx++];
+        if (x >= v) { mem[s] = { v: x, cong: false }; msg += "Lê o " + x + " da entrada. Como " + x + " ≥ " + v + ", ele entra na memória e ainda cabe na run atual."; }
+        else { mem[s] = { v: x, cong: true }; msg += "Lê o " + x + " da entrada. Como " + x + " < " + v + ", ele não cabe na run atual (que precisa continuar em ordem crescente): fica congelado e espera a próxima run."; }
+        entrou = s;
+      } else {
+        mem[s] = null;
+        msg += "A entrada acabou: nada entra no lugar dele, e esse espaço da memória fica vazio.";
+      }
+      snap(msg, { saiu: v, entrou });
+    }
+    if (atual.length) runs.push(atual);
+    const total = dados.length;
+    const bloco = Math.ceil(total / n);
+    const ult = passos[passos.length - 1];
+    const tam = runs.map((r) => r.length);
+    passos.push({
+      ...ult, runs: runs.map((r) => r.slice()), atual: [], run: runs.length, saiu: undefined, entrou: null, fim: true,
+      msg: "Fim: os " + total + " registros viraram " + runs.length + " run" + (runs.length === 1 ? "" : "s") + ", de " + tam.join(", ") + " registros. Ordenando só blocos de " + n + " na memória, seriam ⌈" + total + " / " + n + "⌉ = " + bloco + " runs de " + n + " registros. " +
+        (runs.length < bloco ? "A seleção por substituição criou menos runs, e runs maiores que a memória." : runs.length === bloco ? "Aqui não houve ganho: com esta ordem dos dados, as runs ficaram do mesmo tamanho dos blocos." : ""),
+    });
+    return { passos, runs, tamanhos: tam, porBloco: bloco };
+  }
+
+  function parseDados(texto, min, max) {
+    const partes = String(texto).split(/[\s,;]+/).filter(Boolean);
+    if (partes.length < min || partes.length > max || !partes.every((x) => /^\d{1,3}$/.test(x))) return null;
+    return partes.map(Number);
+  }
+
+  function renderSelecao(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco selecao tem um erro de formato.");
+    const dados = data.dados === undefined ? SEL_DADOS : data.dados;
+    const n = data.n === undefined ? 3 : data.n;
+    if (!Array.isArray(dados) || dados.length < 6 || dados.length > 24 || !dados.every((x) => Number.isInteger(x) && x >= 0 && x <= 999) || !Number.isInteger(n) || n < 2 || n > 6 || n >= dados.length) {
+      return blockError("O bloco selecao precisa de dados (6 a 24 inteiros de 0 a 999) e n (de 2 a 6, menor que a quantidade de dados).");
+    }
+    return cascaRg("selecao", data, { dados, n });
+  }
+
+  function iniciarSel(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { dados: cfg.dados.slice(), n: cfg.n, passo: 0, timer: null, nota: "" };
+    const row = mk("div", "rg-head");
+    row.append(mk("span", "rg-nome rg-c0", "arquivo"));
+    const t = mk("input", "rg-texto");
+    t.type = "text"; t.value = cfg.dados.join(" "); t.maxLength = 100; t.dataset.rg = "sdados";
+    t.autocomplete = "off"; t.spellcheck = false;
+    t.setAttribute("aria-label", "Registros do arquivo de entrada, separados por espaço");
+    row.append(t);
+    const ctrl = mk("div", "rg-ctrl");
+    const l = mk("label", "rg-slide", "n (cabem na memória) ");
+    const r = mk("input");
+    r.type = "range"; r.min = "2"; r.max = "6"; r.step = "1"; r.value = String(cfg.n);
+    r.dataset.rg = "sn"; r.setAttribute("aria-label", "Quantos registros cabem na memória");
+    l.append(r, mk("output", "rg-tamval"));
+    const sorteia = mk("button", "rg-btn rg-sec", "Embaralhar");
+    sorteia.type = "button"; sorteia.dataset.rg = "ssorteia";
+    const cres = mk("button", "rg-btn rg-sec", "Já em ordem");
+    cres.type = "button"; cres.dataset.rg = "scresc";
+    const decr = mk("button", "rg-btn rg-sec", "Ordem inversa");
+    decr.type = "button"; decr.dataset.rg = "sdecresc";
+    ctrl.append(l, sorteia, cres, decr);
+    app.append(row, mk("p", "rg-nota rg-snota"), ctrl, rgBotoesNav("spasso", "Próximo passo ›", "Passos da seleção por substituição"), mk("div", "rg-me-area"), mk("p", "rg-msg rg-smsg"), mk("p", "rg-linha rg-scont"),
+      mk("p", "rg-linha rg-sleg", "Quadrado listrado: registro congelado (menor que o último gravado, só vale para a próxima run). Contorno amarelo: o que acabou de mudar."));
+    app.querySelector(".rg-smsg").setAttribute("aria-live", "polite");
+    atualizarSel(el, cfg);
+  }
+
+  function atualizarSel(el, cfg) {
+    const st = el.__rg;
+    const r = calcSelecao(st.dados, st.n);
+    st.total = r.passos.length;
+    st.passo = Math.max(0, Math.min(st.passo, r.passos.length - 1));
+    if (st.timer && st.passo === r.passos.length - 1) pararMe(el);
+    const p = r.passos[st.passo];
+    rgAtualizaNav(el, "spasso", st, r.passos.length - 1);
+    const sl = el.querySelector('input[data-rg="sn"]');
+    sl.value = String(st.n);
+    sl.nextElementSibling.textContent = String(st.n);
+    el.querySelector(".rg-snota").textContent = st.nota;
+    const area = el.querySelector(".rg-me-area");
+    area.replaceChildren();
+    rgLinha(area, "entrada", p.entrada.length ? p.entrada.map((v, k) => celula(k === 0 ? "rg-c1 rg-lido" : "rg-c1", String(v))) : [celula("rg-vazio")]);
+    rgLinha(area, "memória", p.mem.map((x, s) => (x ? celula((x.cong ? "rg-c3 rg-pulado" : "rg-c0") + (p.entrou === s ? " rg-cab" : ""), String(x.v)) : celula("rg-vazio"))));
+    const atual = rgLinha(area, "run " + p.run, p.atual.length ? p.atual.map((v, k) => celula("rg-c2" + (k === p.atual.length - 1 && p.saiu !== undefined ? " rg-cab" : ""), String(v))) : [celula("rg-vazio")]);
+    if (p.fim) atual.hidden = true;
+    p.runs.forEach((run, i) => rgLinha(area, "run " + (i + 1) + " ✓", run.map((v) => celula("rg-chave", String(v)))));
+    const msg = el.querySelector(".rg-smsg");
+    msg.textContent = "Passo " + (st.passo + 1) + " de " + r.passos.length + ": " + p.msg;
+    msg.classList.toggle("rg-ok", !!p.fim);
+    const gravados = p.runs.reduce((s, x) => s + x.length, 0) + p.atual.length;
+    el.querySelector(".rg-scont").textContent = "Registros gravados: " + gravados + " de " + st.dados.length + " · runs prontas: " + p.runs.length + (p.fim ? " · ordenando só blocos de n seriam " + r.porBloco + " runs." : ".");
+  }
+
+  // ---- bloco "balanceada": intercalação balanceada de p vias (2p arquivos) ----
+  function calcBalanceada(k, p) {
+    const arq = Array.from({ length: 2 * p }, () => []);
+    for (let i = 0; i < k; i++) arq[i % p].push(1);
+    let ent = Array.from({ length: p }, (_, i) => i);
+    let sai = Array.from({ length: p }, (_, i) => p + i);
+    const copia = () => arq.map((a) => a.slice());
+    const passos = [{ passada: 0, arq: copia(), ent: ent.slice(), sai: sai.slice(), lidos: [], gravados: [], runsDepois: k, unidades: 0,
+      msg: k + " runs de tamanho 1 (o tamanho é contado em runs iniciais) espalhadas em rodízio pelos " + p + " arquivos de entrada. Os outros " + p + " arquivos são de saída e estão vazios." }];
+    let unidades = 0;
+    let passada = 0;
+    while (arq.reduce((s, a) => s + a.length, 0) > 1 && passada < 30) {
+      const grupos = Math.max(...ent.map((f) => arq[f].length));
+      const exemplo = [];
+      const parcial = [];
+      for (let g = 0; g < grupos; g++) {
+        let soma = 0;
+        const partes = [];
+        for (const f of ent) if (arq[f][g] !== undefined) { soma += arq[f][g]; partes.push(arq[f][g]); }
+        arq[sai[g % p]].push(soma);
+        if (g === 0) exemplo.push(partes.join(" + ") + " = " + soma, sai[0] + 1);
+        if (partes.length < p) parcial.push(g + 1);
+      }
+      const lidos = ent.slice();
+      for (const f of ent) arq[f] = [];
+      passada++;
+      unidades += k;
+      const runsDepois = arq.reduce((s, a) => s + a.length, 0);
+      passos.push({
+        passada, arq: copia(), ent: sai.slice(), sai: lidos, lidos, gravados: sai.slice(), runsDepois, unidades,
+        msg: "Passada " + passada + ": " + grupos + " intercalaç" + (grupos === 1 ? "ão" : "ões") + ", cada uma juntando a próxima run de cada arquivo de entrada (a primeira: " + exemplo[0] + ", gravada no arquivo " + exemplo[1] + "). Os resultados vão para os " + p + " arquivos de saída em rodízio." +
+          (parcial.length ? " A intercalação " + parcial.join(", ") + " teve menos de " + p + " runs, então só copiou o que havia." : "") +
+          " Todos os dados foram lidos e gravados de novo: " + k + " unidades. Sobraram " + runsDepois + " run" + (runsDepois === 1 ? "" : "s") + ".",
+      });
+      const tmp = ent; ent = sai; sai = tmp;
+    }
+    const teorico = Math.ceil(Math.log(k) / Math.log(p) - 1e-9);
+    const ult = passos[passos.length - 1];
+    ult.fim = true;
+    ult.msg += " Fim: " + passada + " passada" + (passada === 1 ? "" : "s") + " (⌈log" + p + " " + k + "⌉ = " + teorico + ") e " + unidades + " unidades gravadas no total (" + passada + " × " + k + "). Cada passada copiou tudo, esse é o ponto fraco da balanceada.";
+    return { passos, passadas: passada, unidades, teorico };
+  }
+
+  function passadasBal(k, p) {
+    let n = 0;
+    for (let x = k; x > 1; x = Math.ceil(x / p)) n++;
+    return n;
+  }
+
+  function renderBalanceada(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco balanceada tem um erro de formato.");
+    const k = data.runs === undefined ? 34 : data.runs;
+    const p = data.p === undefined ? 2 : data.p;
+    if (!Number.isInteger(k) || k < 2 || k > 40 || !Number.isInteger(p) || p < 2 || p > 4) return blockError("O bloco balanceada precisa de runs (2 a 40) e p (2 a 4).");
+    return cascaRg("balanceada", data, { k, p });
+  }
+
+  function iniciarBal(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { k: cfg.k, p: cfg.p, passo: 0, timer: null };
+    const ctrl = mk("div", "rg-ctrl");
+    const slide = (rot, chave, min, max, v) => {
+      const l = mk("label", "rg-slide", rot + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = String(min); r.max = String(max); r.step = "1"; r.value = String(v);
+      r.dataset.rg = chave; r.setAttribute("aria-label", rot);
+      l.append(r, mk("output", "rg-tamval"));
+      return l;
+    };
+    ctrl.append(slide("Runs iniciais (k)", "bk", 2, 40, cfg.k), slide("Vias (p)", "bp", 2, 4, cfg.p));
+    app.append(ctrl, mk("p", "rg-linha rg-bfor"), rgBotoesNav("bpasso", "Próxima passada ›", "Passadas da intercalação balanceada"), mk("div", "rg-me-area"), mk("p", "rg-msg rg-bmsg"), mk("p", "rg-linha rg-bcont"),
+      mk("p", "rg-linha rg-bleg", "O número em cada quadrado é o tamanho da run, em runs iniciais."));
+    app.querySelector(".rg-bmsg").setAttribute("aria-live", "polite");
+    atualizarBal(el, cfg);
+  }
+
+  function atualizarBal(el, cfg) {
+    const st = el.__rg;
+    const r = calcBalanceada(st.k, st.p);
+    st.total = r.passos.length;
+    st.passo = Math.max(0, Math.min(st.passo, r.passos.length - 1));
+    if (st.timer && st.passo === r.passos.length - 1) pararMe(el);
+    const p = r.passos[st.passo];
+    rgAtualizaNav(el, "bpasso", st, r.passos.length - 1);
+    for (const [chave, v] of [["bk", st.k], ["bp", st.p]]) {
+      const s = el.querySelector('input[data-rg="' + chave + '"]');
+      s.value = String(v);
+      s.nextElementSibling.textContent = String(v);
+    }
+    const ops = [2, 3, 4].map((x) => x + " vias: " + passadasBal(st.k, x) + " passada" + (passadasBal(st.k, x) === 1 ? "" : "s")).join(" · ");
+    el.querySelector(".rg-bfor").textContent = "Com " + st.k + " runs e " + st.p + " vias usamos " + (2 * st.p) + " arquivos: ⌈log" + st.p + " " + st.k + "⌉ = " + r.passadas + " passadas. Para comparar: " + ops + ".";
+    const area = el.querySelector(".rg-me-area");
+    area.replaceChildren();
+    p.arq.forEach((runs, i) => {
+      const l = rgLinha(area, "arquivo " + (i + 1), runs.length ? runs.map((t) => celula(p.gravados.includes(i) ? "rg-c2" : "rg-c0", String(t))) : [celula("rg-vazio")]);
+      let tag = "";
+      if (p.passada === 0) tag = i < st.p ? "← entrada" : "← saída (vazio)";
+      else if (p.lidos.includes(i)) tag = "← lido (esvaziou)";
+      else if (p.gravados.includes(i)) tag = "← gravado agora";
+      l.append(mk("span", "rg-pf-tag", tag));
+    });
+    const msg = el.querySelector(".rg-bmsg");
+    msg.textContent = (p.passada === 0 ? "Início: " : "") + p.msg;
+    msg.classList.toggle("rg-ok", !!p.fim);
+    el.querySelector(".rg-bcont").textContent = "Passadas feitas: " + p.passada + " · unidades gravadas até aqui: " + p.unidades + " · runs restantes: " + p.runsDepois + ".";
+  }
+
 
   // ---- exercícios interativos: montagem e verificação ----
   function botaoRg(texto, acao, sec) {
@@ -4880,7 +6649,7 @@ const src = new URL(simulator.path, siteRoot).href;
     }
   }
 
-  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, desafio: iniciarDesafio };
+  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, delimitacao: iniciarDelim, leituraprefixo: iniciarLeitura, arquivomisto: iniciarMisto, fixovariavel: iniciarFv, blob: iniciarBlob, blocosvariavel: iniciarBv, mergeexterno: iniciarMe, intercalacao: iniciarInter, polifasica: iniciarPoli, listalivres: iniciarLv, selecao: iniciarSel, balanceada: iniciarBal, desafio: iniciarDesafio };
 
   function iniciarWidgets(root) {
     for (const el of root.querySelectorAll(".rg:not([data-ok])")) {
@@ -4913,6 +6682,107 @@ const src = new URL(simulator.path, siteRoot).href;
     } else if (el.dataset.kind === "blocos") {
       if (acao === "modo") st.espalhada = alvo.dataset.v === "sim";
       atualizarBlocos(el, cfg);
+    } else if (el.dataset.kind === "delimitacao") {
+      if (acao === "forma") st.forma = alvo.dataset.v;
+      atualizarDelim(el, cfg);
+    } else if (el.dataset.kind === "arquivomisto") {
+      if (acao === "modo") st.modo = alvo.dataset.v;
+      if (acao === "add") { const t = cfg.tipos.find((x) => x.codigo === alvo.dataset.v); if (st.linhas.length < 6) st.linhas.push(t ? t.exemplo : "X ???"); }
+      if (acao === "remove" && st.linhas.length > 1) st.linhas.splice(Number(alvo.dataset.i), 1);
+      desenharMisto(el, cfg);
+    } else if (el.dataset.kind === "selecao") {
+      if (acao === "spasso") rgNav(el, cfg, alvo.dataset.v, atualizarSel, 900);
+      else {
+        pararMe(el);
+        if (acao === "ssorteia") st.dados = Array.from({ length: Math.max(st.dados.length, 12) }, (_, i) => i).sort(() => Math.random() - 0.5).map((x) => 3 + x * 3 + Math.floor(Math.random() * 3));
+        if (acao === "scresc") st.dados = st.dados.slice().sort((a, b) => a - b);
+        if (acao === "sdecresc") st.dados = st.dados.slice().sort((a, b) => b - a);
+        st.passo = 0; st.nota = "";
+        el.querySelector('input[data-rg="sdados"]').value = st.dados.join(" ");
+      }
+      atualizarSel(el, cfg);
+    } else if (el.dataset.kind === "balanceada") {
+      rgNav(el, cfg, alvo.dataset.v, atualizarBal, 1100);
+      atualizarBal(el, cfg);
+    } else if (el.dataset.kind === "listalivres") {
+      lvAcao(el, cfg, acao, alvo);
+      atualizarLv(el, cfg);
+    } else if (el.dataset.kind === "polifasica") {
+      if (acao === "fibo") { pararMe(el); st.a = 21; st.b = 13; st.passo = 0; }
+      if (acao === "ppasso") {
+        const v = alvo.dataset.v;
+        if (v === "play") {
+          if (st.timer) pararMe(el);
+          else {
+            if (st.passo >= st.total - 1) st.passo = 0;
+            st.timer = setInterval(() => { if (!el.isConnected) { pararMe(el); return; } st.passo++; atualizarPoli(el, cfg); }, 900);
+          }
+        } else {
+          pararMe(el);
+          st.passo = v === "zera" ? 0 : v === "fim" ? 1e9 : st.passo + (v === "prox" ? 1 : -1);
+        }
+      }
+      atualizarPoli(el, cfg);
+    } else if (el.dataset.kind === "intercalacao") {
+      if (acao === "sorteia") {
+        pararMe(el);
+        const gera = () => Array.from({ length: 4 + Math.floor(Math.random() * 3) }, () => 1 + Math.floor(Math.random() * 30)).sort((x, y) => x - y);
+        st.a = gera(); st.b = gera(); st.passo = 0; st.nota = "";
+        el.querySelectorAll('input[data-rg="run"]').forEach((inp, k) => { inp.value = (k === 0 ? st.a : st.b).join(" "); });
+      }
+      if (acao === "ipasso") {
+        const v = alvo.dataset.v;
+        if (v === "play") {
+          if (st.timer) pararMe(el);
+          else {
+            if (st.passo >= st.total - 1) st.passo = 0;
+            st.timer = setInterval(() => { if (!el.isConnected) { pararMe(el); return; } st.passo++; atualizarInter(el, cfg); }, 800);
+          }
+        } else {
+          pararMe(el);
+          st.passo = v === "zera" ? 0 : v === "fim" ? 1e9 : st.passo + (v === "prox" ? 1 : -1);
+        }
+      }
+      atualizarInter(el, cfg);
+    } else if (el.dataset.kind === "mergeexterno") {
+      if (acao === "embaralha") {
+        pararMe(el);
+        for (let i = st.dados.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [st.dados[i], st.dados[j]] = [st.dados[j], st.dados[i]]; }
+        st.passo = 0;
+      }
+      if (acao === "passo") {
+        const v = alvo.dataset.v;
+        if (v === "play") {
+          if (st.timer) pararMe(el);
+          else {
+            if (st.passo >= st.total - 1) st.passo = 0;
+            st.timer = setInterval(() => { if (!el.isConnected) { pararMe(el); return; } st.passo++; atualizarMe(el, cfg); }, 700);
+          }
+        } else {
+          pararMe(el);
+          st.passo = v === "zera" ? 0 : v === "fim" ? 1e9 : st.passo + (v === "prox" ? 1 : -1);
+        }
+      }
+      atualizarMe(el, cfg);
+    } else if (el.dataset.kind === "blob") {
+      if (acao === "foto") st.foto = Number(alvo.dataset.v);
+      if (acao === "qtd") st.qtd = Number(alvo.dataset.v);
+      atualizarBlob(el, cfg);
+    } else if (el.dataset.kind === "blocosvariavel") {
+      if (acao === "modo") st.espalhada = alvo.dataset.v === "sim";
+      atualizarBv(el, cfg);
+    } else if (el.dataset.kind === "fixovariavel") {
+      if (acao === "alvo") st.alvo = Number(alvo.dataset.v);
+      if (acao === "rem") st.rem = Number(alvo.dataset.v);
+      atualizarFv(el, cfg);
+    } else if (el.dataset.kind === "leituraprefixo") {
+      if (acao === "alvo") { st.alvo = Number(alvo.dataset.v); st.passo = 0; }
+      if (acao === "modo") { st.modo = alvo.dataset.v; st.passo = 0; }
+      if (acao === "passo") {
+        const v = alvo.dataset.v;
+        st.passo = v === "zera" ? 0 : v === "fim" ? 1e9 : st.passo + (v === "prox" ? 1 : -1);
+      }
+      atualizarLeitura(el, cfg);
     } else if (el.dataset.kind === "desafio") {
       acaoDesafio(el, cfg, alvo);
     }
@@ -4937,10 +6807,69 @@ const src = new URL(simulator.path, siteRoot).href;
       if (acao === "B") st.B = Number(alvo.value);
       if (acao === "R") st.R = Number(alvo.value);
       atualizarBlocos(el, cfg);
+    } else if (el.dataset.kind === "delimitacao" && acao === "texto") {
+      st.valor[Number(alvo.dataset.i)] = alvo.value;
+      atualizarDelim(el, cfg);
+    } else if (el.dataset.kind === "arquivomisto" && acao === "texto") {
+      st.linhas[Number(alvo.dataset.i)] = alvo.value;
+      atualizarMisto(el, cfg);
+    } else if (el.dataset.kind === "selecao" && (acao === "sdados" || acao === "sn")) {
+      pararMe(el);
+      if (acao === "sn") { st.n = Number(alvo.value); st.nota = st.n >= st.dados.length ? "Use um n menor que a quantidade de registros do arquivo." : ""; if (st.n >= st.dados.length) st.n = st.dados.length - 1; }
+      else {
+        const d = parseDados(alvo.value, 6, 24);
+        if (!d) st.nota = "Use de 6 a 24 números inteiros (0 a 999) separados por espaço.";
+        else { st.dados = d; st.nota = st.n >= d.length ? "n precisa ser menor que a quantidade de registros." : ""; if (st.n >= d.length) st.n = d.length - 1; }
+      }
+      st.passo = 0;
+      atualizarSel(el, cfg);
+    } else if (el.dataset.kind === "balanceada" && (acao === "bk" || acao === "bp")) {
+      pararMe(el);
+      st[acao === "bk" ? "k" : "p"] = Number(alvo.value);
+      st.passo = 0;
+      atualizarBal(el, cfg);
+    } else if (el.dataset.kind === "listalivres" && acao === "pedido") {
+      st.pedido = Number(alvo.value); st.nota = "";
+      atualizarLv(el, cfg);
+    } else if (el.dataset.kind === "polifasica" && (acao === "pa" || acao === "pb")) {
+      pararMe(el);
+      st[acao === "pa" ? "a" : "b"] = Number(alvo.value);
+      st.passo = 0;
+      atualizarPoli(el, cfg);
+    } else if (el.dataset.kind === "intercalacao" && acao === "run") {
+      pararMe(el);
+      const r = parseRun(alvo.value);
+      if (!r) st.nota = "Use de 1 a 8 números inteiros (0 a 999) separados por espaço.";
+      else {
+        const ordenada = r.slice().sort((x, y) => x - y);
+        st.nota = ordenada.some((x, k) => x !== r[k]) ? "Os números não estavam em ordem crescente; a run precisa estar ordenada, então a ordenei para a animação." : "";
+        if (Number(alvo.dataset.i) === 0) st.a = ordenada; else st.b = ordenada;
+        st.passo = 0;
+      }
+      atualizarInter(el, cfg);
+    } else if (el.dataset.kind === "mergeexterno" && (acao === "T" || acao === "n")) {
+      pararMe(el);
+      st[acao] = Number(alvo.value);
+      st.passo = 0;
+      atualizarMe(el, cfg);
+    } else if (el.dataset.kind === "blob" && acao === "texto") {
+      if (Number(alvo.dataset.i) === 0) st.nome = alvo.value; else st.curso = alvo.value;
+      atualizarBlob(el, cfg);
+    } else if (el.dataset.kind === "blocosvariavel") {
+      if (acao === "B") st.B = Number(alvo.value);
+      if (acao === "tam") st.tams[Number(alvo.dataset.i)] = Number(alvo.value);
+      atualizarBv(el, cfg);
+    } else if (el.dataset.kind === "fixovariavel" && (acao === "texto" || acao === "novo")) {
+      if (acao === "texto") st.regs[Number(alvo.dataset.i)] = alvo.value; else st.novo = alvo.value;
+      atualizarFv(el, cfg);
+    } else if (el.dataset.kind === "leituraprefixo" && acao === "texto") {
+      st.textos[Number(alvo.dataset.i)] = alvo.value;
+      st.passo = 0;
+      atualizarLeitura(el, cfg);
     }
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, delimitacao: renderDelimitacao, leituraprefixo: renderLeituraPrefixo, arquivomisto: renderArquivoMisto, fixovariavel: renderFixoVariavel, blob: renderBlob, blocosvariavel: renderBlocosVar, mergeexterno: renderMergeExterno, intercalacao: renderIntercalacao, polifasica: renderPolifasica, listalivres: renderListaLivres, selecao: renderSelecao, balanceada: renderBalanceada, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -5259,5 +7188,5 @@ observeSimulatorTheme();
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto } };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, calcDelimitacao, calcArquivoPrefixo, calcLeitura, calcMisto, calcFixoVariavel, calcBlob, calcBlocosVar, calcMergeExterno, calcIntercalacao, calcPolifasica, calcListaLivres, calcSelecao, calcBalanceada, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto } };
 });

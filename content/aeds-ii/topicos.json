@@ -79,38 +79,38 @@
         {
           "id": "campos-registros-e-chaves",
           "title": "Campos, registros e chaves",
-          "summary": "Estrutura dos arquivos, organização dos campos, chaves e cabeçalho.",
+          "summary": "Campo, registro, arquivo e chave; como não perder os campos; texto e binário; cabeçalho.",
           "file": "organizacao-dados-arquivos/campos-registros-e-chaves.md"
         },
         {
           "id": "disco-buffers-e-blocagem",
-          "title": "Disco, buffers e blocagem",
-          "summary": "Como o disco transfere blocos, uso de buffers e cálculo da blocagem.",
+          "title": "O disco, os buffers e a blocagem",
+          "summary": "Pratos, trilhas, setores e cilindros; custo de um acesso; buffers; fator de blocagem.",
           "file": "organizacao-dados-arquivos/disco-buffers-e-blocagem.md"
         },
         {
           "id": "acesso-sequencial-e-direto",
-          "title": "Acesso sequencial e direto",
-          "summary": "Busca sequencial, acesso direto e formas de organizar arquivos.",
+          "title": "Acesso sequencial e acesso direto",
+          "summary": "Busca sequencial, acesso direto por RRN e as formas de organizar um arquivo.",
           "file": "organizacao-dados-arquivos/acesso-sequencial-e-direto.md"
         },
         {
           "id": "complemento-capitulo-17",
-          "title": "Complemento: armazenamento e alocação",
-          "summary": "Hierarquia de armazenamento, buffering duplo e alocação de blocos.",
+          "title": "Complemento: armazenamento e alocação (Cap. 17)",
+          "summary": "Hierarquia de armazenamento, buffering duplo, alocação de blocos e operações básicas.",
           "file": "organizacao-dados-arquivos/complemento-capitulo-17.md"
         },
         {
           "id": "exercicios-avaliativos-organizacao-dados-arquivos",
           "title": "Exercícios avaliativos",
-          "summary": "Questões sobre os conteúdos de organização de dados em arquivos.",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "organizacao-dados-arquivos/exercicios-avaliativos-organizacao-dados-arquivos.md"
         },
         {
           "id": "slides-organizacao-dados-arquivos",
           "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico e vídeo explicativo.",
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
           "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
         }
       ]
@@ -121,22 +121,16 @@
       "summary": "Representação e armazenamento de registros com tamanho constante.",
       "pages": [
         {
-          "id": "campos-e-registros-fixos",
-          "title": "Campos e registros fixos",
-          "summary": "O que é um registro de tamanho fixo, struct em C, alinhamento e gravação em arquivo binário.",
-          "file": "registros-tamanho-fixo/campos-e-registros-fixos.md"
+          "id": "campos-fixos-rrn-e-fragmentacao",
+          "title": "Campos fixos, RRN e fragmentação interna",
+          "summary": "Registro de tamanho fixo, struct em C, RRN, fragmentação interna e blocos.",
+          "file": "registros-tamanho-fixo/campos-fixos-rrn-e-fragmentacao.md"
         },
         {
-          "id": "rrn-e-acesso-direto",
-          "title": "RRN e acesso direto",
-          "summary": "Cabeçalho, número relativo do registro, cálculo do offset e atualização no lugar.",
-          "file": "registros-tamanho-fixo/rrn-e-acesso-direto.md"
-        },
-        {
-          "id": "blocos-e-fragmentacao",
-          "title": "Blocos, fragmentação e limites",
-          "summary": "Fator de bloco, organização espalhada e não espalhada, fragmentação interna e quando usar tamanho fixo.",
-          "file": "registros-tamanho-fixo/blocos-e-fragmentacao.md"
+          "id": "insercao-remocao-e-compactacao",
+          "title": "Inserção, remoção e compactação",
+          "summary": "Pilha de registros livres, reaproveitamento de espaço e compactação por cópia.",
+          "file": "registros-tamanho-fixo/insercao-remocao-e-compactacao.md"
         },
         {
           "id": "exercicios-avaliativos-registros-tamanho-fixo",
@@ -335,34 +329,46 @@
       "summary": "Força bruta, Shift-And, Boyer-Moore, Boyer-Moore-Horspool e Knuth-Morris-Pratt (KMP).",
       "pages": [
         {
-          "id": "fundamentos-e-forca-bruta",
-          "title": "Fundamentos e força bruta",
-          "summary": "Vocabulário do casamento de padrões, categorias de algoritmos, força bruta em C e análise de custo.",
-          "file": "casamento-padroes-texto/fundamentos-e-forca-bruta.md"
+          "id": "forca-bruta",
+          "title": "O problema e a força bruta",
+          "summary": "Casamento de padrões em texto, alinhamentos e o algoritmo de força bruta.",
+          "file": "casamento-padroes-texto/forca-bruta.md"
+        },
+        {
+          "id": "shift-and",
+          "title": "Shift-And",
+          "summary": "Busca com vetor de bits: máscaras, atualização de R e detecção de ocorrências.",
+          "file": "casamento-padroes-texto/shift-and.md"
+        },
+        {
+          "id": "boyer-moore-e-horspool",
+          "title": "Boyer-Moore e Horspool",
+          "summary": "Comparação da direita para a esquerda, caractere ruim, sufixo bom e a tabela do Horspool.",
+          "file": "casamento-padroes-texto/boyer-moore-e-horspool.md"
         },
         {
           "id": "knuth-morris-pratt",
           "title": "Knuth-Morris-Pratt (KMP)",
-          "summary": "Bordas, construção da tabela de falha, busca sem voltar no texto e análise O(n + m).",
+          "summary": "Função de falha, busca sem recuar no texto e complexidade O(n + m).",
           "file": "casamento-padroes-texto/knuth-morris-pratt.md"
         },
         {
-          "id": "boyer-moore-e-horspool",
-          "title": "Boyer-Moore e Horspool (BMH)",
-          "summary": "Comparação da direita para a esquerda, heurísticas da ocorrência e do sufixo bom, e simplificação BMH.",
-          "file": "casamento-padroes-texto/boyer-moore-e-horspool.md"
+          "id": "comparando-os-algoritmos",
+          "title": "Comparando os algoritmos",
+          "summary": "Pré-processamento, pior caso e escolha do algoritmo adequado.",
+          "file": "casamento-padroes-texto/comparando-os-algoritmos.md"
         },
         {
-          "id": "shift-and-e-comparacao",
-          "title": "Shift-And e comparação",
-          "summary": "Paralelismo de bits, máscaras de caracteres, busca aproximada e escolha prática entre os algoritmos.",
-          "file": "casamento-padroes-texto/shift-and-e-comparacao.md"
+          "id": "exercicios-avaliativos-casamento-padroes-texto",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "file": "casamento-padroes-texto/exercicios-avaliativos-casamento-padroes-texto.md"
         },
         {
           "id": "slides-casamento-padroes-texto",
           "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico e vídeo explicativo (em preparação).",
-          "file": null
+          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "file": "casamento-padroes-texto/slides-casamento-padroes-texto.md"
         }
       ]
     },
