@@ -73,3 +73,45 @@ Questão 5: Limites da Estrutura
   "incorrectFeedback": "❌ Cuidado com os termos! Overflow significa 'transbordar' (quando está cheia). Como se chama quando tentamos tirar algo de onde não tem nada?"
 }
 ```
+
+Questão 6: Implementação por vetor
+```quiz
+{
+  "question": "Em uma pilha por vetor com MAX = 4 e topo = 3, o que deve fazer a função empilha?",
+  "options": [
+    { "text": "Deslocar todos os elementos para a esquerda e inserir no fim.", "correct": false },
+    { "text": "Rejeitar a operação, pois a pilha está cheia (overflow).", "correct": true },
+    { "text": "Escrever em dados[4], aumentando o vetor.", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! topo == MAX - 1 indica pilha cheia, então a função devolve erro sem escrever.",
+  "incorrectFeedback": "❌ Lembre-se: o vetor tem capacidade fixa e o último índice válido é MAX - 1."
+}
+```
+
+Questão 7: Implementação encadeada
+```quiz
+{
+  "question": "Na pilha encadeada, qual é o custo de desempilhar e por quê?",
+  "options": [
+    { "text": "O(n), pois é preciso percorrer até o último nó.", "correct": false },
+    { "text": "O(1), pois só o primeiro nó (o topo) é removido.", "correct": true },
+    { "text": "O(log n), pois a lista é dividida ao meio.", "correct": false }
+  ],
+  "correctFeedback": "✅ Exato! O topo é o primeiro nó; basta avançar o ponteiro topo e liberar o nó removido.",
+  "incorrectFeedback": "❌ Onde fica o topo na lista encadeada? É preciso percorrer algo para chegar até ele?"
+}
+```
+
+Questão 8: Aplicação
+```quiz
+{
+  "question": "Para verificar se uma expressão tem parênteses balanceados, o que o algoritmo faz ao ler um símbolo de fechamento?",
+  "options": [
+    { "text": "Empilha o símbolo lido.", "correct": false },
+    { "text": "Desempilha e confere se o símbolo retirado é o de abertura correspondente.", "correct": true },
+    { "text": "Ignora o símbolo e continua lendo.", "correct": false }
+  ],
+  "correctFeedback": "✅ Correto! O topo deve ser o par do símbolo que fecha; caso contrário, ou se a pilha estiver vazia, a expressão é inválida.",
+  "incorrectFeedback": "❌ Pense em qual símbolo aberto precisa ser fechado primeiro: o último que foi aberto."
+}
+```

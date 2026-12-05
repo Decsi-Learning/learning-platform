@@ -58,6 +58,156 @@
     return typeof url === "string" && VIDEO_PREFIXES.some((prefix) => url.startsWith(prefix));
   }
 
+  // Simuladores disponíveis na plataforma
+const SIMULATORS = {
+  abb: {
+    path: "simuladores-arvores/abb/simulador-abb.html",
+    title: "Simulador de Árvore Binária de Busca"
+  },
+
+  rubronegra: {
+  path: "simuladores-arvores/arvore-vermelho-preto/simulador-rubro-negra.html",
+  title: "Simulador de Árvore Rubro-Negra"
+  },
+
+  heap: {
+    path: "simuladores-arvores/heap/simulador-heap.html",
+    title: "Simulador de Heap Binário"
+  },
+
+  avl: {
+    path: "simuladores-arvores/avl/simulador-avl.html",
+    title: "Simulador de Árvore AVL"
+  },
+
+  trie: {
+  path: "simuladores-arvores/trie/simulador-trie.html",
+  title: "Simulador de Árvore Trie"
+  },
+
+  radix: {
+  path: "simuladores-arvores/radix/simulador-radix.html",
+  title: "Simulador de Árvore Radix"
+  },
+
+  patricia: {
+  path: "simuladores-arvores/patricia/simulador-patricia.html",
+  title: "Simulador de Árvore Patricia"
+  },
+
+  segment: {
+  path: "simuladores-arvores/segment/simulador-segment.html",
+  title: "Simulador de Segment Tree"
+  },
+
+  "quadtree-octree": {
+    path: "simuladores-arvores/quadtree-octree/simulador-quadtree-octree.html",
+    title: "Simulador de QuadTree e Octree"
+  },
+
+  "arvore-b": {
+    path: "simuladores-arvores/arvores-b/simulador-arvore-b.html",
+    title: "Simulador de Arvore B"
+  },
+
+   "arvore-b-plus": {
+    path: "simuladores-arvores/arvores-b/simulador-arvore-b-plus.html",
+    title: "Simulador de Arvore B+"
+  },
+
+   "arvore-b-estrela": {
+    path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
+    title: "Simulador de Arvore B*"
+  },
+
+"tads-estruturas": {
+  path: "simuladores-tads/simulador-estruturas.html",
+  title: "Simulador de Pilha, Fila, Lista e Conjunto"
+},
+
+"tads-complexidade": {
+  path: "simuladores-tads/simulador-custos.html",
+  title: "Simulador de Implementação e Complexidade"
+},
+
+"complexidade-fundamentos": {
+  path: "simuladores-complexidade/simulador-fundamentos.html",
+  title: "Simulador de Fundamentos de Complexidade"
+},
+
+"complexidade-tempo-espaco": {
+  path: "simuladores-complexidade/simulador-tempo-espaco.html",
+  title: "Simulador de Tempo e Espaço"
+},
+
+"complexidade-assintotica": {
+  path: "simuladores-complexidade/simulador-assintotica.html",
+  title: "Simulador de Análise Assintótica"
+},
+
+"complexidade-hierarquia": {
+  path: "simuladores-complexidade/simulador-hierarquia.html",
+  title: "Simulador de Hierarquia de Funções"
+},
+
+  fatorial: {
+  path: "simuladores-recursividade/simulador-fatorial.html",
+  title: "Simulador de chamadas recursivas"
+  },
+
+  "recursao-aninhada": {
+  path: "simuladores-recursividade/simulador-recursao-aninhada.html",
+  title: "Simulador de Recursão Aninhada"
+  },
+
+  "recursao-cauda": {
+  path: "simuladores-recursividade/simulador-recursao-cauda.html",
+  title: "Simulador de Recursão de Cauda"
+  },
+
+  fibonacci: {
+  path: "simuladores-recursividade/simulador-fibonacci.html",
+  title: "Simulador de Recursão Excessiva"
+  },
+
+  "recursao-indireta": {
+  path: "simuladores-recursividade/simulador-recursao-indireta.html",
+  title: "Simulador de Recursão Indireta"
+  },
+
+  backtracking: {
+  path: "simuladores-recursividade/simulador-backtracking.html",
+  title: "Simulador de Backtracking"
+  },
+};
+
+// Cria o espaço onde o simulador será carregado
+function renderSimulator(source, options = {}) {
+  const type = String(source || "").trim().toLowerCase();
+
+  const simulator = SIMULATORS[type];
+
+  if (!simulator) {
+    return blockError("Este simulador não está cadastrado na plataforma.");
+  }
+
+  if (!options.sourceUrl) {
+    return blockError("Não foi possível localizar a página do simulador.");
+  }
+
+  const siteRoot = new URL("./", window.location.href);
+const src = new URL(simulator.path, siteRoot).href;
+  return `
+    <div class="simulator-frame">
+      <div
+        class="simulator-embed-slot"
+        data-simulator-src="${escapeHtml(src)}"
+        data-simulator-title="${escapeHtml(simulator.title)}">
+      </div>
+    </div>
+  `;
+}
+
   // options.defer: em vez do <iframe> (que o DOMPurify remove), emite um "slot" com data-*;
   // hydrateVideoEmbeds() cria o iframe depois da sanitização, revalidando o endereço.
   function renderVideo(source, options = {}) {
@@ -269,7 +419,7 @@
     });
   }
 
-  function renderSimulator(v) {
+  function renderLessonSimulator(v) {
     const ID = /^[A-Za-z_]\w*$/;
     const params = (Array.isArray(v.parametros) ? v.parametros : []).filter(p => p && ID.test(String(p.id)) && Number.isFinite(p.min) && Number.isFinite(p.max) && p.max > p.min)
       .map(p => Object.assign({}, p, { step: p.passo > 0 ? p.passo : 1, log: p.escala === "log" && p.min > 0 }));
@@ -374,7 +524,7 @@
       case "associar":
         return renderMatch(v);
       case "simulador":
-        return renderSimulator(v);
+        return renderLessonSimulator(v);
       case "checkpoint":
         return renderCheckpoint(v);
       case "recap":
@@ -1372,6 +1522,8 @@
 
   function mostrarRoteamento(el, n) {
     if (el.classList.contains("pt")) return mostrarPatricia(el, n);
+    if (el.classList.contains("qt")) return mostrarQuadtree(el, n);
+    if (el.classList.contains("sg")) return mostrarSegtree(el, n);
     if (el.classList.contains("rt-build")) return mostrarConstrucao(el, n);
     const passos = el.__rtPassos || (el.__rtPassos = passosRoteamento(el));
     const k = Math.min(n, passos.length - 1);
@@ -1600,7 +1752,3195 @@
     return !!passo.fim;
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia };
+  // ---- Blocos de Tabelas Hash: figuras interativas, simulador, distribuição, calculadora e avaliação ----
+  const HD_NOMES = [
+    "Ana", "Bruno", "Carla", "Daniel", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Karina", "Lucas", "Mariana", "Nicolas", "Olívia", "Pedro", "Quésia", "Rafael", "Sofia", "Tiago",
+    "Úrsula", "Vitor", "Wesley", "Ximena", "Yara", "Zeca", "Alice", "Breno", "Clara", "Diego"
+  ];
+  const HS_EST_LABEL = { enc: "Encadeamento", lin: "Sondagem linear", qua: "Sondagem quadrática", dup: "Hash duplo" };
+  const HS_FN_LABEL = { poli: "Polinomial (×31)", div: "Divisão (k mod m)", soma: "Soma dos caracteres" };
+  let blockUid = 0;
+
+  function hashIsNum(k) { return /^\d{1,9}$/.test(String(k)); }
+  function hashFmt(x, d) { return Number(x).toFixed(d).replace(".", ","); }
+  function hashReduz() { return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function mkEl(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = String(txt);
+    return e;
+  }
+
+  function hashVal(k, fn) {
+    const s = String(k);
+    if (fn === "div") return Number(s);
+    let h = 0;
+    if (fn === "soma") {
+      for (let i = 0; i < s.length; i++) h += s.charCodeAt(i);
+      return h;
+    }
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647;
+    return h;
+  }
+
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+    return true;
+  }
+
+  function nextPrime(n) {
+    let p = Math.max(2, Math.floor(n));
+    while (!isPrime(p)) p++;
+    return p;
+  }
+
+  function runAnim(timers, count, onStep, onDone) {
+    timers.forEach(clearTimeout);
+    timers.length = 0;
+    if (hashReduz() || count === 0) {
+      for (let j = 0; j < count; j++) onStep(j);
+      onDone();
+      return;
+    }
+    for (let j = 0; j < count; j++) {
+      timers.push(setTimeout(() => onStep(j), j * 450));
+    }
+    timers.push(setTimeout(onDone, count * 450));
+  }
+
+  function renderSugChips(box, lista, usado, onClick) {
+    box.textContent = "";
+    lista.forEach((k) => {
+      const b = mkEl("button", "hl-chip" + (usado(k) ? " usado" : ""), k);
+      b.type = "button";
+      b.addEventListener("click", () => onClick(k));
+      box.append(b);
+    });
+  }
+
+  /* ---- Laboratório 1: simulador de tabela hash ---- */
+  function renderHashSimulador(source) {
+    const raw = String(source || "").trim();
+    const data = raw ? parseJson(raw) : {};
+    if (raw && (!data || typeof data !== "object")) return blockError("Este simulador de tabela hash tem um erro de formato.");
+    const title = String(data.title || "Simulador de tabela hash");
+    const mIni = [5, 7, 11, 13].includes(Number(data.m)) ? Number(data.m) : 7;
+    const estIni = HS_EST_LABEL[data.strategy] ? data.strategy : "enc";
+    const fnIni = HS_FN_LABEL[data.fn] ? data.fn : "poli";
+    const opt = (val, cur, label) => `<option value="${val}"${val === cur ? " selected" : ""}>${label}</option>`;
+    return '<section class="hash-lab hash-sim" data-kind="hash-simulador" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + "</p>" +
+      '<div class="hl-ctrl">' +
+        '<label>Estratégia<select data-hs="est">' +
+          opt("enc", estIni, "Encadeamento") + opt("lin", estIni, "Sondagem linear") + opt("qua", estIni, "Sondagem quadrática") + opt("dup", estIni, "Hash duplo") +
+        "</select></label>" +
+        '<label>Função<select data-hs="fn">' +
+          opt("poli", fnIni, "Polinomial (×31)") + opt("div", fnIni, "Divisão (k mod m)") + opt("soma", fnIni, "Soma dos caracteres") +
+        "</select></label>" +
+        '<label>Tamanho m<select data-hs="m">' +
+          [5, 7, 11, 13].map((v) => opt(String(v), String(mIni), String(v))).join("") +
+        "</select></label>" +
+        '<label>Carregar exemplo<select data-hs="exemplo">' +
+          '<option value="">Escolha um exemplo…</option>' +
+          '<option value="col">Colisões garantidas (10, 17, 24, 31)</option>' +
+          '<option value="nom">Nomes (ana, bia, caio, dani, edu)</option>' +
+          '<option value="num">Números variados (15, 22, 8, 37, 50, 3)</option>' +
+        "</select></label>" +
+      "</div>" +
+      '<div class="hl-ctrl">' +
+        '<label>Chave<input type="text" data-hs="chave" maxlength="12" placeholder="ex.: 25 ou ana" autocomplete="off"></label>' +
+        '<button type="button" class="hl-pri" data-hs="ins">Inserir</button>' +
+        '<button type="button" data-hs="bus">Buscar</button>' +
+        '<button type="button" data-hs="rem">Remover</button>' +
+        '<button type="button" data-hs="lim">Limpar</button>' +
+      "</div>" +
+      '<div class="hl-sugest" data-hs="sug"></div>' +
+      '<p class="hl-prev" data-hs="prev">Digite uma chave (ou clique em uma sugestão) para ver como ela é calculada.</p>' +
+      '<div class="hl-ctrl">' +
+        '<label class="hl-ck"><input type="checkbox" data-hs="anim" checked> Animar caminho de sondagem</label>' +
+        '<label class="hl-ck"><input type="checkbox" data-hs="auto"> Redimensionar automaticamente quando α &gt; 0,75</label>' +
+        '<button type="button" data-hs="reh">Redimensionar agora</button>' +
+      "</div>" +
+      '<div class="hl-stats" data-hs="stats"></div>' +
+      '<div class="hl-legenda"><span class="hl-lg">livre</span><span class="hl-lg s">verificada</span><span class="hl-lg o">encontrada / inserida</span><span class="hl-lg r">removida (tombstone)</span></div>' +
+      '<p class="hl-msg" data-hs="msg" role="status" aria-live="polite">Insira uma chave para começar.</p>' +
+      '<div class="hl-vis" data-hs="vis"></div>' +
+      '<div class="hl-chaves"><p class="hl-sub">Chaves na tabela <small>(clique para selecionar, passe o mouse para destacar)</small></p><div class="hl-chips" data-hs="chips"></div></div>' +
+      '<details class="hl-calc"><summary>Ver tabela de cálculos</summary><div class="table-wrap"><table data-hs="calc"></table></div></details>' +
+      "</section>";
+  }
+
+  function initHashSim(el) {
+    if (el.__hs) return;
+    const R = {};
+    const S = {
+      m: Number(el.querySelector('[data-hs="m"]').value) || 7,
+      est: el.querySelector('[data-hs="est"]').value || "enc",
+      fn: el.querySelector('[data-hs="fn"]').value || "poli",
+      t: [],
+      keys: [],
+      col: 0
+    };
+    const q = (k) => el.querySelector(`[data-hs="${k}"]`);
+    const vis = q("vis"), msg = q("msg"), inp = q("chave"), estSel = q("est"), fnSel = q("fn"), mSel = q("m");
+    const timers = [];
+    el.__hs = S;
+
+    function limpaT() { timers.forEach(clearTimeout); timers.length = 0; }
+    function reset() {
+      S.t = [];
+      for (let i = 0; i < S.m; i++) S.t.push(S.est === "enc" ? [] : null);
+      S.col = 0;
+    }
+    function pos(k, i) {
+      const h = hashVal(k, S.fn), m = S.m;
+      if (S.est === "enc") return h % m;
+      if (S.est === "lin") return (h + i) % m;
+      if (S.est === "qua") return (h + i + i * i) % m;
+      return (h % m + i * (1 + (h % (m - 1)))) % m;
+    }
+    function find(k) {
+      const path = [];
+      if (S.est === "enc") {
+        const p = pos(k, 0);
+        path.push(p);
+        return { p: S.t[p].indexOf(k) >= 0 ? p : -1, path };
+      }
+      for (let i = 0; i < S.m; i++) {
+        const p = pos(k, i);
+        path.push(p);
+        const c = S.t[p];
+        if (c === null) return { p: -1, path };
+        if (c !== R && c === k) return { p, path };
+      }
+      return { p: -1, path };
+    }
+    function ins(k) {
+      const f = find(k);
+      if (f.p >= 0) return { ok: false, path: f.path, hit: f.p, msg: `A chave "${k}" já está na tabela.` };
+      const path = [];
+      if (S.est === "enc") {
+        const p = pos(k, 0);
+        path.push(p);
+        const col = S.t[p].length > 0;
+        const antes = S.t[p].join(", ");
+        if (col) S.col++;
+        S.t[p].push(k);
+        S.keys.push(k);
+        return { ok: true, path, hit: p, msg: `Inserida na posição ${p}` + (col ? `. Colisão: a lista já tinha ${antes}, então a chave entrou no fim dela.` : ". Posição livre, sem colisão.") };
+      }
+      for (let i = 0; i < S.m; i++) {
+        const p = pos(k, i);
+        path.push(p);
+        const c = S.t[p];
+        if (c === null || c === R) {
+          S.t[p] = k;
+          S.keys.push(k);
+          S.col += i;
+          return { ok: true, path, hit: p, msg: `Inserida na posição ${p}` + (i ? ` depois de ${i} tentativa(s) em posições ocupadas: ${path.join(" → ")}.` : ". Posição livre, sem colisão.") };
+        }
+      }
+      return { ok: false, path, hit: -1, msg: "Não foi possível inserir: a sequência de sondagem não encontrou posição livre. Redimensione a tabela ou tente outra estratégia." };
+    }
+    function rem(k) {
+      const f = find(k);
+      if (f.p < 0) return { ok: false, path: f.path, hit: -1, msg: `A chave "${k}" não está na tabela.` };
+      if (S.est === "enc") S.t[f.p].splice(S.t[f.p].indexOf(k), 1);
+      else S.t[f.p] = R;
+      S.keys.splice(S.keys.indexOf(k), 1);
+      return { ok: true, path: f.path, hit: -1, msg: `Removida da posição ${f.p}` + (S.est === "enc" ? "." : ". A posição ficou marcada como removida para não quebrar a sequência de sondagem.") };
+    }
+    function rebuild(m) {
+      const old = S.keys.slice();
+      if (m) S.m = m;
+      reset();
+      S.keys = [];
+      old.forEach(ins);
+    }
+    function setM(m) {
+      const target = Math.min(m, 59);
+      if (!Array.from(mSel.options).some((o) => Number(o.value) === target)) {
+        const o = mkEl("option", "", target);
+        o.value = String(target);
+        mSel.append(o);
+      }
+      mSel.value = String(target);
+      return target;
+    }
+    function explica(k) {
+      if (!k) return "Digite uma chave (ou clique em uma sugestão) para ver como ela é calculada.";
+      if (S.fn === "div") {
+        if (!hashIsNum(k)) return "A função divisão exige um número inteiro não negativo.";
+        return `${k} mod ${S.m} = ${Number(k) % S.m}  →  posição inicial ${Number(k) % S.m}`;
+      }
+      const h = hashVal(k, S.fn);
+      if (S.fn === "soma") {
+        return k.split("").slice(0, 8).map((c) => `${c}(${c.charCodeAt(0)})`).join(" + ") + (k.length > 8 ? " + …" : "") + ` = ${h};  ${h} mod ${S.m} = ${h % S.m}  →  posição inicial ${h % S.m}`;
+      }
+      return `hash polinomial (×31) de "${k}" = ${h};  ${h} mod ${S.m} = ${h % S.m}  →  posição inicial ${h % S.m}`;
+    }
+    function prev() { q("prev").textContent = explica(inp.value.trim()); }
+    function destaca(k, on) {
+      const f = find(k);
+      if (f.p < 0) return;
+      const row = vis.children[f.p];
+      if (!row) return;
+      row.querySelectorAll(".hl-cel").forEach((x) => { if (x.textContent === k) x.classList.toggle("dest", on); });
+    }
+    function drawChips() {
+      const c = q("chips");
+      c.textContent = "";
+      if (!S.keys.length) { c.append(mkEl("span", "hl-vazio", "Nenhuma chave na tabela ainda.")); return; }
+      S.keys.forEach((k) => {
+        const f = find(k);
+        const b = mkEl("button", "hl-chip", k);
+        b.type = "button";
+        b.title = `Está na posição ${f.p}. Clique para selecionar esta chave.`;
+        b.append(mkEl("small", "", `→ ${f.p}`));
+        b.addEventListener("click", () => { inp.value = k; inp.focus(); prev(); });
+        b.addEventListener("mouseenter", () => destaca(k, true));
+        b.addEventListener("focus", () => destaca(k, true));
+        b.addEventListener("mouseleave", () => destaca(k, false));
+        b.addEventListener("blur", () => destaca(k, false));
+        c.append(b);
+      });
+    }
+    function drawSug() {
+      const base = S.fn === "div" ? ["10", "17", "24", "31", "38", "45"] : ["ana", "bia", "caio", "dani", "edu", "lia"];
+      const box = q("sug");
+      box.textContent = "";
+      box.append(mkEl("span", "hl-rot", "Sugestões (clique para inserir):"));
+      const wrap = mkEl("span", "hl-chips");
+      renderSugChips(wrap, base, (k) => S.keys.indexOf(k) >= 0, (k) => { inp.value = k; doInsert(); });
+      box.append(wrap);
+    }
+    function drawCalc() {
+      const t = q("calc");
+      t.textContent = "";
+      const thead = mkEl("thead");
+      const h = mkEl("tr");
+      ["Chave", "Valor da função", "Posição inicial", "Onde está"].forEach((x) => h.append(mkEl("th", "", x)));
+      thead.append(h);
+      t.append(thead);
+      const tbody = mkEl("tbody");
+      if (!S.keys.length) {
+        const r0 = mkEl("tr");
+        const d = mkEl("td", "", "A tabela está vazia.");
+        d.colSpan = 4;
+        r0.append(d);
+        tbody.append(r0);
+      } else {
+        S.keys.forEach((k) => {
+          const v = hashVal(k, S.fn);
+          const r = mkEl("tr");
+          [k, v, v % S.m, `posição ${find(k).p}`].forEach((x) => r.append(mkEl("td", "", x)));
+          tbody.append(r);
+        });
+      }
+      t.append(tbody);
+    }
+    function drawStats() {
+      const n = S.keys.length;
+      q("stats").innerHTML =
+        `<span>n = <b>${n}</b></span>` +
+        `<span>m = <b>${S.m}</b></span>` +
+        `<span>α = <b>${hashFmt(n / S.m, 2)}</b></span>` +
+        `<span>colisões: <b>${S.col}</b></span>`;
+    }
+    function render(r, sem) {
+      vis.textContent = "";
+      const path = r && !sem ? r.path : [];
+      for (let i = 0; i < S.m; i++) {
+        const row = mkEl("div", "hl-lin");
+        row.append(mkEl("span", "hl-idx", i));
+        const c = S.t[i];
+        if (S.est === "enc") {
+          if (!c.length) row.append(mkEl("span", "hl-cel vazia", "vazia"));
+          c.forEach((k, j) => {
+            if (j) row.append(mkEl("span", "hl-seta", "→"));
+            row.append(mkEl("span", "hl-cel", k));
+          });
+        } else {
+          row.append(mkEl("span", "hl-cel" + (c === null ? " vazia" : c === R ? " rem" : ""), c === null ? "livre" : c === R ? "removida" : c));
+        }
+        if (path.indexOf(i) >= 0) row.querySelectorAll(".hl-cel").forEach((x) => x.classList.add("sonda"));
+        if (r && !sem && r.hit === i && (r.ok || r.found)) {
+          row.querySelectorAll(".hl-cel").forEach((x) => { if (x.textContent === r.key) x.classList.add("ok"); });
+        }
+        vis.append(row);
+      }
+      drawStats();
+      drawChips();
+      drawSug();
+      drawCalc();
+    }
+    function anima(r) {
+      limpaT();
+      if (hashReduz() || !q("anim").checked || !r.path.length) { render(r); return; }
+      render(r, true);
+      r.path.forEach((p, j) => {
+        timers.push(setTimeout(() => {
+          const row = vis.children[p];
+          if (row) row.querySelectorAll(".hl-cel").forEach((x) => x.classList.add("sonda"));
+          if (j === r.path.length - 1) timers.push(setTimeout(() => render(r), 350));
+        }, j * 450));
+      });
+    }
+    function getKey() {
+      const k = inp.value.trim();
+      if (!k) { msg.textContent = "Digite uma chave primeiro, ou clique em uma sugestão."; return null; }
+      if (S.fn === "div" && !hashIsNum(k)) { msg.textContent = "A função divisão exige uma chave numérica (inteiro não negativo)."; return null; }
+      return k;
+    }
+    function autoRehash() {
+      if (q("auto").checked && S.keys.length / S.m > 0.75 && S.m < 59) {
+        const nm = setM(nextPrime(2 * S.m + 1));
+        rebuild(nm);
+        return ` Redimensionada automaticamente para m = ${nm} (α passou de 0,75).`;
+      }
+      return "";
+    }
+    function doInsert() {
+      const k = getKey();
+      if (k === null) return;
+      const r = ins(k);
+      const extra = r.ok ? autoRehash() : "";
+      r.msg += extra;
+      if (extra) r.path = [];
+      r.key = k;
+      msg.textContent = r.msg;
+      anima(r);
+      inp.value = "";
+      inp.focus();
+      prev();
+    }
+
+    q("ins").addEventListener("click", doInsert);
+    q("bus").addEventListener("click", () => {
+      const k = getKey();
+      if (k === null) return;
+      const f = find(k);
+      const r = {
+        ok: false, found: f.p >= 0, path: f.path, hit: f.p, key: k,
+        msg: f.p >= 0 ? `Encontrada na posição ${f.p} após ${f.path.length} verificação(ões).` : `Não encontrada após ${f.path.length} verificação(ões).`
+      };
+      msg.textContent = r.msg;
+      anima(r);
+    });
+    q("rem").addEventListener("click", () => {
+      const k = getKey();
+      if (k === null) return;
+      const r = rem(k);
+      r.key = k;
+      msg.textContent = r.msg;
+      anima(r);
+    });
+    q("lim").addEventListener("click", () => { limpaT(); reset(); S.keys = []; msg.textContent = "Tabela limpa."; render(); });
+    q("reh").addEventListener("click", () => {
+      limpaT();
+      if (S.m >= 59) { msg.textContent = "Tamanho máximo do simulador atingido (m = 59)."; return; }
+      const nm = setM(nextPrime(2 * S.m + 1));
+      rebuild(nm);
+      msg.textContent = `Redimensionada para m = ${nm}: todas as chaves foram reinseridas com o novo m.`;
+      render();
+    });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doInsert(); } });
+    inp.addEventListener("input", prev);
+
+    const EX = {
+      col: { fn: "div", m: 7, keys: ["10", "17", "24", "31"], t: "Colisões garantidas: 10, 17, 24 e 31 têm todos k mod 7 = 3, então disputam a mesma posição." },
+      nom: { fn: "poli", m: 7, keys: ["ana", "bia", "caio", "dani", "edu"], t: "Nomes de exemplo com a função polinomial e m = 7." },
+      num: { fn: "div", m: 11, keys: ["15", "22", "8", "37", "50", "3"], t: "Números variados com a função divisão e m = 11." }
+    };
+    q("exemplo").addEventListener("change", function () {
+      const e = EX[this.value];
+      this.value = "";
+      if (!e) return;
+      limpaT();
+      S.fn = e.fn; fnSel.value = e.fn;
+      S.m = setM(e.m);
+      reset(); S.keys = [];
+      e.keys.forEach(ins);
+      msg.textContent = `${e.t} Estratégia atual: ${HS_EST_LABEL[S.est]}. Troque a estratégia para comparar.`;
+      render(); prev();
+    });
+    estSel.addEventListener("change", () => {
+      limpaT();
+      S.est = estSel.value;
+      rebuild();
+      msg.textContent = `Estratégia: ${HS_EST_LABEL[S.est]}. As chaves foram reinseridas.`;
+      render();
+    });
+    fnSel.addEventListener("change", () => {
+      const v = fnSel.value;
+      if (v === "div" && S.keys.some((k) => !hashIsNum(k))) {
+        fnSel.value = S.fn;
+        msg.textContent = "Há chaves não numéricas na tabela. Limpe a tabela para usar a divisão.";
+        return;
+      }
+      limpaT();
+      S.fn = v;
+      rebuild();
+      msg.textContent = "Função trocada; as chaves foram reinseridas.";
+      render(); prev();
+    });
+    mSel.addEventListener("change", () => {
+      limpaT();
+      rebuild(Number(mSel.value) || 7);
+      msg.textContent = `Tamanho alterado para m = ${S.m}; as chaves foram reinseridas.`;
+      render(); prev();
+    });
+
+    reset();
+    render();
+    prev();
+  }
+
+  /* ---- Laboratório 2: comparador de distribuição ---- */
+  function renderHashDistribuicao(source) {
+    const raw = String(source || "").trim();
+    const data = raw ? parseJson(raw) : {};
+    if (raw && (!data || typeof data !== "object")) return blockError("Este comparador de distribuição tem um erro de formato.");
+    const title = String(data.title || "Distribuição das chaves");
+    return '<section class="hash-lab hash-dist" data-kind="hash-distribuicao" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + "</p>" +
+      '<div class="hl-ctrl">' +
+        '<label>Chaves<select data-hd="dados">' +
+          '<option value="mult">Múltiplos de 10 (10 a 300)</option>' +
+          '<option value="nomes">30 nomes próprios</option>' +
+          '<option value="seq">Sequenciais (1000 a 1029)</option>' +
+          '<option value="custom">Personalizado (digite abaixo)</option>' +
+        "</select></label>" +
+        '<label>Função<select data-hd="fn">' +
+          '<option value="div">Divisão (k mod m)</option>' +
+          '<option value="soma">Soma dos caracteres</option>' +
+          '<option value="poli" selected>Polinomial (×31)</option>' +
+        "</select></label>" +
+        '<label>Tamanho m<select data-hd="m">' +
+          '<option value="10">10</option>' +
+          '<option value="11" selected>11</option>' +
+          '<option value="16">16</option>' +
+          '<option value="17">17</option>' +
+        "</select></label>" +
+      "</div>" +
+      '<div class="hl-ctrl" data-hd="cbox" hidden><label class="hl-wide">Chaves separadas por vírgula (até 60)<input type="text" data-hd="custom" value="ana, bia, caio, dani, amor, roma, ramo, mora, 10, 20, 30" autocomplete="off"></label></div>' +
+      '<div class="hl-stats" data-hd="stats"></div>' +
+      '<div class="hd-barras" data-hd="bar" role="group" aria-label="Quantidade de chaves em cada posição da tabela"></div>' +
+      '<p class="hl-detalhe" data-hd="det">Clique em uma barra para ver quais chaves caíram naquela posição.</p>' +
+      '<p class="hl-msg" data-hd="msg" role="status" aria-live="polite"></p>' +
+      '<div class="hl-chaves"><p class="hl-sub">Chaves do conjunto <small>(chave → posição)</small></p><div class="hl-chips" data-hd="chips"></div></div>' +
+      "</section>";
+  }
+
+  function initHashDist(el) {
+    if (el.__hd) return;
+    el.__hd = { sel: -1 };
+    const MULT = Array.from({ length: 30 }, (_, i) => String((i + 1) * 10));
+    const SEQ = Array.from({ length: 30 }, (_, i) => String(1000 + i));
+    const q = (k) => el.querySelector(`[data-hd="${k}"]`);
+
+    function dataset() {
+      const d = q("dados").value;
+      if (d === "nomes") return HD_NOMES;
+      if (d === "seq") return SEQ;
+      if (d === "custom") return q("custom").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 60);
+      return MULT;
+    }
+    function draw() {
+      const ds = q("dados").value;
+      const fn = q("fn").value;
+      const m = Number(q("m").value) || 11;
+      const keys = dataset();
+      const bar = q("bar"), cm = q("msg"), ch = q("chips"), det = q("det");
+      bar.textContent = "";
+      ch.textContent = "";
+      q("cbox").hidden = ds !== "custom";
+      if (!keys.length) {
+        q("stats").textContent = "";
+        det.textContent = "";
+        cm.textContent = "Digite ao menos uma chave, separadas por vírgula.";
+        return;
+      }
+      if (fn === "div" && keys.some((k) => !hashIsNum(k))) {
+        q("stats").textContent = "";
+        det.textContent = "";
+        cm.textContent = "A divisão exige chaves numéricas. Escolha outra função ou outro conjunto de chaves.";
+        return;
+      }
+      const idx = keys.map((k) => hashVal(k, fn) % m);
+      const cnt = Array(m).fill(0);
+      idx.forEach((p) => { cnt[p]++; });
+      let max = 0, occ = 0;
+      cnt.forEach((c) => { if (c > max) max = c; if (c) occ++; });
+      if (el.__hd.sel >= m) el.__hd.sel = -1;
+
+      cnt.forEach((c, i) => {
+        const b = mkEl("button", "hd-bc");
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(el.__hd.sel === i));
+        b.setAttribute("aria-label", `Posição ${i}: ${c} chave(s). Clique para ver quais.`);
+        const bi = mkEl("i");
+        bi.style.height = (max ? (c / max) * 78 : 0) + "%";
+        b.append(mkEl("b", "", c), bi, mkEl("small", "", i));
+        b.addEventListener("click", () => {
+          el.__hd.sel = el.__hd.sel === i ? -1 : i;
+          draw();
+        });
+        bar.append(b);
+      });
+
+      keys.forEach((k, j) => {
+        const c = mkEl("span", "hl-chip passivo" + (idx[j] === el.__hd.sel ? " sel" : ""), k);
+        c.append(mkEl("small", "", `→ ${idx[j]}`));
+        c.title = `Chave ${k} → posição ${idx[j]}`;
+        ch.append(c);
+      });
+
+      if (el.__hd.sel < 0) {
+        det.textContent = "Clique em uma barra para ver quais chaves caíram naquela posição.";
+      } else {
+        const l = keys.filter((_, j) => idx[j] === el.__hd.sel);
+        det.textContent = `Posição ${el.__hd.sel}: ` + (l.length ? `${l.join(", ")} (${l.length} chave${l.length > 1 ? "s" : ""}).` : "nenhuma chave caiu aqui.");
+      }
+      q("stats").innerHTML =
+        `<span>chaves: <b>${keys.length}</b></span>` +
+        `<span>posições usadas: <b>${occ} de ${m}</b></span>` +
+        `<span>maior grupo: <b>${max}</b></span>` +
+        `<span>colisões: <b>${keys.length - occ}</b></span>`;
+      cm.textContent = max >= keys.length / 2 && keys.length > 2
+        ? "Quase todas as chaves caíram nas mesmas posições: distribuição muito ruim."
+        : max <= Math.ceil(keys.length / m) + 1
+          ? "Distribuição bem equilibrada."
+          : "Distribuição razoável, com alguns agrupamentos.";
+    }
+
+    ["dados", "fn", "m"].forEach((k) => q(k).addEventListener("change", () => { el.__hd.sel = -1; draw(); }));
+    q("custom").addEventListener("input", () => { el.__hd.sel = -1; draw(); });
+    draw();
+  }
+
+  /* ---- Figuras interativas 1 a 4 e calculadora de apoio ---- */
+  function renderHashWidget(kind, defaultTitle, source) {
+    const raw = String(source || "").trim();
+    const data = raw ? parseJson(raw) : {};
+    if (raw && (!data || typeof data !== "object")) return blockError(`O bloco "${kind}" tem um erro de formato.`);
+    const title = String(data.title || defaultTitle);
+    return `<section class="hash-lab hash-widget" data-kind="${kind}" aria-label="${escapeHtml(title)}"><p class="stepper-title">${escapeHtml(title)}</p><div class="hw-body"></div></section>`;
+  }
+
+  function initFigFuncao(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const body = el.querySelector(".hw-body");
+    const st = { placed: [] };
+    body.innerHTML =
+      '<div class="hl-ctrl">' +
+        '<label>Chave<input type="text" class="f-k" value="ana" maxlength="12" autocomplete="off"></label>' +
+        '<label>Método<select class="f-met"><option value="poli">Polinomial (texto)</option><option value="div">Divisão (número)</option><option value="mul">Multiplicação (número)</option></select></label>' +
+        '<label>Tamanho m<select class="f-m"><option>7</option><option>11</option><option>13</option></select></label>' +
+        '<button class="hl-pri f-add" type="button">Adicionar ao vetor</button>' +
+        '<button class="f-clr" type="button">Limpar vetor</button>' +
+      "</div>" +
+      '<div class="hl-sugest"><span class="hl-rot">Exemplos (clique para testar):</span><span class="hl-chips f-ex"></span></div>' +
+      '<div class="hl-fluxo"><div class="hl-bloco f-chave"></div><span class="hl-seta-g" aria-hidden="true">→</span><div class="hl-bloco f-fn"></div><span class="hl-seta-g" aria-hidden="true">→</span><div class="hl-bloco hl-vetbox"><small>vetor da tabela</small><div class="hl-vis f-vet"></div></div></div>' +
+      '<p class="hl-msg f-msg" role="status" aria-live="polite">Digite uma chave, escolha o método e veja a posição destacada. Use "Adicionar ao vetor" para guardar várias chaves e perceber colisões.</p>';
+    const q = (c) => body.querySelector(c);
+    const kIn = q(".f-k"), met = q(".f-met"), mSel = q(".f-m"), msg = q(".f-msg");
+    const M = () => Number(mSel.value) || 7;
+
+    function calc(k) {
+      const m = M();
+      if (met.value === "poli") {
+        const lin = [];
+        let acc = 0;
+        k.split("").forEach((c) => {
+          const code = c.charCodeAt(0);
+          const nx = (acc * 31 + code) % 2147483647;
+          lin.push(`${c} (${code}):  ${acc} × 31 + ${code} = ${nx}`);
+          acc = nx;
+        });
+        const idx = acc % m;
+        lin.push(`valor = ${acc};  ${acc} mod ${m} = ${idx}`);
+        return { ok: true, idx, lin };
+      }
+      if (!hashIsNum(k)) return { ok: false, erro: "Este método exige um número inteiro, por exemplo 25." };
+      const n = Number(k);
+      if (met.value === "div") return { ok: true, idx: n % m, lin: [`${n} mod ${m} = ${n % m}`] };
+      const A = 0.6180339887;
+      const kA = n * A;
+      const fr = kA - Math.floor(kA);
+      const idx = Math.floor(m * fr);
+      return { ok: true, idx, lin: [`k·A = ${n} × 0,6180339887 = ${hashFmt(kA, 4)}`, `parte fracionária = ${hashFmt(fr, 4)}`, `⌊${m} × ${hashFmt(fr, 4)}⌋ = ${idx}`] };
+    }
+    function draw() {
+      const k = kIn.value.trim();
+      const r = k ? calc(k) : null;
+      const ch = q(".f-chave"), fn = q(".f-fn"), vet = q(".f-vet");
+      ch.textContent = "";
+      ch.append(mkEl("small", "", "chave"), mkEl("strong", "", k || "—"));
+      fn.textContent = "";
+      fn.append(mkEl("small", "", `função de dispersão (m = ${M()})`));
+      if (!k) fn.append(mkEl("p", "", "Digite uma chave."));
+      else if (!r.ok) fn.append(mkEl("p", "", r.erro));
+      else {
+        const ol = mkEl("ol");
+        r.lin.forEach((x) => ol.append(mkEl("li", "", x)));
+        fn.append(ol);
+      }
+      vet.textContent = "";
+      for (let i = 0; i < M(); i++) {
+        const row = mkEl("div", "hl-lin");
+        const on = r && r.ok && r.idx === i;
+        const here = st.placed.filter((p) => p.idx === i);
+        row.append(mkEl("span", "hl-idx", i));
+        if (!here.length) row.append(mkEl("span", "hl-cel vazia" + (on ? " sonda" : ""), on ? "← aqui" : "livre"));
+        else here.forEach((p) => row.append(mkEl("span", "hl-cel" + (on ? " sonda" : ""), p.k)));
+        if (here.length > 1) row.append(mkEl("span", "hl-aviso-col", "colisão"));
+        vet.append(row);
+      }
+      const l = met.value === "poli" ? ["ana", "bia", "caio", "dani", "abc", "cba"] : ["25", "47", "10", "17", "24", "31"];
+      renderSugChips(q(".f-ex"), l, (x) => st.placed.some((p) => p.k === x), (x) => { kIn.value = x; draw(); });
+    }
+    kIn.addEventListener("input", draw);
+    met.addEventListener("change", () => { st.placed = []; kIn.value = met.value === "poli" ? "ana" : "47"; msg.textContent = "Método trocado: o vetor foi limpo."; draw(); });
+    mSel.addEventListener("change", () => { st.placed = []; msg.textContent = `Tamanho trocado para m = ${M()}: o vetor foi limpo.`; draw(); });
+    q(".f-add").addEventListener("click", () => {
+      const k = kIn.value.trim();
+      const r = k ? calc(k) : null;
+      if (!k || !r.ok) { msg.textContent = r ? r.erro : "Digite uma chave primeiro."; return; }
+      if (st.placed.some((p) => p.k === k)) { msg.textContent = `A chave "${k}" já está no vetor.`; return; }
+      const antes = st.placed.filter((p) => p.idx === r.idx).map((p) => p.k);
+      st.placed.push({ k, idx: r.idx });
+      msg.textContent = antes.length
+        ? `Colisão! A posição ${r.idx} já guardava ${antes.join(", ")}. É para resolver isso que existem as estratégias do próximo tópico.`
+        : `A posição ${r.idx} estava livre: sem colisão.`;
+      draw();
+    });
+    q(".f-clr").addEventListener("click", () => { st.placed = []; msg.textContent = "Vetor limpo."; draw(); });
+    draw();
+  }
+
+  function initFigEnc(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const M = 5;
+    const t = Array.from({ length: M }, () => []);
+    const hist = [], tm = [];
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<div class="hl-ctrl">' +
+        '<label>Chave (número)<input type="text" inputmode="numeric" class="e-k" maxlength="6" placeholder="ex.: 34" autocomplete="off"></label>' +
+        '<button class="hl-pri e-ins" type="button">Inserir</button>' +
+        '<button class="e-bus" type="button">Buscar</button>' +
+        '<button class="e-des" type="button">Desfazer última</button>' +
+        '<button class="e-lim" type="button">Limpar</button>' +
+      "</div>" +
+      '<div class="hl-sugest"><span class="hl-rot">Sugestões (clique para inserir):</span><span class="hl-chips e-sug"></span></div>' +
+      '<p class="hl-prev e-prev">Digite uma chave para ver o cálculo k mod 5.</p>' +
+      '<div class="hl-vis e-vis"></div>' +
+      '<p class="hl-msg e-msg" role="status" aria-live="polite">A tabela tem m = 5 posições e usa h(k) = k mod 5. Cada posição guarda uma lista.</p>';
+    const q = (c) => body.querySelector(c);
+    const kIn = q(".e-k"), msg = q(".e-msg"), vis = q(".e-vis");
+
+    function render(hl) {
+      vis.textContent = "";
+      t.forEach((lista, p) => {
+        const row = mkEl("div", "hl-lin");
+        row.append(mkEl("span", "hl-idx", p));
+        if (!lista.length) row.append(mkEl("span", "hl-cel vazia" + (hl && hl.row === p ? " sonda" : ""), "vazia"));
+        lista.forEach((k, j) => {
+          if (j) row.append(mkEl("span", "hl-seta", "→"));
+          const on = hl && hl.row === p && j <= hl.upto;
+          row.append(mkEl("span", "hl-cel" + (on ? " sonda" : "") + (hl && hl.row === p && hl.ok === j ? " ok" : ""), k));
+        });
+        vis.append(row);
+      });
+      renderSugChips(q(".e-sug"), ["34", "12", "25", "15", "37", "9", "20", "44"], (k) => hist.indexOf(k) >= 0, (k) => { kIn.value = k; ins(); });
+    }
+    function chave() {
+      const k = kIn.value.trim();
+      if (!hashIsNum(k)) { msg.textContent = "Digite um número inteiro (por exemplo 34) ou clique em uma sugestão."; return null; }
+      return k;
+    }
+    function ins() {
+      const k = chave();
+      if (k === null) return;
+      const p = Number(k) % M;
+      const lista = t[p];
+      const col = lista.length > 0;
+      const antes = lista.join(", ");
+      tm.forEach(clearTimeout);
+      if (hist.indexOf(k) >= 0) { msg.textContent = `A chave ${k} já está na tabela.`; return; }
+      lista.push(k);
+      hist.push(k);
+      msg.textContent = `${k} mod 5 = ${p}. ` + (col ? `Colisão: a lista da posição ${p} já tinha ${antes}, então ${k} entrou no fim dela.` : `A posição ${p} estava vazia: ${k} inicia a lista.`);
+      render({ row: p, upto: lista.length - 1, ok: lista.length - 1 });
+      kIn.value = "";
+      q(".e-prev").textContent = "Digite uma chave para ver o cálculo k mod 5.";
+    }
+    function bus() {
+      const k = chave();
+      if (k === null) return;
+      const p = Number(k) % M;
+      const lista = t[p];
+      const fi = lista.indexOf(k);
+      const n = fi >= 0 ? fi + 1 : lista.length;
+      msg.textContent = `${k} mod 5 = ${p}: procurando na lista da posição ${p}…`;
+      runAnim(tm, n, (j) => render({ row: p, upto: j }), () => {
+        render({ row: p, upto: n - 1, ok: fi });
+        msg.textContent = fi >= 0
+          ? `${k} encontrada na posição ${p} após ${n} comparação(ões).`
+          : lista.length ? `${k} não está na lista da posição ${p} (${n} comparações).` : `A lista da posição ${p} está vazia: não encontrada, 0 comparações.`;
+      });
+    }
+    q(".e-ins").addEventListener("click", ins);
+    q(".e-bus").addEventListener("click", bus);
+    q(".e-des").addEventListener("click", () => {
+      const k = hist.pop();
+      tm.forEach(clearTimeout);
+      if (k === undefined) { msg.textContent = "Não há nada para desfazer."; return; }
+      t[Number(k) % M].splice(t[Number(k) % M].indexOf(k), 1);
+      msg.textContent = `Chave ${k} removida.`;
+      render();
+    });
+    q(".e-lim").addEventListener("click", () => { tm.forEach(clearTimeout); t.forEach((l) => { l.length = 0; }); hist.length = 0; msg.textContent = "Tabela limpa."; render(); });
+    kIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ins(); } });
+    kIn.addEventListener("input", () => {
+      const k = kIn.value.trim();
+      q(".e-prev").textContent = hashIsNum(k) ? `${k} mod 5 = ${Number(k) % M}  →  posição ${Number(k) % M}` : "Digite uma chave para ver o cálculo k mod 5.";
+    });
+    render();
+  }
+
+  function initFigSond(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const M = 7, R = {};
+    const t = Array(M).fill(null);
+    let keys = [];
+    const tm = [];
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<div class="hl-ctrl">' +
+        '<label>Estratégia<select class="o-est"><option value="lin">Sondagem linear</option><option value="qua">Sondagem quadrática</option><option value="dup">Hash duplo</option></select></label>' +
+        '<label>Chave (número)<input type="text" inputmode="numeric" class="o-k" maxlength="6" placeholder="ex.: 17" autocomplete="off"></label>' +
+        '<button class="hl-pri o-ins" type="button">Inserir</button>' +
+        '<button class="o-bus" type="button">Buscar</button>' +
+        '<button class="o-rem" type="button">Remover</button>' +
+        '<button class="o-lim" type="button">Limpar</button>' +
+      "</div>" +
+      '<div class="hl-sugest"><span class="hl-rot">Sugestões (clique para inserir):</span><span class="hl-chips o-sug"></span></div>' +
+      '<p class="hl-prev o-prev"></p>' +
+      '<div class="hl-hlin o-vis"></div>' +
+      '<ol class="hl-passos-sond o-pas"></ol>' +
+      '<p class="hl-msg o-msg" role="status" aria-live="polite">m = 7 posições. Insira 10, 17, 24 e 31 e compare como cada estratégia procura a próxima posição livre.</p>';
+    const q = (c) => body.querySelector(c);
+    const kIn = q(".o-k"), est = q(".o-est"), msg = q(".o-msg");
+
+    function pos(k, i) {
+      const n = Number(k), e = est.value;
+      if (e === "lin") return (n % M + i) % M;
+      if (e === "qua") return (n % M + i + i * i) % M;
+      return (n % M + i * (1 + (n % (M - 1)))) % M;
+    }
+    function desc(c) { return c === null ? "livre" : c === R ? "marcada como removida" : `ocupada por ${c}`; }
+    function busca(k) {
+      const passos = [];
+      for (let i = 0; i < M; i++) {
+        const p = pos(k, i), c = t[p];
+        passos.push({ p, txt: `tentativa ${i}: posição ${p} — ${desc(c)}` });
+        if (c !== null && c !== R && c === k) return { passos, achou: true, alvo: p };
+        if (c === null) break;
+      }
+      return { passos, achou: false, alvo: -1 };
+    }
+    function livre(k) {
+      const passos = [];
+      for (let i = 0; i < M; i++) {
+        const p = pos(k, i), c = t[p];
+        passos.push({ p, txt: `tentativa ${i}: posição ${p} — ${desc(c)}` });
+        if (c === null || c === R) return { passos, alvo: p };
+      }
+      return { passos, alvo: -1 };
+    }
+    function render(passos, upto, ok) {
+      const vis = q(".o-vis"), pas = q(".o-pas");
+      const vistos = passos ? passos.slice(0, upto + 1).map((s) => s.p) : [];
+      vis.textContent = "";
+      pas.textContent = "";
+      t.forEach((c, p) => {
+        const h = mkEl("div", "hl-hc");
+        h.append(mkEl("span", "hl-cel" + (c === null ? " vazia" : c === R ? " rem" : "") + (vistos.indexOf(p) >= 0 ? " sonda" : "") + (ok === p ? " ok" : ""), c === null ? "livre" : c === R ? "removida" : c));
+        h.append(mkEl("span", "hl-idx", p));
+        vis.append(h);
+      });
+      if (passos) passos.slice(0, upto + 1).forEach((s, j) => pas.append(mkEl("li", j === upto ? "on" : "", s.txt)));
+      renderSugChips(q(".o-sug"), ["10", "17", "24", "31", "38", "45", "3", "8"], (k) => keys.indexOf(k) >= 0, (k) => { kIn.value = k; ins(); });
+    }
+    function chave() {
+      const k = kIn.value.trim();
+      if (!hashIsNum(k)) { msg.textContent = "Digite um número inteiro (por exemplo 17) ou clique em uma sugestão."; return null; }
+      return k;
+    }
+    function prev() {
+      const k = kIn.value.trim();
+      if (!hashIsNum(k)) { q(".o-prev").textContent = "Digite uma chave para ver a sequência de posições."; return; }
+      const n = Number(k), e = est.value;
+      const seq = Array.from({ length: M }, (_, i) => pos(k, i));
+      const h2 = 1 + (n % (M - 1));
+      q(".o-prev").textContent = `${k} mod 7 = ${n % M}` + (e === "dup" ? ` · h₂ = 1 + (${k} mod 6) = ${h2}` : "") + `  →  sequência de tentativas: ${seq.join(", ")}` + (e === "qua" ? " (pode repetir posições)" : "");
+    }
+    function ins() {
+      const k = chave();
+      if (k === null) return;
+      tm.forEach(clearTimeout);
+      const b = busca(k);
+      if (b.achou) { msg.textContent = `A chave ${k} já está na tabela (posição ${b.alvo}).`; render(); return; }
+      const l = livre(k);
+      msg.textContent = `Inserindo ${k}: a posição inicial é ${l.passos[0].p}…`;
+      runAnim(tm, l.passos.length, (j) => render(l.passos, j), () => {
+        if (l.alvo >= 0) {
+          t[l.alvo] = k;
+          keys.push(k);
+          render(l.passos, l.passos.length - 1, l.alvo);
+          msg.textContent = `${k} ficou na posição ${l.alvo}` + (l.passos.length > 1 ? ` depois de ${l.passos.length - 1} tentativa(s) em posições ocupadas.` : ", sem colisão.");
+        } else {
+          render(l.passos, l.passos.length - 1);
+          msg.textContent = `Sem posição livre: a sequência de sondagem não encontrou espaço para ${k}. Tente outra estratégia ou limpe a tabela.`;
+        }
+      });
+      kIn.value = "";
+      prev();
+    }
+    function bus(rem) {
+      const k = chave();
+      if (k === null) return;
+      tm.forEach(clearTimeout);
+      const b = busca(k);
+      msg.textContent = (rem ? "Removendo " : "Buscando ") + `${k}…`;
+      runAnim(tm, b.passos.length, (j) => render(b.passos, j), () => {
+        if (b.achou) {
+          if (rem) {
+            t[b.alvo] = R;
+            keys.splice(keys.indexOf(k), 1);
+            render(b.passos, b.passos.length - 1);
+            msg.textContent = `${k} removida. A posição ${b.alvo} ficou marcada como removida, para a sequência de sondagem não ser interrompida.`;
+          } else {
+            render(b.passos, b.passos.length - 1, b.alvo);
+            msg.textContent = `${k} encontrada na posição ${b.alvo} após ${b.passos.length} verificação(ões).`;
+          }
+        } else {
+          render(b.passos, b.passos.length - 1);
+          msg.textContent = `${k} não está na tabela. A busca parou em uma posição livre após ${b.passos.length} verificação(ões).`;
+        }
+      });
+    }
+    q(".o-ins").addEventListener("click", ins);
+    q(".o-bus").addEventListener("click", () => bus(false));
+    q(".o-rem").addEventListener("click", () => bus(true));
+    q(".o-lim").addEventListener("click", () => { tm.forEach(clearTimeout); t.fill(null); keys = []; msg.textContent = "Tabela limpa."; render(); });
+    est.addEventListener("change", () => {
+      tm.forEach(clearTimeout);
+      const old = keys.slice();
+      keys = [];
+      t.fill(null);
+      old.forEach((k) => { const l = livre(k); if (l.alvo >= 0) { t[l.alvo] = k; keys.push(k); } });
+      msg.textContent = "Estratégia trocada; as chaves foram reinseridas na nova ordem de sondagem.";
+      render(); prev();
+    });
+    kIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ins(); } });
+    kIn.addEventListener("input", prev);
+    render(); prev();
+  }
+
+  function initFigCurva(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const X = (a) => 70 + 530 * a;
+    const Y = (p) => 300 - 14 * Math.min(p, 20);
+    const pts = [];
+    for (let i = 0; i <= 95; i++) pts.push(`${X(i / 100).toFixed(1)},${Y(1 / (1 - i / 100)).toFixed(1)}`);
+    let svg = '<svg viewBox="0 0 640 360" class="hl-cv" role="img" aria-label="Gráfico das sondagens esperadas em função do fator de carga">' +
+      `<rect class="cv-zona" x="${X(0.5)}" y="20" width="${X(0.7) - X(0.5)}" height="280"/><text x="${(X(0.5) + X(0.7)) / 2}" y="36" text-anchor="middle">α ≈ 0,5 a 0,7</text>`;
+    [0, 5, 10, 15, 20].forEach((p) => { svg += `<line class="cv-gr" x1="70" y1="${Y(p)}" x2="600" y2="${Y(p)}"/><text x="60" y="${Y(p) + 4}" text-anchor="end">${p}</text>`; });
+    [0, 0.25, 0.5, 0.75, 1].forEach((a) => { svg += `<text x="${X(a)}" y="320" text-anchor="middle">${hashFmt(a, 2)}</text>`; });
+    svg += `<path class="cv-ax" d="M70,20 V300 H600"/><polyline class="cv-ln" points="${pts.join(" ")}"/><line class="cv-dash" x1="${X(0)}" y1="${Y(1)}" x2="${X(1)}" y2="${Y(2)}"/>` +
+      '<line class="cv-v" x1="0" y1="20" x2="0" y2="300"/><circle class="cv-p1" r="7"/><circle class="cv-p2" r="6"/>' +
+      '<line class="cv-ln" x1="90" y1="50" x2="120" y2="50"/><text x="128" y="54">endereçamento aberto: 1/(1−α)</text>' +
+      '<line class="cv-dash" x1="90" y1="72" x2="120" y2="72"/><text x="128" y="76">encadeamento: 1+α</text>' +
+      '<text x="335" y="345" text-anchor="middle">fator de carga α</text><text transform="translate(20,160) rotate(-90)" text-anchor="middle">sondagens esperadas</text></svg>';
+
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<div class="hl-ctrl"><label class="hl-rng">Fator de carga α = <b class="c-val">0,50</b><input type="range" class="c-rng" min="0" max="0.99" step="0.01" value="0.5" aria-label="Fator de carga alfa"></label></div>' +
+      '<div class="hl-sugest"><span class="hl-rot">Valores de referência:</span><span class="hl-chips c-ref"></span></div>' +
+      svg +
+      '<div class="hl-stats c-out"></div>' +
+      '<p class="hl-msg c-st" role="status" aria-live="polite"></p>';
+    const q = (c) => body.querySelector(c);
+    const rng = q(".c-rng");
+    function up() {
+      const a = Number(rng.value);
+      const ab = 1 / (1 - a);
+      const ok = a === 0 ? 1 : (1 / a) * Math.log(1 / (1 - a));
+      const enc = 1 + a;
+      q(".c-val").textContent = hashFmt(a, 2);
+      const v = q(".cv-v");
+      v.setAttribute("x1", X(a));
+      v.setAttribute("x2", X(a));
+      q(".cv-p1").setAttribute("cx", X(a));
+      q(".cv-p1").setAttribute("cy", Y(ab));
+      q(".cv-p2").setAttribute("cx", X(a));
+      q(".cv-p2").setAttribute("cy", Y(enc));
+      q(".c-out").innerHTML =
+        `<span>α = <b>${hashFmt(a, 2)}</b></span>` +
+        `<span>aberto, sem sucesso: <b>${hashFmt(ab, 1)}</b> sondagens</span>` +
+        `<span>aberto, com sucesso: <b>${hashFmt(ok, 1)}</b></span>` +
+        `<span>encadeamento: <b>${hashFmt(enc, 2)}</b> acessos</span>`;
+      let st = a < 0.5
+        ? "Tabela folgada: poucas colisões e buscas rápidas."
+        : a <= 0.7
+          ? "Faixa recomendada (0,5 a 0,7): bom equilíbrio entre memória e velocidade."
+          : a <= 0.9
+            ? "Atenção: as sondagens crescem rápido. Considere redimensionar a tabela."
+            : "Crítico: tabela quase cheia, cada busca fica muito cara. Redimensione!";
+      if (ab > 20) st += " (O ponto do endereçamento aberto saiu da escala do gráfico.)";
+      q(".c-st").textContent = st;
+    }
+    renderSugChips(q(".c-ref"), ["0,50", "0,75", "0,90", "0,99"], () => false, (k) => { rng.value = k.replace(",", "."); up(); });
+    rng.addEventListener("input", up);
+    up();
+  }
+
+  function initHashApoio(el) {
+    if (el.__hw) return;
+    el.__hw = true;
+    const body = el.querySelector(".hw-body");
+    body.innerHTML =
+      '<details class="hl-apoio"><summary>Abrir calculadora e fórmulas de apoio</summary>' +
+      '<ul class="hl-formulas"><li><strong>Método da divisão:</strong> <code>h(k) = k mod m</code></li><li><strong>Fator de carga:</strong> <code>α = n / m</code></li><li><strong>Sondagens esperadas (busca sem sucesso, endereçamento aberto):</strong> <code>1 / (1 − α)</code></li></ul>' +
+      '<div class="hl-ctrl"><label>Chave k<input type="number" class="ap-k" min="0" placeholder="ex.: 47"></label><label>Tamanho m<input type="number" class="ap-m" min="1" placeholder="ex.: 13"></label><output class="ap-r1">k mod m = —</output></div>' +
+      '<div class="hl-ctrl"><label>Elementos n<input type="number" class="ap-n" min="0" placeholder="ex.: 15"></label><label>Posições m<input type="number" class="ap-m2" min="1" placeholder="ex.: 20"></label><output class="ap-r2">α = —</output></div>' +
+      '<div class="hl-ctrl"><label>Fator α (0 a 0,99)<input type="number" class="ap-a" min="0" max="0.99" step="0.01" placeholder="ex.: 0.75"></label><output class="ap-r3">1 / (1 − α) = —</output></div>' +
+      "</details>";
+    const q = (c) => body.querySelector(c);
+    const num = (c) => { const v = q(c).value; return v === "" ? NaN : Number(v); };
+    const r1 = () => { const k = num(".ap-k"), m = num(".ap-m"); q(".ap-r1").textContent = isNaN(k) || isNaN(m) || m < 1 ? "k mod m = —" : `${k} mod ${m} = ${k % m}`; };
+    const r2 = () => { const n = num(".ap-n"), m = num(".ap-m2"); q(".ap-r2").textContent = isNaN(n) || isNaN(m) || m < 1 ? "α = —" : `α = ${n} / ${m} = ${hashFmt(n / m, 2)}`; };
+    const r3 = () => { const a = num(".ap-a"); q(".ap-r3").textContent = isNaN(a) || a < 0 || a >= 1 ? "1 / (1 − α) = —" : `1 / (1 − ${hashFmt(a, 2)}) = ${hashFmt(1 / (1 - a), 2)}`; };
+    [".ap-k", ".ap-m"].forEach((c) => q(c).addEventListener("input", r1));
+    [".ap-n", ".ap-m2"].forEach((c) => q(c).addEventListener("input", r2));
+    q(".ap-a").addEventListener("input", r3);
+  }
+
+  function renderHashFigFuncao(source) { return renderHashWidget("hash-fig-funcao", "Visualizador interativo — Função de dispersão", source); }
+  function renderHashFigEnc(source) { return renderHashWidget("hash-fig-enc", "Simulador interativo — Encadeamento separado", source); }
+  function renderHashFigSond(source) { return renderHashWidget("hash-fig-sond", "Simulador interativo — Sondagem (endereçamento aberto)", source); }
+  function renderHashFigCurva(source) { return renderHashWidget("hash-fig-curva", "Gráfico interativo — Fator de carga α", source); }
+  function renderHashApoio(source) { return renderHashWidget("hash-apoio", "Apoio para cálculos", source); }
+
+  function renderAvaliacao(source) {
+    const data = parseJson(source);
+    if (!data || !Array.isArray(data.questions) || data.questions.length < 1) {
+      return blockError("Este bloco de avaliação precisa de uma lista de questões válida.");
+    }
+    for (const q of data.questions) {
+      if (!q || typeof q.question !== "string" || !Array.isArray(q.options) || q.options.length < 2 || !Number.isInteger(q.correct) || q.correct < 0 || q.correct >= q.options.length) {
+        return blockError("Uma das questões da avaliação tem formato inválido.");
+      }
+    }
+    const uid = ++blockUid;
+    const total = data.questions.length;
+    const title = String(data.title || "Responda e verifique");
+    const requirePerfect = data.requirePerfect === true;
+    const qsHtml = data.questions.map((q, idx) => {
+      const name = `av-${uid}-${idx}`;
+      const opts = q.options.map((opt, oi) =>
+        `<label><input type="radio" name="${name}" value="${oi}"><span>${escapeHtml(String(opt))}</span></label>`
+      ).join("");
+      const attrs = [
+        `data-n="${idx + 1}"`,
+        `data-r="${q.correct}"`,
+        q.topic ? `data-t="${escapeHtml(String(q.topic))}"` : "",
+        q.section ? `data-s="${escapeHtml(String(q.section))}"` : "",
+        q.page ? `data-p="${escapeHtml(String(q.page))}"` : ""
+      ].filter(Boolean).join(" ");
+      return `<div class="av-q" ${attrs}><p class="av-enunciado"><strong>${idx + 1}.</strong> ${escapeHtml(q.question)}</p><div class="av-opcoes">${opts}</div><p class="av-fb" hidden></p></div>`;
+    }).join("");
+
+    return `<section class="avaliacao" data-kind="avaliacao" data-total="${total}"${requirePerfect ? ' data-require-perfect="true"' : ""} aria-label="${escapeHtml(title)}">` +
+      `<p class="stepper-title">${escapeHtml(title)}</p>` +
+      `<div class="av-progresso"><div class="av-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0" aria-label="Questões corretas"><i data-av="barra"></i></div><span class="av-placar" data-av="placar">0 de ${total} corretas</span></div>` +
+      qsHtml +
+      `<div class="av-acoes"><button type="button" class="av-btn" data-av="check">Verificar respostas</button></div>` +
+      `<p class="av-res" data-av="res" role="status" aria-live="polite"></p>` +
+      (requirePerfect ? `<p class="av-gate" data-av="gate">Acerte as ${total} questões para liberar a conclusão do tópico.</p>` : "") +
+      "</section>";
+  }
+
+  function buildTopicPageUrl(pageId) {
+    if (typeof window === "undefined") return "";
+    const params = new URLSearchParams(window.location.search);
+    const trilha = params.get("trilha") || "aeds-ii";
+    const id = params.get("id") || "hash";
+    const next = new URLSearchParams({ trilha, id, pagina: pageId });
+    return new URL(`topico.html?${next.toString()}`, window.location.href).href;
+  }
+
+  function updateAvaliacaoGate(el, done) {
+    if (el.dataset.requirePerfect !== "true" || typeof document === "undefined") return;
+    const finishBtn = document.querySelector("#topic-navigation .page-button.finish");
+    if (finishBtn && finishBtn.dataset.topicFinished !== "true") {
+      finishBtn.disabled = !done;
+    }
+    const gate = el.querySelector('[data-av="gate"]');
+    if (gate) {
+      gate.textContent = done
+        ? "Exercícios concluídos! O botão Finalizar tópico abaixo já está liberado."
+        : `Acerte as ${el.dataset.total} questões para liberar a conclusão do tópico.`;
+      gate.classList.toggle("ok", done);
+    }
+  }
+
+  function checkAvaliacao(el) {
+    const qs = Array.from(el.querySelectorAll(".av-q"));
+    const res = el.querySelector('[data-av="res"]');
+    const btn = el.querySelector('[data-av="check"]');
+    const vazias = qs.filter((q) => q.dataset.ok !== "1" && !q.querySelector('input[type="radio"]:checked'));
+    if (vazias.length) {
+      res.textContent = "Responda todas as questões antes de verificar. Sem resposta: " + vazias.map((q) => q.dataset.n).join(", ") + ".";
+      if (vazias[0].scrollIntoView) vazias[0].scrollIntoView({ block: "center" });
+      return;
+    }
+    let primeira = null;
+    for (const q of qs) {
+      if (q.dataset.ok === "1") continue;
+      const sel = q.querySelector('input[type="radio"]:checked');
+      const fb = q.querySelector(".av-fb");
+      fb.hidden = false;
+      if (sel && sel.value === q.dataset.r) {
+        q.dataset.ok = "1";
+        q.classList.add("certa");
+        q.classList.remove("errada");
+        fb.className = "av-fb ok";
+        fb.textContent = "Correto.";
+        q.querySelectorAll('input[type="radio"]').forEach((i) => { i.disabled = true; });
+      } else {
+        q.classList.add("errada");
+        fb.className = "av-fb erro";
+        fb.textContent = "Incorreto.";
+        if (q.dataset.t) {
+          fb.append(" Dica: este assunto está no tópico ");
+          if (q.dataset.p) {
+            const a = document.createElement("a");
+            a.href = buildTopicPageUrl(q.dataset.p);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = q.dataset.s ? `${q.dataset.t} · ${q.dataset.s} ↗` : `${q.dataset.t} ↗`;
+            fb.append(a);
+          } else {
+            fb.append(q.dataset.s ? `${q.dataset.t} · ${q.dataset.s}` : q.dataset.t);
+          }
+          fb.append(". Releia e tente de novo.");
+        }
+        if (!primeira) primeira = q;
+      }
+    }
+    const certas = qs.filter((q) => q.dataset.ok === "1").length;
+    el.querySelector('[data-av="barra"]').style.width = `${(certas / qs.length) * 100}%`;
+    el.querySelector('[data-av="placar"]').textContent = `${certas} de ${qs.length} corretas`;
+    el.querySelector(".av-prog").setAttribute("aria-valuenow", String(certas));
+    if (certas === qs.length) {
+      res.textContent = `Parabéns! Você acertou as ${qs.length} questões.`;
+      btn.disabled = true;
+      updateAvaliacaoGate(el, true);
+    } else {
+      res.textContent = `Você acertou ${certas} de ${qs.length}. Siga as dicas nas questões erradas e tente de novo.`;
+      if (primeira && primeira.scrollIntoView) primeira.scrollIntoView({ block: "center" });
+    }
+  }
+
+  function hydrateHashBlocks(root) {
+    root.querySelectorAll(".hash-sim").forEach(initHashSim);
+    root.querySelectorAll(".hash-dist").forEach(initHashDist);
+    root.querySelectorAll('[data-kind="hash-fig-funcao"]').forEach(initFigFuncao);
+    root.querySelectorAll('[data-kind="hash-fig-enc"]').forEach(initFigEnc);
+    root.querySelectorAll('[data-kind="hash-fig-sond"]').forEach(initFigSond);
+    root.querySelectorAll('[data-kind="hash-fig-curva"]').forEach(initFigCurva);
+    root.querySelectorAll('[data-kind="hash-apoio"]').forEach(initHashApoio);
+    root.querySelectorAll('.avaliacao[data-require-perfect="true"]').forEach((el) => updateAvaliacaoGate(el, false));
+  }
+
+  // ---- Bloco "segtree": planilha com uma Segment Tree de somas; fórmulas =SOMA e edições de célula, passo a passo ----
+  // { "title": "...", "coluna": "Vendas", "linhas": [{ "rotulo": "Jan", "valor": 12 }, ...],
+  //   "operacoes": [{ "tipo": "soma", "de": 1, "ate": 4 }, { "tipo": "editar", "linha": 3, "valor": 11 }] }
+  // "de", "ate" e "linha" contam as linhas de dados a partir de 0; na tela, a linha i aparece como a célula B(i + 2).
+  const SG_LX = 76, SG_LY = 70;
+  const SG_INICIO = "A Segment Tree já está montada sobre a planilha: cada nó guarda a soma de um trecho de linhas. Clique em <strong>Executar</strong> ou em <strong>Próximo passo</strong> para rodar as fórmulas e as edições.";
+
+  function sgNos(n) {
+    const nos = [];
+    const visita = (no, ini, fim, d) => {
+      nos.push({ no, ini, fim, d });
+      if (ini === fim) return;
+      const meio = Math.floor((ini + fim) / 2);
+      visita(2 * no, ini, meio, d + 1);
+      visita(2 * no + 1, meio + 1, fim, d + 1);
+    };
+    visita(1, 0, n - 1, 0);
+    return nos;
+  }
+
+  function renderSegtree(source) {
+    const data = parseJson(source);
+    const linhas = data && Array.isArray(data.linhas) ? data.linhas : null;
+    if (!linhas || linhas.length < 2 || linhas.length > 8) return blockError("Este bloco Segment Tree precisa de 2 a 8 linhas.");
+    for (const l of linhas) {
+      if (!l || typeof l.rotulo !== "string" || !l.rotulo.trim() || !Number.isInteger(l.valor)) return blockError("Cada linha precisa de um rótulo e de um valor inteiro.");
+    }
+    const n = linhas.length;
+    const ops = Array.isArray(data.operacoes) ? data.operacoes : [];
+    if (ops.length < 1 || ops.length > 8) return blockError("Este bloco Segment Tree precisa de 1 a 8 operações.");
+    const linhaOk = (i) => Number.isInteger(i) && i >= 0 && i < n;
+    for (const op of ops) {
+      const ok = op && (op.tipo === "soma" ? linhaOk(op.de) && linhaOk(op.ate) && op.de <= op.ate : op.tipo === "editar" ? linhaOk(op.linha) && Number.isInteger(op.valor) : false);
+      if (!ok) return blockError("Cada operação precisa ser uma soma (de, ate) ou uma edição (linha, valor) dentro da planilha.");
+    }
+    const title = String(data.title || "Planilha com Segment Tree");
+    const coluna = String(data.coluna || "Valor");
+    const nos = sgNos(n);
+    const D = Math.max(...nos.map((x) => x.d));
+    const W = 20 + n * SG_LX, H = 34 + D * SG_LY + 44;
+    const cx = (i) => 10 + SG_LX * (i + 0.5);
+    const px = (x) => (cx(x.ini) + cx(x.fim)) / 2, py = (x) => 30 + x.d * SG_LY;
+    const trecho = (x) => escapeHtml(linhas[x.ini].rotulo) + (x.ini === x.fim ? "" : "–" + escapeHtml(linhas[x.fim].rotulo));
+    let arestas = "", desenho = "";
+    for (const x of nos) {
+      if (x.no > 1) {
+        const pai = nos.find((p) => p.no === Math.floor(x.no / 2));
+        arestas += '<g class="rt-edge" data-no="' + x.no + '"><line x1="' + px(pai) + '" y1="' + (py(pai) + 16) + '" x2="' + px(x) + '" y2="' + (py(x) - 16) + '"></line></g>';
+      }
+      desenho += '<g class="rt-node sg-node' + (x.ini === x.fim ? " sg-folha" : "") + '" data-no="' + x.no + '" data-ini="' + x.ini + '" data-fim="' + x.fim + '">' +
+        '<rect x="' + (px(x) - 27) + '" y="' + (py(x) - 16) + '" width="54" height="32" rx="8"></rect>' +
+        '<text class="rt-name" x="' + px(x) + '" y="' + (py(x) + 5) + '">' + linhas.slice(x.ini, x.fim + 1).reduce((s, l) => s + l.valor, 0) + "</text>" +
+        '<text class="rt-pref" x="' + px(x) + '" y="' + (py(x) + 29) + '">' + trecho(x) + "</text></g>";
+    }
+    const tabela = '<table class="rt-table sg-table"><thead><tr><th></th><th>A</th><th>B</th></tr><tr class="sg-cab"><td>1</td><td>Mês</td><td>' + escapeHtml(coluna) + "</td></tr></thead><tbody>" +
+      linhas.map((l, i) => '<tr data-i="' + i + '" data-v="' + l.valor + '"><td>' + (i + 2) + "</td><td>" + escapeHtml(l.rotulo) + '</td><td class="sg-cel">' + l.valor + "</td></tr>").join("") + "</tbody></table>";
+    const opsAttr = escapeHtml(JSON.stringify(ops.map((op) => (op.tipo === "soma" ? { tipo: "soma", de: op.de, ate: op.ate } : { tipo: "editar", linha: op.linha, valor: op.valor }))));
+    return '<section class="roteamento sg" data-kind="segtree" data-ops="' + opsAttr + '" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + "</p>" +
+      '<div class="rt-top"><div class="rt-addr"><span class="rt-lbl">Operação na planilha</span><div class="sg-formula"><span class="rt-vazio">—</span></div></div>' +
+      '<div class="rt-actions"><button type="button" data-rt="play" class="rt-play" data-label="▶ Executar">▶ Executar</button><button type="button" data-rt="step">Próximo passo ›</button><button type="button" data-rt="reset">Reiniciar</button></div></div>' +
+      '<div class="rt-body"><svg class="rt-tree sg-tree" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Segment Tree com as somas da planilha">' + arestas + desenho + "</svg>" +
+      '<div class="rt-side">' + tabela + '<p class="rt-best">Resultado: <strong>—</strong><span class="rt-count"></span></p></div></div>' +
+      '<p class="rt-msg" aria-live="polite">' + SG_INICIO + '</p><ol class="rt-log"></ol></section>';
+  }
+
+  function passosSegtree(el) {
+    const rotulos = Array.from(el.querySelectorAll(".sg-table tbody tr")).map((tr) => tr.children[1].textContent);
+    const cel = Array.from(el.querySelectorAll(".sg-table tbody tr")).map((tr) => Number(tr.dataset.v));
+    const ops = JSON.parse(el.dataset.ops);
+    const n = cel.length;
+    const nos = sgNos(n);
+    const porNo = new Map(nos.map((x) => [x.no, x]));
+    const soma = new Map();
+    const monta = (no) => { const x = porNo.get(no); const v = x.ini === x.fim ? cel[x.ini] : monta(2 * no) + monta(2 * no + 1); soma.set(no, v); return v; };
+    monta(1);
+    const ref = (i) => "B" + (i + 2);
+    const faixa = (a, b) => (a === b ? ref(a) : ref(a) + ":" + ref(b));
+    const nome = (x) => "<strong>" + escapeHtml(rotulos[x.ini]) + (x.ini === x.fim ? "" : "–" + escapeHtml(rotulos[x.fim])) + "</strong>";
+    const passos = [];
+    const foto = (extra) => passos.push({ soma: new Map(soma), cel: cel.slice(), ...extra });
+    const total = nos.length;
+    ops.forEach((op) => {
+      if (op.tipo === "soma") {
+        const { de: a, ate: b } = op;
+        const formula = "=SOMA(" + faixa(a, b) + ")";
+        const base = { formula, a, b };
+        const marca = new Map();
+        let acc = 0, visitados = 0;
+        foto({ ...base, marca: new Map(marca), msg: "Nova fórmula: <code>" + formula + "</code>, o total de " + escapeHtml(rotulos[a]) + " a " + escapeHtml(rotulos[b]) + ". Em vez de ler as " + (b - a + 1) + " células, a planilha pergunta à árvore, começando pela raiz." });
+        const consulta = (no) => {
+          const x = porNo.get(no);
+          visitados++;
+          if (b < x.ini || x.fim < a) {
+            marca.set(no, "fora");
+            foto({ ...base, marca: new Map(marca), cur: no, acc, visitados, msg: "O nó " + nome(x) + " não tem nenhuma linha da fórmula: está <strong>fora</strong>. Ele é descartado inteiro, sem descer." });
+            return 0;
+          }
+          if (a <= x.ini && x.fim <= b) {
+            marca.set(no, "dentro");
+            acc += soma.get(no);
+            foto({ ...base, marca: new Map(marca), cur: no, acc, visitados, msg: "Todas as linhas do nó " + nome(x) + " estão na fórmula: ele está <strong>dentro</strong> e entra na conta com " + soma.get(no) + ", sem descer. Total até agora: " + acc + "." });
+            return soma.get(no);
+          }
+          marca.set(no, "parcial");
+          foto({ ...base, marca: new Map(marca), cur: no, acc, visitados, msg: "Só uma parte das linhas do nó " + nome(x) + " está na fórmula: ele é <strong>parcial</strong>, e a pergunta desce para os dois filhos." });
+          return consulta(2 * no) + consulta(2 * no + 1);
+        };
+        const r = consulta(1);
+        const usados = Array.from(marca.values()).filter((m) => m === "dentro").length;
+        foto({ ...base, marca: new Map(marca), acc: r, visitados, resultado: r, msg: "<code>" + formula + "</code> = <strong>" + r + "</strong>, " + (usados === 1 ? "a soma pronta do nó vermelho" : "juntando as " + usados + " somas prontas dos nós vermelhos") + ". A árvore visitou " + visitados + " dos " + total + " nós. " +
+          (visitados < b - a + 1 ? "Somando célula por célula, seriam " + (b - a + 1) + " leituras."
+            : "Com só " + n + " linhas a diferença é pequena, mas com um milhão de linhas a árvore visitaria algumas dezenas de nós, em vez de ler até um milhão de células.") });
+      } else {
+        const { linha: i, valor } = op;
+        const antes = cel[i];
+        const formula = ref(i) + " ← " + valor;
+        const base = { formula, edit: i };
+        const caminho = new Set();
+        const novos = new Set();
+        foto({ ...base, caminho: new Set(caminho), novos: new Set(novos), msg: "Você digitou <strong>" + valor + "</strong> na célula " + ref(i) + " (" + escapeHtml(rotulos[i]) + "), que valia " + antes + ". Só os nós que contêm essa linha precisam ser corrigidos: o caminho da raiz até a folha." });
+        let no = 1;
+        for (;;) {
+          const x = porNo.get(no);
+          caminho.add(no);
+          if (x.ini === x.fim) break;
+          const meio = Math.floor((x.ini + x.fim) / 2);
+          const esq = i <= meio;
+          foto({ ...base, caminho: new Set(caminho), novos: new Set(novos), cur: no, msg: "O nó " + nome(x) + " contém " + escapeHtml(rotulos[i]) + ". A linha está na metade " + (esq ? "esquerda" : "direita") + ", então descemos por ali; a outra metade não muda." });
+          no = esq ? 2 * no : 2 * no + 1;
+        }
+        cel[i] = valor;
+        soma.set(no, valor);
+        novos.add(no);
+        foto({ ...base, caminho: new Set(caminho), novos: new Set(novos), cur: no, msg: "Na folha de " + escapeHtml(rotulos[i]) + ", o valor passa de " + antes + " para <strong>" + valor + "</strong>." });
+        let mudou = 1;
+        while (no > 1) {
+          no = Math.floor(no / 2);
+          const velho = soma.get(no);
+          soma.set(no, soma.get(2 * no) + soma.get(2 * no + 1));
+          novos.add(no);
+          mudou++;
+          foto({ ...base, caminho: new Set(caminho), novos: new Set(novos), cur: no, msg: "Subindo: o nó " + nome(porNo.get(no)) + " soma os filhos de novo, " + soma.get(2 * no) + " + " + soma.get(2 * no + 1) + " = <strong>" + soma.get(no) + "</strong> (era " + velho + ")." });
+        }
+        foto({ ...base, caminho: new Set(caminho), novos: new Set(novos), msg: "Edição salva: só " + mudou + " dos " + total + " nós foram recalculados. Os outros continuam certos, e qualquer fórmula <code>=SOMA</code> já usa o valor novo." });
+      }
+    });
+    foto({ fim: true, msg: "Fim das operações. Cada fórmula e cada edição custou O(log n) passos na árvore, em vez de percorrer as linhas da planilha." });
+    return passos;
+  }
+
+  function mostrarSegtree(el, n) {
+    const passos = el.__rtPassos || (el.__rtPassos = passosSegtree(el));
+    const k = Math.min(n, passos.length - 1);
+    el.__rtPasso = k;
+    const passo = k >= 0 ? passos[k] : null;
+    if (!el.__sgInicial) {
+      const cel = Array.from(el.querySelectorAll(".sg-table tbody tr")).map((tr) => Number(tr.dataset.v));
+      const soma = new Map();
+      el.querySelectorAll(".sg-node").forEach((g) => {
+        let v = 0;
+        for (let i = Number(g.dataset.ini); i <= Number(g.dataset.fim); i++) v += cel[i];
+        soma.set(Number(g.dataset.no), v);
+      });
+      el.__sgInicial = { soma, cel };
+    }
+    const estado = passo || el.__sgInicial;
+    const marca = (passo && passo.marca) || new Map();
+    const caminho = (passo && passo.caminho) || new Set();
+    const novos = (passo && passo.novos) || new Set();
+    el.querySelectorAll(".sg-node").forEach((g) => {
+      const no = Number(g.dataset.no);
+      g.querySelector(".rt-name").textContent = String(estado.soma.get(no));
+      const m = marca.get(no);
+      g.classList.toggle("rt-on", m === "parcial" || caminho.has(no));
+      g.classList.toggle("rt-cur", !!passo && passo.cur === no);
+      g.classList.toggle("sg-dentro", m === "dentro");
+      g.classList.toggle("sg-fora", m === "fora");
+      g.classList.toggle("rt-new", novos.has(no));
+    });
+    el.querySelectorAll(".sg-tree .rt-edge").forEach((e) => {
+      const no = Number(e.dataset.no);
+      const pai = Math.floor(no / 2);
+      const noCaminho = (x) => marca.has(x) || caminho.has(x);
+      e.classList.toggle("rt-on", noCaminho(no) && noCaminho(pai) && marca.get(no) !== "fora");
+    });
+    el.querySelectorAll(".sg-table tbody tr").forEach((tr, i) => {
+      tr.querySelector(".sg-cel").textContent = String(estado.cel[i]);
+      tr.classList.toggle("rt-match", !!passo && passo.a !== undefined && i >= passo.a && i <= passo.b);
+      tr.classList.toggle("rt-win", !!passo && passo.edit === i);
+    });
+    el.querySelector(".sg-formula").innerHTML = passo && passo.formula ? "<code>" + escapeHtml(passo.formula) + "</code>" : '<span class="rt-vazio">—</span>';
+    el.querySelector(".rt-best strong").textContent = passo && passo.acc !== undefined ? String(passo.acc) : "—";
+    el.querySelector(".rt-count").textContent = passo && passo.visitados ? " · nós visitados: " + passo.visitados : "";
+    el.querySelector(".rt-msg").innerHTML = passo ? passo.msg : SG_INICIO;
+    el.querySelector(".rt-log").innerHTML = passos.slice(0, Math.max(k, 0)).map((p) => "<li>" + p.msg + "</li>").join("");
+    el.classList.toggle("rt-fim", !!passo && !!passo.fim);
+    el.querySelector('[data-rt="step"]').disabled = !!passo && !!passo.fim;
+    return !!passo && !!passo.fim;
+  }
+
+  // ---- Bloco "pratica": questões interativas sobre as árvores (o aluno clica em nós, letras ou bits) ----
+  // { "tipo": "segtree", "vetor": [2, 5, 1, 4, 9, 3], "consulta": { "de": 1, "ate": 4 }, "edicao": { "pos": 2, "valor": 6 } }
+  // { "tipo": "trie", "palavras": ["sol", "solo", "sal"], "busca": "so" }
+  // { "tipo": "radix", "operacoes": [{ "inserir": "romano" }, { "inserir": "romance" }, { "remover": "romance" }] }
+  // { "tipo": "patricia", "bits": 5, "pares": [[{ "nome": "H", "bits": "01000" }, { "nome": "J", "bits": "01010" }]],
+  //   "chaves": [{ "nome": "B", "bits": "00010" }, ...], "procurada": { "nome": "G", "bits": "00111" } }
+  // O bloco só fica "feito" (data-feito="true") depois que todas as etapas forem respondidas; a página usa isso para liberar o avanço.
+  const PX_TIPOS = { segtree: "Segment Tree", trie: "Trie", radix: "árvore Radix", patricia: "árvore Patricia", quadtree: "QuadTree" };
+  const PALAVRA = /^[a-z]{1,10}$/;
+
+  function validaPratica(d) {
+    if (!d || !PX_TIPOS[d.tipo]) return "Escolha um tipo de prática: segtree, trie, radix, patricia ou quadtree.";
+    if (d.tipo === "segtree") {
+      const v = d.vetor;
+      if (!Array.isArray(v) || v.length < 2 || v.length > 8 || !v.every(Number.isInteger)) return "O vetor precisa ter de 2 a 8 inteiros.";
+      const ok = (i) => Number.isInteger(i) && i >= 0 && i < v.length;
+      if (!d.consulta || !ok(d.consulta.de) || !ok(d.consulta.ate) || d.consulta.de > d.consulta.ate) return "A consulta precisa de \"de\" e \"ate\" dentro do vetor.";
+      if (!d.edicao || !ok(d.edicao.pos) || !Number.isInteger(d.edicao.valor) || d.edicao.valor === v[d.edicao.pos]) return "A edição precisa de uma posição do vetor e de um valor novo.";
+    }
+    if (d.tipo === "trie") {
+      if (!Array.isArray(d.palavras) || d.palavras.length < 1 || d.palavras.length > 5 || !d.palavras.every((p) => PALAVRA.test(p))) return "Use de 1 a 5 palavras com letras minúsculas de a a z.";
+      if (!PALAVRA.test(d.busca || "")) return "A busca precisa ser uma palavra com letras minúsculas.";
+    }
+    if (d.tipo === "radix") {
+      if (!Array.isArray(d.operacoes) || d.operacoes.length < 2 || d.operacoes.length > 8) return "Use de 2 a 8 operações.";
+      const guardadas = new Set();
+      for (const op of d.operacoes) {
+        const p = op && (op.inserir || op.remover);
+        if (!PALAVRA.test(p || "")) return "Cada operação precisa inserir ou remover uma palavra com letras minúsculas.";
+        if (op.inserir) { if (guardadas.has(p)) return "A palavra \"" + p + "\" já foi inserida."; guardadas.add(p); }
+        else if (!guardadas.delete(p)) return "Só dá para remover uma palavra que está na árvore: \"" + p + "\".";
+      }
+    }
+    if (d.tipo === "quadtree") {
+      const erro = validaQuadtree({ lado: d.lado, pontos: d.pontos, consultas: d.consulta ? [d.consulta] : [] });
+      if (erro) return erro;
+      const n = d.novo;
+      if (!n || typeof n.nome !== "string" || !n.nome.trim() || !Number.isInteger(n.x) || !Number.isInteger(n.y) || n.x < 0 || n.y < 0 || n.x >= d.lado || n.y >= d.lado) return "O ponto novo precisa de um nome e de x e y dentro do plano.";
+      if (d.pontos.some((p) => p.x === n.x && p.y === n.y)) return "O ponto novo não pode repetir as coordenadas de outro.";
+      if (!d.consulta) return "A prática precisa de uma consulta (x0, y0, x1, y1).";
+    }
+    if (d.tipo === "patricia") {
+      const nb = d.bits;
+      const chave = (c) => c && typeof c.nome === "string" && c.nome.trim() && typeof c.bits === "string" && BINARIO.test(c.bits) && c.bits.length === nb;
+      if (!Number.isInteger(nb) || nb < 2 || nb > 8) return "Use chaves de 2 a 8 bits.";
+      if (!Array.isArray(d.pares) || !d.pares.every((p) => Array.isArray(p) && p.length === 2 && chave(p[0]) && chave(p[1]) && p[0].bits !== p[1].bits)) return "Cada par precisa de duas chaves diferentes com " + nb + " bits.";
+      if (!Array.isArray(d.chaves) || d.chaves.length < 2 || d.chaves.length > 8 || !d.chaves.every(chave)) return "A árvore precisa de 2 a 8 chaves com " + nb + " bits.";
+      if (new Set(d.chaves.map((c) => c.bits)).size !== d.chaves.length) return "As chaves da árvore precisam ser diferentes.";
+      if (!chave(d.procurada) || d.chaves.some((c) => c.bits === d.procurada.bits)) return "A chave procurada precisa ter " + nb + " bits e não estar na árvore.";
+    }
+    return null;
+  }
+
+  function renderPratica(source) {
+    const data = parseJson(source);
+    const erro = validaPratica(data);
+    if (erro) return blockError("Prática: " + erro);
+    const title = String(data.title || "Pratique: " + PX_TIPOS[data.tipo]);
+    return '<section class="roteamento px" data-kind="pratica" data-tipo="' + data.tipo + '" data-cfg="' + escapeHtml(JSON.stringify(data)) + '" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + '</p><p class="px-cont">Questão interativa</p>' +
+      '<div class="px-fig"></div><p class="px-texto">Carregando a questão…</p><div class="px-area"></div>' +
+      '<p class="px-msg" aria-live="polite"></p><div class="rt-actions px-acoes"></div></section>';
+  }
+
+  // Desenho genérico de árvore (Trie e Radix): folhas em colunas, pai no meio dos filhos.
+  // nó: { id, rotulo, fim, filhos: [] }; opt.cls(nó) devolve as classes extras; opt.clicavel(nó) liga o clique.
+  function desenhaArv(raiz, opt) {
+    const LX = opt.lx || 62, LY = 64;
+    const pos = new Map();
+    let folhas = 0, prof = 0;
+    const mede = (n, d) => {
+      prof = Math.max(prof, d);
+      if (!n.filhos.length) { pos.set(n, [folhas++ * LX, d]); return; }
+      n.filhos.forEach((f) => mede(f, d + 1));
+      pos.set(n, [(pos.get(n.filhos[0])[0] + pos.get(n.filhos[n.filhos.length - 1])[0]) / 2, d]);
+    };
+    mede(raiz, 0);
+    const W = Math.max(320, folhas * LX + 60), off = (W - (folhas - 1) * LX) / 2;
+    const X = (n) => off + pos.get(n)[0], Y = (n) => 30 + pos.get(n)[1] * LY;
+    const larg = (n) => (opt.retangulo ? Math.max(36, 11 * (n.rotulo || "raiz").length + 20) : 34);
+    let arestas = "", nos = "";
+    const visita = (n) => {
+      for (const f of n.filhos) {
+        arestas += '<g class="rt-edge' + (opt.arestaOn && opt.arestaOn(f) ? " rt-on" : "") + '"><line x1="' + X(n) + '" y1="' + (Y(n) + 17) + '" x2="' + X(f) + '" y2="' + (Y(f) - 17) + '"></line></g>';
+        visita(f);
+      }
+      const raizNo = n === raiz;
+      const cls = "rt-node" + (raizNo ? " px-raiz" : "") + (n.fim ? " rt-has" : "") + (opt.cls ? opt.cls(n) : "") + (!raizNo && opt.clicavel && opt.clicavel(n) ? " px-alvo" : "");
+      const forma = opt.retangulo
+        ? '<rect x="' + (X(n) - larg(n) / 2) + '" y="' + (Y(n) - 17) + '" width="' + larg(n) + '" height="34" rx="10"></rect>'
+        : '<circle cx="' + X(n) + '" cy="' + Y(n) + '" r="17"></circle>';
+      nos += '<g class="' + cls + '"' + (!raizNo && opt.clicavel && opt.clicavel(n) ? ' data-px-no="' + escapeHtml(String(n.id)) + '" tabindex="0" role="button" aria-label="nó ' + escapeHtml(n.rotulo) + '"' : "") + ">" + forma +
+        '<text class="rt-name" x="' + X(n) + '" y="' + (Y(n) + 5) + '">' + escapeHtml(raizNo ? "raiz" : n.rotulo) + "</text>" +
+        (opt.sub && opt.sub(n) ? '<text class="rt-pref" x="' + X(n) + '" y="' + (Y(n) + 30) + '">' + escapeHtml(opt.sub(n)) + "</text>" : "") + "</g>";
+    };
+    visita(raiz);
+    return '<svg class="rt-tree" viewBox="0 0 ' + W + " " + (30 + prof * LY + 40) + '" role="img" aria-label="' + escapeHtml(opt.rotulo || "árvore") + '">' + arestas + nos + "</svg>";
+  }
+
+  function svgSegtree(n, valores, cls) {
+    const nos = sgNos(n);
+    const D = Math.max(...nos.map((x) => x.d));
+    const W = 20 + n * SG_LX, H = 34 + D * SG_LY + 44;
+    const cx = (i) => 10 + SG_LX * (i + 0.5);
+    const px = (x) => (cx(x.ini) + cx(x.fim)) / 2, py = (x) => 30 + x.d * SG_LY;
+    let arestas = "", desenho = "";
+    for (const x of nos) {
+      if (x.no > 1) {
+        const pai = nos.find((p) => p.no === Math.floor(x.no / 2));
+        arestas += '<g class="rt-edge"><line x1="' + px(pai) + '" y1="' + (py(pai) + 16) + '" x2="' + px(x) + '" y2="' + (py(x) - 16) + '"></line></g>';
+      }
+      const extra = cls(x.no);
+      desenho += '<g class="rt-node sg-node' + (x.ini === x.fim ? " sg-folha" : "") + extra + '"' + (extra.includes("px-alvo") ? ' data-px-no="' + x.no + '" tabindex="0" role="button" aria-label="nó que cobre v[' + x.ini + (x.ini === x.fim ? "" : ".." + x.fim) + ']"' : "") + ">" +
+        '<rect x="' + (px(x) - 27) + '" y="' + (py(x) - 16) + '" width="54" height="32" rx="8"></rect>' +
+        '<text class="rt-name" x="' + px(x) + '" y="' + (py(x) + 5) + '">' + valores.get(x.no) + "</text>" +
+        '<text class="rt-pref" x="' + px(x) + '" y="' + (py(x) + 29) + '">v[' + x.ini + (x.ini === x.fim ? "" : ".." + x.fim) + "]</text></g>";
+    }
+    return '<svg class="rt-tree" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Segment Tree">' + arestas + desenho + "</svg>";
+  }
+
+  const lista = (xs) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " e " + xs[xs.length - 1]);
+  const cod = (t) => "<code>" + escapeHtml(t) + "</code>";
+
+  // Cada etapa: { tipo: "nos" | "escolha" | "letra" | "bit", texto, figura(st), depois, ... }
+  function etapasSegtree(cfg) {
+    const v = cfg.vetor.slice(), n = v.length;
+    const nos = sgNos(n), porNo = new Map(nos.map((x) => [x.no, x]));
+    const somas = (vals) => { const s = new Map(); const m = (no) => { const x = porNo.get(no); const r = x.ini === x.fim ? vals[x.ini] : m(2 * no) + m(2 * no + 1); s.set(no, r); return r; }; m(1); return s; };
+    const fat = (x) => "v[" + x.ini + (x.ini === x.fim ? "" : ".." + x.fim) + "]";
+    const { de: a, ate: b } = cfg.consulta;
+    const dentro = [];
+    const dec = (no) => { const x = porNo.get(no); if (b < x.ini || x.fim < a) return; if (a <= x.ini && x.fim <= b) { dentro.push(no); return; } dec(2 * no); dec(2 * no + 1); };
+    dec(1);
+    const s0 = somas(v);
+    const { pos, valor } = cfg.edicao;
+    const v1 = v.slice(); v1[pos] = valor;
+    const s1 = somas(v1);
+    const caminho = nos.filter((x) => x.ini <= pos && pos <= x.fim).map((x) => x.no);
+    const marca = (st, certo, clsOk) => (no) => {
+      const sel = st.sel.has(no), ok = certo.has(no);
+      if (!st.resolvida) return (sel ? " px-sel" : "") + " px-alvo";
+      return ok ? clsOk : sel ? " px-errado" : "";
+    };
+    const certo1 = new Set(dentro), certo2 = new Set(caminho);
+    const intervalo = "v[" + a + (a === b ? "" : ".." + b) + "]";
+    return [
+      {
+        tipo: "nos", correta: certo1,
+        texto: "Para v = {" + v.join(", ") + "}: <strong>quais nós você usaria para somar " + cod(intervalo) + "</strong> com o menor número de nós? Clique neles (clique de novo para desmarcar) e depois em <strong>Verificar</strong>.",
+        figura: (st) => svgSegtree(n, s0, marca(st, certo1, " sg-dentro")),
+        checar(sel) {
+          const conta = new Array(n).fill(0);
+          for (const no of sel) for (let i = porNo.get(no).ini; i <= porNo.get(no).fim; i++) conta[i]++;
+          const fora = [...sel].map((no) => porNo.get(no)).find((x) => x.ini < a || x.fim > b);
+          if (fora) return "O nó " + cod(fat(fora)) + " tem posições fora de " + cod(intervalo) + ": a soma dele traria valores que não foram pedidos.";
+          if (conta.some((c) => c > 1)) return "Alguma posição seria somada duas vezes: um dos nós escolhidos já está dentro de outro.";
+          const falta = []; for (let i = a; i <= b; i++) if (!conta[i]) falta.push("v[" + i + "]");
+          if (falta.length) return "Ainda faltam posições: " + lista(falta) + ".";
+          return "Esses nós cobrem " + cod(intervalo) + " certinho, mas dá para usar menos: quando dois irmãos estão escolhidos, o pai deles já guarda a soma dos dois.";
+        },
+        depois: "Os nós " + lista(dentro.map((no) => cod(fat(porNo.get(no))))) + " cobrem exatamente " + cod(intervalo) + ", sem sobrar nem repetir posição: " + dentro.map((no) => s0.get(no)).join(" + ") + " = <strong>" + dentro.reduce((t, no) => t + s0.get(no), 0) + "</strong>. São os nós que a consulta encontra no caso <strong>dentro</strong>.",
+      },
+      {
+        tipo: "nos", correta: certo2,
+        texto: "Agora " + cod("v[" + pos + "]") + " muda de " + v[pos] + " para " + valor + ". <strong>Quais nós precisam ser atualizados?</strong> Clique neles e depois em <strong>Verificar</strong>.",
+        figura: (st) => svgSegtree(n, st.resolvida ? s1 : s0, marca(st, certo2, " rt-new")),
+        checar(sel) {
+          const extra = [...sel].map((no) => porNo.get(no)).find((x) => !certo2.has(x.no));
+          if (extra) return "O nó " + cod(fat(extra)) + " não contém a posição " + pos + ": a soma dele continua a mesma.";
+          return "Ainda falta nó: todo nó cujo trecho contém a posição " + pos + " soma o valor que mudou.";
+        },
+        depois: "Só " + caminho.length + " nós mudam, o caminho da folha de " + cod("v[" + pos + "]") + " até a raiz: " + lista(caminho.slice().reverse().map((no) => cod(fat(porNo.get(no))) + " (" + s0.get(no) + " → " + s1.get(no) + ")")) + ". Os outros " + (nos.length - caminho.length) + " continuam certos.",
+      },
+    ];
+  }
+
+  // Trie: nós identificados pelo prefixo; a raiz é "".
+  function trieArvore(existe, fim) {
+    const mk = (p) => ({ id: p, rotulo: p.slice(-1), fim: fim.has(p), filhos: [] });
+    const raiz = mk(""), por = new Map([["", raiz]]);
+    [...existe].sort((x, y) => x.length - y.length || x.localeCompare(y)).forEach((p) => { if (!p) return; const n = mk(p); por.set(p, n); por.get(p.slice(0, -1)).filhos.push(n); });
+    return raiz;
+  }
+
+  function etapasTrie(cfg) {
+    const existe = new Set([""]), fim = new Set();
+    const etapas = [];
+    for (const w of cfg.palavras) {
+      const antes = new Set(existe), fimAntes = new Set(fim);
+      const prefixos = Array.from(w, (_, i) => w.slice(0, i + 1));
+      const reuso = prefixos.filter((p) => antes.has(p)), novos = prefixos.filter((p) => !antes.has(p));
+      prefixos.forEach((p) => existe.add(p)); fim.add(w);
+      const depoisE = new Set(existe), depoisF = new Set(fim);
+      const certo = new Set(reuso);
+      const jaEra = fimAntes.has(w);
+      etapas.push({
+        tipo: "nos", correta: certo, nenhum: true,
+        texto: "Vamos inserir " + cod(w) + ". <strong>Quais nós do caminho já existem e serão reaproveitados?</strong> Clique neles e depois em <strong>Verificar</strong>. Se nenhum for reaproveitado, clique em <strong>Nenhum nó</strong>.",
+        figura: (st) => st.resolvida
+          ? desenhaArv(trieArvore(depoisE, depoisF), { cls: (n) => (certo.has(n.id) ? " rt-on" : "") + (novos.includes(n.id) ? " rt-new" : ""), arestaOn: (n) => prefixos.includes(n.id), rotulo: "Trie depois da inserção" })
+          : desenhaArv(trieArvore(antes, fimAntes), { cls: (n) => (st.sel.has(n.id) ? " px-sel" : ""), clicavel: () => true, rotulo: "Trie antes da inserção" }),
+        checar(sel) {
+          const fora = [...sel].find((p) => !certo.has(p));
+          if (fora) return "O nó " + cod(fora.slice(-1)) + " (prefixo " + cod(fora) + ") não está no caminho de " + cod(w) + ": " + cod(w) + " não começa com " + cod(fora) + ".";
+          return "Falta nó: o caminho de " + cod(w) + " passa pelos nós dos prefixos " + lista(reuso.map((p) => cod(p))) + ", que já existem.";
+        },
+        depois: (reuso.length ? "Reaproveitamos " + (reuso.length === 1 ? "o nó do prefixo " : "os nós dos prefixos ") + lista(reuso.map((p) => cod(p))) + ". " : "Nenhum nó existia no caminho. ") +
+          (novos.length ? "Criamos " + (novos.length === 1 ? "o nó " : "os nós ") + lista(novos.map((p) => cod(p.slice(-1)))) + " (contorno azul)" : "Nenhum nó foi criado") +
+          (jaEra ? ", e " + cod(w) + " já era palavra." : ", e o último nó passa a marcar o fim de " + cod(w) + "."),
+      });
+    }
+    const q = cfg.busca;
+    const resp = !existe.has(q) ? 2 : fim.has(q) ? 0 : 1;
+    const caminhoQ = Array.from(q, (_, i) => q.slice(0, i + 1)).filter((p) => existe.has(p));
+    etapas.push({
+      tipo: "escolha",
+      texto: "Na Trie que você montou, " + cod(q) + " é uma palavra guardada ou só um prefixo?",
+      opcoes: [
+        { t: "É uma palavra guardada", ok: resp === 0, por: "O caminho existe, mas olhe a marca do último nó: ele é fim de palavra?" },
+        { t: "É só um prefixo de outras palavras", ok: resp === 1, por: resp === 0 ? "O último nó do caminho está marcado como fim de palavra." : "Siga as letras a partir da raiz: o caminho existe inteiro?" },
+        { t: "Não aparece na Trie", ok: resp === 2, por: "Siga as letras a partir da raiz: o caminho existe inteiro." },
+      ],
+      figura: (st) => desenhaArv(trieArvore(existe, fim), { cls: (n) => (st.resolvida && caminhoQ.includes(n.id) ? (n.id === q && resp === 0 ? " rt-win" : " rt-on") : ""), arestaOn: (n) => st.resolvida && caminhoQ.includes(n.id), rotulo: "Trie com as palavras inseridas" }),
+      depois: resp === 0 ? "O caminho " + cod(q) + " existe e o último nó é fim de palavra: " + cod(q) + " está guardada."
+        : resp === 1 ? "O caminho " + cod(q) + " existe (em destaque), mas o último nó <strong>não</strong> é fim de palavra. Por isso " + cod(q) + " é só um prefixo: a busca exata devolve false, e a busca por prefixo devolve true."
+        : "O caminho " + cod(q) + " não existe inteiro na Trie: nenhuma palavra começa com ele.",
+    });
+    return etapas;
+  }
+
+  // Radix: nós { id, rotulo, fim, filhos }; os filhos ficam em ordem alfabética.
+  function etapasRadix(cfg) {
+    let seq = 0;
+    const raiz = { id: seq++, rotulo: "", fim: false, filhos: [] };
+    const clone = (n) => ({ ...n, filhos: n.filhos.map(clone) });
+    const ordena = (n) => n.filhos.sort((x, y) => x.rotulo.localeCompare(y.rotulo));
+    const comum = (x, y) => { let k = 0; while (k < x.length && x[k] === y[k]) k++; return k; };
+    const opt = (extra) => ({ retangulo: true, rotulo: "árvore Radix", ...extra });
+    const etapas = [];
+    const naoDivide = (w, depoisTxt, antes, depois, novos) => etapas.push({
+      tipo: "escolha", texto: "Vamos inserir " + cod(w) + ". <strong>Algum nó precisa ser dividido?</strong>",
+      opcoes: [{ t: "Sim, um rótulo precisa ser dividido", ok: false, por: "Compare " + cod(w) + " com os rótulos do caminho: algum deles coincide só pela metade?" }, { t: "Não, nenhum rótulo é cortado", ok: true }],
+      figura: (st) => desenhaArv(st.resolvida ? depois : antes, opt({ cls: (n) => (st.resolvida && novos.includes(n.id) ? " rt-new" : "") })),
+      depois: depoisTxt,
+    });
+    for (const op of cfg.operacoes) {
+      if (op.inserir) {
+        const w = op.inserir;
+        const antes = clone(raiz);
+        let at = raiz, ch = w, divisao = null;
+        const novos = [];
+        while (ch) {
+          const f = at.filhos.find((x) => x.rotulo[0] === ch[0]);
+          if (!f) { const nf = { id: seq++, rotulo: ch, fim: true, filhos: [] }; at.filhos.push(nf); ordena(at); novos.push(nf.id); ch = ""; at = null; break; }
+          const k = comum(f.rotulo, ch);
+          if (k < f.rotulo.length) {
+            divisao = { id: f.id, rotulo: f.rotulo, k, resto: ch };
+            const meio = { id: seq++, rotulo: f.rotulo.slice(0, k), fim: false, filhos: [f] };
+            f.rotulo = f.rotulo.slice(k);
+            at.filhos[at.filhos.indexOf(f)] = meio; ordena(at);
+            novos.push(meio.id);
+            at = meio; ch = ch.slice(k);
+            if (ch) { const nf = { id: seq++, rotulo: ch, fim: true, filhos: [] }; meio.filhos.push(nf); ordena(meio); novos.push(nf.id); ch = ""; at = null; }
+            break;
+          }
+          at = f; ch = ch.slice(k);
+        }
+        if (at) at.fim = true;
+        const depois = clone(raiz);
+        if (divisao) {
+          const { rotulo: r, k, resto } = divisao;
+          etapas.push({
+            tipo: "letra", letras: Array.from(r), correta: k - 1,
+            texto: "Vamos inserir " + cod(w) + ". Ela começa igual ao rótulo " + cod(r) + " (em destaque), mas não por inteiro. <strong>Depois de qual letra esse rótulo deve ser dividido?</strong> Clique na última letra que " + cod(w) + " tem em comum com ele.",
+            figura: (st) => (st.resolvida
+              ? desenhaArv(depois, opt({ cls: (n) => (novos.includes(n.id) ? " rt-new" : "") }))
+              : desenhaArv(antes, opt({ cls: (n) => (n.id === divisao.id ? " rt-on" : "") }))),
+            checar(i) {
+              if (i < k - 1) return "Depois de " + cod(r.slice(0, i + 1)) + " as letras ainda são iguais: " + cod(w) + " também continua com '" + r[i + 1] + "'. Dá para dividir mais adiante.";
+              return "Na letra '" + r[k] + "' o rótulo e a palavra já são diferentes (" + (resto.length > k ? "a palavra tem '" + resto[k] + "'" : "a palavra acaba antes") + "). A divisão precisa vir antes dela.";
+            },
+            depois: "O nó vira " + cod(r.slice(0, k)) + ", o prefixo comum, " + (resto.length > k
+              ? "com os filhos " + cod(r.slice(k)) + " e " + cod(resto.slice(k)) + " (contorno azul nos nós novos)."
+              : "agora fim de palavra, com o filho " + cod(r.slice(k)) + ".") + " As palavras que já estavam na árvore continuam com o mesmo caminho.",
+          });
+        } else if (novos.length && etapas.length) {
+          naoDivide(w, "Nenhum rótulo do caminho começa com a letra que falta, então " + cod(w) + " ganha uma folha nova com o resto da chave de uma vez.", antes, depois, novos);
+        } else if (!novos.length) {
+          naoDivide(w, cod(w) + " termina exatamente no fim de um nó que já existe: basta marcá-lo como fim de palavra (contorno vermelho).", antes, depois, []);
+        }
+      } else {
+        const w = op.remover;
+        const antes = clone(raiz);
+        const pais = [raiz];
+        let at = raiz, ch = w;
+        while (ch) { const f = at.filhos.find((x) => x.rotulo[0] === ch[0]); ch = ch.slice(f.rotulo.length); at = f; pais.push(f); }
+        at.fim = false;
+        let cand = at, liberou = false;
+        if (!at.filhos.length) { const pai = pais[pais.length - 2]; pai.filhos.splice(pai.filhos.indexOf(at), 1); cand = pai; liberou = true; }
+        const meio = clone(raiz);
+        const umFilho = cand.filhos.length === 1, pode = cand !== raiz && umFilho && !cand.fim;
+        const filhoRot = umFilho ? cand.filhos[0].rotulo : "";
+        const candRot = cand.rotulo;
+        const candPalavra = liberou ? w.slice(0, w.length - at.rotulo.length) : w;
+        if (pode) { const f = cand.filhos[0]; cand.rotulo += f.rotulo; cand.fim = f.fim; cand.filhos = f.filhos; }
+        const depois = clone(raiz);
+        const candId = cand.id;
+        const inicio = "Removemos " + cod(w) + (liberou ? ": a folha dela foi liberada" : ": o nó dela deixou de ser fim de palavra") + ". ";
+        if (cand === raiz) continue;
+        etapas.push({
+          tipo: "escolha",
+          texto: inicio + (umFilho
+            ? "Agora o nó " + cod(candRot) + " (em destaque) tem um único filho, " + cod(filhoRot) + ". <strong>Os dois rótulos podem ser fundidos num nó só?</strong>"
+            : "O nó " + cod(candRot) + " (em destaque) tem " + cand.filhos.length + " filhos. <strong>Ele precisa ser fundido com algum filho?</strong>"),
+          opcoes: umFilho
+            ? [{ t: "Sim, viram " + candRot + filhoRot, ok: pode, por: "Olhe a marca do nó " + candRot + ": se ele for fim de palavra, a palavra que termina nele sumiria na fusão." },
+               { t: "Não, eles continuam separados", ok: !pode, por: "O nó " + candRot + " não é fim de palavra e tem um filho só: ele não separa palavra nenhuma." }]
+            : [{ t: "Sim", ok: false, por: "Ele ainda tem mais de um filho: continua sendo um ponto onde as palavras se separam." }, { t: "Não", ok: true }],
+          figura: (st) => desenhaArv(st.resolvida ? depois : meio, opt({ cls: (n) => (n.id === candId ? (st.resolvida && pode ? " rt-new" : " rt-on") : "") })),
+          depois: pode
+            ? "Sim: " + cod(candRot) + " não é fim de palavra e ficou com um filho só, então os dois viram " + cod(candRot + filhoRot) + ". A fusão é o inverso da divisão."
+            : umFilho
+              ? "Não: o nó " + cod(candRot) + " marca o fim da palavra " + cod(candPalavra) + ", que continua guardada. Se ele fosse fundido com " + cod(filhoRot) + ", " + cod(candPalavra) + " se perderia."
+              : "Não: com " + cand.filhos.length + " filhos, o nó ainda é uma bifurcação, e a árvore continua compacta.",
+        });
+      }
+    }
+    return etapas;
+  }
+
+  function patriciaInsere(raiz, c, nb, novoId) {
+    const bit = (i, b) => Number(b[i - 1]);
+    if (!raiz) return { t: "e", id: novoId(), chave: c };
+    let p = raiz;
+    while (p.t === "i") p = bit(p.idx, c.bits) ? p.dir : p.esq;
+    let i = 1;
+    while (i <= nb && bit(i, c.bits) === bit(i, p.chave.bits)) i++;
+    if (i > nb) return raiz;
+    let pai = null, lado = null, t = raiz;
+    while (t.t === "i" && t.idx < i) { pai = t; lado = bit(t.idx, c.bits) ? "dir" : "esq"; t = t[lado]; }
+    const folha = { t: "e", id: novoId(), chave: c };
+    const novo = { t: "i", id: novoId(), idx: i, esq: bit(i, c.bits) ? t : folha, dir: bit(i, c.bits) ? folha : t };
+    if (pai === null) return novo;
+    pai[lado] = novo;
+    return raiz;
+  }
+
+  function etapasPatricia(cfg) {
+    const nb = cfg.bits, bit = (i, b) => Number(b[i - 1]);
+    const primeiroDif = (x, y) => { let i = 1; while (x[i - 1] === y[i - 1]) i++; return i; };
+    const etapas = cfg.pares.map(([a, b]) => {
+      const d = primeiroDif(a.bits, b.bits);
+      return {
+        tipo: "bit", chaves: [a, b], correta: d,
+        texto: "<strong>Qual é o primeiro bit em que " + escapeHtml(a.nome) + " e " + escapeHtml(b.nome) + " diferem?</strong> Clique nele, na linha de cima. Os bits são numerados de 1 a " + nb + ", da esquerda para a direita.",
+        checar(i) {
+          if (a.bits[i - 1] === b.bits[i - 1]) return "No bit " + i + " as duas chaves valem " + a.bits[i - 1] + ": ele não separa " + escapeHtml(a.nome) + " de " + escapeHtml(b.nome) + ".";
+          return "O bit " + i + " é diferente, mas não é o primeiro: compare os bits anteriores a ele, da esquerda para a direita.";
+        },
+        depois: "O primeiro bit diferente é o <strong>bit " + d + "</strong> (" + escapeHtml(a.nome) + " tem " + a.bits[d - 1] + " e " + escapeHtml(b.nome) + " tem " + b.bits[d - 1] + "). Na inserção, é esse bit que o novo nó interno testa.",
+      };
+    });
+    let seq = 0;
+    let raiz = null;
+    for (const c of cfg.chaves) raiz = patriciaInsere(raiz, c, nb, () => "n" + seq++);
+    const ordem = cfg.chaves.map((c) => c.bits).sort();
+    let altura = 0;
+    const alt = (r, d) => { altura = Math.max(altura, d); if (r.t === "i") { alt(r.esq, d + 1); alt(r.dir, d + 1); } };
+    alt(raiz, 0);
+    const g = cfg.procurada;
+    const caminho = [];
+    let p = raiz;
+    const svg = (passo) => { const dz = desenhaPatricia(raiz, passo, ordem, altura); return '<svg class="rt-tree pt-tree" viewBox="' + dz.box + '" role="img" aria-label="Árvore Patricia">' + dz.svg + "</svg>"; };
+    const nomes = lista(cfg.chaves.map((c) => escapeHtml(c.nome) + " = " + c.bits));
+    while (p.t === "i") {
+      caminho.push(p.id);
+      const no = p, ate = caminho.slice(), b = bit(no.idx, g.bits);
+      etapas.push({
+        tipo: "escolha",
+        texto: (caminho.length === 1 ? "A árvore guarda " + nomes + ". Vamos pesquisar " + escapeHtml(g.nome) + " = " + cod(g.bits) + ", que <strong>não</strong> está nela. " : "") +
+          "O nó em destaque testa o <strong>bit " + no.idx + "</strong>. <strong>Para que lado a pesquisa por " + escapeHtml(g.nome) + " = " + cod(g.bits) + " segue?</strong>",
+        opcoes: [{ t: "Esquerda (o bit vale 0)", ok: b === 0, por: "Conte os bits de " + g.bits + " a partir da esquerda, começando em 1: quanto vale o bit " + no.idx + "?" },
+                 { t: "Direita (o bit vale 1)", ok: b === 1, por: "Conte os bits de " + g.bits + " a partir da esquerda, começando em 1: quanto vale o bit " + no.idx + "?" }],
+        figura: () => svg({ caminho: ate, atual: no.id }),
+        depois: "O bit " + no.idx + " de " + cod(g.bits) + " vale " + b + ": a pesquisa segue para a " + (b ? "direita" : "esquerda") + ".",
+      });
+      p = b ? no.dir : no.esq;
+    }
+    caminho.push(p.id);
+    const folha = p.chave;
+    const testados = new Set();
+    let q = raiz; while (q.t === "i") { testados.add(q.idx); q = bit(q.idx, g.bits) ? q.dir : q.esq; }
+    const difs = []; for (let i = 1; i <= nb; i++) if (g.bits[i - 1] !== folha.bits[i - 1]) difs.push(i);
+    etapas.push({
+      tipo: "escolha", chavesDepois: [g, folha], difs,
+      texto: "A pesquisa chegou à folha " + escapeHtml(folha.nome) + " = " + cod(folha.bits) + ". Os bits testados no caminho (" + lista([...testados].sort((x, y) => x - y).map(String)) + ") combinaram. <strong>" + escapeHtml(g.nome) + " está na árvore?</strong>",
+      opcoes: [
+        { t: "Sim: todos os bits testados combinaram", ok: false, por: "A descida pulou alguns bits. " + escapeHtml(g.nome) + " pode ser diferente de " + escapeHtml(folha.nome) + " justamente neles." },
+        { t: "Ainda não dá para saber: é preciso comparar a chave inteira com a da folha", ok: true },
+        { t: "Não: a pesquisa deveria ter parado num nó interno", ok: false, por: "Na Patricia, toda pesquisa desce até uma folha; quem decide é a comparação final." },
+      ],
+      figura: (st) => svg({ caminho, atual: p.id, cmp: st.resolvida ? p.id : null }),
+      depois: "Comparando " + escapeHtml(g.nome) + " = " + cod(g.bits) + " com " + escapeHtml(folha.nome) + " = " + cod(folha.bits) + ", eles diferem " + (difs.length === 1 ? "no bit " : "nos bits ") + lista(difs.map(String)) +
+        " (em vermelho), que a descida pulou. Então " + escapeHtml(g.nome) + " <strong>não</strong> está na árvore, e só a comparação da chave inteira mostra isso.",
+    });
+    return etapas;
+  }
+
+  // ---- QuadTree: núcleo comum do bloco "quadtree" (aplicação) e da prática tipo "quadtree" ----
+  // Cada folha guarda no máximo um ponto; o plano vai de 0 a lado − 1 em x e em y, com y para cima.
+  const QT_NOMES = ["NO", "NE", "SO", "SE"];
+
+  function qtArvore(lado) {
+    let seq = 0;
+    const novo = (x0, y0, l, prof) => ({ id: seq++, x0, y0, lado: l, prof, ponto: null, filhos: null });
+    return { raiz: novo(0, 0, lado, 0), novo };
+  }
+  const qtQuad = (n, x, y) => { const m = n.lado / 2, leste = x >= n.x0 + m, norte = y >= n.y0 + m; return norte ? (leste ? 1 : 0) : (leste ? 3 : 2); };
+  const qtClone = (n) => ({ ...n, filhos: n.filhos && n.filhos.map(qtClone) });
+  const qtNos = (r) => { const l = []; const v = (n) => { l.push(n); if (n.filhos) n.filhos.forEach(v); }; v(r); return l; };
+  const qtRegiao = (n) => "x de " + n.x0 + " a " + (n.x0 + n.lado - 1) + ", y de " + n.y0 + " a " + (n.y0 + n.lado - 1);
+  const qtEncosta = (n, r) => !(n.x0 > r.x1 || n.x0 + n.lado - 1 < r.x0 || n.y0 > r.y1 || n.y0 + n.lado - 1 < r.y0);
+  const qtDentro = (p, r) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1;
+
+  // ev(tipo, dados) recebe cada passo; motivo diz se a chamada é a reinserção do ponto antigo ou a continuação do novo
+  function qtInserir(t, n, p, ev, motivo) {
+    if (ev) ev("inicio", { no: n, p, motivo });
+    while (n.filhos) { const q = qtQuad(n, p.x, p.y), pai = n; n = n.filhos[q]; if (ev) ev("desce", { no: n, pai, q, p }); }
+    if (!n.ponto) { n.ponto = p; if (ev) ev("guarda", { no: n, p }); return; }
+    const antigo = n.ponto, m = n.lado / 2;
+    n.ponto = null;
+    n.filhos = [t.novo(n.x0, n.y0 + m, m, n.prof + 1), t.novo(n.x0 + m, n.y0 + m, m, n.prof + 1), t.novo(n.x0, n.y0, m, n.prof + 1), t.novo(n.x0 + m, n.y0, m, n.prof + 1)];
+    if (ev) ev("divide", { no: n, p, antigo });
+    qtInserir(t, n, antigo, ev, "antigo");
+    qtInserir(t, n, p, ev, "continua");
+  }
+
+  // Mapa (à esquerda) e árvore (à direita) num só SVG.
+  // opt: { sigla(p), noCls(n), regCls(n) (camada sobre a região de qualquer nó), ptCls(p), ret, pendente, clicavel(n) }
+  function qtDesenho(raiz, lado, opt) {
+    const C = Math.round(240 / lado), OX = 26, OY = 30, PL = C * lado;
+    const rx = (n) => OX + C * n.x0, ry = (n) => OY + C * (lado - n.y0 - n.lado);
+    const cx = (x) => OX + C * (x + 0.5), cy = (y) => OY + C * (lado - y - 0.5);
+    const todos = qtNos(raiz), folhas = todos.filter((n) => !n.filhos);
+    const alvo = (n) => (opt.clicavel && opt.clicavel(n) ? ' data-px-no="' + n.id + '" tabindex="0" role="button" aria-label="nó ' + qtRegiao(n) + '"' : "");
+    let mapa = "";
+    for (let i = 0; i < lado; i++) {
+      mapa += '<text class="qt-eixo" x="' + cx(i) + '" y="' + (OY + PL + 13) + '">' + i + '</text><text class="qt-eixo" x="' + (OX - 9) + '" y="' + (cy(i) + 4) + '">' + i + "</text>";
+    }
+    for (const n of folhas) mapa += '<rect class="qt-reg' + (opt.clicavel && opt.clicavel(n) ? " px-alvo" : "") + '"' + alvo(n) + ' x="' + rx(n) + '" y="' + ry(n) + '" width="' + C * n.lado + '" height="' + C * n.lado + '"></rect>';
+    for (const n of todos) { const c = opt.regCls ? opt.regCls(n) : ""; if (c) mapa += '<rect class="qt-camada ' + c + '" x="' + rx(n) + '" y="' + ry(n) + '" width="' + C * n.lado + '" height="' + C * n.lado + '"></rect>'; }
+    mapa += '<rect class="qt-borda" x="' + OX + '" y="' + OY + '" width="' + PL + '" height="' + PL + '"></rect>';
+    if (opt.ret) { const r = opt.ret; mapa += '<rect class="qt-ret" x="' + (OX + C * r.x0) + '" y="' + (OY + C * (lado - r.y1 - 1)) + '" width="' + C * (r.x1 - r.x0 + 1) + '" height="' + C * (r.y1 - r.y0 + 1) + '"></rect>'; }
+    for (const n of folhas) if (n.ponto) {
+      const p = n.ponto;
+      mapa += '<g class="qt-pt' + (opt.ptCls ? opt.ptCls(p) : "") + '"><circle cx="' + cx(p.x) + '" cy="' + cy(p.y) + '" r="' + Math.min(10, C * 0.36) + '"></circle><text x="' + cx(p.x) + '" y="' + (cy(p.y) + 4) + '">' + escapeHtml(opt.sigla(p)) + "</text></g>";
+    }
+    if (opt.pendente) { const p = opt.pendente; mapa += '<g class="qt-pt qt-pendente"><circle cx="' + cx(p.x) + '" cy="' + cy(p.y) + '" r="' + Math.min(10, C * 0.36) + '"></circle><text x="' + cx(p.x) + '" y="' + (cy(p.y) + 4) + '">' + escapeHtml(opt.sigla(p)) + "</text></g>"; }
+    // árvore: cada folha numa coluna, pai no meio dos filhos
+    const LX = 40, LY = 58, TX = OX + PL + 44;
+    const pos = new Map();
+    let col = 0, prof = 0;
+    const mede = (n) => { prof = Math.max(prof, n.prof); if (!n.filhos) { pos.set(n.id, TX + col++ * LX + 16); return; } n.filhos.forEach(mede); pos.set(n.id, (pos.get(n.filhos[0].id) + pos.get(n.filhos[3].id)) / 2); };
+    mede(raiz);
+    const ty = (n) => 34 + n.prof * LY;
+    let arestas = "", nos = "";
+    const visita = (n, q) => {
+      if (n.filhos) n.filhos.forEach((f, i) => {
+        arestas += '<g class="rt-edge' + (opt.arestaOn && opt.arestaOn(f) ? " rt-on" : "") + '"><line x1="' + pos.get(n.id) + '" y1="' + (ty(n) + 13) + '" x2="' + pos.get(f.id) + '" y2="' + (ty(f) - 13) + '"></line></g>';
+        visita(f, i);
+      });
+      const tipo = n.filhos ? "" : n.ponto ? " qt-folha" : " qt-vazia";
+      const texto = n.filhos ? (q < 0 ? "raiz" : "+") : n.ponto ? opt.sigla(n.ponto) : "·";
+      nos += '<g class="rt-node' + tipo + (opt.noCls ? opt.noCls(n) : "") + (opt.clicavel && opt.clicavel(n) ? " px-alvo" : "") + '"' + alvo(n) + ">" +
+        '<rect x="' + (pos.get(n.id) - 15) + '" y="' + (ty(n) - 13) + '" width="30" height="26" rx="7"></rect>' +
+        '<text class="rt-name" x="' + pos.get(n.id) + '" y="' + (ty(n) + 5) + '">' + escapeHtml(texto) + "</text>" +
+        (q >= 0 ? '<text class="qt-q" x="' + pos.get(n.id) + '" y="' + (ty(n) - 17) + '">' + QT_NOMES[q] + "</text>" : "") + "</g>";
+    };
+    visita(raiz, -1);
+    const W = Math.max(TX + col * LX + 10, OX + PL + 60), H = Math.max(OY + PL + 22, 34 + prof * LY + 30);
+    return '<svg class="rt-tree qt-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Mapa dividido pela QuadTree e a árvore correspondente">' + mapa + arestas + nos + "</svg>";
+  }
+
+  function qtSiglas(pontos) {
+    const iniciais = pontos.map((p) => p.nome.trim()[0].toUpperCase());
+    const unicas = new Set(iniciais).size === iniciais.length;
+    return new Map(pontos.map((p, i) => [p, unicas ? iniciais[i] : String.fromCharCode(65 + i)]));
+  }
+
+  function validaQuadtree(d) {
+    if (!d || !Number.isInteger(d.lado) || ![4, 8, 16].includes(d.lado)) return "O lado do plano precisa ser 4, 8 ou 16.";
+    if (!Array.isArray(d.pontos) || d.pontos.length < 2 || d.pontos.length > 10) return "Use de 2 a 10 pontos.";
+    const vistos = new Set();
+    for (const p of d.pontos) {
+      if (!p || typeof p.nome !== "string" || !p.nome.trim() || !Number.isInteger(p.x) || !Number.isInteger(p.y) || p.x < 0 || p.y < 0 || p.x >= d.lado || p.y >= d.lado) return "Cada ponto precisa de um nome e de x e y entre 0 e " + (d.lado - 1) + ".";
+      if (vistos.has(p.x + "," + p.y)) return "Dois pontos não podem ter as mesmas coordenadas.";
+      vistos.add(p.x + "," + p.y);
+    }
+    const ret = (r) => r && [r.x0, r.y0, r.x1, r.y1].every((v) => Number.isInteger(v) && v >= 0 && v < d.lado) && r.x0 <= r.x1 && r.y0 <= r.y1;
+    if (d.consultas !== undefined && (!Array.isArray(d.consultas) || d.consultas.length > 4 || !d.consultas.every(ret))) return "Cada consulta precisa de x0 ≤ x1 e y0 ≤ y1 dentro do plano.";
+    return null;
+  }
+
+  function renderQuadtree(source) {
+    const data = parseJson(source);
+    const erro = validaQuadtree(data);
+    if (erro) return blockError("QuadTree: " + erro);
+    const title = String(data.title || "Montando e consultando uma QuadTree");
+    const siglas = qtSiglas(data.pontos);
+    const linhas = data.pontos.map((p, i) => '<tr data-i="' + i + '"><td><strong>' + escapeHtml(siglas.get(p)) + "</strong> " + escapeHtml(p.nome) + "</td><td>(" + p.x + ", " + p.y + ")</td></tr>").join("");
+    const svg = qtDesenho(qtArvore(data.lado).raiz, data.lado, { sigla: (p) => siglas.get(p) });
+    return '<section class="roteamento qt" data-kind="quadtree" data-cfg="' + escapeHtml(JSON.stringify(data)) + '" aria-label="' + escapeHtml(title) + '">' +
+      '<p class="stepper-title">' + escapeHtml(title) + "</p>" +
+      '<div class="rt-top"><div class="rt-addr"><span class="rt-lbl">Operação</span><div class="sg-formula qt-op"><span class="rt-vazio">—</span></div></div>' +
+      '<div class="rt-actions"><button type="button" data-rt="play" class="rt-play" data-label="▶ Executar">▶ Executar</button><button type="button" data-rt="step">Próximo passo ›</button><button type="button" data-rt="reset">Reiniciar</button></div></div>' +
+      '<div class="qt-fig">' + svg + "</div>" +
+      '<div class="qt-lado"><table class="rt-table"><thead><tr><th>Lugar</th><th>Posição</th></tr></thead><tbody>' + linhas + "</tbody></table>" +
+      '<p class="rt-best">Nós na árvore: <strong>1</strong><span class="rt-count"> (só a raiz, uma folha vazia)</span></p></div>' +
+      '<p class="rt-msg" aria-live="polite">' + QT_INICIO + '</p><ol class="rt-log"></ol></section>';
+  }
+  const QT_INICIO = "A árvore começa só com a raiz: uma folha vazia que representa o mapa inteiro. Clique em <strong>Executar</strong> ou em <strong>Próximo passo</strong> para inserir os lugares, um por vez, e depois fazer as consultas.";
+
+  function passosQuadtree(el) {
+    const cfg = JSON.parse(el.dataset.cfg);
+    const siglas = qtSiglas(cfg.pontos);
+    const nome = (p) => "<strong>" + escapeHtml(p.nome) + "</strong>";
+    const t = qtArvore(cfg.lado);
+    const passos = [];
+    const foto = (extra) => passos.push({ raiz: qtClone(t.raiz), ...extra });
+    cfg.pontos.forEach((p, j) => {
+      qtInserir(t, t.raiz, p, (tipo, d) => {
+        const q = d.p;
+        const base = { linha: j, op: p.nome + " em (" + p.x + ", " + p.y + ")", foco: d.no.id };
+        if (tipo === "inicio") foto({ ...base, pendente: q, msg: d.motivo === "antigo" ? "Primeiro, " + nome(q) + ", que estava na folha, é colocado de novo a partir do nó dividido." : d.motivo === "continua" ? "Agora " + nome(q) + " continua a inserção a partir do mesmo nó dividido." : "Novo lugar: " + nome(q) + ", em (" + q.x + ", " + q.y + "). Começamos pela raiz." });
+        if (tipo === "desce") { const m = d.pai.lado / 2; foto({ ...base, pendente: q, msg: nome(q) + ", em (" + q.x + ", " + q.y + "), fica no quadrante <strong>" + QT_NOMES[d.q] + "</strong>: x " + (q.x >= d.pai.x0 + m ? "≥" : "<") + " " + (d.pai.x0 + m) + " e y " + (q.y >= d.pai.y0 + m ? "≥" : "<") + " " + (d.pai.y0 + m) + ". Descemos para ele (" + qtRegiao(d.no) + ")." }); }
+        if (tipo === "guarda") foto({ ...base, novos: [d.no.id], msg: "A folha estava vazia: " + nome(q) + " fica guardado nela." });
+        if (tipo === "divide") foto({ ...base, pendente: q, novos: d.no.filhos.map((x) => x.id), msg: "A folha já guardava " + nome(d.antigo) + ". Como cada folha guarda no máximo um lugar, ela é <strong>dividida</strong> em 4 quadrantes de lado " + d.no.lado / 2 + " (contorno azul), e " + nome(d.antigo) + " e " + nome(q) + " são distribuídos entre eles." });
+      });
+    });
+    const total = qtNos(t.raiz).length;
+    foto({ linha: cfg.pontos.length, fimIns: true, msg: "Os " + cfg.pontos.length + " lugares estão na árvore, que tem " + total + " nós. Só as regiões com lugares próximos foram divididas mais de uma vez." + ((cfg.consultas || []).length ? " Agora, as consultas." : "") });
+    for (const r of cfg.consultas || []) {
+      const ret = { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 };
+      const op = "consulta: " + (r.nome || "região");
+      const achados = [], fora = [], visitados = [];
+      let comparados = 0;
+      const base = () => ({ ret, op, achados: achados.slice(), fora: fora.slice(), visitados: visitados.slice(), comparados, linha: -1 });
+      foto({ ...base(), msg: "Consulta " + (r.nome ? "“" + escapeHtml(r.nome) + "”" : "") + ": quais lugares têm x de " + r.x0 + " a " + r.x1 + " e y de " + r.y0 + " a " + r.y1 + " (retângulo tracejado)? A consulta começa pela raiz." });
+      const visita = (n, q) => {
+        visitados.push(n.id);
+        const qual = q < 0 ? "A raiz" : "O nó " + QT_NOMES[q] + " (" + qtRegiao(n) + ")";
+        if (!qtEncosta(n, ret)) { qtNos(n).forEach((x) => fora.push(x.id)); foto({ ...base(), foco: n.id, msg: qual + " <strong>não encosta</strong> no retângulo: é descartado inteiro" + (n.filhos ? ", sem olhar nenhum dos seus filhos." : ".") }); return; }
+        if (!n.filhos) {
+          if (n.ponto) comparados++;
+          if (n.ponto && qtDentro(n.ponto, ret)) { achados.push(n.ponto.nome); foto({ ...base(), foco: n.id, msg: qual + " é uma folha com " + nome(n.ponto) + ", que está <strong>dentro</strong> do retângulo: encontrado." }); }
+          else foto({ ...base(), foco: n.id, msg: qual + " encosta no retângulo, mas é uma folha " + (n.ponto ? "com " + nome(n.ponto) + ", que fica fora dele." : "vazia.") });
+          return;
+        }
+        foto({ ...base(), foco: n.id, msg: qual + " encosta no retângulo e está " + (q < 0 ? "dividida" : "dividido") + ": a consulta olha os quatro filhos." });
+        n.filhos.forEach((f, i) => visita(f, i));
+      };
+      visita(t.raiz, -1);
+      foto({ ...base(), resultado: true, msg: "Resultado: " + (achados.length ? lista(achados.map((a) => "<strong>" + escapeHtml(a) + "</strong>")) : "nenhum lugar") + ". A consulta só comparou " + comparados + " dos " + cfg.pontos.length + " lugares com o retângulo" + (comparados < cfg.pontos.length ? ": os outros estavam em regiões descartadas inteiras." : ".") });
+    }
+    foto({ fim: true, linha: cfg.pontos.length, msg: "Fim. A inserção desce um caminho só, e a consulta só entra nas regiões que encostam na área procurada." });
+    return { passos, siglas: new Map(cfg.pontos.map((p) => [p.nome, siglas.get(p)])), lado: cfg.lado, nomes: cfg.pontos.map((p) => p.nome) };
+  }
+
+  function mostrarQuadtree(el, n) {
+    const dados = el.__rtPassos || (el.__rtPassos = passosQuadtree(el));
+    const passos = dados.passos;
+    const k = Math.min(n, passos.length - 1);
+    el.__rtPasso = k;
+    const passo = k >= 0 ? passos[k] : null;
+    const sigla = (p) => dados.siglas.get(p.nome);
+    if (passo) {
+      const caminho = new Set();
+      if (passo.foco !== undefined && !passo.ret) { const ach = (x, trilha) => { if (x.id === passo.foco) trilha.forEach((i) => caminho.add(i)); if (x.filhos) x.filhos.forEach((f) => ach(f, [...trilha, f.id])); }; ach(passo.raiz, [passo.raiz.id]); }
+      const fora = new Set(passo.fora || []), visit = new Set(passo.visitados || []), achados = new Set(passo.achados || []), novos = new Set(passo.novos || []);
+      el.querySelector(".qt-fig").innerHTML = qtDesenho(passo.raiz, dados.lado, {
+        sigla, ret: passo.ret, pendente: passo.pendente,
+        noCls: (x) => (fora.has(x.id) ? " qt-fora" : "") + (caminho.has(x.id) || (visit.has(x.id) && !fora.has(x.id)) ? " rt-on" : "") + (x.id === passo.foco ? " rt-cur" : "") + (novos.has(x.id) ? " rt-new" : "") + (x.ponto && achados.has(x.ponto.nome) ? " rt-win" : ""),
+        arestaOn: (x) => caminho.has(x.id) || (visit.has(x.id) && !fora.has(x.id)),
+        regCls: (x) => (x.id === passo.foco ? "qt-foco" : fora.has(x.id) && isTopoFora(passo.raiz, x, fora) ? "qt-descartado" : ""),
+        ptCls: (p) => (achados.has(p.nome) ? " qt-achado" : ""),
+      });
+    } else el.querySelector(".qt-fig").innerHTML = qtDesenho(qtArvore(dados.lado).raiz, dados.lado, { sigla });
+    const inseridos = passo ? (passo.linha < 0 ? dados.nomes.length : passo.linha) : 0;
+    el.querySelectorAll(".rt-table tbody tr").forEach((tr, j) => {
+      const emInsercao = !!passo && !passo.ret && j === passo.linha && !passo.fimIns && !passo.fim;
+      tr.classList.toggle("rt-done", !!passo && (j < inseridos || passo.fimIns || passo.fim || !!passo.ret) && !emInsercao);
+      tr.classList.toggle("rt-match", emInsercao);
+      tr.classList.toggle("rt-wait", !passo || (j > inseridos && !passo.ret && !passo.fimIns && !passo.fim));
+      tr.classList.toggle("rt-win", !!passo && !!passo.achados && passo.achados.includes(dados.nomes[j]));
+    });
+    el.querySelector(".qt-op").innerHTML = passo && passo.op ? "<code>" + escapeHtml(passo.op) + "</code>" : '<span class="rt-vazio">—</span>';
+    const nosAgora = passo ? qtNos(passo.raiz).length : 1;
+    el.querySelector(".rt-best").innerHTML = passo && passo.ret
+      ? "Encontrados: <strong>" + (passo.achados.length ? passo.achados.map(escapeHtml).join(", ") : "—") + '</strong><span class="rt-count"> · lugares comparados: ' + passo.comparados + "</span>"
+      : "Nós na árvore: <strong>" + nosAgora + '</strong><span class="rt-count">' + (nosAgora === 1 ? " (só a raiz)" : "") + "</span>";
+    el.querySelector(".rt-msg").innerHTML = passo ? passo.msg : QT_INICIO;
+    el.querySelector(".rt-log").innerHTML = passos.slice(0, Math.max(k, 0)).map((p) => "<li>" + p.msg + "</li>").join("");
+    el.classList.toggle("rt-fim", !!passo && !!passo.fim);
+    el.querySelector('[data-rt="step"]').disabled = !!passo && !!passo.fim;
+    return !!passo && !!passo.fim;
+  }
+  // um nó descartado só ganha a camada cinza se o pai dele não foi descartado (senão a camada repetiria)
+  function isTopoFora(raiz, x, fora) {
+    let pai = null;
+    const acha = (n) => { if (n.filhos) for (const f of n.filhos) { if (f.id === x.id) pai = n; acha(f); } };
+    acha(raiz);
+    return !pai || !fora.has(pai.id);
+  }
+
+  // QuadTree: quadrante do ponto novo, folha onde ele cai, o que acontece na folha cheia,
+  // nós descartados pela consulta e folhas que entram na resposta.
+  function etapasQuadtree(cfg) {
+    const lado = cfg.lado;
+    const todos = [...cfg.pontos, cfg.novo];
+    const siglas = qtSiglas(todos);
+    const sigla = (p) => siglas.get(p);
+    const t = qtArvore(lado);
+    cfg.pontos.forEach((p) => qtInserir(t, t.raiz, p));
+    const antes = qtClone(t.raiz);
+    const novo = cfg.novo, nomeN = "<strong>" + escapeHtml(novo.nome) + "</strong> = (" + novo.x + ", " + novo.y + ")";
+    const qRaiz = qtQuad(antes, novo.x, novo.y);
+    let folha = antes;
+    while (folha.filhos) folha = folha.filhos[qtQuad(folha, novo.x, novo.y)];
+    const ocupada = folha.ponto;
+    qtInserir(t, t.raiz, novo);
+    const depois = qtClone(t.raiz);
+    const idsAntes = new Set(qtNos(antes).map((n) => n.id));
+    const novos = qtNos(depois).filter((n) => !idsAntes.has(n.id)).map((n) => n.id);
+    const ret = cfg.consulta;
+    const retTxt = "x de " + ret.x0 + " a " + ret.x1 + " e y de " + ret.y0 + " a " + ret.y1;
+    // nós descartados "por inteiro": não encostam no retângulo, mas o pai encosta
+    const descartados = new Set(), achadas = new Set(), paiDe = new Map();
+    const percorre = (n) => {
+      if (!qtEncosta(n, ret)) { descartados.add(n.id); return; }
+      if (!n.filhos) { if (n.ponto && qtDentro(n.ponto, ret)) achadas.add(n.id); return; }
+      n.filhos.forEach((x) => { paiDe.set(x.id, n); percorre(x); });
+    };
+    percorre(depois);
+    const porId = new Map(qtNos(depois).map((n) => [n.id, n]));
+    const nomeNo = (n) => (n.prof === 0 ? "a raiz" : "o nó " + qtRegiao(n));
+    const desenho = (raiz, opt) => qtDesenho(raiz, lado, { sigla, ...opt });
+    const pendenteOpt = { pendente: novo };
+    return [
+      {
+        tipo: "escolha",
+        texto: "A QuadTree já guarda " + lista(cfg.pontos.map((p) => "<strong>" + escapeHtml(sigla(p)) + "</strong> = (" + p.x + ", " + p.y + ")")) + ". Vamos inserir " + nomeN + " (o ponto azul tracejado no mapa). <strong>Em que quadrante da raiz ele fica?</strong>",
+        opcoes: QT_NOMES.map((q, i) => ({ t: q + (i === 0 ? " (noroeste)" : i === 1 ? " (nordeste)" : i === 2 ? " (sudoeste)" : " (sudeste)"), ok: i === qRaiz, por: "Compare com o meio do plano, " + lado / 2 + ": x " + (novo.x >= lado / 2 ? "≥" : "<") + " " + lado / 2 + " é " + (novo.x >= lado / 2 ? "leste" : "oeste") + ", e y " + (novo.y >= lado / 2 ? "≥" : "<") + " " + lado / 2 + " é " + (novo.y >= lado / 2 ? "norte" : "sul") + "." })),
+        figura: (st) => desenho(antes, { ...pendenteOpt, regCls: (n) => (st.resolvida && antes.filhos && n === antes.filhos[qRaiz] ? "qt-foco" : "") }),
+        depois: "x = " + novo.x + (novo.x >= lado / 2 ? " ≥ " : " < ") + lado / 2 + " e y = " + novo.y + (novo.y >= lado / 2 ? " ≥ " : " < ") + lado / 2 + ": o ponto fica no quadrante <strong>" + QT_NOMES[qRaiz] + "</strong>.",
+      },
+      {
+        tipo: "nos", correta: new Set([folha.id]),
+        texto: "<strong>Em que folha " + nomeN + " vai parar?</strong> Clique nela, no mapa ou na árvore, e depois em <strong>Verificar</strong>.",
+        figura: (st) => desenho(antes, { ...pendenteOpt,
+          clicavel: (n) => !st.resolvida && !n.filhos,
+          regCls: (n) => (st.resolvida && n.id === folha.id ? "qt-certo" : !n.filhos && st.sel.has(n.id) ? "px-sel" : ""),
+          noCls: (n) => (st.sel.has(n.id) && !st.resolvida ? " px-sel" : "") + (st.resolvida && n.id === folha.id ? " rt-on rt-cur" : "") }),
+        checar(sel) {
+          if (sel.size > 1) return "O ponto vai para uma folha só: escolha apenas uma.";
+          const n = porId.get([...sel][0]) || qtNos(antes).find((x) => x.id === [...sel][0]);
+          return "A folha escolhida cobre " + qtRegiao(n) + ", e " + escapeHtml(novo.nome) + " = (" + novo.x + ", " + novo.y + ") não está nessa região. Desça a partir da raiz escolhendo, em cada nó, o quadrante do ponto.";
+        },
+        depois: "A descida termina na folha que cobre " + qtRegiao(folha) + (ocupada ? ", que <strong>já guarda</strong> " + escapeHtml(sigla(ocupada)) + " = (" + ocupada.x + ", " + ocupada.y + ")." : ", que está vazia."),
+      },
+      {
+        tipo: "escolha",
+        texto: ocupada
+          ? "A folha já guarda " + escapeHtml(sigla(ocupada)) + " = (" + ocupada.x + ", " + ocupada.y + "), e cada folha guarda no máximo um ponto. <strong>O que acontece ao inserir " + escapeHtml(novo.nome) + "?</strong>"
+          : "A folha está vazia. <strong>O que acontece ao inserir " + escapeHtml(novo.nome) + "?</strong>",
+        opcoes: ocupada
+          ? [{ t: "A folha é dividida em 4 quadrantes, e os dois pontos são distribuídos entre eles", ok: true },
+             { t: escapeHtml(novo.nome) + " substitui o ponto que estava na folha", ok: false, por: "Nenhum ponto pode se perder: os dois continuam na árvore." },
+             { t: "A folha passa a guardar os dois pontos", ok: false, por: "Nesta QuadTree, cada folha guarda no máximo um ponto. O que a inserção faz para abrir espaço?" }]
+          : [{ t: escapeHtml(novo.nome) + " fica guardado na folha, e nada é dividido", ok: true },
+             { t: "A folha é dividida em 4 quadrantes", ok: false, por: "A divisão só acontece quando a folha já tem um ponto." }],
+        figura: (st) => (st.resolvida ? desenho(depois, { noCls: (n) => (novos.includes(n.id) ? " rt-new" : "") }) : desenho(antes, { ...pendenteOpt, noCls: (n) => (n.id === folha.id ? " rt-on rt-cur" : "") })),
+        depois: ocupada
+          ? "A folha virou um nó dividido com " + (novos.length === 4 ? "4 filhos novos" : novos.length + " nós novos") + " (contorno azul), e " + escapeHtml(sigla(ocupada)) + " e " + escapeHtml(sigla(novo)) + " ficaram em folhas diferentes." + (novos.length > 4 ? " Como eles caíram de novo no mesmo quadrante, a divisão se repetiu um nível abaixo." : "")
+          : escapeHtml(novo.nome) + " ficou guardado na folha.",
+      },
+      {
+        tipo: "nos", correta: descartados,
+        texto: "Agora uma consulta: quais pontos têm " + retTxt + " (retângulo tracejado)? <strong>Quais nós a consulta descarta inteiros, sem olhar nada abaixo deles?</strong> Clique nos nós da árvore (ou nas regiões do mapa) e depois em <strong>Verificar</strong>.",
+        figura: (st) => desenho(depois, { ret,
+          clicavel: (n) => !st.resolvida && n.prof > 0,
+          regCls: (n) => (st.resolvida && descartados.has(n.id) ? "qt-descartado" : !st.resolvida && st.sel.has(n.id) && !n.filhos ? "px-sel" : ""),
+          noCls: (n) => (st.sel.has(n.id) && !st.resolvida ? " px-sel" : "") + (st.resolvida && descartados.has(n.id) ? " qt-fora" : "") }),
+        checar(sel) {
+          for (const id of sel) {
+            const n = porId.get(id);
+            if (qtEncosta(n, ret)) return "A região " + qtRegiao(n) + " encosta no retângulo: a consulta precisa entrar nesse nó.";
+            if (!descartados.has(id)) return "O nó " + qtRegiao(n) + " nem chega a ser visitado: um nó acima dele já foi descartado inteiro. Marque só o nó mais alto de cada parte descartada.";
+          }
+          return "Ainda falta nó: procure, entre os filhos dos nós que encostam no retângulo, os que ficam totalmente fora dele.";
+        },
+        depois: "São descartados " + lista([...descartados].map((id) => "o nó " + qtRegiao(porId.get(id)))) + ". Nenhum ponto dessas regiões é comparado com o retângulo.",
+      },
+      {
+        tipo: "nos", correta: achadas,
+        texto: "<strong>Quais folhas guardam pontos que entram na resposta da consulta?</strong> Clique nelas e depois em <strong>Verificar</strong>.",
+        figura: (st) => desenho(depois, { ret,
+          clicavel: (n) => !st.resolvida && !n.filhos,
+          regCls: (n) => (descartados.has(n.id) && (!paiDe.get(n.id) || !descartados.has(paiDe.get(n.id).id)) ? "qt-descartado" : !st.resolvida && st.sel.has(n.id) ? "px-sel" : ""),
+          noCls: (n) => (descartados.has(n.id) || [...descartados].some((d) => qtNos(porId.get(d)).some((x) => x.id === n.id)) ? " qt-fora" : "") + (st.sel.has(n.id) && !st.resolvida ? " px-sel" : "") + (st.resolvida && achadas.has(n.id) ? " rt-win" : ""),
+          ptCls: (p) => (st.resolvida && qtDentro(p, ret) ? " qt-achado" : "") }),
+        checar(sel) {
+          for (const id of sel) {
+            const n = porId.get(id);
+            if (!n.ponto) return "A folha que cobre " + qtRegiao(n) + " está vazia.";
+            if (!qtDentro(n.ponto, ret)) return escapeHtml(sigla(n.ponto)) + " = (" + n.ponto.x + ", " + n.ponto.y + ") fica fora do retângulo, mesmo que a região da folha encoste nele.";
+          }
+          return "Ainda falta folha: confira cada ponto que está dentro do retângulo.";
+        },
+        depois: "A resposta é " + lista([...achadas].map((id) => "<strong>" + escapeHtml(sigla(porId.get(id).ponto)) + "</strong>")) + ". A consulta só comparou com o retângulo os pontos das folhas que encostam nele.",
+      },
+    ];
+  }
+
+  const PX_ETAPAS = { segtree: etapasSegtree, trie: etapasTrie, radix: etapasRadix, patricia: etapasPatricia, quadtree: etapasQuadtree };
+
+  function iniciarPratica(el) {
+    if (el.__px) return;
+    let cfg;
+    try { cfg = JSON.parse(el.dataset.cfg); } catch { return; }
+    el.__px = { etapas: PX_ETAPAS[cfg.tipo](cfg), etapa: 0, sel: new Set(), resolvida: false, revelada: false, tentou: false, escolha: null, msg: "", ok: false };
+    mostrarPratica(el);
+  }
+
+  const linhaBits = (c, opt) => '<div class="px-bits"><span class="px-nome">' + escapeHtml(c.nome) + "</span>" + Array.from(c.bits, (b, i) => {
+    const n = i + 1, cls = "rt-bit" + ((opt.dif || []).includes(n) ? " pt-dif" : "") + (opt.marcado === n ? " px-marcado" : "");
+    return opt.clicavel ? '<button type="button" class="' + cls + '" data-px-bit="' + n + '" title="bit ' + n + '">' + b + "</button>" : '<span class="' + cls + '" title="bit ' + n + '">' + b + "</span>";
+  }).join("") + "</div>";
+
+  function mostrarPratica(el) {
+    const st = el.__px, e = st.etapas[st.etapa], total = st.etapas.length;
+    const ultima = st.etapa === total - 1;
+    el.querySelector(".px-cont").textContent = "Questão " + (st.etapa + 1) + " de " + total;
+    el.querySelector(".px-fig").innerHTML = e.figura ? e.figura(st) : "";
+    el.querySelector(".px-texto").innerHTML = e.texto;
+    let area = "";
+    if (e.tipo === "escolha") {
+      area = '<div class="px-opcoes">' + e.opcoes.map((o, i) => '<button type="button" data-px-op="' + i + '" class="px-op' +
+        (st.resolvida && o.ok ? " px-certa" : st.escolha === i && !o.ok ? " px-errada" : "") + '"' + (st.resolvida ? " disabled" : "") + ">" + escapeHtml(o.t) + "</button>").join("") + "</div>";
+      if (st.resolvida && e.chavesDepois) area += '<div class="px-chaves">' + e.chavesDepois.map((c) => linhaBits(c, { dif: e.difs })).join("") + "</div>";
+    } else if (e.tipo === "letra") {
+      area = '<div class="px-letras" role="group" aria-label="Letras do rótulo">' + e.letras.map((l, i) => '<button type="button" data-px-letra="' + i + '" class="px-letra' +
+        (st.resolvida && i === e.correta ? " px-certa" : st.escolha === i && i !== e.correta ? " px-errada" : "") + (st.resolvida && i > e.correta ? " px-corte" : "") + '"' + (st.resolvida ? " disabled" : "") + ">" + escapeHtml(l) + "</button>").join("") + "</div>";
+    } else if (e.tipo === "bit") {
+      const [a, b] = e.chaves;
+      area = '<div class="px-chaves">' + linhaBits(a, { clicavel: !st.resolvida, dif: st.resolvida ? [e.correta] : [], marcado: st.escolha }) + linhaBits(b, { dif: st.resolvida ? [e.correta] : [] }) + "</div>";
+    }
+    el.querySelector(".px-area").innerHTML = area;
+    const msg = el.querySelector(".px-msg");
+    msg.innerHTML = st.resolvida ? (st.revelada ? "<strong>Resposta:</strong> " : "<strong>Correto!</strong> ") + (typeof e.depois === "string" ? e.depois : "") : st.msg;
+    msg.className = "px-msg" + (st.resolvida ? " px-ok" : st.msg ? " px-erro" : "");
+    const botoes = [];
+    if (!st.resolvida && e.tipo === "nos") {
+      botoes.push('<button type="button" data-px="verificar">Verificar</button>');
+      if (e.nenhum) botoes.push('<button type="button" data-px="nenhum">Nenhum nó</button>');
+    }
+    if (!st.resolvida && st.tentou) botoes.push('<button type="button" data-px="revelar">Ver resposta</button>');
+    if (st.resolvida && !ultima) botoes.push('<button type="button" data-px="proxima" class="rt-play">Próxima questão ›</button>');
+    if (st.resolvida && ultima) botoes.push('<span class="px-fim">Prática concluída ✓</span>');
+    botoes.push('<button type="button" data-px="recomecar">Recomeçar</button>');
+    el.querySelector(".px-acoes").innerHTML = botoes.join("");
+    const feito = st.resolvida && ultima;
+    if (feito && el.dataset.feito !== "true") {
+      el.dataset.feito = "true";
+      el.dispatchEvent(new CustomEvent("pratica-feita", { bubbles: true }));
+    }
+  }
+
+  function resolverPratica(el, revelada) {
+    const st = el.__px, e = st.etapas[st.etapa];
+    st.resolvida = true; st.revelada = revelada; st.msg = "";
+    if (e.tipo === "nos") st.sel = new Set(e.correta);
+    if (e.tipo === "escolha" && revelada) st.escolha = null;
+  }
+
+  function acaoPratica(el, alvo) {
+    const st = el.__px;
+    if (!st) return;
+    const e = st.etapas[st.etapa];
+    const erro = (m) => { st.tentou = true; st.msg = m; };
+    if (alvo.dataset.pxNo !== undefined && e.tipo === "nos" && !st.resolvida) {
+      const id = /^\d+$/.test(alvo.dataset.pxNo) && e.correta.size && typeof [...e.correta][0] === "number" ? Number(alvo.dataset.pxNo) : alvo.dataset.pxNo;
+      if (st.sel.has(id)) st.sel.delete(id); else st.sel.add(id);
+      st.msg = "";
+    } else if (alvo.dataset.pxOp !== undefined && !st.resolvida) {
+      const i = Number(alvo.dataset.pxOp);
+      st.escolha = i;
+      if (e.opcoes[i].ok) resolverPratica(el, false); else erro(e.opcoes[i].por || "Ainda não. Observe a figura e tente de novo.");
+    } else if ((alvo.dataset.pxLetra !== undefined || alvo.dataset.pxBit !== undefined) && !st.resolvida) {
+      const i = Number(alvo.dataset.pxLetra ?? alvo.dataset.pxBit);
+      st.escolha = i;
+      if (i === e.correta) resolverPratica(el, false); else erro(e.checar(i));
+    } else {
+      const acao = alvo.dataset.px;
+      if (acao === "verificar" || acao === "nenhum") {
+        if (acao === "nenhum") st.sel = new Set();
+        const certo = st.sel.size === e.correta.size && [...st.sel].every((x) => e.correta.has(x));
+        if (certo) resolverPratica(el, false); else erro(st.sel.size === 0 && e.correta.size ? (e.nenhum ? "Há nós que já existem no caminho dessa palavra." : "Selecione pelo menos um nó.") : e.checar(st.sel));
+      } else if (acao === "revelar") resolverPratica(el, true);
+      else if (acao === "proxima") Object.assign(st, { etapa: st.etapa + 1, sel: new Set(), resolvida: false, revelada: false, tentou: false, escolha: null, msg: "" });
+      else if (acao === "recomecar") {
+        Object.assign(st, { etapa: 0, sel: new Set(), resolvida: false, revelada: false, tentou: false, escolha: null, msg: "" });
+      } else return;
+    }
+    mostrarPratica(el);
+    if (alvo.dataset.pxNo !== undefined) { const igual = el.querySelector('[data-px-no="' + alvo.dataset.pxNo + '"]'); if (igual) igual.focus({ preventScroll: true }); }
+  }
+
+  // ---- Widgets interativos de "Registros de tamanho fixo" (tópico 6 de AEDS II) ----
+  // Blocos: registro, alinhamento, rrn, blocos. Cada um recebe um JSON (ver docs/guia-e-modelo-markdown.md).
+  // O renderizador só emite uma "casca" com a configuração em data-cfg; iniciarWidgets() monta a parte
+  // interativa depois que a página é inserida (assim o HTML passa pelo DOMPurify sem perder nada).
+
+  // ---- contas puras (testadas em tests/renderer.test.js) ----
+  function calcCampo(valor, bytes) {
+    // quantos bytes do texto cabem no campo; o que passa do limite é "cortado"
+    const enc = new TextEncoder();
+    const cels = [];
+    let usados = 0;
+    let corte = "";
+    let cortando = false;
+    for (const ch of Array.from(String(valor))) {
+      const n = enc.encode(ch).length;
+      if (cortando || usados + n > bytes) { cortando = true; corte += ch; continue; }
+      for (let k = 0; k < n; k++) cels.push({ ch, cont: k > 0 });
+      usados += n;
+    }
+    return { cels, usados, corte };
+  }
+
+  function calcStruct(campos, ordem) {
+    // cada campo começa num múltiplo do próprio alinhamento; o tamanho final é múltiplo do maior alinhamento
+    let off = 0;
+    let maior = 1;
+    let soma = 0;
+    const itens = [];
+    for (const i of ordem) {
+      const c = campos[i];
+      const pad = (c.align - (off % c.align)) % c.align;
+      if (pad) itens.push({ pad });
+      itens.push({ campo: i, bytes: c.bytes, off: off + pad });
+      off += pad + c.bytes;
+      soma += c.bytes;
+      if (c.align > maior) maior = c.align;
+    }
+    const fim = (maior - (off % maior)) % maior;
+    if (fim) itens.push({ pad: fim, fim: true });
+    return { itens, soma, sizeof: off + fim, padding: off + fim - soma };
+  }
+
+  function melhorOrdem(campos) {
+    let melhor = null;
+    const usa = (ordem, resto) => {
+      if (!resto.length) {
+        const r = calcStruct(campos, ordem);
+        if (melhor === null || r.sizeof < melhor.sizeof) melhor = { ordem: ordem.slice(), sizeof: r.sizeof };
+        return;
+      }
+      resto.forEach((x, k) => usa(ordem.concat(x), resto.filter((_, j) => j !== k)));
+    };
+    usa([], campos.map((_, i) => i));
+    return melhor.ordem;
+  }
+
+  function calcOffset(cab, tam, rrn) { return cab + rrn * tam; }
+
+  function calcBlocos(B, R, N, espalhada) {
+    const fb = Math.floor(B / R);
+    const out = { fb, sobra: fb ? B - fb * R : B, blocos: [], divididos: 0, cabe: fb > 0 };
+    if (!espalhada) {
+      if (!fb) return out;
+      const nb = Math.ceil(N / fb);
+      for (let b = 0; b < nb; b++) {
+        const qtd = Math.min(fb, N - b * fb);
+        const segs = [];
+        for (let k = 0; k < qtd; k++) segs.push({ rec: b * fb + k, bytes: R });
+        if (B - qtd * R) segs.push({ livre: B - qtd * R, sobra: qtd === fb });
+        out.blocos.push(segs);
+      }
+    } else {
+      const total = N * R;
+      const nb = Math.ceil(total / B);
+      for (let b = 0; b < nb; b++) {
+        const ini = b * B;
+        const fim = Math.min(total, ini + B);
+        const segs = [];
+        for (let p = ini; p < fim;) {
+          const rec = Math.floor(p / R);
+          const q = Math.min(fim, (rec + 1) * R);
+          segs.push({ rec, bytes: q - p, cont: p > rec * R, corta: q < (rec + 1) * R });
+          p = q;
+        }
+        if (fim - ini < B) segs.push({ livre: B - (fim - ini), sobra: false });
+        out.blocos.push(segs);
+      }
+      for (let rec = 0; rec < N; rec++) {
+        if (Math.floor((rec * R) / B) !== Math.floor((rec * R + R - 1) / B)) out.divididos++;
+      }
+    }
+    return out;
+  }
+
+  function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); }
+
+  // ---- as quatro "cascas" ----
+  function cascaRg(tipo, data, cfg, erro) {
+    const titulo = String(data.title || "");
+    return '<section class="rg rg-' + tipo + '" data-kind="' + tipo + '" data-cfg="' + escapeHtml(JSON.stringify(cfg)) + '" aria-label="' + escapeHtml(titulo) + '">' +
+      (titulo ? '<p class="stepper-title">' + escapeHtml(titulo) + "</p>" : "") +
+      (data.dica ? '<p class="rg-dica">' + renderInline(String(data.dica)) + "</p>" : "") +
+      '<div class="rg-app"><p class="rg-dica">Carregando…</p></div></section>';
+  }
+
+  function renderRegistro(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 1 || campos.length > 5) return blockError("O bloco registro precisa de 1 a 5 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.nome !== "string" || !c.nome.trim() || !Number.isInteger(c.bytes) || c.bytes < 2 || c.bytes > 64) {
+        return blockError("Cada campo do bloco registro precisa de um nome e de um tamanho (2 a 64 bytes).");
+      }
+    }
+    const cfg = { campos: campos.map((c) => ({ nome: c.nome, bytes: c.bytes, valor: String(c.valor || "") })), milhao: data.milhao !== false };
+    return cascaRg("registro", data, cfg);
+  }
+
+  function renderAlinhamento(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 2 || campos.length > 6) return blockError("O bloco alinhamento precisa de 2 a 6 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.decl !== "string" || !c.decl.trim() || !Number.isInteger(c.bytes) || c.bytes < 1 || ![1, 2, 4, 8].includes(c.align)) {
+        return blockError("Cada campo do bloco alinhamento precisa de decl, bytes e align (1, 2, 4 ou 8).");
+      }
+    }
+    const cfg = { campos: campos.map((c) => ({ decl: c.decl, bytes: c.bytes, align: c.align })) };
+    return cascaRg("alinhamento", data, cfg);
+  }
+
+  function renderRrn(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco rrn tem um erro de formato.");
+    const cab = data.cab === undefined ? 8 : data.cab;
+    const tam = data.tam === undefined ? 70 : data.tam;
+    const n = data.n === undefined ? 8 : data.n;
+    if (!Number.isInteger(cab) || cab < 0 || cab > 4096 || !Number.isInteger(tam) || tam < 1 || tam > 4096 || !Number.isInteger(n) || n < 3 || n > 12) {
+      return blockError("O bloco rrn precisa de cab (0 a 4096), tam (1 a 4096) e n (3 a 12).");
+    }
+    return cascaRg("rrn", data, { cab, tam, n, rrn: Math.min(Number.isInteger(data.rrn) ? Math.max(data.rrn, 0) : 3, n - 1) });
+  }
+
+  function renderBlocosWidget(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco blocos tem um erro de formato.");
+    const B = data.bloco === undefined ? 200 : data.bloco;
+    const R = data.registro === undefined ? 70 : data.registro;
+    const N = data.registros === undefined ? 5 : data.registros;
+    if (!Number.isInteger(B) || B < 100 || B > 400 || !Number.isInteger(R) || R < 20 || R > 150 || !Number.isInteger(N) || N < 3 || N > 12) {
+      return blockError("O bloco blocos precisa de bloco (100 a 400), registro (20 a 150) e registros (3 a 12).");
+    }
+    return cascaRg("blocos", data, { B, R, N, espalhada: data.espalhada === true });
+  }
+
+
+  // ---- contas dos exercícios interativos (testadas em tests/renderer.test.js) ----
+  function lerNumero(txt) {
+    // aceita "13 938", "13.938" e "1,5"; devolve null quando não é número
+    let t = String(txt).replace(/[\s\u00a0]/g, "");
+    if (!t) return null;
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    t = t.replace(",", ".");
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+    return Number(t);
+  }
+
+  function calcDimensionamento(valores, bytes) {
+    // precisa = bytes do maior valor; corta = primeiro valor que não cabe; sobra = bytes sem uso no maior valor
+    const enc = new TextEncoder();
+    let precisa = 0;
+    let corta = null;
+    for (const v of valores) {
+      const n = enc.encode(String(v)).length;
+      if (n > precisa) precisa = n;
+      if (n > bytes && corta === null) corta = v;
+    }
+    return { precisa, corta, sobra: bytes - precisa };
+  }
+
+  function ordemEmbaralhada(n, semente) {
+    // permutação fixa (igual em toda visita) que nunca devolve a ordem certa
+    const p = Array.from({ length: n }, (_, i) => i);
+    let s = (semente * 9301 + 49297) % 233280;
+    for (let i = n - 1; i > 0; i--) {
+      s = (s * 9301 + 49297) % 233280;
+      const j = s % (i + 1);
+      [p[i], p[j]] = [p[j], p[i]];
+    }
+    if (p.every((v, i) => v === i)) p.push(p.shift());
+    return p;
+  }
+
+  function prefixoCerto(escolhidos) {
+    // quantos passos, do início, já estão na posição certa
+    let k = 0;
+    while (k < escolhidos.length && escolhidos[k] === k) k++;
+    return k;
+  }
+
+  // ---- Exercícios interativos (bloco "desafio") ----
+  // Cinco tipos: calculo (campos numéricos), struct (reordenar), campos (dimensionar), ordem (sequenciar)
+  // e classificar (uma opção por situação). Ao acertar aparece a resolução; ao errar, só uma dica.
+  const DESAFIO_TIPOS = ["calculo", "struct", "campos", "ordem", "classificar"];
+
+  function listaTextos(v) {
+    if (typeof v === "string" && v.trim()) return [v];
+    if (Array.isArray(v) && v.length && v.every((t) => typeof t === "string" && t.trim())) return v.slice();
+    return null;
+  }
+
+  function camposStructValidos(campos) {
+    return Array.isArray(campos) && campos.length >= 2 && campos.length <= 6 && campos.every((c) =>
+      c && typeof c.decl === "string" && c.decl.trim() && Number.isInteger(c.bytes) && c.bytes >= 1 && [1, 2, 4, 8].includes(c.align));
+  }
+
+  function renderDesafio(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object" || !DESAFIO_TIPOS.includes(data.tipo)) {
+      return blockError("O bloco desafio precisa de um tipo: " + DESAFIO_TIPOS.join(", ") + ".");
+    }
+    const resolucao = listaTextos(data.resolucao);
+    if (!resolucao) return blockError("O bloco desafio precisa de uma resolucao: um texto ou uma lista de textos.");
+    const falha = (m) => blockError("Desafio " + data.tipo + ": " + m);
+    const cfg = { tipo: data.tipo, enunciado: typeof data.enunciado === "string" ? data.enunciado : "", resolucao };
+
+    if (data.tipo === "calculo") {
+      const cs = data.campos;
+      if (!Array.isArray(cs) || cs.length < 1 || cs.length > 5) return falha("use de 1 a 5 campos.");
+      if (!cs.every((c) => c && typeof c.rotulo === "string" && c.rotulo.trim() && Number.isFinite(c.resposta))) return falha("cada campo precisa de rotulo e de uma resposta numérica.");
+      cfg.campos = cs.map((c) => ({
+        rotulo: c.rotulo,
+        resposta: c.resposta,
+        unidade: typeof c.unidade === "string" ? c.unidade : "",
+        dica: typeof c.dica === "string" ? c.dica : "",
+        dicas: Array.isArray(c.dicas) ? c.dicas.filter((d) => d && Number.isFinite(d.valor) && typeof d.texto === "string").map((d) => ({ valor: d.valor, texto: d.texto })) : [],
+      }));
+      const f = data.figura;
+      if (f !== undefined) {
+        if (!f || typeof f !== "object") return falha("a figura tem um erro de formato.");
+        if (f.tipo === "rrn") {
+          if (!Number.isInteger(f.cab) || f.cab < 0 || f.cab > 4096 || !Number.isInteger(f.tam) || f.tam < 1 || f.tam > 4096 || !Number.isInteger(f.n) || f.n < 3 || f.n > 12 || !Number.isInteger(f.rrn) || f.rrn < 0 || f.rrn >= f.n) {
+            return falha("a figura rrn precisa de cab, tam, n (3 a 12) e rrn (0 a n-1).");
+          }
+          cfg.figura = { tipo: "rrn", cab: f.cab, tam: f.tam, n: f.n, rrn: f.rrn, legenda: typeof f.legenda === "string" ? f.legenda : "" };
+        } else if (f.tipo === "blocos") {
+          if (!Number.isInteger(f.bloco) || f.bloco < 100 || f.bloco > 400 || !Number.isInteger(f.registro) || f.registro < 20 || f.registro > 150 || !Number.isInteger(f.registros) || f.registros < 3 || f.registros > 12) {
+            return falha("a figura blocos precisa de bloco (100 a 400), registro (20 a 150) e registros (3 a 12).");
+          }
+          cfg.figura = { tipo: "blocos", bloco: f.bloco, registro: f.registro, registros: f.registros, espalhada: f.espalhada === true, legenda: typeof f.legenda === "string" ? f.legenda : "" };
+        } else if (f.tipo === "struct") {
+          if (!camposStructValidos(f.campos)) return falha("a figura struct precisa de 2 a 6 campos com decl, bytes e align.");
+          cfg.figura = { tipo: "struct", campos: f.campos.map((c) => ({ decl: c.decl, bytes: c.bytes, align: c.align })), legenda: typeof f.legenda === "string" ? f.legenda : "" };
+        } else return falha("a figura precisa ser do tipo rrn, blocos ou struct.");
+      }
+    } else if (data.tipo === "struct") {
+      if (!camposStructValidos(data.campos)) return falha("use de 2 a 6 campos com decl, bytes e align (1, 2, 4 ou 8).");
+      if (!Number.isInteger(data.meta) || data.meta < 1) return falha("a meta (sizeof desejado) precisa ser um inteiro.");
+      const campos = data.campos.map((c) => ({ decl: c.decl, bytes: c.bytes, align: c.align }));
+      if (calcStruct(campos, melhorOrdem(campos)).sizeof > data.meta) return falha("a meta é menor que o melhor sizeof possível.");
+      cfg.campos = campos;
+      cfg.meta = data.meta;
+    } else if (data.tipo === "campos") {
+      const cs = data.campos;
+      if (!Array.isArray(cs) || cs.length < 1 || cs.length > 4) return falha("use de 1 a 4 campos.");
+      for (const c of cs) {
+        if (!c || typeof c.nome !== "string" || !c.nome.trim() || !Array.isArray(c.valores) || c.valores.length < 1 || c.valores.length > 4 || !c.valores.every((v) => typeof v === "string" && v.trim())) {
+          return falha("cada campo precisa de nome e de 1 a 4 valores de exemplo.");
+        }
+        if (c.bytes !== undefined && (!Number.isInteger(c.bytes) || c.bytes < 2 || c.bytes > 64)) return falha("o tamanho inicial vai de 2 a 64 bytes.");
+      }
+      if (data.folga !== undefined && (!Number.isInteger(data.folga) || data.folga < 0 || data.folga > 8)) return falha("a folga vai de 0 a 8 bytes.");
+      cfg.campos = cs.map((c) => ({ nome: c.nome, valores: c.valores.slice(), bytes: c.bytes === undefined ? 20 : c.bytes }));
+      cfg.folga = data.folga === undefined ? 2 : data.folga;
+    } else if (data.tipo === "ordem") {
+      const ps = data.passos;
+      if (!Array.isArray(ps) || ps.length < 3 || ps.length > 8 || !ps.every((p) => typeof p === "string" && p.trim())) return falha("use de 3 a 8 passos, escritos na ordem certa.");
+      cfg.passos = ps.slice();
+      cfg.perm = ordemEmbaralhada(ps.length, String(data.title || "").length + ps.length);
+    } else if (data.tipo === "classificar") {
+      const ops = data.opcoes, its = data.itens;
+      if (!Array.isArray(ops) || ops.length < 2 || ops.length > 3 || !ops.every((o) => typeof o === "string" && o.trim())) return falha("use 2 ou 3 opções.");
+      if (!Array.isArray(its) || its.length < 2 || its.length > 6 || !its.every((it) => it && typeof it.texto === "string" && it.texto.trim() && Number.isInteger(it.resposta) && it.resposta >= 0 && it.resposta < ops.length)) {
+        return falha("use de 2 a 6 itens, cada um com texto e resposta (posição da opção certa).");
+      }
+      cfg.opcoes = ops.slice();
+      cfg.itens = its.map((it) => ({ texto: it.texto, resposta: it.resposta, dica: typeof it.dica === "string" ? it.dica : "" }));
+    }
+    return cascaRg("desafio", data, cfg);
+  }
+
+  // ---- montagem do DOM ----
+  function mk(tag, cls, texto) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function celula(cls, texto) { return mk("span", "rg-cel " + cls, texto); }
+
+  function memoriaStruct(r, campos) {
+    // faixa de bytes da struct (campos coloridos e preenchimento em vermelho) e a régua numerada
+    const mem = mk("div", "rg-mem");
+    mem.setAttribute("role", "img");
+    mem.setAttribute("aria-label", "Memória da struct: " + r.sizeof + " bytes, " + r.padding + " de preenchimento");
+    for (const it of r.itens) {
+      if (it.pad) {
+        for (let k = 0; k < it.pad; k++) mem.append(celula("rg-pad", "pad"));
+      } else {
+        const c = campos[it.campo];
+        for (let k = 0; k < it.bytes; k++) mem.append(celula("rg-c" + (it.campo % 4), k === 0 ? c.decl.replace(/^\w+\s+/, "").replace(/\[.*$/, "") : ""));
+      }
+    }
+    const escala = mk("div", "rg-escala");
+    for (let b = 0; b < r.sizeof; b++) escala.append(mk("span", "", b % 4 === 0 ? String(b) : ""));
+    return { mem, escala };
+  }
+
+  function desenharBlocosArea(area, r) {
+    area.replaceChildren();
+    r.blocos.forEach((segs, b) => {
+      const linha = mk("div", "rg-bloco");
+      linha.append(mk("span", "rg-bnome", "bloco " + b));
+      const barra = mk("div", "rg-bbarra");
+      for (const s of segs) {
+        const seg = mk("span", "rg-seg");
+        if (s.livre !== undefined) {
+          seg.classList.add(s.sobra ? "rg-sobra" : "rg-livre");
+          seg.textContent = s.sobra ? "sobra " + s.livre : "vazio";
+          seg.style.flex = s.livre + " 1 0";
+        } else {
+          seg.classList.add("rg-c" + (s.rec % 4));
+          if (s.cont) seg.classList.add("rg-cortaE");
+          if (s.corta) seg.classList.add("rg-cortaD");
+          seg.textContent = "R" + s.rec;
+          seg.style.flex = s.bytes + " 1 0";
+        }
+        barra.append(seg);
+      }
+      linha.append(barra);
+      area.append(linha);
+    });
+  }
+
+  function iniciarRegistro(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    const st = { bytes: cfg.campos.map((c) => c.bytes), valor: cfg.campos.map((c) => c.valor) };
+    el.__rg = st;
+    cfg.campos.forEach((c, i) => {
+      const row = mk("div", "rg-row");
+      row.dataset.i = String(i);
+      const head = mk("div", "rg-head");
+      head.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const texto = mk("input", "rg-texto");
+      texto.type = "text"; texto.value = c.valor; texto.dataset.rg = "texto"; texto.dataset.i = String(i);
+      texto.autocomplete = "off"; texto.spellcheck = false;
+      texto.setAttribute("aria-label", "Valor do campo " + c.nome);
+      const slide = mk("label", "rg-slide", "tamanho ");
+      const rng = mk("input");
+      rng.type = "range"; rng.min = "4"; rng.max = String(Math.max(40, Math.ceil(c.bytes * 1.5)));
+      rng.value = String(c.bytes); rng.dataset.rg = "tam"; rng.dataset.i = String(i);
+      rng.setAttribute("aria-label", "Tamanho do campo " + c.nome + " em bytes");
+      slide.append(rng, mk("output", "rg-tamval"));
+      head.append(texto, slide);
+      row.append(head, mk("div", "rg-cells"), mk("p", "rg-nota"));
+      app.append(row);
+    });
+    app.append(mk("div", "rg-resumo"));
+    app.querySelector(".rg-resumo").setAttribute("aria-live", "polite");
+    atualizarRegistro(el, cfg);
+  }
+
+  function atualizarRegistro(el, cfg) {
+    const st = el.__rg;
+    let usados = 0;
+    let total = 0;
+    let cortou = false;
+    cfg.campos.forEach((c, i) => {
+      const r = calcCampo(st.valor[i], st.bytes[i]);
+      const row = el.querySelector('.rg-row[data-i="' + i + '"]');
+      const cels = row.querySelector(".rg-cells");
+      cels.replaceChildren();
+      for (const k of r.cels) cels.append(celula("rg-c" + (i % 4) + (k.cont ? " rg-cont" : ""), k.cont ? "" : k.ch === " " ? "\u00b7" : k.ch));
+      for (let k = r.usados; k < st.bytes[i]; k++) cels.append(celula("rg-vazio"));
+      row.querySelector(".rg-tamval").textContent = st.bytes[i] + " bytes (do byte " + total + " ao " + (total + st.bytes[i] - 1) + ")";
+      const nota = row.querySelector(".rg-nota");
+      nota.textContent = r.corte ? "⚠ cortado: “" + r.corte + "” não coube no campo" : r.usados + " de " + st.bytes[i] + " bytes usados · " + (st.bytes[i] - r.usados) + " sem uso";
+      nota.classList.toggle("rg-corte", !!r.corte);
+      if (r.corte) cortou = true;
+      usados += r.usados;
+      total += st.bytes[i];
+    });
+    const desp = total - usados;
+    const pct = total ? Math.round((desp * 100) / total) : 0;
+    const resumo = el.querySelector(".rg-resumo");
+    resumo.replaceChildren();
+    const barra = mk("div", "rg-barra");
+    const cheio = mk("span");
+    cheio.style.width = 100 - pct + "%";
+    barra.append(cheio);
+    const linha = mk("p", "rg-linha");
+    linha.innerHTML = "<strong>" + usados + "</strong> de <strong>" + total + "</strong> bytes guardam dado · <strong class=\"rg-ruim\">" + desp + " bytes (" + pct + "%)</strong> são fragmentação interna";
+    resumo.append(barra, linha);
+    if (cfg.milhao) {
+      const m = mk("p", "rg-linha");
+      m.innerHTML = "Com 1 milhão de registros: <strong class=\"rg-ruim\">" + fmtNum(desp) + " MB</strong> desperdiçados";
+      resumo.append(m);
+    }
+    if (cortou) resumo.append(mk("p", "rg-aviso", "Há dado cortado. Aumente o campo ou use um valor menor."));
+  }
+
+  function iniciarAlinhamento(el, cfg) {
+    el.__rg = { ordem: cfg.campos.map((_, i) => i) };
+    desenharAlinhamento(el, cfg);
+  }
+
+  function desenharAlinhamento(el, cfg) {
+    const ordem = el.__rg.ordem;
+    const r = calcStruct(cfg.campos, ordem);
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    const lista = mk("ol", "rg-ordem");
+    ordem.forEach((idx, pos) => {
+      const li = mk("li", "rg-c" + (idx % 4));
+      li.append(mk("code", "", cfg.campos[idx].decl + ";"));
+      const sobe = mk("button", "rg-mini", "↑");
+      sobe.type = "button"; sobe.dataset.rg = "sobe"; sobe.dataset.i = String(pos); sobe.disabled = pos === 0;
+      sobe.setAttribute("aria-label", "Subir " + cfg.campos[idx].decl);
+      const desce = mk("button", "rg-mini", "↓");
+      desce.type = "button"; desce.dataset.rg = "desce"; desce.dataset.i = String(pos); desce.disabled = pos === ordem.length - 1;
+      desce.setAttribute("aria-label", "Descer " + cfg.campos[idx].decl);
+      li.append(sobe, desce);
+      lista.append(li);
+    });
+    const { mem, escala } = memoriaStruct(r, cfg.campos);
+    const info = mk("p", "rg-linha");
+    info.innerHTML = "soma dos campos: <strong>" + r.soma + "</strong> · <code>sizeof</code>: <strong class=\"" + (r.padding ? "rg-ruim" : "rg-bom") + "\">" + r.sizeof + "</strong> bytes · preenchimento: <strong>" + r.padding + "</strong>";
+    const msg = mk("p", "rg-msg", r.padding
+      ? "Os bytes vermelhos (pad) são preenchimento: o compilador os coloca para alinhar cada campo. Tente outra ordem."
+      : "Sem preenchimento! O sizeof é igual à soma dos campos.");
+    msg.classList.toggle("rg-ok", !r.padding);
+    const acoes = mk("div", "rg-acoes");
+    const dica = mk("button", "rg-btn", "Mostrar uma boa ordem");
+    dica.type = "button"; dica.dataset.rg = "melhor";
+    const zera = mk("button", "rg-btn rg-sec", "Reiniciar");
+    zera.type = "button"; zera.dataset.rg = "zera";
+    acoes.append(dica, zera);
+    app.append(lista, mem, escala, info, msg, acoes);
+  }
+
+  function iniciarRrn(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { rrn: cfg.rrn, grande: false };
+    const faixa = mk("div", "rg-faixa");
+    faixa.setAttribute("role", "group");
+    faixa.setAttribute("aria-label", "Registros do arquivo");
+    const cab = mk("span", "rg-rec rg-cabec");
+    cab.append(mk("b", "", "cab"), mk("small", "", "0"));
+    faixa.append(cab);
+    for (let i = 0; i < cfg.n; i++) {
+      const b = mk("button", "rg-rec");
+      b.type = "button"; b.dataset.rg = "rrn"; b.dataset.i = String(i);
+      b.append(mk("b", "", "R" + i), mk("small", "", String(calcOffset(cfg.cab, cfg.tam, i))));
+      b.setAttribute("aria-label", "Registro de RRN " + i);
+      faixa.append(b);
+    }
+    faixa.append(mk("span", "rg-rec rg-mais", "…"));
+    const rng = mk("input", "rg-rrnslide");
+    rng.type = "range"; rng.min = "0"; rng.max = String(cfg.n - 1); rng.value = String(cfg.rrn);
+    rng.dataset.rg = "rrnslide"; rng.setAttribute("aria-label", "RRN procurado");
+    const formula = mk("p", "rg-formula");
+    const codigo = mk("p", "rg-fseek");
+    const lanes = mk("div", "rg-lanes");
+    const seq = mk("div", "rg-lane rg-seq");
+    const dir = mk("div", "rg-lane rg-dir");
+    for (const l of [seq, dir]) { l.append(mk("span", "rg-lbl"), mk("div", "rg-mini-faixa"), mk("p", "rg-conta")); }
+    seq.querySelector(".rg-lbl").textContent = "Sequencial";
+    dir.querySelector(".rg-lbl").textContent = "Direto (com RRN)";
+    for (const l of [seq, dir]) for (let i = 0; i < cfg.n; i++) l.querySelector(".rg-mini-faixa").append(mk("span", "rg-quad"));
+    lanes.append(seq, dir);
+    const acoes = mk("div", "rg-acoes");
+    const grande = mk("button", "rg-btn", "E se o RRN fosse 5 000 000?");
+    grande.type = "button"; grande.dataset.rg = "grande";
+    acoes.append(grande);
+    app.append(faixa, rng, formula, codigo, lanes, acoes);
+    app.querySelector(".rg-lanes").setAttribute("aria-live", "polite");
+    atualizarRrn(el, cfg);
+  }
+
+  function atualizarRrn(el, cfg) {
+    const st = el.__rg;
+    const rrn = st.grande ? 5000000 : st.rrn;
+    const off = calcOffset(cfg.cab, cfg.tam, rrn);
+    const app = el.querySelector(".rg-app");
+    app.classList.toggle("rg-grande", st.grande);
+    app.querySelectorAll(".rg-faixa .rg-rec[data-i]").forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.classList.toggle("rg-sel", !st.grande && i === st.rrn);
+      b.classList.toggle("rg-antes", !st.grande && i < st.rrn);
+    });
+    app.querySelector(".rg-rrnslide").value = String(st.rrn);
+    app.querySelector(".rg-rrnslide").disabled = st.grande;
+    app.querySelector(".rg-formula").innerHTML = "offset = <span class=\"rg-t0\">" + fmtNum(cfg.cab) + "</span> + <span class=\"rg-t1\">" + fmtNum(rrn) + "</span> × <span class=\"rg-t2\">" + fmtNum(cfg.tam) + "</span> = <strong>" + fmtNum(off) + "</strong>" +
+      "<small>cabeçalho + RRN × tamanho</small>";
+    app.querySelector(".rg-fseek").innerHTML = "<code>fseek(f, " + fmtNum(off) + ", SEEK_SET);</code>";
+    const seq = app.querySelector(".rg-seq");
+    const dir = app.querySelector(".rg-dir");
+    seq.querySelectorAll(".rg-quad").forEach((q, i) => { q.className = "rg-quad" + (!st.grande && i < st.rrn ? " rg-lido" : !st.grande && i === st.rrn ? " rg-alvo" : ""); });
+    dir.querySelectorAll(".rg-quad").forEach((q, i) => { q.className = "rg-quad" + (!st.grande && i === st.rrn ? " rg-alvo" : ""); });
+    seq.querySelector(".rg-conta").innerHTML = "<strong class=\"rg-ruim\">" + fmtNum(rrn) + "</strong> registros lidos só para chegar lá";
+    dir.querySelector(".rg-conta").innerHTML = "<strong class=\"rg-bom\">0</strong> registros lidos antes · <strong>1</strong> <code>fseek</code>";
+    const g = app.querySelector('[data-rg="grande"]');
+    g.textContent = st.grande ? "Voltar ao exemplo pequeno" : "E se o RRN fosse 5 000 000?";
+  }
+
+  function iniciarBlocos(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { B: cfg.B, R: cfg.R, espalhada: cfg.espalhada };
+    const ctrl = mk("div", "rg-ctrl");
+    const mkSlide = (rotulo, chave, min, max, valor) => {
+      const l = mk("label", "rg-slide", rotulo + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = String(min); r.max = String(max); r.step = "10"; r.value = String(valor);
+      r.dataset.rg = chave; r.setAttribute("aria-label", rotulo + " em bytes");
+      l.append(r, mk("output", "rg-tamval"));
+      return l;
+    };
+    ctrl.append(mkSlide("bloco", "B", 100, 400, cfg.B), mkSlide("registro", "R", 20, 150, cfg.R));
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Organização");
+    for (const [v, t] of [["nao", "Não espalhada"], ["sim", "Espalhada"]]) {
+      const b = mk("button", "rg-btn rg-sec", t);
+      b.type = "button"; b.dataset.rg = "modo"; b.dataset.v = v;
+      modo.append(b);
+    }
+    ctrl.append(modo);
+    app.append(ctrl, mk("div", "rg-area"), mk("div", "rg-nums"), mk("p", "rg-msg"));
+    app.querySelector(".rg-nums").setAttribute("aria-live", "polite");
+    atualizarBlocos(el, cfg);
+  }
+
+  function atualizarBlocos(el, cfg) {
+    const st = el.__rg;
+    const r = calcBlocos(st.B, st.R, cfg.N, st.espalhada);
+    const app = el.querySelector(".rg-app");
+    const sliders = app.querySelectorAll(".rg-slide");
+    sliders[0].querySelector("output").textContent = st.B + " bytes";
+    sliders[1].querySelector("output").textContent = st.R + " bytes";
+    app.querySelectorAll('[data-rg="modo"]').forEach((b) => {
+      const on = (b.dataset.v === "sim") === st.espalhada;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    desenharBlocosArea(app.querySelector(".rg-area"), r);
+    const nums = app.querySelector(".rg-nums");
+    nums.replaceChildren();
+    const item = (rot, val, cls) => { const d = mk("div", "rg-num"); d.append(mk("strong", cls || "", String(val)), mk("span", "", rot)); return d; };
+    nums.append(
+      item("registros por bloco (fator de bloco)", r.fb),
+      item("bytes de sobra por bloco", st.espalhada ? 0 : r.sobra, !st.espalhada && r.sobra ? "rg-ruim" : "rg-bom"),
+      item("blocos usados", r.cabe || st.espalhada ? r.blocos.length : "—"),
+      item("registros em 2 blocos", st.espalhada ? r.divididos : 0, st.espalhada && r.divididos ? "rg-ruim" : "rg-bom")
+    );
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (!r.cabe && !st.espalhada) msg.textContent = "O registro é maior que o bloco: não cabe! Só a organização espalhada resolve.";
+    else if (st.espalhada) msg.textContent = r.divididos ? "Espalhada: não sobra espaço, mas " + r.divididos + " registro(s) ficam em dois blocos, e ler cada um custa duas leituras." : "Espalhada: aqui nenhum registro foi dividido.";
+    else msg.textContent = r.sobra ? "Não espalhada: cada registro fica inteiro em um bloco, mas sobram " + r.sobra + " bytes em cada bloco cheio." : "A divisão é exata: não sobra nada!";
+  }
+
+
+  // ---- exercícios interativos: montagem e verificação ----
+  function botaoRg(texto, acao, sec) {
+    const b = mk("button", "rg-btn" + (sec ? " rg-sec" : ""), texto);
+    b.type = "button";
+    b.dataset.rg = acao;
+    return b;
+  }
+
+  function dsMsg(el, texto, ok) {
+    const m = el.querySelector(".rg-app > .rg-msg");
+    m.textContent = texto || "";
+    m.hidden = !texto;
+    m.classList.toggle("rg-ok", !!ok);
+  }
+
+  function dsAcerto(el, cfg, texto) {
+    el.__rg.feito = true;
+    el.classList.add("rg-resolvido");
+    const res = el.querySelector(".rg-app > .rg-res");
+    res.replaceChildren(mk("strong", "rg-res-tit", "Resolução"));
+    for (const t of cfg.resolucao) {
+      const p = mk("p");
+      p.innerHTML = renderInline(t);
+      res.append(p);
+    }
+    res.hidden = false;
+    dsMsg(el, texto || "✅ Correto! Veja a resolução abaixo.", true);
+    el.querySelectorAll(".rg-acoes button").forEach((b) => { b.disabled = true; });
+  }
+
+  function iniciarDesafio(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { feito: false };
+    if (cfg.enunciado) {
+      const p = mk("p", "rg-enun");
+      p.innerHTML = renderInline(cfg.enunciado);
+      app.append(p);
+    }
+    const msg = mk("p", "rg-msg");
+    msg.hidden = true;
+    msg.setAttribute("aria-live", "polite");
+    const res = mk("div", "rg-res");
+    res.hidden = true;
+    app.append(mk("div", "rg-corpo"), mk("div", "rg-acoes"), msg, res);
+    ({ calculo: iniciarDsCalculo, struct: iniciarDsStruct, campos: iniciarDsCampos, ordem: iniciarDsOrdem, classificar: iniciarDsClassificar })[cfg.tipo](el, cfg);
+  }
+
+  // -- calculo --
+  function iniciarDsCalculo(el, cfg) {
+    const corpo = el.querySelector(".rg-corpo");
+    if (cfg.figura) corpo.append(mk("div", "rg-fig"));
+    cfg.campos.forEach((c, i) => {
+      const linha = mk("div", "rg-calc");
+      linha.dataset.i = String(i);
+      const inp = mk("input", "rg-resp");
+      inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.dataset.rg = "resp"; inp.dataset.i = String(i);
+      inp.setAttribute("aria-label", c.rotulo);
+      const entrada = mk("div", "rg-calc-in");
+      entrada.append(inp);
+      if (c.unidade) entrada.append(mk("span", "rg-unid", c.unidade));
+      linha.append(mk("span", "rg-calc-rot", c.rotulo), entrada, mk("p", "rg-fb"));
+      corpo.append(linha);
+    });
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"));
+    desenharFiguraDs(el, cfg, false);
+  }
+
+  function desenharFiguraDs(el, cfg, resolvido) {
+    const fig = el.querySelector(".rg-fig");
+    if (!fig) return;
+    fig.replaceChildren();
+    const f = cfg.figura;
+    if (f.tipo === "rrn") {
+      const faixa = mk("div", "rg-faixa");
+      faixa.setAttribute("role", "img");
+      faixa.setAttribute("aria-label", "Arquivo com cabeçalho e " + f.n + " registros");
+      const cab = mk("span", "rg-rec rg-cabec");
+      cab.append(mk("b", "", "cab"), mk("small", "", resolvido ? "0" : "\u00a0"));
+      faixa.append(cab);
+      for (let i = 0; i < f.n; i++) {
+        const alvo = i === f.rrn;
+        const r = mk("span", "rg-rec" + (alvo ? (resolvido ? " rg-sel" : " rg-pergunta") : ""));
+        r.append(mk("b", "", "R" + i), mk("small", "", resolvido ? String(calcOffset(f.cab, f.tam, i)) : alvo ? "?" : "\u00a0"));
+        faixa.append(r);
+      }
+      faixa.append(mk("span", "rg-rec rg-mais", "…"));
+      fig.append(faixa);
+    } else if (resolvido && f.tipo === "blocos") {
+      const area = mk("div", "rg-area");
+      desenharBlocosArea(area, calcBlocos(f.bloco, f.registro, f.registros, f.espalhada));
+      fig.append(area);
+    } else if (resolvido && f.tipo === "struct") {
+      const r = calcStruct(f.campos, f.campos.map((_, i) => i));
+      const m = memoriaStruct(r, f.campos);
+      fig.append(m.mem, m.escala);
+    }
+    if (f.legenda && (resolvido || f.tipo === "rrn")) fig.append(mk("p", "rg-nota", f.legenda));
+    fig.hidden = !fig.childNodes.length;
+  }
+
+  function verificarDsCalculo(el, cfg) {
+    let certos = 0;
+    let vazios = 0;
+    cfg.campos.forEach((c, i) => {
+      const linha = el.querySelector('.rg-calc[data-i="' + i + '"]');
+      const inp = linha.querySelector("input");
+      const fb = linha.querySelector(".rg-fb");
+      if (linha.dataset.ok === "1") { certos++; return; }
+      const v = lerNumero(inp.value);
+      fb.classList.remove("rg-fb-ok");
+      if (v === null) {
+        vazios++;
+        inp.classList.add("rg-errado");
+        fb.textContent = "Digite um número.";
+      } else if (v === c.resposta) {
+        certos++;
+        linha.dataset.ok = "1";
+        inp.disabled = true;
+        inp.classList.remove("rg-errado");
+        inp.classList.add("rg-certo");
+        fb.classList.add("rg-fb-ok");
+        fb.textContent = "✓ Correto";
+      } else {
+        const d = c.dicas.find((x) => x.valor === v);
+        inp.classList.add("rg-errado");
+        fb.textContent = d ? d.texto : c.dica || "Ainda não. Confira a conta e tente de novo.";
+      }
+    });
+    if (certos === cfg.campos.length) {
+      if (cfg.figura) desenharFiguraDs(el, cfg, true);
+      dsAcerto(el, cfg);
+    } else if (vazios) {
+      dsMsg(el, "Preencha todos os campos com um número.", false);
+    } else {
+      dsMsg(el, certos + " de " + cfg.campos.length + " certos. Corrija os campos marcados e confira de novo.", false);
+    }
+  }
+
+  // -- struct --
+  function iniciarDsStruct(el, cfg) {
+    el.__rg.ordem = cfg.campos.map((_, i) => i);
+    const acoes = el.querySelector(".rg-acoes");
+    acoes.append(botaoRg("Verificar", "verificar"), botaoRg("Reiniciar", "reiniciar", true));
+    desenharDsStruct(el, cfg);
+  }
+
+  function desenharDsStruct(el, cfg) {
+    const st = el.__rg;
+    const corpo = el.querySelector(".rg-corpo");
+    corpo.replaceChildren();
+    const r = calcStruct(cfg.campos, st.ordem);
+    const lista = mk("ol", "rg-ordem");
+    st.ordem.forEach((idx, pos) => {
+      const li = mk("li", "rg-c" + (idx % 4));
+      li.append(mk("code", "", cfg.campos[idx].decl + ";"));
+      const sobe = mk("button", "rg-mini", "↑");
+      sobe.type = "button"; sobe.dataset.rg = "sobe"; sobe.dataset.i = String(pos); sobe.disabled = st.feito || pos === 0;
+      sobe.setAttribute("aria-label", "Subir " + cfg.campos[idx].decl);
+      const desce = mk("button", "rg-mini", "↓");
+      desce.type = "button"; desce.dataset.rg = "desce"; desce.dataset.i = String(pos); desce.disabled = st.feito || pos === st.ordem.length - 1;
+      desce.setAttribute("aria-label", "Descer " + cfg.campos[idx].decl);
+      li.append(sobe, desce);
+      lista.append(li);
+    });
+    const m = memoriaStruct(r, cfg.campos);
+    const info = mk("p", "rg-linha");
+    info.innerHTML = "<code>sizeof</code> agora: <strong class=\"" + (r.sizeof <= cfg.meta ? "rg-bom" : "rg-ruim") + "\">" + r.sizeof + "</strong> bytes · meta: no máximo <strong>" + cfg.meta + "</strong> bytes";
+    corpo.append(lista, m.mem, m.escala, info);
+  }
+
+  function verificarDsStruct(el, cfg) {
+    const r = calcStruct(cfg.campos, el.__rg.ordem);
+    if (r.sizeof <= cfg.meta) {
+      el.__rg.feito = true;
+      desenharDsStruct(el, cfg);
+      dsAcerto(el, cfg);
+    } else {
+      dsMsg(el, "Ainda não: o sizeof está em " + r.sizeof + " e a meta é " + cfg.meta + ". Procure os bytes vermelhos (pad) e mude a ordem dos campos.", false);
+    }
+  }
+
+  // -- campos --
+  function iniciarDsCampos(el, cfg) {
+    el.__rg.bytes = cfg.campos.map((c) => c.bytes);
+    const corpo = el.querySelector(".rg-corpo");
+    cfg.campos.forEach((c, i) => {
+      const row = mk("div", "rg-row");
+      row.dataset.i = String(i);
+      const head = mk("div", "rg-head");
+      head.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const slide = mk("label", "rg-slide", "tamanho ");
+      const rng = mk("input");
+      rng.type = "range"; rng.min = "2"; rng.max = "64"; rng.value = String(c.bytes);
+      rng.dataset.rg = "tam"; rng.dataset.i = String(i);
+      rng.setAttribute("aria-label", "Tamanho do campo " + c.nome + " em bytes");
+      slide.append(rng, mk("output", "rg-tamval"));
+      head.append(slide);
+      const vals = mk("p", "rg-nota");
+      vals.textContent = "Valores esperados: " + c.valores.map((v) => "“" + v + "”").join(", ");
+      row.append(head, vals, mk("div", "rg-cells"), mk("p", "rg-nota rg-estado"));
+      corpo.append(row);
+    });
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"));
+    atualizarDsCampos(el, cfg);
+  }
+
+  function atualizarDsCampos(el, cfg) {
+    const bytes = el.__rg.bytes;
+    cfg.campos.forEach((c, i) => {
+      const row = el.querySelector('.rg-row[data-i="' + i + '"]');
+      const d = calcDimensionamento(c.valores, bytes[i]);
+      const tam = (v) => new TextEncoder().encode(v).length;
+      const maior = c.valores.reduce((a, v) => (tam(v) > tam(a) ? v : a), c.valores[0]);
+      const r = calcCampo(maior, bytes[i]);
+      const cels = row.querySelector(".rg-cells");
+      cels.replaceChildren();
+      for (const k of r.cels) cels.append(celula("rg-c" + (i % 4) + (k.cont ? " rg-cont" : ""), k.cont ? "" : k.ch === " " ? "\u00b7" : k.ch));
+      for (let k = r.usados; k < bytes[i]; k++) cels.append(celula("rg-vazio"));
+      row.querySelector(".rg-tamval").textContent = bytes[i] + " bytes";
+      const estado = row.querySelector(".rg-estado");
+      estado.textContent = d.corta !== null ? "⚠ cortado: “" + d.corta + "” não cabe no campo" : "Nada cortado · " + d.sobra + " bytes sem uso no maior valor";
+      estado.classList.toggle("rg-corte", d.corta !== null);
+    });
+    const total = bytes.reduce((a, b) => a + b, 0);
+    let linha = el.querySelector(".rg-corpo > .rg-total");
+    if (!linha) { linha = mk("p", "rg-linha rg-total"); el.querySelector(".rg-corpo").append(linha); }
+    linha.innerHTML = "Registro inteiro: <strong>" + total + "</strong> bytes";
+  }
+
+  function verificarDsCampos(el, cfg) {
+    const bytes = el.__rg.bytes;
+    const falhas = [];
+    cfg.campos.forEach((c, i) => {
+      const d = calcDimensionamento(c.valores, bytes[i]);
+      if (d.corta !== null) falhas.push("o valor “" + d.corta + "” foi cortado no campo " + c.nome);
+      else if (d.sobra > cfg.folga) falhas.push("o campo " + c.nome + " reserva bytes demais");
+    });
+    if (!falhas.length) {
+      el.querySelectorAll('.rg-corpo input[type="range"]').forEach((r) => { r.disabled = true; });
+      dsAcerto(el, cfg, "✅ Correto! Nenhum valor foi cortado e quase nada foi desperdiçado.");
+    } else {
+      const t = falhas.join("; ");
+      dsMsg(el, "Ainda não: " + t.charAt(0).toLowerCase() + t.slice(1) + ".", false);
+    }
+  }
+
+  // -- ordem --
+  function iniciarDsOrdem(el, cfg) {
+    el.__rg.escolha = [];
+    el.__rg.marca = null;
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"), botaoRg("Limpar", "limpar", true));
+    desenharDsOrdem(el, cfg);
+  }
+
+  function desenharDsOrdem(el, cfg) {
+    const st = el.__rg;
+    const corpo = el.querySelector(".rg-corpo");
+    corpo.replaceChildren();
+    const lista = mk("div", "rg-passos");
+    cfg.perm.forEach((orig, k) => {
+      const pos = st.escolha.indexOf(k);
+      const b = mk("button", "rg-passo");
+      b.type = "button"; b.dataset.rg = "passo"; b.dataset.i = String(k);
+      b.disabled = st.feito;
+      b.setAttribute("aria-pressed", String(pos >= 0));
+      if (pos >= 0) b.classList.add("rg-sel");
+      if (st.marca && pos >= 0) {
+        if (pos < st.marca.certos) b.classList.add("rg-certo");
+        else if (pos === st.marca.certos && st.marca.erro) b.classList.add("rg-errado");
+      }
+      const tx = mk("span", "rg-passo-tx");
+      tx.innerHTML = renderInline(cfg.passos[orig]);
+      b.append(mk("span", "rg-badge", pos >= 0 ? String(pos + 1) : ""), tx);
+      lista.append(b);
+    });
+    corpo.append(lista, mk("p", "rg-nota", "Clique nos passos na ordem em que acontecem. Clique de novo para tirar um passo da sequência."));
+  }
+
+  function verificarDsOrdem(el, cfg) {
+    const st = el.__rg;
+    const n = cfg.passos.length;
+    if (st.escolha.length < n) {
+      dsMsg(el, "Escolha todos os passos, na ordem em que acontecem (faltam " + (n - st.escolha.length) + ").", false);
+      return;
+    }
+    const certos = prefixoCerto(st.escolha.map((k) => cfg.perm[k]));
+    if (certos === n) {
+      st.marca = { certos: n, erro: false };
+      st.feito = true;
+      desenharDsOrdem(el, cfg);
+      dsAcerto(el, cfg);
+    } else {
+      st.marca = { certos, erro: true };
+      desenharDsOrdem(el, cfg);
+      dsMsg(el, certos === 0
+        ? "Ainda não: o primeiro passo da sua sequência não é o primeiro a acontecer."
+        : "Quase! Os " + certos + " primeiros passos estão certos (em verde), mas o passo " + (certos + 1) + " da sua sequência não é esse.", false);
+    }
+  }
+
+  // -- classificar --
+  function iniciarDsClassificar(el, cfg) {
+    el.__rg.resp = cfg.itens.map(() => null);
+    el.__rg.ok = cfg.itens.map(() => false);
+    el.__rg.erro = cfg.itens.map(() => false);
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"));
+    desenharDsClassificar(el, cfg);
+  }
+
+  function desenharDsClassificar(el, cfg) {
+    const st = el.__rg;
+    const corpo = el.querySelector(".rg-corpo");
+    corpo.replaceChildren();
+    cfg.itens.forEach((it, i) => {
+      const row = mk("div", "rg-cls");
+      row.classList.toggle("rg-certo", st.ok[i]);
+      row.classList.toggle("rg-errado", st.erro[i]);
+      const tx = mk("p", "rg-cls-tx");
+      tx.innerHTML = renderInline(it.texto);
+      const ops = mk("div", "rg-modo");
+      ops.setAttribute("role", "group");
+      ops.setAttribute("aria-label", "Resposta da situação " + (i + 1));
+      cfg.opcoes.forEach((o, v) => {
+        const b = mk("button", "rg-btn rg-sec" + (st.resp[i] === v ? " rg-on" : ""), o);
+        b.type = "button"; b.dataset.rg = "opcao"; b.dataset.i = String(i); b.dataset.v = String(v);
+        b.setAttribute("aria-pressed", String(st.resp[i] === v));
+        b.disabled = st.ok[i];
+        ops.append(b);
+      });
+      const fb = mk("p", "rg-fb" + (st.ok[i] ? " rg-fb-ok" : ""));
+      if (st.ok[i]) fb.textContent = "✓ Correto";
+      else if (st.erro[i]) fb.textContent = it.dica || "Ainda não. Pense de novo e escolha outra opção.";
+      row.append(tx, ops, fb);
+      corpo.append(row);
+    });
+  }
+
+  function verificarDsClassificar(el, cfg) {
+    const st = el.__rg;
+    if (st.resp.some((v) => v === null)) {
+      dsMsg(el, "Escolha uma opção em cada situação.", false);
+      return;
+    }
+    let certos = 0;
+    cfg.itens.forEach((it, i) => {
+      if (st.ok[i] || st.resp[i] === it.resposta) { st.ok[i] = true; st.erro[i] = false; certos++; }
+      else st.erro[i] = true;
+    });
+    if (certos === cfg.itens.length) {
+      st.feito = true;
+      desenharDsClassificar(el, cfg);
+      dsAcerto(el, cfg);
+    } else {
+      desenharDsClassificar(el, cfg);
+      dsMsg(el, certos + " de " + cfg.itens.length + " certas. Mude as marcadas em vermelho e confira de novo.", false);
+    }
+  }
+
+  function acaoDesafio(el, cfg, alvo) {
+    const st = el.__rg;
+    const acao = alvo.dataset.rg;
+    if (st.feito) return;
+    if (acao === "verificar") {
+      ({ calculo: verificarDsCalculo, struct: verificarDsStruct, campos: verificarDsCampos, ordem: verificarDsOrdem, classificar: verificarDsClassificar })[cfg.tipo](el, cfg);
+      return;
+    }
+    const i = Number(alvo.dataset.i);
+    if (cfg.tipo === "struct") {
+      if (acao === "sobe" && i > 0) [st.ordem[i - 1], st.ordem[i]] = [st.ordem[i], st.ordem[i - 1]];
+      if (acao === "desce" && i < st.ordem.length - 1) [st.ordem[i + 1], st.ordem[i]] = [st.ordem[i], st.ordem[i + 1]];
+      if (acao === "reiniciar") st.ordem = cfg.campos.map((_, k) => k);
+      dsMsg(el, "", false);
+      desenharDsStruct(el, cfg);
+      const foco = el.querySelector('[data-rg="' + acao + '"][data-i="' + (acao === "sobe" ? i - 1 : i + 1) + '"]');
+      if (foco && !foco.disabled && (acao === "sobe" || acao === "desce")) foco.focus();
+    } else if (cfg.tipo === "ordem") {
+      if (acao === "passo") {
+        const pos = st.escolha.indexOf(i);
+        if (pos >= 0) st.escolha.splice(pos, 1); else st.escolha.push(i);
+      }
+      if (acao === "limpar") st.escolha = [];
+      st.marca = null;
+      dsMsg(el, "", false);
+      desenharDsOrdem(el, cfg);
+      if (acao === "passo") { const b = el.querySelector('.rg-passo[data-i="' + i + '"]'); if (b) b.focus(); }
+    } else if (cfg.tipo === "classificar" && acao === "opcao") {
+      st.resp[i] = Number(alvo.dataset.v);
+      st.erro[i] = false;
+      dsMsg(el, "", false);
+      desenharDsClassificar(el, cfg);
+      const b = el.querySelector('[data-rg="opcao"][data-i="' + i + '"][data-v="' + alvo.dataset.v + '"]');
+      if (b) b.focus();
+    }
+  }
+
+  function entradaDesafio(el, cfg, alvo) {
+    const acao = alvo.dataset.rg;
+    if (el.__rg.feito) return;
+    if (cfg.tipo === "calculo" && acao === "resp") {
+      const linha = alvo.closest(".rg-calc");
+      if (linha && linha.dataset.ok !== "1") {
+        alvo.classList.remove("rg-errado");
+        linha.querySelector(".rg-fb").textContent = "";
+      }
+    } else if (cfg.tipo === "campos" && acao === "tam") {
+      el.__rg.bytes[Number(alvo.dataset.i)] = Number(alvo.value);
+      dsMsg(el, "", false);
+      atualizarDsCampos(el, cfg);
+    }
+  }
+
+  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, desafio: iniciarDesafio };
+
+  function iniciarWidgets(root) {
+    for (const el of root.querySelectorAll(".rg:not([data-ok])")) {
+      const cfg = parseJson(el.dataset.cfg || "");
+      const inicia = RG_INICIAL[el.dataset.kind];
+      if (!cfg || !inicia) continue;
+      el.dataset.ok = "1";
+      inicia(el, cfg);
+    }
+  }
+
+  function acaoRg(el, alvo) {
+    const cfg = parseJson(el.dataset.cfg || "");
+    if (!cfg || !el.__rg) return;
+    const acao = alvo.dataset.rg;
+    const st = el.__rg;
+    if (el.dataset.kind === "alinhamento") {
+      const i = Number(alvo.dataset.i);
+      if (acao === "sobe" && i > 0) [st.ordem[i - 1], st.ordem[i]] = [st.ordem[i], st.ordem[i - 1]];
+      if (acao === "desce" && i < st.ordem.length - 1) [st.ordem[i + 1], st.ordem[i]] = [st.ordem[i], st.ordem[i + 1]];
+      if (acao === "melhor") st.ordem = melhorOrdem(cfg.campos);
+      if (acao === "zera") st.ordem = cfg.campos.map((_, k) => k);
+      desenharAlinhamento(el, cfg);
+      const foco = el.querySelector('[data-rg="' + acao + '"][data-i="' + (acao === "sobe" ? i - 1 : i + 1) + '"]');
+      if (foco && !foco.disabled && (acao === "sobe" || acao === "desce")) foco.focus();
+    } else if (el.dataset.kind === "rrn") {
+      if (acao === "rrn") { st.rrn = Number(alvo.dataset.i); st.grande = false; }
+      if (acao === "grande") st.grande = !st.grande;
+      atualizarRrn(el, cfg);
+    } else if (el.dataset.kind === "blocos") {
+      if (acao === "modo") st.espalhada = alvo.dataset.v === "sim";
+      atualizarBlocos(el, cfg);
+    } else if (el.dataset.kind === "desafio") {
+      acaoDesafio(el, cfg, alvo);
+    }
+  }
+
+  function entradaRg(el, alvo) {
+    const cfg = parseJson(el.dataset.cfg || "");
+    if (!cfg || !el.__rg) return;
+    const st = el.__rg;
+    const acao = alvo.dataset.rg;
+    if (el.dataset.kind === "registro") {
+      const i = Number(alvo.dataset.i);
+      if (acao === "texto") st.valor[i] = alvo.value;
+      if (acao === "tam") st.bytes[i] = Number(alvo.value);
+      atualizarRegistro(el, cfg);
+    } else if (el.dataset.kind === "rrn" && acao === "rrnslide") {
+      st.rrn = Number(alvo.value); st.grande = false;
+      atualizarRrn(el, cfg);
+    } else if (el.dataset.kind === "desafio") {
+      entradaDesafio(el, cfg, alvo);
+    } else if (el.dataset.kind === "blocos") {
+      if (acao === "B") st.B = Number(alvo.value);
+      if (acao === "R") st.R = Number(alvo.value);
+      atualizarBlocos(el, cfg);
+    }
+  }
+
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -1622,6 +4962,83 @@
       frame.loading = "lazy";
       frame.setAttribute("allowfullscreen", "");
       slot.replaceWith(frame);
+    }
+  }
+
+
+function syncSimulatorTheme(frame) {
+  try {
+    const theme =
+      document.documentElement.dataset.theme === "dark"
+        ? "dark"
+        : "light";
+
+    const simulatorDocument = frame.contentDocument;
+
+    if (!simulatorDocument?.documentElement) return;
+
+    simulatorDocument.documentElement.dataset.theme = theme;
+    simulatorDocument.documentElement.style.colorScheme = theme;
+  } catch {
+    // O iframe pode ainda não ter terminado de carregar.
+  }
+}
+
+let simulatorThemeObserver = null;
+
+function observeSimulatorTheme() {
+  if (simulatorThemeObserver) return;
+
+  simulatorThemeObserver = new MutationObserver(() => {
+    document
+      .querySelectorAll("iframe.simulator-embed")
+      .forEach(syncSimulatorTheme);
+  });
+
+  simulatorThemeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"]
+  });
+}
+
+
+    // Depois da sanitização: transforma os espaços reservados em simuladores.
+  function hydrateSimulatorEmbeds(root) {
+    for (const slot of root.querySelectorAll("[data-simulator-src]")) {
+      const src = slot.getAttribute("data-simulator-src");
+
+      let url;
+
+      try {
+        url = new URL(src, window.location.href);
+      } catch {
+        continue;
+      }
+
+      // Aceita somente simuladores cadastrados e hospedados no mesmo site.
+      const allowed = url.origin === window.location.origin &&
+        Object.values(SIMULATORS).some((simulator) =>
+          url.pathname.endsWith("/" + simulator.path)
+        );
+
+      if (!allowed) continue;
+
+      const frame = document.createElement("iframe");
+      frame.className = "simulator-embed";
+      frame.src = url.href;
+      frame.title = slot.getAttribute("data-simulator-title") || "Simulador interativo";
+      
+      frame.loading = "lazy";
+
+      frame.addEventListener("load", () => {
+      syncSimulatorTheme(frame);
+  });
+
+slot.replaceWith(frame);
+
+syncSimulatorTheme(frame);
+observeSimulatorTheme();
+
     }
   }
 
@@ -1674,10 +5091,29 @@
 
   // Botões e setas ← → dos slides e das demonstrações (escuta delegada, instalada uma única vez).
   function attachInteractions(root) {
+    hydrateHashBlocks(root);
+    if (root.querySelectorAll) root.querySelectorAll(".px[data-cfg]").forEach(iniciarPratica);
+    iniciarWidgets(root);
     if (root.__lessonInteractions) return;
     root.__lessonInteractions = true;
+    root.addEventListener("keydown", (event) => {
+      const no = event.target.closest && event.target.closest(".px [data-px-no]");
+      if (!no || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      acaoPratica(no.closest(".px"), no);
+    });
+    root.addEventListener("input", (event) => {
+      const campo = event.target.closest(".rg [data-rg]");
+      if (campo) entradaRg(campo.closest(".rg"), campo);
+    });
     root.addEventListener("click", (event) => {
       if (handleLessonClick(event)) return;
+      const avBtn = event.target.closest('.avaliacao button[data-av="check"]');
+      if (avBtn && !avBtn.disabled) { checkAvaliacao(avBtn.closest(".avaliacao")); return; }
+      const px = event.target.closest(".px [data-px], .px [data-px-no], .px [data-px-op], .px [data-px-letra], .px [data-px-bit]");
+      if (px) { if (!px.disabled) acaoPratica(px.closest(".px"), px); return; }
+      const rg = event.target.closest(".rg button[data-rg]");
+      if (rg) { if (!rg.disabled) acaoRg(rg.closest(".rg"), rg); return; }
       const view = event.target.closest(".lesson-views [data-view]");
       if (view) {
         const lesson = view.closest(".stepper");
@@ -1706,7 +5142,25 @@
       const sim = event.target.closest(".lesson-sim");
       if (sim && event.target.matches("[data-param]")) updateSimulator(sim);
     });
+    root.addEventListener("change", (event) => {
+      const avRadio = event.target.closest('.avaliacao .av-q input[type="radio"]');
+      if (avRadio) {
+        const q = avRadio.closest(".av-q");
+        if (q && q.dataset.ok !== "1") {
+          q.querySelector(".av-fb").hidden = true;
+          q.classList.remove("errada");
+        }
+      }
+    });
     root.addEventListener("keydown", (event) => {
+      const dsIn = event.target.closest && event.target.closest('.rg-desafio input[data-rg="resp"]');
+      if (dsIn && event.key === "Enter") {
+        event.preventDefault();
+        const el = dsIn.closest(".rg");
+        const cfg = parseJson(el.dataset.cfg || "");
+        if (cfg && el.__rg && !el.__rg.feito) verificarDsCalculo(el, cfg);
+        return;
+      }
       const stepper = event.target.closest(".stepper");
       if (!stepper || event.target !== stepper) return;
       if (event.key === "ArrowRight") { event.preventDefault(); stopPlay(stepper); showStep(stepper, 1); }
@@ -1805,5 +5259,5 @@
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, attachInteractions, highlightC, evalFormula };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto } };
 });

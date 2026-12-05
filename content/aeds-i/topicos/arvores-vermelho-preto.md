@@ -69,6 +69,10 @@ Todo novo nó é inserido como em uma ABB comum e pintado inicialmente de **VERM
 
 A remoção segue os 3 casos da ABB. Se o nó efetivamente removido era **vermelho**, nenhuma invariante é quebrada. Se era **preto**, aquele ramo perde 1 unidade de Altura Negra (criando um nó "duplo preto"). A correção analisa a cor do **irmão** e dos **sobrinhos**, aplicando no máximo 3 rotações e recolorações para reequilibrar a contagem de nós pretos.
 
+```simulador
+rubroNegra
+```
+
 ### 4. Implementação em C (Rotações e Ajuste de Inserção)
 
 ```c
