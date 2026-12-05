@@ -11,7 +11,7 @@ Ao final deste tópico, você deverá ser capaz de:
 
 Nos tópicos anteriores desta trilha, avançamos da organização de dados em estruturas de busca para a compressão sem perdas:
 
-- Nas **Árvores B, B+ e B\***, vimos como estruturas hierárquicas organizam chaves e registros para buscas e percursos eficientes[cite: 15, 16, 18].
+- Nas **Árvores B, B+ e B\***, vimos como estruturas hierárquicas organizam chaves e registros para buscas e percursos eficientes.
 - No **RLE**, demos o primeiro passo em compressão sem perdas, substituindo sequências contíguas de símbolos iguais por pares `(contagem, símbolo)` — o que funciona bem em repetições seguidas, mas pode expandir dados sem corridas.
 
 Agora surge a pergunta central deste tópico:
