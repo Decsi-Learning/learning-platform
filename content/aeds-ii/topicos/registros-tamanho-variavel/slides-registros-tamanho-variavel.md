@@ -1,6 +1,12 @@
 # Slides — Registros de tamanho variável
 
-Esta página reúne a aula narrada do tópico, com slides e o professor virtual, os conteúdos abordados e as referências.
+Esta página reúne a aula narrada do tópico, com slides e o professor virtual no lugar do vídeo, os conteúdos abordados e as referências.
+
+## Vídeo explicativo
+
+```video
+{ "title": "Registros de tamanho variável", "url": null }
+```
 
 ## Conteúdos abordados
 

@@ -1,6 +1,12 @@
 # Slides — Ordenação em disco e reutilização de espaço
 
-Esta página reúne a aula narrada do tópico, com slides e o professor virtual, os conteúdos abordados e as referências.
+Esta página reúne a aula narrada do tópico, com slides e o professor virtual no lugar do vídeo, os conteúdos abordados e as referências.
+
+## Vídeo explicativo
+
+```video
+{ "title": "Ordenação em disco e reutilização de espaço", "url": null }
+```
 
 ## Conteúdos abordados
 
