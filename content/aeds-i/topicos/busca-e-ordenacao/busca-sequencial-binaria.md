@@ -8,6 +8,15 @@ Ao final deste tópico, você deverá ser capaz de:
 - Implementar a Busca Binária nas versões **iterativa** e **recursiva** em C, prevenindo estouro de inteiro (*integer overflow*) no cálculo do índice central.
 - Avaliar o trade-off entre o custo de ordenar previamente um vetor e o ganho assintótico em múltiplas consultas.
 
+## 1. Conexão com a Trilha: Onde Estamos?
+
+Esta unidade inaugura a trilha de **Busca e Ordenação** em AEDS I. Depois de dominar vetores, ponteiros, funções e análise básica de algoritmos, surge o problema prático mais recorrente no processamento de dados em memória principal: **como localizar rapidamente uma informação em uma coleção de registros?**
+
+A resposta divide a trilha em duas ideias complementares:
+
+- Quando não temos garantia alguma sobre a disposição dos dados, recorremos à **Busca Sequencial** ($O(n)$).
+- Quando mantemos a coleção ordenada, desbloqueamos a **Busca Binária** ($O(\log n)$), reduzindo milhões de comparações a poucas dezenas de passos — o que motiva todo o estudo dos **algoritmos de ordenação** nos módulos seguintes.
+
 ## 2. Introdução
 
 Em praticamente qualquer sistema computacional (de um catálogo de alunos em uma universidade até índices de bancos de dados), armazenar informações só faz sentido se formos capazes de **encontrá-las rapidamente** quando necessário.
@@ -91,9 +100,11 @@ Se em algum momento `inicio > fim`, o intervalo ativo tornou-se vazio e concluí
 
 > **Regra fundamental:** a cada comparação malsucedida, a Busca Binária **elimina metade dos candidatos restantes**. Partindo de $n$ elementos, o tamanho do intervalo cai sucessivamente para $n/2, n/4, n/8, \dots, 1$. O número máximo de passos $k$ satisfaz $2^k \le n$, o que implica no máximo $\lfloor \log_2 n \rfloor + 1$ comparações — complexidade $O(\log n)$.
 
-### Visualização passo a passo — Caso A: Busca Binária com sucesso (`x = 61`)
+> **Atenção — Chaves duplicadas:** na presença de elementos repetidos ($V[i] = V[j] = x$), a Busca Binária padrão interrompe a execução assim que encontra `V[meio] == x`, retornando o índice de *uma* ocorrência qualquer (não necessariamente a primeira nem a última). Quando é necessário localizar exatamente o início ou o fim do bloco de repetições, utilizam-se variações conhecidas como ***lower bound*** (primeiro índice tal que $V[i] \ge x$) e ***upper bound*** (primeiro índice tal que $V[i] > x$).
 
 ## 4. Exemplo
+
+### Visualização passo a passo — Caso A: Busca Binária com sucesso (`x = 61`)
 
 Acompanhe a execução da Busca Binária iterativa em um vetor ordenado de $11$ elementos ($n = 11$). Observe como o intervalo ativo `[inicio .. fim]` é reduzido pela metade a cada comparação:
 
@@ -186,7 +197,7 @@ Ordenar um vetor de $n$ elementos com um algoritmo eficiente custa $O(n \log n)$
 
 | Critério | Busca Sequencial | Busca Binária (Iterativa) | Busca Binária (Recursiva) |
 |:--|:--|:--|:--|
-| Organização exigida | Nenhuma (vetor qualquer) | Vetor estritamente ordenado | Vetor estritamente ordenado |
+| Organização exigida | Nenhuma (vetor qualquer) | Vetor ordenado (não-decrescente) | Vetor ordenado (não-decrescente) |
 | Melhor caso (tempo) | $O(1)$ (1ª posição) | $O(1)$ (elemento central) | $O(1)$ (elemento central) |
 | Caso médio (tempo) | $O(n)$ ($\approx \frac{n+1}{2}$ testes) | $O(\log n)$ | $O(\log n)$ |
 | Pior caso (tempo) | $O(n)$ ($n$ testes) | $O(\log n)$ ($\lfloor \log_2 n \rfloor + 1$) | $O(\log n)$ ($\lfloor \log_2 n \rfloor + 1$) |
@@ -233,3 +244,17 @@ Ordenar um vetor de $n$ elementos com um algoritmo eficiente custa $O(n \log n)$
   "incorrectFeedback": "Some o custo de pré-processamento (ordenação) ao custo da busca e compare O(n) com O(n log n + log n)."
 }
 ```
+---
+
+## 7. Ponte para o Próximo Módulo da Trilha
+
+Neste módulo, vimos que a **Busca Binária** reduz drasticamente o custo de pesquisa de $O(n)$ para $O(\log n)$, mas exige uma pré-condição estrutural rigorosa: **o vetor precisa estar ordenado**.
+
+Com isso, surgem duas perguntas fundamentais para a próxima etapa da trilha:
+
+- **Quando existem dezenas de algoritmos de ordenação diferentes, quais critérios técnicos devemos usar para avaliá-los e compará-los além do tempo assintótico?**
+- **O que significa um algoritmo ser *in-place* ou *estável*, e por que a estabilidade é decisiva quando ordenamos registros (`struct`) com múltiplos campos?**
+
+É exatamente essa base de análise que vamos construir no próximo módulo:
+
+> **Próximo Módulo 🔜:** **Eficiência e Estabilidade na Ordenação** — comparações, movimentações, uso de memória auxiliar e preservação da ordem relativa em chaves empatadas!

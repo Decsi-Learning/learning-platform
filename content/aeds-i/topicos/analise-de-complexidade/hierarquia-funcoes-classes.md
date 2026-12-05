@@ -72,6 +72,12 @@ Pode aparecer quando são enumeradas todas as permutações de `n` elementos. Cr
 
 A hierarquia não mede segundos: compara taxas matemáticas de crescimento.
 
+## Experimente: Comparação de crescimento
+
+```simulador
+complexidade-hierarquia
+```
+
 ## 4. Classes de problemas: P e NP
 
 Além das classes de crescimento, a teoria da complexidade estuda classes de problemas computacionais. Uma distinção importante é entre P e NP.

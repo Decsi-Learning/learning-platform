@@ -47,6 +47,8 @@ Quando adotamos sempre o último elemento (`V[fim]`) como pivô e o vetor de ent
 * **Pivoteamento Aleatório:** sorteia-se um índice aleatório no intervalo `[inicio, fim]` e troca-se esse elemento com `V[fim]` antes de particionar.
 * **Mediana de Três:** compara-se o primeiro (`V[inicio]`), o central (`V[meio]`) e o último (`V[fim]`) elementos do intervalo, utilizando a **mediana** entre os três como pivô.
 
+> **Nota técnica — Chaves repetidas e particionamento em bibliotecas reais:** mesmo com a heurística da Mediana de Três, o particionamento de Lomuto degrada para $O(n^2)$ em vetores com **muitas chaves repetidas** (por exemplo, quando todos os elementos são iguais, o teste `V[j] <= pivo` envia todos para a partição esquerda, gerando divisões de tamanho $n - 1$ e $0$). Por isso, bibliotecas reais adotam o **particionamento de Hoare** (dois ponteiros que avançam das extremidades para o centro e param em chaves iguais, equilibrando a divisão) ou o **particionamento em 3 vias (*Dutch National Flag*)**, que separa o intervalo em `< pivô`, `== pivô` e `> pivô`, ignorando todo o bloco central nas chamadas recursivas seguintes.
+
 ---
 
 ## 4. Exemplo

@@ -412,6 +412,29 @@ test("avaliacao block rejects invalid json or malformed questions", () => {
   assert.match(renderBlock("avaliacao", JSON.stringify({ questions: [{ question: "Q", options: ["A", "B"], correct: 5 }] })), /quiz-error/);
 });
 
+test("hash interactive figures and support calculator render containers and reject broken json", () => {
+  for (const kind of ["hash-fig-funcao", "hash-fig-enc", "hash-fig-sond", "hash-fig-curva", "hash-apoio"]) {
+    const html = renderBlock(kind, JSON.stringify({ title: "<b>" + kind + "</b>" }));
+    assert.match(html, new RegExp(`data-kind="${kind}"`), kind);
+    assert.match(html, /class="hw-body"/, kind);
+    assert.doesNotMatch(html, /<b>/, kind);
+    assert.match(renderBlock(kind, "{nope"), /quiz-error/, kind);
+  }
+});
+
+test("upgraded hash-simulador and hash-distribuicao include presets, animation toggle, custom input and calc table", () => {
+  const sim = renderBlock("hash-simulador", "{}");
+  assert.match(sim, /data-hs="exemplo"/);
+  assert.match(sim, /data-hs="anim"/);
+  assert.match(sim, /data-hs="calc"/);
+  assert.match(sim, /data-hs="prev"/);
+  const dist = renderBlock("hash-distribuicao", "{}");
+  assert.match(dist, /value="seq"/);
+  assert.match(dist, /value="custom"/);
+  assert.match(dist, /data-hd="det"/);
+  assert.match(dist, /data-hd="chips"/);
+});
+
 // ---- bloco "segtree": planilha com Segment Tree ----
 test("segtree block draws the spreadsheet and one node per interval with its sum", () => {
   const html = renderBlock("segtree", JSON.stringify({
@@ -538,4 +561,49 @@ test("calcOffset and calcBlocos match the lesson numbers", () => {
   assert.strictEqual(sim.blocos.length, 2);
   assert.strictEqual(sim.divididos, 1);
   assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
+});
+
+test("lerNumero aceita espaço e ponto como separador de milhar", () => {
+  const { calc } = require("../js/renderer.js");
+  assert.strictEqual(calc.lerNumero("14 008"), 14008);
+  assert.strictEqual(calc.lerNumero("1.950.000"), 1950000);
+  assert.strictEqual(calc.lerNumero("1,5"), 1.5);
+  assert.strictEqual(calc.lerNumero("abc"), null);
+  assert.strictEqual(calc.lerNumero("  "), null);
+});
+
+test("calcDimensionamento conta bytes (acento vale 2) e detecta corte", () => {
+  const { calc } = require("../js/renderer.js");
+  const d = calc.calcDimensionamento(["Ana", "Computação"], 10);
+  assert.strictEqual(d.precisa, 12);
+  assert.strictEqual(d.corta, "Computação");
+  assert.strictEqual(calc.calcDimensionamento(["Ana"], 5).corta, null);
+  assert.strictEqual(calc.calcDimensionamento(["Ana"], 5).sobra, 2);
+});
+
+test("ordemEmbaralhada é permutação estável e nunca a ordem certa", () => {
+  const { calc } = require("../js/renderer.js");
+  for (let n = 3; n <= 8; n++) {
+    for (let seed = 0; seed < 30; seed++) {
+      const p = calc.ordemEmbaralhada(n, seed);
+      assert.deepStrictEqual([...p].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
+      assert.notDeepStrictEqual(p, Array.from({ length: n }, (_, i) => i));
+      assert.deepStrictEqual(p, calc.ordemEmbaralhada(n, seed));
+    }
+  }
+  assert.strictEqual(calc.prefixoCerto([0, 1, 3, 2]), 2);
+  assert.strictEqual(calc.prefixoCerto([1, 0]), 0);
+});
+
+test("renderMarkdown renderiza o bloco desafio e rejeita configuração inválida", () => {
+  const ok = JSON.stringify({ tipo: "calculo", campos: [{ rotulo: "x", resposta: 3 }], resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + ok + "\n```"), /data-kind="desafio"/);
+  const semResolucao = JSON.stringify({ tipo: "calculo", campos: [{ rotulo: "x", resposta: 3 }] });
+  assert.match(renderMarkdown("```desafio\n" + semResolucao + "\n```"), /resolucao/);
+  const tipoRuim = JSON.stringify({ tipo: "xyz", resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + tipoRuim + "\n```"), /precisa de um tipo/);
+  const metaImpossivel = JSON.stringify({ tipo: "struct", campos: [{ decl: "char a", bytes: 1, align: 1 }, { decl: "int b", bytes: 4, align: 4 }], meta: 2, resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + metaImpossivel + "\n```"), /meta/);
+  const ordem = JSON.stringify({ tipo: "ordem", passos: ["a", "b", "c"], resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + ordem + "\n```"), /perm/);
 });
