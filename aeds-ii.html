@@ -75,6 +75,7 @@
   </main>
   </div>
   <script src="progress.js"></script>
+  <script src="js/track-topics.js"></script>
   <script>
     const topicList = document.getElementById("topic-list");
     const topicCount = document.getElementById("topic-count");
@@ -104,8 +105,20 @@
         document.getElementById("track-progress-count").textContent = `${summary.completedPages} de ${summary.totalPages} páginas avançadas`;
         topicList.innerHTML = items.map((topic) => {
           const progress = progressByTopic.get(topic.id);
-          return `<li><a href="topico.html?trilha=aeds-ii&id=${encodeURIComponent(topic.id)}">${escapeHtml(topic.title)}</a><div class="topic-progress"><div class="topic-progress-head"><strong>Avanço do tópico</strong><span>${progress.completedPages}/${progress.totalPages} páginas · ${progress.percent}%</span></div><progress max="100" value="${progress.percent}" aria-label="Avanço de ${escapeHtml(topic.title)}"></progress><p>${escapeHtml(topic.summary || "")}</p></div></li>`;
+          return `<li data-topic-id="${escapeHtml(topic.id)}"><a href="topico.html?trilha=aeds-ii&id=${encodeURIComponent(topic.id)}">${escapeHtml(topic.title)}</a><div class="topic-progress"><div class="topic-progress-head"><strong>Avanço do tópico</strong><span>${progress.completedPages}/${progress.totalPages} páginas · ${progress.percent}%</span></div><progress max="100" value="${progress.percent}" aria-label="Avanço de ${escapeHtml(topic.title)}"></progress><p>${escapeHtml(topic.summary || "")}</p></div></li>`;
         }).join("");
+        if (window.decsiTrackTopics) {
+          items.forEach((topic, index) => {
+            window.decsiTrackTopics.enhanceTopicItem({
+              listItem: topicList.children[index],
+              trackId: "aeds-ii",
+              topic,
+              progressState,
+              topicProgress: progressByTopic.get(topic.id),
+              index,
+            });
+          });
+        }
         firstTopicLink.href = `topico.html?trilha=aeds-ii&id=${encodeURIComponent(items[0].id)}`;
         firstTopicLink.innerHTML = `${escapeHtml(items[0].title)} <span class="direction" data-lucide="chevron-right"></span>`;
         firstTopicLink.removeAttribute("aria-disabled");

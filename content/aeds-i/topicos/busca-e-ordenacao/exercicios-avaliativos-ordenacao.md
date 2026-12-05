@@ -1,6 +1,6 @@
-## Exercícios avaliativos — Compressão de dados
+## Exercícios avaliativos — Algoritmos de Ordenação
 
-Esta atividade reúne os conteúdos de compressão sem perdas: fundamentos, Run-Length Encoding (RLE), código de Huffman e LZW. Responda às questões e confira o feedback para revisar os pontos que ainda geram dúvida.
+Esta atividade reúne os conteúdos fundamentais e avançados de ordenação em memória principal: critérios de eficiência e estabilidade, métodos elementares (*Bubble Sort*, *Selection Sort* e *Insertion Sort*), Shellsort, Quicksort, Mergesort e Heapsort. Responda às questões e confira o feedback para revisar os pontos que ainda geram dúvida.
 
 ## Parte 1 — Fundamentos, propriedades e métodos elementares
 
