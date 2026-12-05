@@ -476,14 +476,14 @@ const src = new URL(simulator.path, siteRoot).href;
       const step = typeof item === "string" ? { titulo: item } : (item || {});
       const detail = step.detalhe || step.texto;
       const title = step.titulo;
-      return `<li data-passo="${firstPasso + i}">${title ? `<strong>${renderInline(String(title))}</strong>` : ""}${detail ? `<span>${renderInline(String(detail))}</span>` : ""}${step.resultado ? `<em class="lesson-result">${renderInline(String(step.resultado))}</em>` : ""}</li>`;
+      return `<li data-passo="${firstPasso + i}" data-line="${firstPasso + i + 1}">${title ? `<strong>${renderInline(String(title))}</strong>` : ""}${detail ? `<span>${renderInline(String(detail))}</span>` : ""}${step.resultado ? `<em class="lesson-result">${renderInline(String(step.resultado))}</em>` : ""}</li>`;
     }).join("") + `</ol>`;
   }
 
   function renderLessonVisual(slide, sourceUrl) {
     const v = slide.visual;
     if (!v) return "";
-    const list = items => `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+    const list = items => `<ul>${items.map((item, index) => `<li data-line="${index + 1}">${escapeHtml(item)}</li>`).join("")}</ul>`;
     const I = text => renderInline(String(text));
     switch (slide.layout) {
       case "diagrama": {
@@ -514,7 +514,7 @@ const src = new URL(simulator.path, siteRoot).href;
       case "processo":
         return stepsList(Array.isArray(v.etapas) ? v.etapas : [], 0);
       case "exemplo-resolvido":
-        return `<div class="lesson-worked">${v.problema ? `<p class="lesson-problem" data-passo="0"><strong>Problema:</strong> ${I(v.problema)}</p>` : ""}${stepsList(Array.isArray(v.passos) ? v.passos : [], 1)}${v.resultado ? `<p class="lesson-answer-box" data-passo="${(Array.isArray(v.passos) ? v.passos.length : 0) + 1}"><strong>Resultado:</strong> ${I(v.resultado)}</p>` : ""}</div>`;
+        return `<div class="lesson-worked">${v.problema ? `<p class="lesson-problem" data-passo="0" data-line="1"><strong>Problema:</strong> ${I(v.problema)}</p>` : ""}${stepsList(Array.isArray(v.passos) ? v.passos : [], 1)}${v.resultado ? `<p class="lesson-answer-box" data-passo="${(Array.isArray(v.passos) ? v.passos.length : 0) + 1}" data-line="${(Array.isArray(v.passos) ? v.passos.length : 0) + 2}"><strong>Resultado:</strong> ${I(v.resultado)}</p>` : ""}</div>`;
       case "mito-realidade":
         return `<div class="lesson-myth"><p class="lesson-claim">${I(v.afirmacao || "")}</p>${renderChoice({ opcoes: [{ texto: "Mito", correta: v.mito !== false }, { texto: "Realidade", correta: v.mito === false }], dica: v.dica }, v.explicacao)}</div>`;
       case "caso-real":

@@ -581,6 +581,18 @@ test("fase, erro comum e aprofundamento aparecem no slide", () => {
   assert.match(html, /Quero ir além/);
 });
 
+test("listas visuais da aula narrada expõem linhas para sincronizar os beats", () => {
+  const html = narrated({ layout: "conceito", visual: { pontos: ["Campo", "Registro"] } });
+  assert.match(html, /<li data-line="1">Campo<\/li><li data-line="2">Registro<\/li>/);
+});
+
+test("etapas do exemplo resolvido expõem linhas para sincronizar os beats", () => {
+  const html = narrated({ layout: "exemplo-resolvido", visual: { problema: "P", passos: [{ titulo: "A" }], resultado: "R" } });
+  assert.match(html, /lesson-problem" data-passo="0" data-line="1"/);
+  assert.match(html, /<li data-passo="1" data-line="2"/);
+  assert.match(html, /lesson-answer-box" data-passo="2" data-line="3"/);
+});
+
 // ---- blocos interativos de "Registros de tamanho fixo" ----
 const { renderBlock: renderBlockRg, calc } = require("../js/renderer.js");
 
