@@ -15,7 +15,7 @@ int m91(int n) {
 
 Para `n <= 100`, a função faz uma chamada interna e usa o resultado como argumento da chamada externa.
 
-### Simulador de recursão aninhada
+## Simulador de recursão aninhada
 
 **Ideia-chave:** uma chamada recursiva é avaliada dentro de outra chamada da mesma função.
 

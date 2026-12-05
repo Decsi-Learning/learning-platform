@@ -12,6 +12,7 @@
   "id": "recursividade",
   "title": "Recursividade",
   "summary": "Fundamentos, recursão de cauda, indireta e aninhada; recursão excessiva e backtracking.",
+  "narratedLesson": "recursividade/aulas-narradas/aula-narrada.md",
   "pages": [
     {
       "id": "fundamentos-recursividade",
@@ -55,12 +56,6 @@
       "summary": "Questões sobre todos os conteúdos de recursividade.",
       "file": "recursividade/exercicios-avaliativos-recursividade.md",
       "requiresQuizAnswers": true
-    },
-    {
-      "id": "slides-recursividade",
-      "title": "Slides — Revisão Geral",
-      "summary": "Apresentação completa de todos os conteúdos de recursividade.",
-      "file": "recursividade/slides-recursividade.md"
     }
   ]
 },
