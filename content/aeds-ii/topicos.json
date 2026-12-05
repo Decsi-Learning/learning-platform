@@ -119,6 +119,7 @@
       "id": "registros-tamanho-fixo",
       "title": "Registros de tamanho fixo",
       "summary": "Representação e armazenamento de registros com tamanho constante.",
+      "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
       "pages": [
         {
           "id": "campos-e-registros-fixos",
@@ -148,6 +149,7 @@
           "id": "slides-registros-tamanho-fixo",
           "title": "Slides e vídeo",
           "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
           "file": "registros-tamanho-fixo/slides-registros-tamanho-fixo.md"
         }
       ]
