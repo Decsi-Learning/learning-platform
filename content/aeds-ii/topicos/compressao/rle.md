@@ -10,7 +10,7 @@ Ao final deste tópico, você deverá ser capaz de:
 
 Nos tópicos anteriores desta trilha, estudamos estruturas hierárquicas e de busca em grandes volumes de dados:
 
-- Em **Árvore B**, vimos como nós com múltiplas chaves ordenadas e balanceamento automático mantêm buscas, inserções e remoções em $O(\log n)$[cite: 18].
+- Em **Árvore B**, vimos como nós com múltiplas chaves ordenadas e balanceamento automático mantêm buscas, inserções e remoções em $O(\log n)$.
 - Em **Árvore B+ e Árvore B\***, vimos como variações da Árvore B otimizam o acesso e o espaço: a **Árvore B+** concentra registros nas folhas interligadas para facilitar leituras sequenciais e buscas por intervalos, enquanto a **Árvore B\*** busca manter maior ocupação dos nós (em torno de $2/3$) com redistribuição e divisões.
 
 Agora mudamos o foco para **compressão de dados sem perdas (*lossless*)**, começando pelo **Run-Length Encoding (RLE)**, que reduz o tamanho de entradas com repetições contíguas de um mesmo símbolo por meio de pares `(contagem, símbolo)`
