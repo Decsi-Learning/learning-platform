@@ -872,3 +872,92 @@ test("fase, erro comum e aprofundamento aparecem no slide", () => {
   assert.match(html, /Cuidado:/);
   assert.match(html, /Quero ir além/);
 });
+
+// ---- blocos interativos de "Registros de tamanho fixo" ----
+// (renderBlockRg e calc já importados acima)
+
+test("registro block renders a shell with its config and rejects bad input", () => {
+  const html = renderBlockRg("registro", JSON.stringify({ title: "T", campos: [{ nome: "nome", bytes: 30, valor: "Ana" }] }));
+  assert.match(html, /class="rg rg-registro"/);
+  assert.match(html, /data-cfg=/);
+  assert.match(renderBlockRg("registro", "{nope"), /quiz-error/);
+  assert.match(renderBlockRg("registro", JSON.stringify({ campos: [{ nome: "x", bytes: 1 }] })), /quiz-error/);
+});
+
+test("alinhamento, rrn and blocos blocks validate their config", () => {
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 4 }, { decl: "char b", bytes: 1, align: 1 }] })), /rg-alinhamento/);
+  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 3 }, { decl: "char b", bytes: 1, align: 1 }] })), /quiz-error/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ cab: 8, tam: 70, n: 8 })), /rg-rrn/);
+  assert.match(renderBlockRg("rrn", JSON.stringify({ n: 99 })), /quiz-error/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({})), /rg-blocos/);
+  assert.match(renderBlockRg("blocos", JSON.stringify({ bloco: 5 })), /quiz-error/);
+});
+
+test("calcCampo counts bytes, cuts what does not fit and counts accents as 2 bytes", () => {
+  assert.strictEqual(calc.calcCampo("Ana Souza", 30).usados, 9);
+  assert.strictEqual(calc.calcCampo("abcdef", 4).corte, "ef");
+  assert.strictEqual(calc.calcCampo("João", 30).usados, 5);
+});
+
+test("calcStruct reproduces the lesson example: 12 bytes, and 8 after reordering", () => {
+  const campos = [{ bytes: 1, align: 1 }, { bytes: 4, align: 4 }, { bytes: 3, align: 1 }];
+  assert.strictEqual(calc.calcStruct(campos, [0, 1, 2]).sizeof, 12);
+  assert.strictEqual(calc.calcStruct(campos, [1, 0, 2]).sizeof, 8);
+  assert.strictEqual(calc.calcStruct(campos, calc.melhorOrdem(campos)).padding, 0);
+});
+
+test("calcOffset and calcBlocos match the lesson numbers", () => {
+  assert.strictEqual(calc.calcOffset(8, 70, 3), 218);
+  assert.strictEqual(calc.calcOffset(8, 70, 199), 13938);
+  const nao = calc.calcBlocos(200, 70, 5, false);
+  assert.deepStrictEqual([nao.fb, nao.sobra, nao.blocos.length], [2, 60, 3]);
+  const sim = calc.calcBlocos(200, 70, 5, true);
+  assert.strictEqual(sim.blocos.length, 2);
+  assert.strictEqual(sim.divididos, 1);
+  assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
+});
+
+test("lerNumero aceita espaço e ponto como separador de milhar", () => {
+  const { calc } = require("../js/renderer.js");
+  assert.strictEqual(calc.lerNumero("14 008"), 14008);
+  assert.strictEqual(calc.lerNumero("1.950.000"), 1950000);
+  assert.strictEqual(calc.lerNumero("1,5"), 1.5);
+  assert.strictEqual(calc.lerNumero("abc"), null);
+  assert.strictEqual(calc.lerNumero("  "), null);
+});
+
+test("calcDimensionamento conta bytes (acento vale 2) e detecta corte", () => {
+  const { calc } = require("../js/renderer.js");
+  const d = calc.calcDimensionamento(["Ana", "Computação"], 10);
+  assert.strictEqual(d.precisa, 12);
+  assert.strictEqual(d.corta, "Computação");
+  assert.strictEqual(calc.calcDimensionamento(["Ana"], 5).corta, null);
+  assert.strictEqual(calc.calcDimensionamento(["Ana"], 5).sobra, 2);
+});
+
+test("ordemEmbaralhada é permutação estável e nunca a ordem certa", () => {
+  const { calc } = require("../js/renderer.js");
+  for (let n = 3; n <= 8; n++) {
+    for (let seed = 0; seed < 30; seed++) {
+      const p = calc.ordemEmbaralhada(n, seed);
+      assert.deepStrictEqual([...p].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
+      assert.notDeepStrictEqual(p, Array.from({ length: n }, (_, i) => i));
+      assert.deepStrictEqual(p, calc.ordemEmbaralhada(n, seed));
+    }
+  }
+  assert.strictEqual(calc.prefixoCerto([0, 1, 3, 2]), 2);
+  assert.strictEqual(calc.prefixoCerto([1, 0]), 0);
+});
+
+test("renderMarkdown renderiza o bloco desafio e rejeita configuração inválida", () => {
+  const ok = JSON.stringify({ tipo: "calculo", campos: [{ rotulo: "x", resposta: 3 }], resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + ok + "\n```"), /data-kind="desafio"/);
+  const semResolucao = JSON.stringify({ tipo: "calculo", campos: [{ rotulo: "x", resposta: 3 }] });
+  assert.match(renderMarkdown("```desafio\n" + semResolucao + "\n```"), /resolucao/);
+  const tipoRuim = JSON.stringify({ tipo: "xyz", resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + tipoRuim + "\n```"), /precisa de um tipo/);
+  const metaImpossivel = JSON.stringify({ tipo: "struct", campos: [{ decl: "char a", bytes: 1, align: 1 }, { decl: "int b", bytes: 4, align: 4 }], meta: 2, resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + metaImpossivel + "\n```"), /meta/);
+  const ordem = JSON.stringify({ tipo: "ordem", passos: ["a", "b", "c"], resolucao: "ok" });
+  assert.match(renderMarkdown("```desafio\n" + ordem + "\n```"), /perm/);
+});

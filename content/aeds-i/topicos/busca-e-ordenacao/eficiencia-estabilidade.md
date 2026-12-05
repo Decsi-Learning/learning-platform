@@ -1,4 +1,4 @@
-## 1. Objetivos de aprendizagem
+## Objetivos de aprendizagem
 
 Ao final deste tópico, você deverá ser capaz de:
 
@@ -9,6 +9,16 @@ Ao final deste tópico, você deverá ser capaz de:
 * Compreender o conceito de **estabilidade** na ordenação e analisar por que algoritmos que realizam trocas distantes podem perder essa propriedade.
 
 * Aplicar técnicas práticas em C (como desempate por chave secundária ou índice original) para preservar a ordem relativa em registros compostos.
+
+## 1. Conexão com a Trilha: Onde Estamos?
+
+No módulo anterior, vimos em **Busca Sequencial e Busca Binária** que ordenar uma coleção reduz o custo de consulta de $O(n)$ para $O(\log n)$, justificando o investimento na ordenação sempre que os dados forem pesquisados repetidas vezes.
+
+Antes de implementarmos nosso primeiro algoritmo de ordenação, porém, precisamos responder a uma pergunta fundamental de projeto:
+
+> **Como medir se um algoritmo de ordenação é realmente adequado para um problema — considerando não apenas a velocidade teórica, mas também o custo de copiar registros, o consumo de memória extra e a preservação da ordem entre elementos empatados?**
+
+É exatamente esse conjunto de critérios (**comparações**, **movimentações**, **execução *in-place*** e **estabilidade**) que vamos formalizar agora, criando a régua técnica que guiará toda a trilha de ordenação.
 
 ## 2. Introdução
 
@@ -74,6 +84,7 @@ Em C, mesmo ao utilizar um algoritmo intrinsecamente instável (como os métodos
 
 ```c
 #include <stdio.h>
+#include <stdlib.h>
 
 typedef struct {
     char nome[40];
@@ -82,12 +93,16 @@ typedef struct {
 } RegistroAluno;
 
 /*
+ * Assinatura compatível com qsort (<stdlib.h>).
  * Retorna valor < 0 se 'a' deve vir antes de 'b',
  * > 0 se 'b' deve vir antes de 'a', e 0 se equivalentes.
  * Prioridade 1: maior nota primeiro.
  * Prioridade 2 (desempate): menor ordem_original primeiro (estabilidade).
  */
-int comparar_por_nota_estavel(const RegistroAluno *a, const RegistroAluno *b) {
+int comparar_por_nota_estavel(const void *p1, const void *p2) {
+    const RegistroAluno *a = (const RegistroAluno *)p1;
+    const RegistroAluno *b = (const RegistroAluno *)p2;
+
     if (a->nota > b->nota) return -1;
     if (a->nota < b->nota) return 1;
     if (a->ordem_original < b->ordem_original) return -1;
@@ -109,8 +124,16 @@ int main(void) {
         {"Carlos", 8.5f, 2},
         {"Diana",  7.0f, 3}
     };
+    int n = (int)(sizeof(turma) / sizeof(turma[0]));
 
-    exibir_alunos(turma, 4);
+    printf("Antes da ordenacao (por nome):\n");
+    exibir_alunos(turma, n);
+
+    // Mesmo que qsort nao garanta estabilidade por padrao, o desempate preserva Ana antes de Carlos
+    qsort(turma, (size_t)n, sizeof(RegistroAluno), comparar_por_nota_estavel);
+
+    printf("\nDepois da ordenacao estavel (por nota decrescente):\n");
+    exibir_alunos(turma, n);
     return 0;
 }
 ```
@@ -169,3 +192,17 @@ A tabela abaixo resume como os critérios de análise se aplicam às famílias d
   "incorrectFeedback": "Pense no que ocorre com dois pedidos que compartilham o mesmo status de prioridade quando o vetor já estava ordenado por data."
 }
 ```
+---
+
+## 7. Ponte para o Próximo Módulo da Trilha
+
+Neste módulo, definimos os critérios técnicos para avaliar algoritmos de ordenação: **comparações**, **movimentações**, **uso de memória auxiliar (*in-place*)** e **estabilidade**.
+
+Agora que temos a régua de análise pronta, surge a pergunta prática inicial da trilha:
+
+- **Como construir nosso primeiro algoritmo de ordenação *in-place* e estável partindo da ideia mais simples possível — comparar apenas pares de elementos vizinhos e trocá-los quando estiverem fora de ordem?**
+- **Quantas comparações e trocas essa simplicidade custa no melhor, no médio e no pior caso?**
+
+É exatamente por esse ponto de partida que iniciaremos o estudo dos métodos elementares:
+
+> **Próximo Módulo 🔜:** **Bubble Sort** — ordenação por trocas adjacentes, critério de parada antecipada (`trocou`) e análise do primeiro algoritmo quadrático!

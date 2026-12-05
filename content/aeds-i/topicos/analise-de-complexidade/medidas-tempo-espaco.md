@@ -97,6 +97,12 @@ A função aloca um vetor com `n` posições. O espaço auxiliar cresce proporci
 
 Uma solução pode utilizar memória adicional para reduzir o tempo. Uma tabela pode armazenar resultados já calculados e evitar repetir operações. Portanto, é necessário considerar os recursos relevantes para cada problema.
 
+## Experimente: Tempo e espaço
+
+```simulador
+complexidade-tempo-espaco
+```
+
 ## 8. Tabela de referência
 
 | Padrão | Crescimento típico |

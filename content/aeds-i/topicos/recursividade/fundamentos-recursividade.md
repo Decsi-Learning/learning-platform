@@ -20,44 +20,12 @@ int fatorial(int n) {
 }
 ```
 
-### Rastreio de `fatorial(4)`
+### Simulador de chamadas recursivas
 
-| Chamada | Ação |
-|---|---|
-| `fatorial(4)` | `4 * fatorial(3)` |
-| `fatorial(3)` | `3 * fatorial(2)` |
-| `fatorial(2)` | `2 * fatorial(1)` |
-| `fatorial(1)` | retorna `1` |
-| Retorno | `2 * 1 = 2`; `3 * 2 = 6`; `4 * 6 = 24` |
+Cada bonequinho representa uma chamada da função. Avance pelos passos para observar a pilha de execução, o caso base e o retorno dos resultados.
 
-As chamadas ficam aguardando na **pilha de execução**. Quando o caso base retorna, os resultados são calculados de trás para frente.
-
-## Demonstração interativa
-
-Avance e volte pelos passos para acompanhar o rastreio.
-
-```demo
-{
-  "title": "Rastreie fatorial(4)",
-  "steps": [
-    {
-      "caption": "A chamada inicial começa com n = 4. Como 4 não é caso base, aguarda 4 × fatorial(3).",
-      "state": "pilha de chamadas:\n fatorial(4) → aguarda 4 × fatorial(3)\n\nretorno ainda pendente: × 4"
-    },
-    {
-      "caption": "fatorial(3) também não é caso base e aguarda 3 × fatorial(2).",
-      "state": "pilha de chamadas:\n fatorial(4) → × 4\n fatorial(3) → × 3\n fatorial(2) → ..."
-    },
-    {
-      "caption": "fatorial(2) chama fatorial(1).",
-      "state": "pilha de chamadas:\n fatorial(4) → × 4\n fatorial(3) → × 3\n fatorial(2) → × 2\n fatorial(1)"
-    },
-    {
-      "caption": "fatorial(1) é o caso base e retorna 1. Agora as chamadas pendentes são resolvidas de trás para frente.",
-      "state": "retorno:\n fatorial(1) = 1\n fatorial(2) = 2 × 1 = 2\n fatorial(3) = 3 × 2 = 6\n fatorial(4) = 4 × 6 = 24"
-    }
-  ]
-}
+```simulador
+fatorial
 ```
 
 ### Teste rápido

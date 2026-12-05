@@ -76,12 +76,6 @@ Duas situações de erro precisam ser tratadas:
 
 Uma pilha é uma **lista com restrição**: em vez de inserir e remover em qualquer posição, só se permite mexer em uma ponta. Essa restrição é justamente o que a torna simples e rápida: empilhar e desempilhar custam O(1) em qualquer das duas implementações que veremos a seguir (por vetor e por nós encadeados).
 
-## Vídeo: como funcionam as pilhas
-
-Assista à explicação em vídeo:
-
-[Como funcionam as pilhas — AEDS I](https://pub-9d9cbda2b3df472fb4e59e0e826b272f.r2.dev/AEDs%20I/YTDown.com_YouTube_Media_BpG0SZZ5IEo_AEDS-20-Pilha-1-Como-funcionam-as-PILHAS_004_144p.mp4)
-
 ## Teste de conhecimento
 
 ```quiz

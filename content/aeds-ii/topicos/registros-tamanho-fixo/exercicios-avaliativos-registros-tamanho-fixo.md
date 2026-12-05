@@ -1,229 +1,454 @@
-## Exercícios avaliativos — Registros de tamanho fixo
+## Exercícios de fixação — Registros de tamanho fixo
 
-Escolha uma alternativa em cada exercício e clique em **Conferir resposta**: o site mostra na hora se você acertou ou errou. Quando você acerta, aparece também a resolução completa. Se errar, é só escolher outra alternativa e conferir de novo. Os exercícios cobrem todas as páginas deste tópico.
+Cada exercício é interativo: digite, arraste ou clique e depois use **Verificar**. Se acertar, a **resolução aparece na hora**. Se errar, você recebe uma dica (sem entregar a resposta) e pode tentar de novo.
 
 ## Exercícios
 
 ### Exercício 1: onde começa o registro
 
-```quiz
+```desafio
 {
-  "question": "Um arquivo tem cabeçalho de 8 bytes e registros de 70 bytes. Os RRN começam em zero. a) Em que byte começa o registro de RRN 0? b) E o de RRN 5? c) E o de RRN 199? d) Se o arquivo tem 200 registros, qual é o tamanho total dele?",
-  "options": [
+  "tipo": "calculo",
+  "dica": "Digite só o número. Se errar, você recebe uma dica e pode tentar de novo.",
+  "enunciado": "O arquivo tem **cabeçalho de 8 bytes** e **registros de 70 bytes**. Os RRN começam em zero.",
+  "figura": {
+    "tipo": "rrn",
+    "cab": 8,
+    "tam": 70,
+    "n": 8,
+    "rrn": 5,
+    "legenda": "O registro de RRN 5 (primeira pergunta) fica destacado."
+  },
+  "campos": [
     {
-      "text": "a) 0; b) 350; c) 13 930; d) 14 000 bytes",
-      "correct": false
+      "rotulo": "Em que byte começa o registro de RRN 5?",
+      "resposta": 358,
+      "unidade": "byte",
+      "dicas": [
+        {
+          "valor": 350,
+          "texto": "Faltou somar o cabeçalho de 8 bytes."
+        },
+        {
+          "valor": 428,
+          "texto": "Antes do RRN 5 existem 5 registros (R0 a R4), não 6."
+        }
+      ]
     },
     {
-      "text": "a) 8; b) 358; c) 13 938; d) 14 008 bytes",
-      "correct": true
+      "rotulo": "E o registro de RRN 199?",
+      "resposta": 13938,
+      "unidade": "byte",
+      "dicas": [
+        {
+          "valor": 13930,
+          "texto": "Faltou somar o cabeçalho."
+        },
+        {
+          "valor": 14008,
+          "texto": "Esse é o fim do arquivo. Antes do RRN 199 há 199 registros."
+        }
+      ]
     },
     {
-      "text": "a) 0; b) 390; c) 15 522; d) 15 600 bytes",
-      "correct": false
-    },
-    {
-      "text": "a) 8; b) 358; c) 13 938; d) 14 000 bytes",
-      "correct": false
+      "rotulo": "Qual o tamanho total do arquivo com 200 registros?",
+      "resposta": 14008,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 14000,
+          "texto": "Faltou o cabeçalho."
+        }
+      ]
     }
   ],
-  "correctFeedback": "✅ Correto! Use offset = cabeçalho + RRN x tamanho. a) 8 + 0 x 70 = 8. b) 8 + 5 x 70 = 8 + 350 = 358. c) 8 + 199 x 70 = 8 + 13 930 = 13 938. d) 8 + 200 x 70 = 8 + 14 000 = 14 008 bytes. Repare que o registro de RRN 199 termina exatamente onde o arquivo termina: 13 938 + 70 = 14 008.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"RRN e acesso direto\"."
+  "resolucao": [
+    "`offset = cabeçalho + RRN × tamanho`.",
+    "RRN 5: 8 + 5 × 70 = **358**. RRN 199: 8 + 199 × 70 = **13 938**. Total: 8 + 200 × 70 = **14 008** bytes.",
+    "Repare: o registro 199 termina em 13 938 + 70 = 14 008, exatamente no fim do arquivo."
+  ]
 }
 ```
 
 ### Exercício 2: quantos registros tem o arquivo
 
-```quiz
+```desafio
 {
-  "question": "Um programa abre um arquivo de registros fixos de 70 bytes, com cabeçalho de 4 bytes. Ele usa fseek para ir ao fim do arquivo e ftell devolve 7 004. Quantos registros o arquivo guarda? Qual é o RRN do último?",
-  "options": [
+  "tipo": "calculo",
+  "enunciado": "O cabeçalho tem **4 bytes** e cada registro tem **70 bytes**. Com `fseek` até o fim, `ftell` devolve **7 004**.",
+  "campos": [
     {
-      "text": "100 registros; o último tem RRN 100.",
-      "correct": false
+      "rotulo": "Quantos registros o arquivo guarda?",
+      "resposta": 100,
+      "unidade": "registros",
+      "dicas": [
+        {
+          "valor": 101,
+          "texto": "Tire o cabeçalho antes de dividir: (7 004 − 4) ÷ 70."
+        }
+      ]
     },
     {
-      "text": "101 registros; o último tem RRN 100.",
-      "correct": false
-    },
-    {
-      "text": "100 registros; o último tem RRN 99.",
-      "correct": true
-    },
-    {
-      "text": "99 registros; o último tem RRN 98.",
-      "correct": false
+      "rotulo": "Qual o RRN do último registro?",
+      "resposta": 99,
+      "unidade": "",
+      "dicas": [
+        {
+          "valor": 100,
+          "texto": "100 é o RRN do próximo registro a ser inserido. O RRN começa em 0."
+        }
+      ]
     }
   ],
-  "correctFeedback": "✅ Correto! Quantidade = (tamanho do arquivo - cabeçalho) / tamanho do registro = (7 004 - 4) / 70 = 7 000 / 70 = 100 registros. Como o RRN começa em zero, o último registro tem RRN 99. Um registro novo, inserido no fim, receberia o RRN 100.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"RRN e acesso direto\"."
+  "resolucao": [
+    "Quantidade = (tamanho do arquivo − cabeçalho) ÷ tamanho do registro = (7 004 − 4) ÷ 70 = **100**.",
+    "Como o RRN começa em zero, o último é o **99**. Um registro novo, no fim, receberia o RRN 100."
+  ]
 }
 ```
 
 ### Exercício 3: o sizeof surpreende
 
-```quiz
+```desafio
 {
-  "question": "Considere a struct abaixo, com int de 4 bytes e alinhamento em múltiplos de 4: struct Item { char tipo; int codigo; char sigla[3]; }; a) Qual é a soma dos tamanhos dos campos? b) Qual será o sizeof(struct Item)? Explique. c) Reordene os campos para diminuir o tamanho.",
-  "options": [
+  "tipo": "calculo",
+  "enunciado": "Struct com `int` de 4 bytes (alinhado em múltiplos de 4): `struct Item { char tipo; int codigo; char sigla[3]; };`",
+  "figura": {
+    "tipo": "struct",
+    "campos": [
+      {
+        "decl": "char tipo",
+        "bytes": 1,
+        "align": 1
+      },
+      {
+        "decl": "int codigo",
+        "bytes": 4,
+        "align": 4
+      },
+      {
+        "decl": "char sigla[3]",
+        "bytes": 3,
+        "align": 1
+      }
+    ],
+    "legenda": "Os quadrados vermelhos (pad) são preenchimento."
+  },
+  "campos": [
     {
-      "text": "a) 8 bytes; b) 8 bytes, sem preenchimento; c) A ordem dos campos não altera o tamanho.",
-      "correct": false
+      "rotulo": "Quanto vale a soma dos tamanhos dos campos?",
+      "resposta": 8,
+      "unidade": "bytes"
     },
     {
-      "text": "a) 8 bytes; b) 11 bytes; c) int codigo; char tipo; char sigla[3];",
-      "correct": false
-    },
-    {
-      "text": "a) 8 bytes; b) 12 bytes; c) Não existe ordem que reduza o tamanho.",
-      "correct": false
-    },
-    {
-      "text": "a) 8 bytes; b) 12 bytes (3 de preenchimento depois de tipo e 1 no final); c) int codigo; char tipo; char sigla[3]; (sizeof 8)",
-      "correct": true
+      "rotulo": "Quanto vale sizeof(struct Item)?",
+      "resposta": 12,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 8,
+          "texto": "O compilador acrescenta preenchimento. Onde o int pode começar?"
+        }
+      ]
     }
   ],
-  "correctFeedback": "✅ Correto! a) 1 + 4 + 3 = 8 bytes. b) O sizeof é 12 bytes. O compilador coloca 3 bytes de preenchimento depois de tipo, para que o int comece em um endereço múltiplo de 4. Depois de sigla, mais 1 byte de preenchimento completa o tamanho para um múltiplo de 4, que é o alinhamento da struct. c) Colocando o int primeiro: int codigo; char tipo; char sigla[3]; Os campos somam 4 + 1 + 3 = 8 bytes, já alinhados, e o sizeof fica 8. Em um arquivo com milhões de registros, essa diferença de 4 bytes por registro importa.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"Campos e registros fixos\"."
+  "resolucao": [
+    "Soma: 1 + 4 + 3 = 8 bytes.",
+    "`tipo` ocupa o byte 0; o `int` precisa começar num múltiplo de 4, então entram **3 bytes de preenchimento**. `sigla` termina no byte 10 e o tamanho total precisa ser múltiplo de 4: mais **1 byte** no fim. Resultado: **12**."
+  ]
 }
 ```
 
-### Exercício 4: blocagem
+### Exercício 4: arrume a struct
 
-```quiz
+```desafio
 {
-  "question": "Os blocos do disco têm 2 048 bytes e os registros têm 100 bytes. O arquivo tem 10 000 registros. Na organização NÃO espalhada, calcule: a) o fator de bloco; b) a sobra em cada bloco; c) o número de blocos; d) quantos bytes são desperdiçados em sobras (considere todos os blocos cheios). E na organização espalhada, de quantos blocos o arquivo precisa?",
-  "options": [
+  "tipo": "struct",
+  "dica": "Use ↑ e ↓ e veja a faixa de memória mudar.",
+  "enunciado": "Reordene os campos da mesma struct para que o `sizeof` caia para **8 bytes**.",
+  "campos": [
     {
-      "text": "a) 20 registros por bloco; b) 48 bytes de sobra por bloco; c) 500 blocos; d) 24 000 bytes de sobra; Espalhada: 489 blocos",
-      "correct": true
+      "decl": "char tipo",
+      "bytes": 1,
+      "align": 1
     },
     {
-      "text": "a) 20 registros por bloco; b) 48 bytes de sobra por bloco; c) 500 blocos; d) 24 000 bytes de sobra; Espalhada: 500 blocos",
-      "correct": false
+      "decl": "int codigo",
+      "bytes": 4,
+      "align": 4
     },
     {
-      "text": "a) 20 registros por bloco; b) 48 bytes de sobra por bloco; c) 489 blocos; d) 23 472 bytes de sobra; Espalhada: 489 blocos",
-      "correct": false
-    },
-    {
-      "text": "a) 20 registros por bloco; b) 48 bytes de sobra por bloco; c) 500 blocos; d) 48 bytes de sobra; Espalhada: 489 blocos",
-      "correct": false
+      "decl": "char sigla[3]",
+      "bytes": 3,
+      "align": 1
     }
   ],
-  "correctFeedback": "✅ Correto! a) Fator de bloco = 2 048 / 100 = 20 (divisão inteira). b) Sobra = 2 048 - 20 x 100 = 48 bytes por bloco. c) Blocos = 10 000 / 20 = 500 blocos. d) 500 x 48 = 24 000 bytes de sobra, cerca de 2,3% do espaço ocupado (500 x 2 048 = 1 024 000 bytes para 1 000 000 de bytes de dados). Na organização espalhada não há sobra entre registros: 1 000 000 / 2 048 = 488,3, então o arquivo ocupa 489 blocos. A economia de 11 blocos custa o fato de alguns registros ficarem divididos entre dois blocos, o que exige duas leituras.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"Blocos, fragmentação e limites\"."
+  "meta": 8,
+  "resolucao": [
+    "Com o `int` primeiro, ele já começa no byte 0, e `tipo` e `sigla` ocupam os bytes seguintes: 4 + 1 + 3 = 8, sem preenchimento.",
+    "Regra prática: campos de **maior alinhamento primeiro**. Em milhões de registros, 4 bytes a menos por registro fazem diferença."
+  ]
 }
 ```
 
-### Exercício 5: fragmentação interna
+### Exercício 5: veja a blocagem
 
-```quiz
+```desafio
 {
-  "question": "Um cadastro tem 50 000 registros. O campo nome tem 40 bytes e os nomes têm, em média, 12 caracteres. O campo curso tem 20 bytes e os cursos têm, em média, 9 caracteres. a) Quantos bytes são desperdiçados por registro nesses dois campos? b) Quantos bytes são desperdiçados no arquivo todo? c) O que você poderia fazer para reduzir esse desperdício?",
-  "options": [
+  "tipo": "calculo",
+  "dica": "Organização não espalhada: nenhum registro é dividido entre blocos.",
+  "enunciado": "Blocos de **300 bytes**, registros de **80 bytes**, arquivo com **10 registros**.",
+  "figura": {
+    "tipo": "blocos",
+    "bloco": 300,
+    "registro": 80,
+    "registros": 10,
+    "espalhada": false,
+    "legenda": "Cada linha é um bloco; a parte listrada é a sobra."
+  },
+  "campos": [
     {
-      "text": "a) 21 bytes por registro; b) 1 050 000 bytes no arquivo; c) Reduzir o tamanho dos campos ou usar registros variáveis.",
-      "correct": false
+      "rotulo": "Fator de bloco (registros por bloco)",
+      "resposta": 3,
+      "unidade": "",
+      "dicas": [
+        {
+          "valor": 4,
+          "texto": "300 ÷ 80 = 3,75. Na não espalhada o registro não pode ser cortado: arredonde para baixo."
+        }
+      ]
     },
     {
-      "text": "a) 39 bytes por registro; b) 1 950 000 bytes no arquivo; c) Aumentar o tamanho dos campos para caber nomes mais longos.",
-      "correct": false
+      "rotulo": "Sobra em cada bloco",
+      "resposta": 60,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 20,
+          "texto": "Sobra = 300 − (registros por bloco × 80)."
+        }
+      ]
     },
     {
-      "text": "a) 39 bytes por registro; b) 1 950 000 bytes no arquivo; c) Reduzir o tamanho dos campos ou usar registros variáveis.",
-      "correct": true
-    },
-    {
-      "text": "a) 39 bytes por registro; b) 195 000 bytes no arquivo; c) Reduzir o tamanho dos campos ou usar registros variáveis.",
-      "correct": false
+      "rotulo": "Número de blocos do arquivo",
+      "resposta": 4,
+      "unidade": "blocos",
+      "dicas": [
+        {
+          "valor": 3,
+          "texto": "10 ÷ 3 = 3,33. Sobra um registro, que precisa de mais um bloco."
+        }
+      ]
     }
   ],
-  "correctFeedback": "✅ Correto! a) nome: 40 - 12 = 28 bytes. curso: 20 - 9 = 11 bytes. Total: 28 + 11 = 39 bytes por registro. b) 39 x 50 000 = 1 950 000 bytes, cerca de 1,95 MB. c) Reduzir o tamanho dos campos para perto do maior valor realmente esperado (sem cortar dados), ou, se os tamanhos variam muito, passar para registros de tamanho variável, assunto do próximo tópico.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"Blocos, fragmentação e limites\"."
+  "resolucao": [
+    "Fator de bloco = ⌊300 ÷ 80⌋ = **3**. Sobra = 300 − 3 × 80 = **60 bytes**. Blocos = ⌈10 ÷ 3⌉ = **4**.",
+    "O último bloco tem só 1 registro, mas ocupa um bloco inteiro."
+  ]
 }
 ```
 
-### Exercício 6: atualizando um registro
+### Exercício 6: blocagem com números reais
 
-```quiz
+```desafio
 {
-  "question": "Um arquivo tem cabeçalho de 16 bytes e registros de 64 bytes. Descreva, em passos, como atualizar o registro de RRN 7. Em que byte ele começa? É preciso mover algum outro registro?",
-  "options": [
+  "tipo": "calculo",
+  "enunciado": "Blocos de **2 048 bytes**, registros de **100 bytes**, arquivo com **10 000 registros**.",
+  "campos": [
     {
-      "text": "Offset = 7 × 64 = 448; fseek(f, 448, SEEK_SET) e fwrite dos 64 bytes. Nenhum outro registro é movido.",
-      "correct": false
+      "rotulo": "Fator de bloco",
+      "resposta": 20,
+      "unidade": ""
     },
     {
-      "text": "Offset = 16 + 7 × 64 = 464; fseek(f, 464, SEEK_SET) e fwrite dos 64 bytes. Nenhum outro registro é movido.",
-      "correct": true
+      "rotulo": "Sobra por bloco (não espalhada)",
+      "resposta": 48,
+      "unidade": "bytes"
     },
     {
-      "text": "Offset = 16 + 7 × 64 = 464; fseek, fwrite e depois deslocar os registros seguintes para acomodar o novo.",
-      "correct": false
+      "rotulo": "Blocos na organização não espalhada",
+      "resposta": 500,
+      "unidade": "blocos"
     },
     {
-      "text": "Offset = 16 + 8 × 64 = 528; fseek(f, 528, SEEK_SET) e fwrite dos 64 bytes.",
-      "correct": false
+      "rotulo": "Blocos na organização espalhada",
+      "resposta": 489,
+      "unidade": "blocos",
+      "dicas": [
+        {
+          "valor": 488,
+          "texto": "1 000 000 ÷ 2 048 = 488,3. Arredonde para cima."
+        }
+      ]
     }
   ],
-  "correctFeedback": "✅ Correto! 1) Ler o registro de RRN 7 para uma variável (opcional, se for alterar só alguns campos). 2) Calcular o offset: 16 + 7 x 64 = 16 + 448 = 464. 3) Posicionar com fseek(f, 464, SEEK_SET). 4) Gravar os 64 bytes com fwrite(&registro, 64, 1, f) por cima do registro antigo. Não é preciso mover nenhum outro registro, porque o registro novo tem o mesmo tamanho do antigo e ocupa exatamente o mesmo espaço.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"RRN e acesso direto\"."
+  "resolucao": [
+    "Fator = ⌊2 048 ÷ 100⌋ = 20. Sobra = 2 048 − 2 000 = 48. Blocos = 10 000 ÷ 20 = **500**.",
+    "Espalhada: 10 000 × 100 = 1 000 000 bytes ÷ 2 048 = 488,3, ou seja, **489** blocos. A economia custa registros divididos entre dois blocos (duas leituras)."
+  ]
 }
 ```
 
-### Exercício 7: busca binária e RRN
+### Exercício 7: dimensione os campos
 
-```quiz
+```desafio
 {
-  "question": "Um arquivo de registros fixos, ordenado pela matrícula, tem 1 000 000 de registros. Quantas leituras de registro, no máximo, a busca binária faz para achar uma matrícula? Compare com a busca sequencial. Por que a busca binária só funciona bem porque o tamanho é fixo?",
-  "options": [
+  "tipo": "campos",
+  "dica": "Arraste os controles de tamanho e observe os quadradinhos.",
+  "enunciado": "Ajuste o tamanho de cada campo para que **nenhum valor seja cortado** e **quase nada seja desperdiçado** (no máximo 2 bytes sem uso no maior valor). Letras acentuadas ocupam 2 bytes.",
+  "campos": [
     {
-      "text": "Cerca de 1 000 leituras, a raiz quadrada de 1 000 000. A busca sequencial faria 500 000 em média.",
-      "correct": false
+      "nome": "nome",
+      "valores": [
+        "Ana Souza",
+        "João Pedro de Albuquerque",
+        "Maria Aparecida dos Santos"
+      ],
+      "bytes": 40
     },
     {
-      "text": "Cerca de 20 leituras. Funciona do mesmo jeito com registros fixos ou variáveis.",
-      "correct": false
+      "nome": "curso",
+      "valores": [
+        "Direito",
+        "Engenharia de Computação",
+        "Sistemas"
+      ],
+      "bytes": 30
     },
     {
-      "text": "Cerca de 500 000 leituras, igual à sequencial. O tamanho fixo não faz diferença.",
-      "correct": false
-    },
-    {
-      "text": "Cerca de 20 leituras, contra 500 000 em média na sequencial. Só funciona porque o RRN dá o offset do registro do meio: cabeçalho + RRN × tamanho.",
-      "correct": true
+      "nome": "cidade",
+      "valores": [
+        "Ouro Preto",
+        "São João del-Rei",
+        "Belo Horizonte"
+      ],
+      "bytes": 30
     }
   ],
-  "correctFeedback": "✅ Correto! A busca binária divide o intervalo ao meio a cada leitura. Como 2 elevado a 20 vale 1 048 576, bastam cerca de 20 leituras. Na busca sequencial seriam, em média, uns 500 000 registros lidos, e no pior caso 1 000 000. A busca binária precisa ir direto ao registro do meio do intervalo, e isso é o acesso por RRN: offset = cabeçalho + RRN x tamanho. Com registros de tamanho variável essa conta não existe, e a busca binária não pode pular direto para o meio.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"RRN e acesso direto\"."
+  "folga": 2,
+  "resolucao": [
+    "Os tamanhos certos seguem o **maior valor esperado**, contado em bytes: nome 26, curso 26 (`ç` e `ã` valem 2 bytes cada) e cidade 18.",
+    "Menos que isso corta dados; muito mais vira fragmentação interna em todos os registros."
+  ]
 }
 ```
 
-### Exercício 8: fixo ou variável?
+### Exercício 8: quanto se desperdiça
 
-```quiz
+```desafio
 {
-  "question": "Para cada situação, diga se registros de tamanho fixo são uma boa escolha e justifique. a) Um arquivo de leituras de sensor, cada uma com data, hora e valor numérico. b) Um arquivo de comentários de usuários, de 0 a 5 000 caracteres. c) Um cadastro de alunos com matrícula, nome, curso e cidade.",
-  "options": [
+  "tipo": "calculo",
+  "enunciado": "Cadastro com **50 000 registros**. O campo `nome` tem 40 bytes e os nomes têm, em média, 12 caracteres. O campo `curso` tem 20 bytes e os cursos têm, em média, 9 caracteres.",
+  "campos": [
     {
-      "text": "a) Sim; b) Não; c) Depende: serve se os campos forem bem dimensionados.",
-      "correct": true
+      "rotulo": "Bytes desperdiçados por registro (nome + curso)",
+      "resposta": 39,
+      "unidade": "bytes",
+      "dicas": [
+        {
+          "valor": 28,
+          "texto": "28 é só o nome. Some também o desperdício do curso."
+        }
+      ]
     },
     {
-      "text": "a) Sim; b) Sim; c) Sim, sempre",
-      "correct": false
-    },
-    {
-      "text": "a) Não; b) Não; c) Não",
-      "correct": false
-    },
-    {
-      "text": "a) Sim; b) Não; c) Não, nunca",
-      "correct": false
+      "rotulo": "Bytes desperdiçados no arquivo todo",
+      "resposta": 1950000,
+      "unidade": "bytes"
     }
   ],
-  "correctFeedback": "✅ Correto! a) Sim. Data, hora e valor têm tamanho conhecido e igual em todos os registros. Quase não há fragmentação interna, e o acesso por RRN é simples. b) Não. O tamanho do comentário varia de 0 a 5 000 bytes. Reservar 5 000 bytes para todos desperdiçaria quase tudo na maioria dos registros. Registros de tamanho variável (ou um BLOB guardado à parte) são melhores. c) Depende. A matrícula tem tamanho fixo. Nome, curso e cidade variam pouco, e com campos bem dimensionados o desperdício é aceitável. Vale pela simplicidade e pelo acesso direto, desde que os campos de texto não variem muito de tamanho.",
-  "incorrectFeedback": "❌ Ainda não. Releia o enunciado com calma e tente outra alternativa. Se precisar, revise a página \"Blocos, fragmentação e limites\"."
+  "resolucao": [
+    "nome: 40 − 12 = 28. curso: 20 − 9 = 11. Total: **39 bytes** por registro.",
+    "39 × 50 000 = **1 950 000 bytes**, cerca de 1,95 MB. Para reduzir: campos mais próximos do maior valor esperado ou registros de tamanho variável (próximo tópico)."
+  ]
+}
+```
+
+### Exercício 9: atualizando um registro
+
+```desafio
+{
+  "tipo": "ordem",
+  "dica": "Cabeçalho de 16 bytes, registros de 64 bytes, atualizar o RRN 7.",
+  "enunciado": "Coloque os passos na ordem certa para alterar um campo do registro de **RRN 7**.",
+  "passos": [
+    "Calcular o offset: 16 + 7 × 64 = 464",
+    "Posicionar com `fseek(f, 464, SEEK_SET)`",
+    "Ler o registro com `fread` para uma variável",
+    "Alterar o campo desejado na variável",
+    "Posicionar de novo com `fseek(f, 464, SEEK_SET)`",
+    "Gravar os 64 bytes com `fwrite`"
+  ],
+  "resolucao": [
+    "O `fread` avança a posição do arquivo, por isso é preciso um segundo `fseek` antes do `fwrite`.",
+    "Nenhum outro registro é movido: o registro novo tem o mesmo tamanho e ocupa exatamente o mesmo espaço."
+  ]
+}
+```
+
+### Exercício 10: busca binária e RRN
+
+```desafio
+{
+  "tipo": "calculo",
+  "dica": "Dica: 2 elevado a 20 vale 1 048 576.",
+  "enunciado": "Arquivo ordenado por matrícula, com **1 000 000 de registros** de tamanho fixo.",
+  "campos": [
+    {
+      "rotulo": "Leituras da busca binária (no máximo)",
+      "resposta": 20,
+      "unidade": "leituras",
+      "dicas": [
+        {
+          "valor": 19,
+          "texto": "2^19 = 524 288, ainda é menos que 1 000 000."
+        }
+      ]
+    },
+    {
+      "rotulo": "Registros lidos, em média, na busca sequencial",
+      "resposta": 500000,
+      "unidade": "registros"
+    }
+  ],
+  "resolucao": [
+    "A busca binária corta o intervalo ao meio a cada leitura: 2^20 = 1 048 576 ≥ 1 000 000, então bastam **20**. A sequencial lê em média **500 000**.",
+    "Ela só funciona bem porque o RRN dá o offset do registro do meio: cabeçalho + RRN × tamanho. Sem tamanho fixo essa conta não existe."
+  ]
+}
+```
+
+### Exercício 11: fixo ou variável?
+
+```desafio
+{
+  "tipo": "classificar",
+  "opcoes": [
+    "Tamanho fixo",
+    "Tamanho variável"
+  ],
+  "enunciado": "Qual organização combina melhor com cada arquivo?",
+  "itens": [
+    {
+      "texto": "Leituras de sensor: data, hora e valor numérico.",
+      "resposta": 0,
+      "dica": "Data, hora e valor têm sempre o mesmo tamanho."
+    },
+    {
+      "texto": "Comentários de usuários, de 0 a 5 000 caracteres.",
+      "resposta": 1,
+      "dica": "Reservar 5 000 bytes para todos desperdiçaria quase tudo."
+    },
+    {
+      "texto": "Cadastro de alunos: matrícula, nome, curso e cidade, com campos bem dimensionados.",
+      "resposta": 0,
+      "dica": "Os textos variam pouco; com campos bem dimensionados o desperdício é pequeno."
+    }
+  ],
+  "resolucao": [
+    "Sensor: tudo tem tamanho conhecido e igual, quase sem fragmentação interna.",
+    "Comentários: o tamanho varia demais; registros variáveis (ou guardar o texto à parte) são melhores.",
+    "Cadastro: serve tamanho fixo pela simplicidade e pelo acesso direto, desde que os campos de texto não variem muito."
+  ]
 }
 ```
