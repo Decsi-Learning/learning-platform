@@ -10,7 +10,22 @@
       "id": "organizacao-memoria-secundaria",
       "title": "Organização dos dados em memória secundária",
       "summary": "Organização e armazenamento de dados em dispositivos de memória secundária.",
-      "file": "organizacao_memoria_secundaria.md"
+      "narratedLesson": "organizacao-memoria-secundaria/aula-narrada.md",
+      "pages": [
+        {
+          "id": "organizacao-memoria-secundaria-teoria",
+          "title": "Organização dos dados em memória secundária",
+          "summary": "Hierarquia de memória, HDD vs. SSD, custos de E/S, Fator de Bloco e bufferização.",
+          "file": "organizacao_memoria_secundaria.md"
+        },
+        {
+          "id": "lista-exercicios-memoria-secundaria",
+          "title": "Lista de exercícios — Organização em memória secundária",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "exercicios_organizacao_memoria_secundaria.md"
+        }
+      ]
     },
     {
       "id": "arquivos",
