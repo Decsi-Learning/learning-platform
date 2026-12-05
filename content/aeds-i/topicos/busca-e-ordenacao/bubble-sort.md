@@ -23,7 +23,7 @@ A resposta começa aqui, no primeiro degrau dos **métodos elementares de ordena
 
 ## 2. Introdução
 
-**Ordenar** um vetor é reorganizar seus elementos segundo uma relação de ordem, por exemplo do menor para o maior. A ordenação é uma tarefa tão comum que serve de base para outras: com o vetor ordenado, a busca binária encontra um elemento com O(log *n*) comparações, em vez das O(*n*) da busca sequencial.
+**Ordenar** um vetor é reorganizar seus elementos segundo uma relação de ordem, por exemplo do menor para o maior. A ordenação é uma tarefa tão comum que serve de base para outras: com o vetor ordenado, a busca binária encontra um elemento com $O(\log n)$ comparações, em vez das $O(n)$ da busca sequencial.
 
 Os algoritmos de ordenação mais simples usam dois laços aninhados e têm custo quadrático. O **Bubble Sort** (ordenação por bolhas) é o mais intuitivo deles: percorre o vetor várias vezes, compara elementos vizinhos e troca os que estão fora de ordem. A cada passada, o maior elemento que ainda não está no lugar "sobe", como uma bolha, até o fim do vetor.
 
@@ -32,9 +32,9 @@ Os algoritmos de ordenação mais simples usam dois laços aninhados e têm cust
 Neste tópico, ordenamos vetores de números inteiros em ordem crescente. O Bubble Sort funciona assim:
 
 - uma **passada** percorre o vetor comparando cada elemento `V[j]` com o seguinte, `V[j + 1]`. Se `V[j] > V[j + 1]`, os dois trocam de lugar;
-- ao fim da primeira passada, o maior elemento do vetor está na última posição. Ao fim da passada *i* + 1 (contando *i* de 0), os *i* + 1 maiores elementos já estão no fim, em suas **posições definitivas**;
+- ao fim da primeira passada, o maior elemento do vetor está na última posição. Ao fim da passada $i + 1$ (contando $i$ de $0$), os $i + 1$ maiores elementos já estão no fim, em suas **posições definitivas**;
 - por isso cada passada pode parar uma posição antes da anterior: ela compara só até `V[n - 1 - i]`;
-- o vetor fica ordenado em, no máximo, *n* − 1 passadas;
+- o vetor fica ordenado em, no máximo, $n - 1$ passadas;
 - se uma passada **não faz nenhuma troca**, todos os pares vizinhos já estão em ordem e o vetor está ordenado: o algoritmo pode parar.
 
 > O nome vem da imagem das bolhas: elementos grandes sobem rápido, pois uma única passada pode levar o maior elemento do começo ao fim. Já um elemento pequeno que está no fim do vetor anda **só uma posição por passada** em direção ao começo. Esses elementos pequenos são chamados de "tartarugas" e são o principal motivo da lentidão do algoritmo.
@@ -53,7 +53,7 @@ Observe:
 
 ### 3.2 Por que parar quando não há trocas?
 
-Se uma passada compara todos os pares vizinhos e não troca nenhum, então `V[0] <= V[1] <= ...`, ou seja, o vetor já está ordenado. Sem essa verificação, o algoritmo sempre faz *n*(*n* − 1)/2 comparações, mesmo para um vetor que já chegou ordenado. Com ela, um vetor ordenado custa uma única passada, com *n* − 1 comparações.
+Se uma passada compara todos os pares vizinhos e não troca nenhum, então `V[0] <= V[1] <= ...`, ou seja, o vetor já está ordenado. Sem essa verificação, o algoritmo sempre faz $n(n - 1)/2$ comparações, mesmo para um vetor que já chegou ordenado. Com ela, um vetor ordenado custa uma única passada, com $n - 1$ comparações.
 
 ## 4. Representação em C
 
@@ -104,7 +104,7 @@ O programa abaixo ordena `[2, 4, 1, 3, 5]`. Repare em três momentos: o 4 "borbu
 
 ### 5.2 Melhor caso: vetor já ordenado
 
-Quando o vetor já está ordenado, a primeira passada compara os *n* − 1 pares, não troca nenhum e `trocou` continua `false`: o algoritmo termina logo depois, com custo O(*n*).
+Quando o vetor já está ordenado, a primeira passada compara os $n - 1$ pares, não troca nenhum e `trocou` continua `false`: o algoritmo termina logo depois, com custo $O(n)$.
 
 ```codigo
 {"title":"Bubble Sort em um vetor já ordenado","cols":5,"code":"#include <stdio.h>\n#include <stdbool.h>\n\nvoid trocar(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nvoid bubble_sort(int V[], int n) {\n    for (int i = 0; i < n - 1; i++) {\n        bool trocou = false;\n        for (int j = 0; j < n - 1 - i; j++) {\n            if (V[j] > V[j + 1]) {\n                trocar(&V[j], &V[j + 1]);\n                trocou = true;\n            }\n        }\n        if (!trocou) break;\n    }\n}\n\nint main(void) {\n    int V[] = {1, 2, 3, 4, 5};\n    int n = 5;\n    bubble_sort(V, n);\n    return 0;\n}","steps":[{"line":25,"caption":"Vetor inicial com 5 elementos. Vamos ordená-lo em ordem crescente com o Bubble Sort otimizado.","vars":{"n":5},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"main"},{"line":12,"caption":"Passada 1: comparamos pares vizinhos de V[0] até V[4].","vars":{"i":0,"trocou":"false"},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"bubble_sort ← main"},{"line":14,"caption":"Comparamos V[0] = 1 com V[1] = 2: 1 não é maior que 2, então já estão em ordem e nada muda.","vars":{"i":0,"j":0,"trocou":"false"},"rows":[[{"s":0,"n":5,"i":[["1","c",0],["2","c",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"bubble_sort ← main"},{"line":14,"caption":"Comparamos V[1] = 2 com V[2] = 3: 2 não é maior que 3, então já estão em ordem e nada muda.","vars":{"i":0,"j":1,"trocou":"false"},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","c",1],["3","c",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"bubble_sort ← main"},{"line":14,"caption":"Comparamos V[2] = 3 com V[3] = 4: 3 não é maior que 4, então já estão em ordem e nada muda.","vars":{"i":0,"j":2,"trocou":"false"},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","c",2],["4","c",3],["5","",4]],"l":"vetor V"}]],"stack":"bubble_sort ← main"},{"line":14,"caption":"Comparamos V[3] = 4 com V[4] = 5: 4 não é maior que 5, então já estão em ordem e nada muda.","vars":{"i":0,"j":3,"trocou":"false"},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","c",3],["5","c",4]],"l":"vetor V"}]],"stack":"bubble_sort ← main"},{"line":19,"caption":"Fim da passada 1: nenhuma troca aconteceu (trocou = false). Todos os pares vizinhos estão em ordem, então o vetor já está ordenado e o break encerra o algoritmo.","vars":{"i":0,"trocou":"false"},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}],[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor já ordenado"}]],"stack":"bubble_sort ← main"},{"line":27,"caption":"Vetor ordenado: [1, 2, 3, 4, 5]. Foram 4 comparações e 0 trocas.","vars":{},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V (ordenado)"}]],"stack":"main"}]}
@@ -112,20 +112,20 @@ Quando o vetor já está ordenado, a primeira passada compara os *n* − 1 pares
 
 ## 6. Análise de complexidade
 
-Sejam *n* o número de elementos do vetor.
+Seja $n$ o número de elementos do vetor.
 
 | Caso | Comparações | Trocas | Tempo |
 |:--|:--|:--|:--|
-| Melhor (vetor ordenado, com `trocou`) | *n* − 1 | 0 | O(*n*) |
-| Médio (ordem aleatória) | O(*n*²) | cerca de *n*(*n* − 1)/4 | O(*n*²) |
-| Pior (ordem decrescente) | *n*(*n* − 1)/2 | *n*(*n* − 1)/2 | O(*n*²) |
+| Melhor (vetor ordenado, com `trocou`) | $n - 1$ | $0$ | $O(n)$ |
+| Médio (ordem aleatória) | $O(n^2)$ | cerca de $n(n - 1)/4$ | $O(n^2)$ |
+| Pior (ordem decrescente) | $n(n - 1)/2$ | $n(n - 1)/2$ | $O(n^2)$ |
 
 - O número de trocas é exatamente o número de **inversões** do vetor, isto é, de pares fora de ordem: cada troca de vizinhos desfaz uma inversão.
-- Sem a variável `trocou`, o algoritmo sempre faz *n*(*n* − 1)/2 comparações, mesmo no melhor caso.
+- Sem a variável `trocou`, o algoritmo sempre faz $n(n - 1)/2$ comparações, mesmo no melhor caso.
 
 | Propriedade | Bubble Sort |
 |:--|:--|
-| Espaço extra | O(1): ordena no próprio vetor (*in place*) |
+| Espaço extra | $O(1)$: ordena no próprio vetor (*in place*) |
 | Estável | Sim |
 | Adaptativo | Sim, com `trocou` (vetores quase ordenados custam menos) |
 
@@ -133,21 +133,21 @@ Sejam *n* o número de elementos do vetor.
 
 | Algoritmo | Melhor caso | Pior caso | Trocas ou movimentos no pior caso | Estável | Espaço extra |
 |:--|:--|:--|:--|:--|:--|
-| Bubble Sort | O(*n*) | O(*n*²) | O(*n*²) trocas | Sim | O(1) |
-| Insertion Sort | O(*n*) | O(*n*²) | O(*n*²) deslocamentos | Sim | O(1) |
-| Selection Sort | O(*n*²) | O(*n*²) | no máximo *n* − 1 trocas | Não | O(1) |
-| Heap Sort | O(*n* log *n*) | O(*n* log *n*) | O(*n* log *n*) | Não | O(1) |
-| Merge Sort | O(*n* log *n*) | O(*n* log *n*) | O(*n* log *n*) | Sim | O(*n*) |
+| Bubble Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ trocas | Sim | $O(1)$ |
+| Insertion Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ deslocamentos | Sim | $O(1)$ |
+| Selection Sort | $O(n^2)$ | $O(n^2)$ | no máximo $n - 1$ trocas | Não | $O(1)$ |
+| Heap Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Não | $O(1)$ |
+| Merge Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Sim | $O(n)$ |
 
 Entre os três algoritmos simples, o Bubble Sort costuma ser o mais lento na prática, porque faz muitas trocas (cada uma custa três atribuições) e move os elementos pequenos uma posição por passada.
 
 ## 8. Aplicações
 
-Em programas reais, o Bubble Sort quase não é usado: algoritmos O(*n* log *n*) são preferidos. Ele ainda aparece em alguns contextos:
+Em programas reais, o Bubble Sort quase não é usado: algoritmos $O(n \log n)$ são preferidos. Ele ainda aparece em alguns contextos:
 
 - **Ensino**: é o algoritmo de ordenação mais fácil de visualizar e de provar correto.
 - **Vetores muito pequenos**, em que a simplicidade pesa mais que o custo.
-- **Verificar se um vetor está ordenado**: uma passada sem trocas responde isso em O(*n*).
+- **Verificar se um vetor está ordenado**: uma passada sem trocas responde isso em $O(n)$.
 - **Vetores quase ordenados**, na versão com `trocou`, principalmente se os elementos fora do lugar forem grandes (as "lebres").
 - **Variantes** que tentam corrigir o problema das tartarugas, como o *Cocktail Shaker Sort*, que alterna passadas nos dois sentidos, e o *Comb Sort*, que compara elementos distantes.
 

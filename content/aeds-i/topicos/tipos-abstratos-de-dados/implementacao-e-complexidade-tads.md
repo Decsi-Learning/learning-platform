@@ -57,6 +57,14 @@ Considere um sistema de atendimento que insere pessoas no final e remove sempre 
 O TAD define o contrato. A implementação escolhe estruturas e algoritmos para cumprir esse contrato. A análise de complexidade permite comparar essas escolhas de maneira fundamentada.
 
 
+## Demonstração interativa
+
+As duas representações respondem às mesmas operações. Compare a organização e a memória reservada.
+
+```simulador
+tads-complexidade
+```
+
 ## Exercícios interativos
 
 ### Questão 1

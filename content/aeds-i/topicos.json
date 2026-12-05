@@ -4,7 +4,8 @@
       "id": "introducao-aeds-i",
       "title": "Introdução aos Algoritmos e Estruturas de Dados I",
       "summary": "Introdução aos conceitos fundamentais de algoritmos e estruturas de dados.",
-      "file": "introducao-aeds-i.md"
+      "file": "introducao-aeds-i.md",
+      "narratedLesson": "introducao-aeds-i/aula-narrada.md"
     },
     
 {
@@ -141,6 +142,7 @@
 },
     {
       "id": "estruturas-dados-lineares-lista",
+      "narratedLesson": "lista-conceito-tad/aula-narrada.md",
       "title": "Estruturas de Dados lineares - Lista",
       "summary": "Listas: TAD, implementação por vetor e encadeadas (simples, dupla e circular); operações de inserção, remoção e busca.",
       "pages": [
@@ -154,25 +156,29 @@
           "id": "lista-por-vetor",
           "title": "Lista por vetor",
           "summary": "Posições contíguas, deslocamentos na inserção e remoção e o custo de cada operação.",
-          "file": "lista-por-vetor.md"
+          "file": "lista-por-vetor.md",
+          "narratedLesson": "lista-por-vetor/aula-narrada.md"
         },
         {
           "id": "listas-simplesmente-encadeadas",
           "title": "Lista simplesmente encadeada",
           "summary": "Nós ligados em uma direção, com referência para o próximo elemento.",
-          "file": "listas-simplesmente-encadeadas.md"
+          "file": "listas-simplesmente-encadeadas.md",
+          "narratedLesson": "listas-simplesmente-encadeadas/aula-narrada.md"
         },
         {
           "id": "listas-duplamente-encadeadas",
           "title": "Lista duplamente encadeada",
           "summary": "Nós com referências para o elemento anterior e para o próximo.",
-          "file": "listas-duplamente-encadeadas.md"
+          "file": "listas-duplamente-encadeadas.md",
+          "narratedLesson": "listas-duplamente-encadeadas/aula-narrada.md"
         },
         {
           "id": "listas-circulares",
           "title": "Lista circular",
           "summary": "A referência do último nó retorna ao primeiro e fecha o ciclo.",
-          "file": "listas-circulares.md"
+          "file": "listas-circulares.md",
+          "narratedLesson": "listas-circulares/aula-narrada.md"
         },
         {
           "id": "lista-exercicios",
@@ -192,32 +198,37 @@
           "id": "pilha-conceito",
           "title": "Pilha - Conceito e TAD",
           "summary": "Regra LIFO, operações do TAD Pilha, overflow e underflow.",
-          "file": "pilha.md"
+          "file": "pilha.md",
+          "narratedLesson": "pilha-conceito/aula-narrada.md"
         },
         {
           "id": "pilha-por-vetor",
           "title": "Pilha por vetor",
           "summary": "Representação com vetor e índice topo, código em C e complexidade.",
-          "file": "pilha-por-vetor.md"
+          "file": "pilha-por-vetor.md",
+          "narratedLesson": "pilha-por-vetor/aula-narrada.md"
         },
         {
           "id": "pilha-encadeada",
           "title": "Pilha encadeada",
           "summary": "Representação com nós alocados dinamicamente e comparação com o vetor.",
-          "file": "pilha-encadeada.md"
+          "file": "pilha-encadeada.md",
+          "narratedLesson": "pilha-encadeada/aula-narrada.md"
         },
         {
           "id": "pilha-aplicacoes",
           "title": "Pilha - Aplicações",
           "summary": "Balanceamento de parênteses, desfazer, pilha de chamadas e expressões pós-fixas.",
-          "file": "pilha-aplicacoes.md"
+          "file": "pilha-aplicacoes.md",
+          "narratedLesson": "pilha-aplicacoes/aula-narrada.md"
         },
         {
           "id": "pilha-exercicios",
           "title": "Pilha - Exercícios",
           "summary": "Exercícios práticos para fixação do conteúdo de Pilha.",
           "requiresQuizAnswers": true,
-          "file": "pilha-exercicios.md"
+          "file": "pilha-exercicios.md",
+          "narratedLesson": "pilha-exercicios/aula-narrada.md"
         }
       ]
     },
@@ -230,32 +241,37 @@
           "id": "fila-conceito",
           "title": "Fila - Conceito e TAD",
           "summary": "Regra FIFO, operações do TAD Fila, overflow e underflow.",
-          "file": "fila-conceito.md"
+          "file": "fila-conceito.md",
+          "narratedLesson": "fila-conceito/aula-narrada.md"
         },
         {
           "id": "fila-por-vetor",
           "title": "Fila por vetor",
           "summary": "Fila circular com índice inicio e contador n, código em C e complexidade.",
-          "file": "fila-por-vetor.md"
+          "file": "fila-por-vetor.md",
+          "narratedLesson": "fila-por-vetor/aula-narrada.md"
         },
         {
           "id": "fila-encadeada",
           "title": "Fila encadeada",
           "summary": "Representação com nós, ponteiros inicio e fim e comparação com o vetor.",
-          "file": "fila-encadeada.md"
+          "file": "fila-encadeada.md",
+          "narratedLesson": "fila-encadeada/aula-narrada.md"
         },
         {
           "id": "fila-aplicacoes",
           "title": "Fila - Aplicações",
           "summary": "Busca em largura, impressão, buffers e escalonamento round-robin.",
-          "file": "fila-aplicacoes.md"
+          "file": "fila-aplicacoes.md",
+          "narratedLesson": "fila-aplicacoes/aula-narrada.md"
         },
         {
           "id": "fila-exercicios",
           "title": "Fila - Exercícios",
           "summary": "Exercícios práticos para fixação do conteúdo de Fila.",
           "requiresQuizAnswers": true,
-          "file": "fila-exercicios.md"
+          "file": "fila-exercicios.md",
+          "narratedLesson": "fila-exercicios/aula-narrada.md"
         }
       ]
     },

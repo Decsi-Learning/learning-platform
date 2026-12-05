@@ -10,12 +10,28 @@
       "id": "organizacao-memoria-secundaria",
       "title": "Organização dos dados em memória secundária",
       "summary": "Organização e armazenamento de dados em dispositivos de memória secundária.",
-      "file": "organizacao_memoria_secundaria.md"
+      "narratedLesson": "organizacao-memoria-secundaria/aula-narrada.md",
+      "pages": [
+        {
+          "id": "organizacao-memoria-secundaria-teoria",
+          "title": "Organização dos dados em memória secundária",
+          "summary": "Hierarquia de memória, HDD vs. SSD, custos de E/S, Fator de Bloco e bufferização.",
+          "file": "organizacao_memoria_secundaria.md"
+        },
+        {
+          "id": "lista-exercicios-memoria-secundaria",
+          "title": "Lista de exercícios — Organização em memória secundária",
+          "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
+          "requiresQuizAnswers": true,
+          "file": "exercicios_organizacao_memoria_secundaria.md"
+        }
+      ]
     },
     {
       "id": "arquivos",
       "title": "Arquivos",
       "summary": "Conceitos e estruturas de arquivos para armazenamento e processamento de dados.",
+      "narratedLesson": "arquivos/aula-narrada.md",
       "pages":[
         {
           "id": "arquivos",
@@ -37,6 +53,7 @@
       "id": "acesso-sequencial-randomico",
       "title": "Acesso sequencial e randômico",
       "summary": "Formas de localizar e acessar registros em arquivos.",
+      "narratedLesson": "acesso-sequencial-randomico/aula-narrada.md",
       "pages":[
         {
           "id": "Acesso Sequencial e Acesso Randômico em Arquivos",
@@ -118,7 +135,7 @@
         {
           "id": "exercicios-avaliativos-registros-tamanho-fixo",
           "title": "Exercícios avaliativos",
-          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "summary": "Exercícios interativos com resolução ao acertar, sobre todo o tópico.",
           "file": "registros-tamanho-fixo/exercicios-avaliativos-registros-tamanho-fixo.md"
         },
         {
@@ -264,6 +281,7 @@
       "id": "Exercicios-avaliativos-Compressão",
       "title": "Exercícios avaliativos",
       "summary": "Exercícios com gabarito sobre todo o tópico.",
+      "requiresQuizAnswers": true,
       "file": "compressao/exercicios-avaliativos-compressao.md"
     }
   ]
@@ -358,6 +376,7 @@
       "id": "arvore-trie",
       "title": "Árvore Trie",
       "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
+      "narratedLesson": "arvore-trie/aula-narrada.md",
       "pages": [
         {
           "id": "arvore-trie",

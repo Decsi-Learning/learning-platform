@@ -119,6 +119,66 @@ const SIMULATORS = {
     path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
     title: "Simulador de Arvore B*"
   },
+
+"tads-estruturas": {
+  path: "simuladores-tads/simulador-estruturas.html",
+  title: "Simulador de Pilha, Fila, Lista e Conjunto"
+},
+
+"tads-complexidade": {
+  path: "simuladores-tads/simulador-custos.html",
+  title: "Simulador de Implementação e Complexidade"
+},
+
+"complexidade-fundamentos": {
+  path: "simuladores-complexidade/simulador-fundamentos.html",
+  title: "Simulador de Fundamentos de Complexidade"
+},
+
+"complexidade-tempo-espaco": {
+  path: "simuladores-complexidade/simulador-tempo-espaco.html",
+  title: "Simulador de Tempo e Espaço"
+},
+
+"complexidade-assintotica": {
+  path: "simuladores-complexidade/simulador-assintotica.html",
+  title: "Simulador de Análise Assintótica"
+},
+
+"complexidade-hierarquia": {
+  path: "simuladores-complexidade/simulador-hierarquia.html",
+  title: "Simulador de Hierarquia de Funções"
+},
+
+  fatorial: {
+  path: "simuladores-recursividade/simulador-fatorial.html",
+  title: "Simulador de chamadas recursivas"
+  },
+
+  "recursao-aninhada": {
+  path: "simuladores-recursividade/simulador-recursao-aninhada.html",
+  title: "Simulador de Recursão Aninhada"
+  },
+
+  "recursao-cauda": {
+  path: "simuladores-recursividade/simulador-recursao-cauda.html",
+  title: "Simulador de Recursão de Cauda"
+  },
+
+  fibonacci: {
+  path: "simuladores-recursividade/simulador-fibonacci.html",
+  title: "Simulador de Recursão Excessiva"
+  },
+
+  "recursao-indireta": {
+  path: "simuladores-recursividade/simulador-recursao-indireta.html",
+  title: "Simulador de Recursão Indireta"
+  },
+
+  backtracking: {
+  path: "simuladores-recursividade/simulador-backtracking.html",
+  title: "Simulador de Backtracking"
+  },
 };
 
 // Cria o espaço onde o simulador será carregado
@@ -182,28 +242,469 @@ const src = new URL(simulator.path, siteRoot).href;
     return renderStepper("slides", "Slides", '<p class="stepper-title">Slides</p>', panels);
   }
 
+  // ---- Aula narrada v2: fórmulas seguras, escolhas, ordenar, associar, simulador, flashcards ----
+  const FASES = { gancho: "Gancho", previo: "Conhecimentos prévios", conceito: "Conceito", exemplo: "Exemplo", pratica: "Prática", sintese: "Síntese", ponte: "Próxima aula" };
+  const FORMULA_FUNCTIONS = {
+    ceil: Math.ceil, floor: Math.floor, round: Math.round, abs: Math.abs, sqrt: Math.sqrt,
+    log2: Math.log2, log10: Math.log10, ln: Math.log, min: Math.min, max: Math.max, pow: Math.pow
+  };
+
+  // Avalia uma fórmula aritmética (+ - * / ^, parênteses e as funções acima) sem usar eval.
+  function evalFormula(source, vars = {}) {
+    const tokens = String(source).match(/\d+(?:\.\d+)?|[A-Za-z_]\w*|[-+*/^(),]|\S/g) || [];
+    let pos = 0;
+    const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+    const peek = () => tokens[pos];
+    const take = () => tokens[pos++];
+    const fail = () => { throw new Error("Fórmula inválida"); };
+    function expr() {
+      let value = term();
+      while (peek() === "+" || peek() === "-") {
+        const op = take();
+        const right = term();
+        value = op === "+" ? value + right : value - right;
+      }
+      return value;
+    }
+    function term() {
+      let value = power();
+      while (peek() === "*" || peek() === "/") {
+        const op = take();
+        const right = power();
+        value = op === "*" ? value * right : value / right;
+      }
+      return value;
+    }
+    function power() {
+      const base = unary();
+      if (peek() === "^") { take(); return Math.pow(base, power()); }
+      return base;
+    }
+    function unary() {
+      if (peek() === "-") { take(); return -unary(); }
+      if (peek() === "+") { take(); return unary(); }
+      return atom();
+    }
+    function atom() {
+      const token = take();
+      if (token === undefined) fail();
+      if (/^\d/.test(token)) return Number(token);
+      if (token === "(") {
+        const value = expr();
+        if (take() !== ")") fail();
+        return value;
+      }
+      if (/^[A-Za-z_]/.test(token)) {
+        if (peek() === "(") {
+          if (!has(FORMULA_FUNCTIONS, token)) fail();
+          take();
+          const args = [];
+          if (peek() !== ")") {
+            args.push(expr());
+            while (peek() === ",") { take(); args.push(expr()); }
+          }
+          if (take() !== ")") fail();
+          return FORMULA_FUNCTIONS[token](...args);
+        }
+        if (!has(vars, token)) fail();
+        return Number(vars[token]);
+      }
+      return fail();
+    }
+    const result = expr();
+    if (pos < tokens.length) fail();
+    return result;
+  }
+
+  function safeFormula(formula, vars) {
+    try { return evalFormula(formula, vars); } catch { return NaN; }
+  }
+
+  function formatNumber(value) {
+    return Number.isFinite(value) ? value.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "—";
+  }
+
+  function clampStep(param, value) {
+    const snapped = Math.round(value / param.step) * param.step;
+    return Math.min(param.max, Math.max(param.min, snapped));
+  }
+
+  function renderChoice(q, explicacao) {
+    const raw = Array.isArray(q.opcoes) ? q.opcoes : [];
+    const options = raw.map(o => typeof o === "string" ? { texto: o } : (o || {}));
+    let correct = options.findIndex(o => o.correta === true);
+    if (correct < 0) correct = Number.isInteger(q.correta) ? q.correta : -1;
+    const max = Number.isInteger(q.tentativas) && q.tentativas > 0 ? q.tentativas : 2;
+    const buttons = options.map((o, i) => `<button type="button" class="lesson-opt" data-opt="${i}"${o.feedback ? ` data-feedback="${escapeHtml(o.feedback)}"` : ""}>${renderInline(String(o.texto || ""))}</button>`).join("");
+    const explain = explicacao || q.explicacao;
+    return `<div class="lesson-choice" data-correct="${correct}" data-max="${max}" data-tries="0"${explain ? ` data-explain="${escapeHtml(explain)}"` : ""}>`
+      + (q.pergunta ? `<strong class="lesson-q">${renderInline(String(q.pergunta))}</strong>` : "")
+      + `<div class="lesson-options">${buttons}</div>`
+      + (q.dica ? `<p class="lesson-hint" hidden>Dica: ${renderInline(String(q.dica))}</p>` : "")
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function shuffledOrder(n) {
+    const order = Array.from({ length: n }, (_, i) => i).reverse();
+    if (n >= 3) order.push(order.shift());
+    return order;
+  }
+
+  function renderOrder(v) {
+    const itens = (Array.isArray(v.itens) ? v.itens : []).map(String);
+    const chips = shuffledOrder(itens.length).map(i => `<button type="button" class="lesson-chip" data-i="${i}">${renderInline(itens[i])}</button>`).join("");
+    return `<div class="lesson-order" data-n="${itens.length}" data-seq="">`
+      + (v.pergunta ? `<strong class="lesson-q">${renderInline(String(v.pergunta))}</strong>` : "")
+      + `<div class="lesson-options">${chips}</div><ol class="lesson-picked" aria-label="Sua ordem"></ol>`
+      + `<button type="button" class="lesson-reset" data-order-reset>Refazer</button>`
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function renderMatch(v) {
+    const pares = (Array.isArray(v.pares) ? v.pares : []).filter(p => Array.isArray(p) && p.length >= 2);
+    const left = pares.map((p, i) => `<button type="button" class="lesson-pair" data-side="a" data-pair="${i}"${p[2] ? ` data-explain="${escapeHtml(String(p[2]))}"` : ""}>${renderInline(String(p[0]))}</button>`).join("");
+    const right = pares.map((p, i) => i).reverse().map(i => `<button type="button" class="lesson-pair" data-side="b" data-pair="${i}">${renderInline(String(pares[i][1]))}</button>`).join("");
+    return `<div class="lesson-match">`
+      + (v.pergunta ? `<strong class="lesson-q">${renderInline(String(v.pergunta))}</strong>` : "")
+      + `<div class="lesson-match-cols"><div>${left}</div><div>${right}</div></div>`
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function simulatorValues(root) {
+    const vars = {};
+    root.querySelectorAll("[data-param]").forEach(input => {
+      const min = Number(input.dataset.min);
+      const max = Number(input.dataset.max);
+      const t = Number(input.value);
+      const raw = input.dataset.log === "1" ? min * Math.pow(max / min, t / 100) : t;
+      const step = Number(input.dataset.step) || 1;
+      vars[input.dataset.param] = Math.min(max, Math.max(min, Math.round(raw / step) * step));
+    });
+    return vars;
+  }
+
+  function simulatorCorners(params) {
+    let corners = [{}];
+    for (const p of params.slice(0, 4)) {
+      corners = corners.flatMap(c => [Object.assign({}, c, { [p.id]: p.min }), Object.assign({}, c, { [p.id]: p.max })]);
+    }
+    return corners;
+  }
+
+  function barWidth(value, top) {
+    if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(top) || top <= 0) return 2;
+    return Math.max(2, Math.min(100, value / top * 100));
+  }
+
+  function updateSimulator(root) {
+    const vars = simulatorValues(root);
+    root.querySelectorAll("[data-param]").forEach(input => {
+      const out = root.querySelector(`output[data-for="${input.dataset.param}"]`);
+      if (out) out.textContent = formatNumber(vars[input.dataset.param]);
+    });
+    const rows = Array.from(root.querySelectorAll("[data-formula]"));
+    const values = rows.map(row => safeFormula(row.dataset.formula, vars));
+    const groupTops = {};
+    rows.forEach((row, i) => {
+      const unit = row.dataset.unidade || "";
+      const stored = Number(row.dataset.top) || 0;
+      const val = Number.isFinite(values[i]) ? values[i] : 0;
+      groupTops[unit] = Math.max(1, groupTops[unit] || 0, stored, val);
+    });
+    rows.forEach((row, i) => {
+      const unit = row.dataset.unidade || "";
+      row.querySelector("b").textContent = formatNumber(values[i]) + (unit ? " " + unit : "");
+      const bar = row.querySelector(".lesson-bar");
+      if (bar) bar.style.width = barWidth(values[i], groupTops[unit]) + "%";
+    });
+  }
+
+  function renderLessonSimulator(v) {
+    const ID = /^[A-Za-z_]\w*$/;
+    const params = (Array.isArray(v.parametros) ? v.parametros : []).filter(p => p && ID.test(String(p.id)) && Number.isFinite(p.min) && Number.isFinite(p.max) && p.max > p.min)
+      .map(p => Object.assign({}, p, { step: p.passo > 0 ? p.passo : 1, log: p.escala === "log" && p.min > 0 }));
+    const vars = {};
+    params.forEach(p => { vars[p.id] = clampStep(p, Number.isFinite(p.valor) ? p.valor : p.min); });
+    const sims = (Array.isArray(v.saidas) ? v.saidas : []).filter(s => s && typeof s.formula === "string");
+    const results = sims.map(s => safeFormula(s.formula, vars));
+    const corners = simulatorCorners(params);
+    const groupTops = {};
+    sims.forEach((s, i) => {
+      const unit = s.unidade || "";
+      const peak = Math.max(Number.isFinite(results[i]) ? results[i] : 0, ...corners.map(c => {
+        const val = safeFormula(s.formula, c);
+        return Number.isFinite(val) ? val : 0;
+      }));
+      groupTops[unit] = Math.max(1, groupTops[unit] || 0, peak);
+    });
+    const inputs = params.map(p => {
+      const value = vars[p.id];
+      const pos = p.log ? Math.round(100 * Math.log(value / p.min) / Math.log(p.max / p.min)) : value;
+      return `<label class="lesson-param"><span>${renderInline(String(p.rotulo || p.id))}</span>`
+        + `<input type="range" min="${p.log ? 0 : p.min}" max="${p.log ? 100 : p.max}" step="${p.log ? 1 : p.step}" value="${pos}" data-param="${escapeHtml(p.id)}" data-min="${p.min}" data-max="${p.max}" data-step="${p.step}" data-log="${p.log ? 1 : 0}">`
+        + `<output data-for="${escapeHtml(p.id)}">${formatNumber(value)}</output></label>`;
+    }).join("");
+    const outs = sims.map((s, i) => {
+      const unit = s.unidade || "";
+      const top = groupTops[unit];
+      const width = barWidth(results[i], top);
+      return `<li class="lesson-sim-out" data-formula="${escapeHtml(s.formula)}" data-top="${top}"${unit ? ` data-unidade="${escapeHtml(unit)}"` : ""}><span>${renderInline(String(s.rotulo || ""))}</span><b>${formatNumber(results[i])}${unit ? " " + escapeHtml(unit) : ""}</b><span class="lesson-bar-track"><i class="lesson-bar" style="width:${width}%"></i></span></li>`;
+    }).join("");
+    return `<div class="lesson-sim">${inputs}<ul class="lesson-sim-outs">${outs}</ul>`
+      + (v.pergunta ? `<p class="lesson-q">${renderInline(String(v.pergunta))}</p>` : "") + `</div>`;
+  }
+
+  function renderCheckpoint(v) {
+    const itens = Array.isArray(v.itens) ? v.itens : [];
+    const levels = ["Ainda não", "Mais ou menos", "Sim"];
+    return `<div class="lesson-check">` + itens.map((item, i) =>
+      `<div class="lesson-conf-row" data-item="${i}"><span>${renderInline(String(item))}</span><span class="lesson-conf-opts">`
+      + levels.map((label, n) => `<button type="button" class="lesson-conf" data-nivel="${n + 1}" aria-pressed="false">${label}</button>`).join("")
+      + `</span></div>`).join("")
+      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
+  }
+
+  function renderCards(cartoes) {
+    return `<div class="lesson-cards">` + cartoes.map(c => {
+      const card = c || {};
+      return `<button type="button" class="lesson-card" aria-pressed="false"><span class="lesson-card-front">${renderInline(String(card.frente || ""))}</span><span class="lesson-card-back">${renderInline(String(card.verso || ""))}</span></button>`;
+    }).join("") + `</div><p class="lesson-note">Toque em um cartão para ver a resposta.</p>`;
+  }
+
+  function stepsList(items, firstPasso) {
+    return `<ol class="lesson-steps">` + items.map((item, i) => {
+      const step = typeof item === "string" ? { titulo: item } : (item || {});
+      const detail = step.detalhe || step.texto;
+      const title = step.titulo;
+      return `<li data-passo="${firstPasso + i}">${title ? `<strong>${renderInline(String(title))}</strong>` : ""}${detail ? `<span>${renderInline(String(detail))}</span>` : ""}${step.resultado ? `<em class="lesson-result">${renderInline(String(step.resultado))}</em>` : ""}</li>`;
+    }).join("") + `</ol>`;
+  }
+
   function renderLessonVisual(slide, sourceUrl) {
     const v = slide.visual;
     if (!v) return "";
     const list = items => `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+    const I = text => renderInline(String(text));
     switch (slide.layout) {
       case "diagrama": {
-        if (!/^[\w/-]+\.(svg|png|webp|jpe?g)$/i.test(v.figura)) return "";
+        if (!/^(?:\.\.\/){0,2}[\w/-]+\.(svg|png|webp|jpe?g)$/i.test(v.figura)) return "";
         const src = sourceUrl ? new URL(v.figura, sourceUrl).href : v.figura;
         return `<figure><img src="${escapeHtml(src)}" alt="${escapeHtml(v.legenda)}"><figcaption>${escapeHtml(v.legenda)}</figcaption></figure>`;
       }
       case "codigo":
-        return `<pre><code>${v.trecho.split("\n").map((line, i) => `<span data-line="${i+1}">${escapeHtml(line)}</span>`).join("\n")}</code></pre>`;
+        return `<pre><code>${v.trecho.split("\n").map((line, i) => `<span data-line="${i+1}">${escapeHtml(line)}</span>`).join("\n")}</code></pre>`
+          + (v.explicacao ? `<p class="lesson-code-explain">${I(v.explicacao)}</p>` : "");
+      case "referencias":
+        return `<ul class="lesson-refs">${(Array.isArray(v.itens) ? v.itens : []).map(r => `<li><strong>${I(r.autor || "")}</strong> — <em>${I(r.titulo || "")}</em>${r.detalhe ? ` (${I(r.detalhe)})` : ""}</li>`).join("")}</ul>`;
       case "comparativo":
       case "tabela":
         return `<div class="table-wrap"><table><thead><tr>${v.colunas.map(col => `<th>${escapeHtml(col)}</th>`).join("")}</tr></thead><tbody>${v.linhas.map((row,i) => `<tr data-line="${i+1}">${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
       case "quiz":
-        return `<strong>${escapeHtml(v.pergunta)}</strong>${list(v.opcoes)}<details class="lesson-answer"><summary>Conferir resposta</summary>${escapeHtml(v.opcoes[v.correta])}</details>`;
+        return renderChoice(v);
       case "aplicacao":
         return list(v.itens.map(item => item.nome + " — " + item.detalhe));
+      case "gancho":
+        return `<div class="lesson-hook">${v.cenario ? `<p class="lesson-scenario">${I(v.cenario)}</p>` : ""}${v.palpite ? renderChoice(v.palpite) : ""}${Array.isArray(v.objetivos) && v.objetivos.length ? `<div class="lesson-goals"><strong>Nesta aula você vai:</strong>${list(v.objetivos)}</div>` : ""}</div>`;
+      case "previo":
+        return (Array.isArray(v.perguntas) ? v.perguntas : []).map(q => renderChoice(q || {})).join("");
+      case "definicao":
+        return `<dl class="lesson-def"><div data-passo="0"><dt>${I(v.termo || "")}</dt><dd>${I(v.definicao || "")}</dd></div>`
+          + (v.exemplo ? `<div data-passo="1" class="lesson-ex"><dt>Exemplo</dt><dd>${I(v.exemplo)}</dd></div>` : "")
+          + (v.contraexemplo ? `<div data-passo="2" class="lesson-counter"><dt>Não é</dt><dd>${I(v.contraexemplo)}</dd></div>` : "") + `</dl>`;
+      case "processo":
+        return stepsList(Array.isArray(v.etapas) ? v.etapas : [], 0);
+      case "exemplo-resolvido":
+        return `<div class="lesson-worked">${v.problema ? `<p class="lesson-problem" data-passo="0"><strong>Problema:</strong> ${I(v.problema)}</p>` : ""}${stepsList(Array.isArray(v.passos) ? v.passos : [], 1)}${v.resultado ? `<p class="lesson-answer-box" data-passo="${(Array.isArray(v.passos) ? v.passos.length : 0) + 1}"><strong>Resultado:</strong> ${I(v.resultado)}</p>` : ""}</div>`;
+      case "mito-realidade":
+        return `<div class="lesson-myth"><p class="lesson-claim">${I(v.afirmacao || "")}</p>${renderChoice({ opcoes: [{ texto: "Mito", correta: v.mito !== false }, { texto: "Realidade", correta: v.mito === false }], dica: v.dica }, v.explicacao)}</div>`;
+      case "caso-real":
+        return `<div class="lesson-case">${v.sistema ? `<p class="lesson-system">${I(v.sistema)}</p>` : ""}${v.situacao ? `<p>${I(v.situacao)}</p>` : ""}${v.pergunta ? `<strong class="lesson-q">${I(v.pergunta)}</strong>` : ""}${v.reflexao ? `<details class="lesson-more"><summary>Ver comentário</summary>${I(v.reflexao)}</details>` : ""}</div>`;
+      case "ordenar":
+        return renderOrder(v);
+      case "associar":
+        return renderMatch(v);
+      case "simulador":
+        return renderLessonSimulator(v);
+      case "checkpoint":
+        return renderCheckpoint(v);
+      case "recap":
+        return Array.isArray(v.cartoes) && v.cartoes.length ? renderCards(v.cartoes) : list(v.pontos || []);
       default:
         return list(v.topicos || v.pontos || []);
     }
+  }
+
+  function renderLessonExtras(slide) {
+    const parts = [];
+    if (typeof slide.erroComum === "string" && slide.erroComum) parts.push(`<p class="lesson-warn"><strong>Cuidado:</strong> ${renderInline(slide.erroComum)}</p>`);
+    if (slide.glossario && typeof slide.glossario === "object") {
+      const entries = Object.entries(slide.glossario);
+      if (entries.length) parts.push(`<details class="lesson-more"><summary>Glossário</summary><dl>${entries.map(([term, def]) => `<dt>${escapeHtml(term)}</dt><dd>${renderInline(String(def))}</dd>`).join("")}</dl></details>`);
+    }
+    if (typeof slide.aprofundamento === "string" && slide.aprofundamento) parts.push(`<details class="lesson-more"><summary>Quero ir além</summary><p>${renderInline(slide.aprofundamento)}</p></details>`);
+    if (slide.conexao && typeof slide.conexao.texto === "string") parts.push(`<p class="lesson-link"><strong>Conexão:</strong> ${renderInline(slide.conexao.texto)}</p>`);
+    return parts.join("");
+  }
+
+  function revealAll(root) {
+    root.querySelectorAll(".lesson-oculto").forEach(el => el.classList.remove("lesson-oculto"));
+  }
+
+  function markAnswered(el) {
+    const slide = el.closest(".narrated-slide");
+    if (!slide) return;
+    slide.dataset.answered = "true";
+    slide.dispatchEvent(new CustomEvent("lesson-answered"));
+  }
+
+  function saveReview(el, label) {
+    try {
+      const slide = el.closest(".narrated-slide");
+      const key = "aula-revisar";
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      const entry = { tema: slide?.dataset.tema || "", slide: slide?.querySelector("h4")?.textContent || "", item: label };
+      if (!list.some(e => e.tema === entry.tema && e.item === entry.item)) list.push(entry);
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch { /* armazenamento indisponível: o aluno continua normalmente */ }
+  }
+
+  function revealCorrect(root) {
+    root.querySelectorAll(".lesson-choice").forEach(box => {
+      if (box.dataset.done) return;
+      box.dataset.done = "true";
+      const right = box.querySelector(`.lesson-opt[data-opt="${box.dataset.correct}"]`);
+      box.querySelectorAll(".lesson-opt").forEach(b => { b.disabled = true; });
+      if (right) {
+        right.classList.add("correta");
+        const fb = box.querySelector(".lesson-feedback");
+        fb.textContent = right.dataset.feedback || "Resposta correta.";
+        fb.className = "lesson-feedback ok";
+      }
+    });
+  }
+
+  function chooseOption(button) {
+    const box = button.closest(".lesson-choice");
+    if (box.dataset.done) return;
+    const ok = button.dataset.opt === box.dataset.correct;
+    const tries = Number(box.dataset.tries) + 1;
+    box.dataset.tries = String(tries);
+    const fb = box.querySelector(".lesson-feedback");
+    button.classList.add(ok ? "correta" : "errada");
+    fb.textContent = button.dataset.feedback || (ok ? "Correto!" : "Ainda não.");
+    fb.className = "lesson-feedback " + (ok ? "ok" : "no");
+    if (ok || tries >= Number(box.dataset.max)) {
+      box.dataset.done = "true";
+      const right = box.querySelector(`.lesson-opt[data-opt="${box.dataset.correct}"]`);
+      box.querySelectorAll(".lesson-opt").forEach(b => { b.disabled = true; });
+      if (right) right.classList.add("correta");
+      if (!ok && right) fb.textContent += " Resposta certa: " + right.textContent + ".";
+      if (box.dataset.explain) fb.textContent += " " + box.dataset.explain;
+      markAnswered(box);
+    } else {
+      button.disabled = true;
+      const hint = box.querySelector(".lesson-hint");
+      if (hint) hint.hidden = false;
+    }
+  }
+
+  function pickChip(chip) {
+    const box = chip.closest(".lesson-order");
+    if (chip.disabled || box.dataset.done) return;
+    chip.disabled = true;
+    const seq = box.dataset.seq ? box.dataset.seq.split(",") : [];
+    seq.push(chip.dataset.i);
+    box.dataset.seq = seq.join(",");
+    const li = document.createElement("li");
+    li.textContent = chip.textContent;
+    box.querySelector(".lesson-picked").append(li);
+    if (seq.length < Number(box.dataset.n)) return;
+    const fb = box.querySelector(".lesson-feedback");
+    if (seq.every((value, i) => Number(value) === i)) {
+      box.dataset.done = "true";
+      fb.textContent = "Ordem correta!";
+      fb.className = "lesson-feedback ok";
+      markAnswered(box);
+    } else {
+      fb.textContent = "Ainda não. Toque em Refazer e tente outra ordem.";
+      fb.className = "lesson-feedback no";
+    }
+  }
+
+  function resetOrder(box) {
+    if (box.dataset.done) return;
+    box.dataset.seq = "";
+    box.querySelector(".lesson-picked").textContent = "";
+    box.querySelectorAll(".lesson-chip").forEach(c => { c.disabled = false; });
+    const fb = box.querySelector(".lesson-feedback");
+    fb.textContent = "";
+    fb.className = "lesson-feedback";
+  }
+
+  function matchPair(button) {
+    const box = button.closest(".lesson-match");
+    if (button.classList.contains("ok")) return;
+    const selected = box.querySelector(".lesson-pair.sel");
+    if (!selected || selected === button || selected.dataset.side === button.dataset.side) {
+      box.querySelectorAll(".lesson-pair.sel").forEach(b => b.classList.remove("sel"));
+      if (selected !== button) button.classList.add("sel");
+      return;
+    }
+    const fb = box.querySelector(".lesson-feedback");
+    if (selected.dataset.pair === button.dataset.pair) {
+      selected.classList.remove("sel");
+      selected.classList.add("ok");
+      button.classList.add("ok");
+      fb.textContent = "";
+      if (!box.querySelector(".lesson-pair:not(.ok)")) {
+        fb.textContent = "Todos os pares estão corretos!";
+        fb.className = "lesson-feedback ok";
+        markAnswered(box);
+      }
+    } else {
+      const leftBtn = selected.dataset.side === "a" ? selected : button;
+      const rightBtn = selected.dataset.side === "b" ? selected : button;
+      const explain = leftBtn.dataset.explain;
+      selected.classList.remove("sel");
+      fb.textContent = explain
+        ? `Não combina: "${leftBtn.textContent}" não corresponde a "${rightBtn.textContent}". Dica: ${explain}`
+        : `"${leftBtn.textContent}" não combina com "${rightBtn.textContent}". Tente outra combinação.`;
+      fb.className = "lesson-feedback no";
+    }
+  }
+
+  function rateCheckpoint(button) {
+    const row = button.closest(".lesson-conf-row");
+    row.querySelectorAll(".lesson-conf").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    row.dataset.nivel = button.dataset.nivel;
+    if (Number(button.dataset.nivel) < 3) saveReview(row, row.firstElementChild.textContent);
+    const box = row.closest(".lesson-check");
+    const total = box.querySelectorAll(".lesson-conf-row").length;
+    const rated = box.querySelectorAll(".lesson-conf-row[data-nivel]").length;
+    if (rated < total) return;
+    const weak = box.querySelectorAll('.lesson-conf-row[data-nivel="1"], .lesson-conf-row[data-nivel="2"]').length;
+    const fb = box.querySelector(".lesson-feedback");
+    fb.textContent = weak ? `Você marcou ${weak} ${weak === 1 ? "ponto" : "pontos"} para revisar. Eles ficaram salvos neste navegador.` : "Ótimo! Você se sente seguro em todos os pontos.";
+    fb.className = "lesson-feedback ok";
+    markAnswered(box);
+  }
+
+  // Cliques das atividades da aula narrada (escuta delegada). Devolve true quando tratou o clique.
+  function handleLessonClick(event) {
+    const t = event.target;
+    const option = t.closest(".lesson-opt");
+    if (option) { chooseOption(option); return true; }
+    const chip = t.closest(".lesson-chip");
+    if (chip) { pickChip(chip); return true; }
+    const reset = t.closest("[data-order-reset]");
+    if (reset) { resetOrder(reset.closest(".lesson-order")); return true; }
+    const pair = t.closest(".lesson-pair");
+    if (pair) { matchPair(pair); return true; }
+    const conf = t.closest(".lesson-conf");
+    if (conf) { rateCheckpoint(conf); return true; }
+    const card = t.closest(".lesson-card");
+    if (card) { card.setAttribute("aria-pressed", String(card.getAttribute("aria-pressed") !== "true")); return true; }
+    return false;
   }
 
   function renderNarratedLesson(source, options = {}) {
@@ -215,12 +716,21 @@ const src = new URL(simulator.path, siteRoot).href;
     const folder = lesson.videoFolder;
     const hasVideos = typeof folder === "string" && /^[\w-]+(?:\/[\w-]+)*$/.test(folder);
     const panels = slides.map((slide, index) => {
-      const path = hasVideos ? `${folder}/${index + 1}.mp4` : "";
+      const path = hasVideos ? `${folder}/s${String(index + 1).padStart(2, "0")}` : "";
       const video = path && options.sourceUrl ? new URL(path, options.sourceUrl).href : path;
+      const resolvedClips = Array.isArray(slide.clips) ? slide.clips.map(c => {
+        if (!c || !c.avatarLive || !c.audio) return c;
+        const audioUrl = options.sourceUrl ? new URL(c.audio, options.sourceUrl).href : c.audio;
+        const wordsUrl = c.words ? (options.sourceUrl ? new URL(c.words, options.sourceUrl).href : c.words) : "";
+        return Object.assign({}, c, { audioUrl, wordsUrl });
+      }) : null;
       const books = Array.isArray(slide.stack) ? slide.stack.map(book => `<li>${escapeHtml(book)}</li>`).join("") : "";
-      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}" data-speech="${escapeHtml(slide.speech || "")}"${slide.clips ? ` data-clips="${escapeHtml(JSON.stringify(slide.clips))}"` : ""}${video ? ` data-avatar-video="${escapeHtml(video)}"` : ""}>
-        <div><h4>${renderInline(slide.title)}</h4><p>${renderInline(slide.body || "")}</p></div>
+      const fase = FASES[slide.fase] ? `<span class="lesson-fase" data-fase="${escapeHtml(slide.fase)}">${FASES[slide.fase]}</span>` : "";
+      const bodyHtml = String(slide.body || "").split(/\n\n+/).filter(Boolean).map(p => `<p>${renderInline(p)}</p>`).join("");
+      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}"${slide.layout ? ` data-layout="${escapeHtml(slide.layout)}"` : ""} data-tema="${escapeHtml(lesson.tema || "")}" data-speech="${escapeHtml(slide.speech || "")}"${resolvedClips ? ` data-clips="${escapeHtml(JSON.stringify(resolvedClips))}"` : ""}${video ? ` data-video-prefix="${escapeHtml(video)}"` : ""}>
+        <div>${fase}<h4>${renderInline(slide.title)}</h4>${bodyHtml}</div>
         ${renderLessonVisual(slide, options.sourceUrl)}
+        ${renderLessonExtras(slide)}
         ${books ? `<figure><figcaption>Topo ↓</figcaption><ol>${books}</ol></figure>` : ""}
       </article>`;
     });
@@ -241,12 +751,115 @@ const src = new URL(simulator.path, siteRoot).href;
   }
 
   let activeSpeech = null;
+  let liveAvatarSeq = 0;
+
+  function createLiveAvatarStage(clip) {
+    const uid = ++liveAvatarSeq;
+    const stage = document.createElement("div");
+    stage.className = "narrator-video narrator-live";
+    stage.setAttribute("role", "img");
+    stage.setAttribute("aria-label", "Professor 2D apresentando o slide");
+    const firstBeat = Array.isArray(clip.beats) && clip.beats[0] ? clip.beats[0] : null;
+    const title = clip.card?.titulo || clip.badge || "";
+    const itemsHtml = clip.card && Array.isArray(clip.card.itens)
+      ? `<div class="narrator-live-items">${clip.card.itens.map((it, i) => `<span class="narrator-live-item" data-av-item="${i}">${escapeHtml(it)}</span>`).join("")}</div>`
+      : "";
+    const hasCard = Boolean(title || firstBeat || itemsHtml);
+    const card = hasCard
+      ? `<div class="narrator-live-card">${title ? `<span class="narrator-live-card-title">${escapeHtml(title)}</span>` : ""}<span class="narrator-live-beat" data-av="beat">${escapeHtml(firstBeat?.text || "")}</span><span class="narrator-live-note" data-av="note">${escapeHtml(firstBeat?.nota || "")}</span>${itemsHtml}</div>`
+      : "";
+    stage.innerHTML = `<svg class="narrator-live-svg" viewBox="1140 190 600 660" aria-hidden="true">
+      <defs>
+        <linearGradient id="av-skin-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3A881"/><stop offset="100%" stop-color="#C8845B"/></linearGradient>
+        <linearGradient id="av-polo-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#272B33"/><stop offset="100%" stop-color="#14171C"/></linearGradient>
+      </defs>
+      <g data-av="torso">
+        <path d="M1580 578 C1635 595 1672 675 1665 895 L1595 895 L1582 670 Z" fill="#1b1e25"/>
+        <path d="M1288 574 C1304 536 1365 520 1440 520 C1515 520 1576 536 1592 574 L1612 905 L1268 905 Z" fill="url(#av-polo-${uid})"/>
+        <path d="M1325 630 Q1440 660 1555 630" stroke="#15181e" stroke-width="4" fill="none" opacity="0.55"/>
+        <path d="M1396 468 L1484 468 L1484 542 C1484 562 1396 562 1396 542 Z" fill="#C6835B"/>
+        <ellipse cx="1440" cy="492" rx="44" ry="16" fill="#9E623E" opacity="0.55"/>
+        <path d="M1376 522 L1440 578 L1398 602 L1352 548 Z" fill="#2E333D" stroke="#121419" stroke-width="3"/>
+        <path d="M1504 522 L1440 578 L1482 602 L1528 548 Z" fill="#2E333D" stroke="#121419" stroke-width="3"/>
+        <rect x="1428" y="572" width="24" height="86" rx="6" fill="#23272F" stroke="#121419" stroke-width="2.5"/>
+        <circle cx="1440" cy="602" r="5" fill="#4B515E"/><circle cx="1440" cy="634" r="5" fill="#4B515E"/>
+        <g data-av="arm-rest">
+          <path d="M1302 578 C1245 600 1222 685 1235 895 L1298 895 L1312 672 Z" fill="#1b1e25"/>
+        </g>
+        <g data-av="arm-wave" style="opacity:0">
+          <path d="M1306 582 C1256 595 1215 628 1192 676 L1245 702 L1310 645 Z" fill="#1b1e25"/>
+          <g data-av="wave-forearm">
+            <path d="M1194 676 C1168 640 1154 585 1154 542 L1196 544 C1202 588 1216 635 1238 668 Z" fill="#D8976F"/>
+            <ellipse cx="1172" cy="526" rx="26" ry="28" fill="#E3A881"/>
+            <rect x="1146" y="482" width="11" height="36" rx="5.5" fill="#E3A881"/>
+            <rect x="1159" y="476" width="11" height="40" rx="5.5" fill="#E3A881"/>
+            <rect x="1172" y="480" width="11" height="38" rx="5.5" fill="#E3A881"/>
+            <rect x="1185" y="490" width="10" height="30" rx="5" fill="#E3A881"/>
+            <rect x="1194" y="516" width="22" height="11" rx="5.5" transform="rotate(-24 1194 516)" fill="#E3A881"/>
+          </g>
+        </g>
+        <g data-av="arm-point" style="opacity:0">
+          <path d="M1304 582 C1262 606 1234 652 1216 704 L1266 724 L1312 652 Z" fill="#1b1e25"/>
+          <path d="M1220 706 C1198 686 1184 658 1174 630 L1204 614 C1222 640 1238 666 1252 688 Z" fill="#D8976F"/>
+          <ellipse cx="1182" cy="614" rx="22" ry="19" fill="#E3A881"/>
+          <rect x="1148" y="594" width="30" height="10" rx="5" transform="rotate(-18 1148 594)" fill="#E3A881"/>
+          <rect x="1146" y="608" width="32" height="10" rx="5" transform="rotate(-6 1146 608)" fill="#E3A881"/>
+          <rect x="1152" y="622" width="28" height="9" rx="4.5" transform="rotate(6 1152 622)" fill="#E3A881"/>
+        </g>
+      </g>
+      <g data-av="head">
+        <ellipse cx="1330" cy="390" rx="18" ry="32" fill="#CC8B62"/><ellipse cx="1333" cy="392" rx="9" ry="18" fill="#AD6D48"/>
+        <ellipse cx="1550" cy="390" rx="18" ry="32" fill="#CC8B62"/><ellipse cx="1547" cy="392" rx="9" ry="18" fill="#AD6D48"/>
+        <path d="M1336 338 C1336 250 1544 250 1544 338 L1542 422 C1542 488 1492 522 1440 522 C1388 522 1338 488 1338 422 Z" fill="url(#av-skin-${uid})"/>
+        <ellipse cx="1440" cy="306" rx="58" ry="22" fill="#ECC09F" opacity="0.22"/>
+        <path d="M1332 342 C1328 250 1388 214 1440 214 C1496 214 1552 250 1548 342 C1540 310 1518 282 1482 276 C1448 272 1398 274 1364 290 C1346 300 1336 320 1332 342 Z" fill="#1B1613"/>
+        <path d="M1336 338 L1348 342 L1348 402 L1338 408 Z" fill="#1B1613"/><path d="M1544 338 L1532 342 L1532 402 L1542 408 Z" fill="#1B1613"/>
+        <path d="M1338 408 C1344 484 1390 528 1440 528 C1490 528 1536 484 1542 408 L1524 412 C1516 464 1482 494 1440 494 C1398 494 1364 464 1356 412 Z" fill="#1A1512"/>
+        <path d="M1382 436 C1402 418 1428 420 1440 426 C1452 420 1478 418 1498 436 C1482 444 1462 438 1440 436 C1418 438 1398 444 1382 436 Z" fill="#17120F"/>
+        <path d="M1424 478 Q1440 500 1456 478 Q1440 484 1424 478 Z" fill="#17120F"/>
+        <path d="M1425 404 C1422 418 1458 418 1455 404" stroke="#B06C46" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+        <g>
+          <ellipse cx="1398" cy="364" rx="25" ry="22" fill="#FFFFFF"/>
+          <g data-av="pupils"><circle cx="1400" cy="364" r="13" fill="#2A1910"/><circle cx="1400" cy="364" r="6.5" fill="#0B0705"/><circle cx="1405" cy="359" r="4.2" fill="#FFFFFF"/>
+          <ellipse cx="1482" cy="364" rx="25" ry="22" fill="#FFFFFF"/>
+          <circle cx="1480" cy="364" r="13" fill="#2A1910"/><circle cx="1480" cy="364" r="6.5" fill="#0B0705"/><circle cx="1485" cy="359" r="4.2" fill="#FFFFFF"/></g>
+          <g data-av="eyelids" style="opacity:0">
+            <ellipse cx="1398" cy="364" rx="27" ry="24" fill="#D5956B"/><path d="M1374 366 Q1398 378 1422 366" stroke="#5A3925" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="1482" cy="364" rx="27" ry="24" fill="#D5956B"/><path d="M1458 366 Q1482 378 1506 366" stroke="#5A3925" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g data-av="brows"><path d="M1372 332 Q1398 320 1422 332" stroke="#1B1512" stroke-width="10.5" stroke-linecap="round" fill="none"/><path d="M1458 332 Q1482 320 1508 332" stroke="#1B1512" stroke-width="10.5" stroke-linecap="round" fill="none"/></g>
+        <g>
+          <path data-av="m-smile" d="M1412 452 Q1440 470 1468 452" stroke="#3B1A14" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <g data-av="m-teeth" style="opacity:0"><path d="M1410 448 Q1440 476 1470 448 Q1440 452 1410 448 Z" fill="#FFFFFF" stroke="#5B241C" stroke-width="3"/></g>
+          <g data-av="m-a" style="opacity:0"><path d="M1412 446 Q1440 450 1468 446 Q1468 476 1440 478 Q1412 476 1412 446 Z" fill="#5D1B18"/><path d="M1418 448 Q1440 452 1462 448 Q1460 458 1420 458 Z" fill="#FFFFFF"/><ellipse cx="1440" cy="469" rx="14" ry="7" fill="#C95954"/></g>
+          <g data-av="m-o" style="opacity:0"><ellipse cx="1440" cy="458" rx="15" ry="17" fill="#5D1B18"/><ellipse cx="1440" cy="466" rx="8" ry="5" fill="#C95954"/></g>
+          <g data-av="m-e" style="opacity:0"><rect x="1414" y="450" width="52" height="16" rx="8" fill="#5D1B18"/><rect x="1418" y="451" width="44" height="6.5" rx="3" fill="#FFFFFF"/></g>
+        </g>
+      </g>
+      <g data-av="arm-think" style="opacity:0">
+        <path d="M1308 584 C1262 618 1245 680 1254 745 L1306 742 L1316 655 Z" fill="#1b1e25"/>
+        <path d="M1264 742 C1272 686 1320 605 1390 540 L1422 566 C1362 624 1322 698 1304 752 Z" fill="#D8976F"/>
+        <ellipse cx="1414" cy="542" rx="22" ry="18" fill="#E3A881"/>
+        <rect x="1420" y="508" width="12" height="32" rx="6" transform="rotate(14 1420 508)" fill="#E3A881"/>
+      </g>
+    </svg>${card}`;
+    return stage;
+  }
 
   function stopNarration() {
     if (!activeSpeech) return;
-    const { button, video, timeline } = activeSpeech;
+    const { button, video, audio, stage, timeline, rafId } = activeSpeech;
     activeSpeech = null;
+    if (rafId) cancelAnimationFrame(rafId);
+    const stepperEl = button.closest(".stepper");
+    if (stepperEl) {
+      revealAll(stepperEl);
+      const statusEl = stepperEl.querySelector('[role="status"]');
+      if (statusEl && statusEl.querySelector(".lesson-continue")) statusEl.textContent = "";
+    }
     if (video) { video.pause(); video.remove(); timeline.remove(); }
+    else if (audio) { audio.pause(); audio.remove(); stage?.remove(); timeline.remove(); }
     else window.speechSynthesis?.cancel();
     button.textContent = "Ouvir aula";
   }
@@ -257,14 +870,15 @@ const src = new URL(simulator.path, siteRoot).href;
     const button = stepper.querySelector("[data-narrate]");
     const status = stepper.querySelector('[role="status"]');
     const wasPlaying = activeSpeech?.button === button;
-    if (wasPlaying && activeSpeech.video) {
-      const { video } = activeSpeech;
-      if (video.paused) {
-        video.play().catch(() => {
-          if (activeSpeech?.video === video) status.textContent = "Toque em Continuar para retomar o vídeo.";
+    if (wasPlaying && (activeSpeech.video || activeSpeech.audio)) {
+      const media = activeSpeech.video || activeSpeech.audio;
+      const key = activeSpeech.video ? "video" : "audio";
+      if (media.paused) {
+        media.play().catch(() => {
+          if (activeSpeech?.[key] === media) status.textContent = "Toque em Continuar para retomar o áudio.";
         });
       } else {
-        video.pause();
+        media.pause();
       }
       return;
     }
@@ -277,6 +891,7 @@ const src = new URL(simulator.path, siteRoot).href;
       const slide = stepper.querySelector(".stepper-panel:not([hidden]) .narrated-slide");
       button.textContent = "Parar narração";
       function finish(seconds) {
+        revealAll(slide);
         if (seconds > 0) {
           const index = slide.closest(".stepper-panel").dataset.step;
           const cell = stepper.parentElement.querySelector(`[data-measured="${index}"]`);
@@ -299,15 +914,36 @@ const src = new URL(simulator.path, siteRoot).href;
       const clips = slide.dataset.clips ? JSON.parse(slide.dataset.clips) : [{ speech: slide.dataset.speech }];
       let clipIndex = 0;
       let spokenSeconds = 0;
-      function speakText() {
+      function completeClip(seconds) {
+        spokenSeconds += seconds;
+        const paused = clips[clipIndex]?.pausa;
+        clipIndex++;
+        const proceed = () => { if (clipIndex < clips.length) playClip(); else finish(spokenSeconds); };
+        if (!paused || slide.dataset.answered || clipIndex >= clips.length) { proceed(); return; }
+        waitForAnswer(proceed);
+      }
+      // Pausa da narração até o aluno responder a atividade (ou tocar em Continuar).
+      function waitForAnswer(proceed) {
+        const token = {};
+        activeSpeech = { button, pause: token };
+        button.textContent = "Parar narração";
+        status.textContent = "Responda à atividade para continuar. ";
+        const skip = document.createElement("button");
+        skip.type = "button";
+        skip.className = "lesson-continue";
+        skip.textContent = "Continuar";
+        status.append(skip);
+        const resume = () => {
+          if (activeSpeech?.pause !== token) return;
+          status.textContent = "";
+          activeSpeech = null;
+          proceed();
+        };
+        skip.addEventListener("click", resume);
+        slide.addEventListener("lesson-answered", resume, { once: true });
+      }
+      function speakText(clip) {
         if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { unavailable(); return; }
-        const clip = clips[clipIndex];
-        const lines = clip.focus?.linhas || [];
-        slide.querySelectorAll("[data-line]").forEach(line => {
-          line.classList.toggle("lesson-focus", line.dataset.line >= lines[0] && line.dataset.line <= lines[1]);
-        });
-        const answer = slide.querySelector(".lesson-answer");
-        if (answer) answer.open = clip.focus?.mostrar === "opção correta";
         const utterance = new window.SpeechSynthesisUtterance(clip.speech);
         utterance.lang = "pt-BR";
         activeSpeech = { button, utterance };
@@ -315,60 +951,235 @@ const src = new URL(simulator.path, siteRoot).href;
         utterance.onstart = () => { startedAt = performance.now(); };
         utterance.onend = event => {
           if (activeSpeech?.utterance !== utterance) return;
-          spokenSeconds += event.elapsedTime || (startedAt === undefined ? 0 : (performance.now() - startedAt) / 1000);
-          clipIndex++;
-          if (clipIndex < clips.length) speakText();
-          else finish(spokenSeconds);
+          completeClip(event.elapsedTime || (startedAt === undefined ? 0 : (performance.now() - startedAt) / 1000));
         };
         utterance.onerror = () => { if (activeSpeech?.utterance === utterance) unavailable(); };
         window.speechSynthesis.speak(utterance);
       }
-      if (!slide.dataset.avatarVideo) { speakText(); return; }
-      const video = document.createElement("video");
-      video.className = "narrator-video";
-      video.playsInline = true;
-      video.setAttribute("aria-label", "Vídeo do avatar");
-      const timeline = document.createElement("label");
-      timeline.className = "narration-timeline";
-      timeline.innerHTML = '<span>Tempo do slide</span><input type="range" min="0" step="0.1" value="0" disabled><span class="video-clock" aria-hidden="true"></span>';
-      stepper.querySelector(".stepper-controls").before(timeline);
-      const seek = timeline.querySelector("input");
-      const clock = timeline.querySelector(".video-clock");
-      const formatTime = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
-      function updateTime() {
-        if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-        seek.disabled = false;
-        seek.max = video.duration;
-        seek.value = video.currentTime;
-        const time = formatTime(video.currentTime) + " / " + formatTime(video.duration);
-        seek.setAttribute("aria-valuetext", time);
-        clock.textContent = time;
+      function playClip() {
+        const clip = clips[clipIndex];
+        function applyLineFocus(linhas) {
+          const range = Array.isArray(linhas) ? linhas : [];
+          slide.querySelectorAll("[data-line]").forEach(line => {
+            const num = Number(line.dataset.line);
+            line.classList.toggle("lesson-focus", range.length >= 2 && num >= range[0] && num <= range[1]);
+          });
+        }
+        applyLineFocus(clip.focus?.linhas);
+        const passo = clip.focus?.passo;
+        slide.querySelectorAll("[data-passo]").forEach(el => {
+          el.classList.toggle("lesson-oculto", Number.isInteger(passo) && Number(el.dataset.passo) > passo);
+        });
+        if (clip.focus?.mostrar === "opção correta") revealCorrect(slide);
+
+        const timeline = document.createElement("label");
+        timeline.className = "narration-timeline";
+        timeline.innerHTML = `<span>Clipe ${clipIndex + 1} de ${clips.length}</span><input type="range" min="0" step="0.1" value="0" disabled><span class="video-clock" aria-hidden="true"></span>`;
+        const seek = timeline.querySelector("input");
+        const clock = timeline.querySelector(".video-clock");
+        const formatTime = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
+
+        if (clip.avatarLive && clip.audioUrl) {
+          const audio = document.createElement("audio");
+          const stage = createLiveAvatarStage(clip);
+          stepper.querySelector(".stepper-controls").before(timeline);
+          button.before(stage);
+
+          const torsoEl = stage.querySelector('[data-av="torso"]');
+          const headEl = stage.querySelector('[data-av="head"]');
+          const pupilsEl = stage.querySelector('[data-av="pupils"]');
+          const browsEl = stage.querySelector('[data-av="brows"]');
+          const eyelidsEl = stage.querySelector('[data-av="eyelids"]');
+          const waveArmEl = stage.querySelector('[data-av="wave-forearm"]');
+          const beatTextEl = stage.querySelector('[data-av="beat"]');
+          const beatNoteEl = stage.querySelector('[data-av="note"]');
+          const armMap = {
+            rest: stage.querySelector('[data-av="arm-rest"]'),
+            wave: stage.querySelector('[data-av="arm-wave"]'),
+            point: stage.querySelector('[data-av="arm-point"]'),
+            think: stage.querySelector('[data-av="arm-think"]')
+          };
+          const mouthMap = {
+            "m-smile": stage.querySelector('[data-av="m-smile"]'),
+            "m-teeth": stage.querySelector('[data-av="m-teeth"]'),
+            "m-a": stage.querySelector('[data-av="m-a"]'),
+            "m-o": stage.querySelector('[data-av="m-o"]'),
+            "m-e": stage.querySelector('[data-av="m-e"]')
+          };
+          const phonemes = ["m-a", "m-e", "m-o", "m-teeth", "m-a", "m-e"];
+          const beats = Array.isArray(clip.beats) ? clip.beats : [];
+          let wordTimings = null;
+          let lastBeatIdx = -1;
+          let lastMouth = "";
+          let lastPose = "";
+
+          if (clip.wordsUrl) {
+            fetch(clip.wordsUrl).then(r => (r.ok ? r.json() : null)).then(d => {
+              if (d && Array.isArray(d.words)) wordTimings = d.words;
+            }).catch(() => {});
+          }
+
+          function setPose(pose) {
+            const p = armMap[pose] ? pose : "rest";
+            if (p === lastPose) return;
+            lastPose = p;
+            Object.keys(armMap).forEach(k => {
+              if (armMap[k]) armMap[k].style.opacity = k === p ? "1" : "0";
+            });
+          }
+
+          function setMouth(id) {
+            if (id === lastMouth) return;
+            lastMouth = id;
+            Object.keys(mouthMap).forEach(k => {
+              if (mouthMap[k]) mouthMap[k].style.opacity = k === id ? "1" : "0";
+            });
+          }
+
+          function updateAudioTime() {
+            if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+            seek.disabled = false;
+            seek.max = audio.duration;
+            seek.value = audio.currentTime;
+            const time = formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
+            seek.setAttribute("aria-valuetext", time);
+            clock.textContent = time;
+          }
+
+          function tickAvatar() {
+            if (activeSpeech?.audio !== audio) return;
+            const t = audio.currentTime || 0;
+            const breath = Math.sin(t * 2.2) * 2.5;
+            if (torsoEl) torsoEl.setAttribute("transform", `translate(0 ${breath.toFixed(2)})`);
+            const blink = (t % 3.0) > 2.86;
+            if (eyelidsEl) eyelidsEl.style.opacity = blink ? "1" : "0";
+
+            let beatIdx = -1;
+            for (let i = 0; i < beats.length; i++) {
+              if (t >= beats[i].t) beatIdx = i;
+            }
+            const curBeat = beatIdx >= 0 ? beats[beatIdx] : null;
+            const pose = curBeat?.pose || "rest";
+            setPose(pose);
+
+            if (waveArmEl && pose === "wave") {
+              const ang = Math.sin(t * 9.5) * 9;
+              waveArmEl.setAttribute("transform", `rotate(${ang.toFixed(1)} 1205 675)`);
+            }
+            if (beatIdx !== lastBeatIdx) {
+              lastBeatIdx = beatIdx;
+              if (beatTextEl && curBeat?.text) beatTextEl.textContent = curBeat.text;
+              if (beatNoteEl) beatNoteEl.textContent = curBeat?.nota || "";
+              if (curBeat?.linhas) applyLineFocus(curBeat.linhas);
+              const items = stage.querySelectorAll("[data-av-item]");
+              items.forEach((el, idx) => el.classList.toggle("is-active", curBeat && curBeat.item === idx));
+            }
+            const headRot = pose === "point" ? -3.0 : pose === "think" ? 3.0 : Math.sin(t * 1.1) * 1.2;
+            const pupilX = (pose === "point" || curBeat?.look === "side") ? -7 : 0;
+            const browY = pose === "think" ? -3 : 0;
+            if (headEl) headEl.setAttribute("transform", `translate(0 ${(breath * 1.15).toFixed(2)}) rotate(${headRot.toFixed(2)} 1440 485)`);
+            if (pupilsEl) pupilsEl.setAttribute("transform", `translate(${pupilX} 0)`);
+            if (browsEl) browsEl.setAttribute("transform", `translate(0 ${browY})`);
+
+            let speaking = false;
+            if (wordTimings) {
+              for (let i = 0; i < wordTimings.length; i++) {
+                const w = wordTimings[i];
+                if (t >= w.start && t <= w.end) { speaking = true; break; }
+                if (w.start > t) break;
+              }
+            } else if (!audio.paused && t > 0.05) {
+              speaking = true;
+            }
+            if (speaking) {
+              const pIdx = Math.floor(t / 0.13) % phonemes.length;
+              setMouth(phonemes[pIdx]);
+            } else {
+              setMouth(audio.ended ? "m-teeth" : "m-smile");
+            }
+
+            if (activeSpeech?.audio === audio) {
+              activeSpeech.rafId = requestAnimationFrame(tickAvatar);
+            }
+          }
+
+          seek.oninput = () => { audio.currentTime = Number(seek.value); updateAudioTime(); };
+          audio.ontimeupdate = audio.ondurationchange = updateAudioTime;
+          audio.onplay = () => { if (activeSpeech?.audio === audio) button.textContent = "Pausar"; };
+          audio.onpause = () => { if (activeSpeech?.audio === audio) button.textContent = "Continuar"; };
+          activeSpeech = { button, audio, stage, timeline, rafId: 0 };
+
+          const fallbackLive = () => {
+            if (activeSpeech?.audio !== audio) return;
+            if (activeSpeech.rafId) cancelAnimationFrame(activeSpeech.rafId);
+            activeSpeech = null;
+            audio.pause();
+            audio.remove();
+            stage.remove();
+            timeline.remove();
+            button.textContent = "Parar narração";
+            speakText(clip);
+          };
+          audio.onerror = fallbackLive;
+          audio.onended = () => {
+            if (activeSpeech?.audio !== audio) return;
+            if (activeSpeech.rafId) cancelAnimationFrame(activeSpeech.rafId);
+            const seconds = audio.currentTime || audio.duration || 0;
+            audio.remove();
+            stage.remove();
+            timeline.remove();
+            activeSpeech = null;
+            completeClip(seconds);
+          };
+          audio.src = clip.audioUrl;
+          activeSpeech.rafId = requestAnimationFrame(tickAvatar);
+          audio.play().catch(fallbackLive);
+          return;
+        }
+
+        if (!slide.dataset.videoPrefix) { timeline.remove(); speakText(clip); return; }
+        const video = document.createElement("video");
+        video.className = "narrator-video";
+        video.playsInline = true;
+        video.setAttribute("aria-label", "Vídeo do avatar");
+        stepper.querySelector(".stepper-controls").before(timeline);
+        function updateTime() {
+          if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+          seek.disabled = false;
+          seek.max = video.duration;
+          seek.value = video.currentTime;
+          const time = formatTime(video.currentTime) + " / " + formatTime(video.duration);
+          seek.setAttribute("aria-valuetext", time);
+          clock.textContent = time;
+        }
+        seek.oninput = () => { video.currentTime = Number(seek.value); updateTime(); };
+        video.ontimeupdate = video.ondurationchange = updateTime;
+        video.onplay = () => { if (activeSpeech?.video === video) button.textContent = "Pausar"; };
+        video.onpause = () => { if (activeSpeech?.video === video) button.textContent = "Continuar"; };
+        activeSpeech = { button, video, timeline };
+        const fallback = () => {
+          if (activeSpeech?.video !== video) return;
+          activeSpeech = null;
+          video.pause();
+          video.remove();
+          timeline.remove();
+          button.textContent = "Parar narração";
+          speakText(clip);
+        };
+        video.onerror = fallback;
+        video.onended = () => {
+          if (activeSpeech?.video !== video) return;
+          const seconds = video.currentTime;
+          video.remove();
+          timeline.remove();
+          activeSpeech = null;
+          completeClip(seconds);
+        };
+        button.before(video);
+        video.src = `${slide.dataset.videoPrefix}-c${clipIndex + 1}.mp4`;
+        video.play().catch(fallback);
       }
-      seek.oninput = () => { video.currentTime = Number(seek.value); updateTime(); };
-      video.ontimeupdate = video.ondurationchange = updateTime;
-      video.onplay = () => { if (activeSpeech?.video === video) button.textContent = "Pausar"; };
-      video.onpause = () => { if (activeSpeech?.video === video) button.textContent = "Continuar"; };
-      activeSpeech = { button, video, timeline };
-      const fallback = () => {
-        if (activeSpeech?.video !== video) return;
-        activeSpeech = null;
-        video.pause();
-        video.remove();
-        timeline.remove();
-        button.textContent = "Parar narração";
-        speakText();
-      };
-      video.onerror = fallback;
-      video.onended = () => {
-        if (activeSpeech?.video !== video) return;
-        const seconds = video.currentTime;
-        video.remove();
-        timeline.remove();
-        finish(seconds);
-      };
-      button.before(video);
-      video.src = slide.dataset.avatarVideo;
-      video.play().catch(fallback);
+      playClip();
     }
     speakSlide();
   }
@@ -3235,6 +4046,142 @@ const src = new URL(simulator.path, siteRoot).href;
     return cascaRg("blocos", data, { B, R, N, espalhada: data.espalhada === true });
   }
 
+
+  // ---- contas dos exercícios interativos (testadas em tests/renderer.test.js) ----
+  function lerNumero(txt) {
+    // aceita "13 938", "13.938" e "1,5"; devolve null quando não é número
+    let t = String(txt).replace(/[\s\u00a0]/g, "");
+    if (!t) return null;
+    if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    t = t.replace(",", ".");
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+    return Number(t);
+  }
+
+  function calcDimensionamento(valores, bytes) {
+    // precisa = bytes do maior valor; corta = primeiro valor que não cabe; sobra = bytes sem uso no maior valor
+    const enc = new TextEncoder();
+    let precisa = 0;
+    let corta = null;
+    for (const v of valores) {
+      const n = enc.encode(String(v)).length;
+      if (n > precisa) precisa = n;
+      if (n > bytes && corta === null) corta = v;
+    }
+    return { precisa, corta, sobra: bytes - precisa };
+  }
+
+  function ordemEmbaralhada(n, semente) {
+    // permutação fixa (igual em toda visita) que nunca devolve a ordem certa
+    const p = Array.from({ length: n }, (_, i) => i);
+    let s = (semente * 9301 + 49297) % 233280;
+    for (let i = n - 1; i > 0; i--) {
+      s = (s * 9301 + 49297) % 233280;
+      const j = s % (i + 1);
+      [p[i], p[j]] = [p[j], p[i]];
+    }
+    if (p.every((v, i) => v === i)) p.push(p.shift());
+    return p;
+  }
+
+  function prefixoCerto(escolhidos) {
+    // quantos passos, do início, já estão na posição certa
+    let k = 0;
+    while (k < escolhidos.length && escolhidos[k] === k) k++;
+    return k;
+  }
+
+  // ---- Exercícios interativos (bloco "desafio") ----
+  // Cinco tipos: calculo (campos numéricos), struct (reordenar), campos (dimensionar), ordem (sequenciar)
+  // e classificar (uma opção por situação). Ao acertar aparece a resolução; ao errar, só uma dica.
+  const DESAFIO_TIPOS = ["calculo", "struct", "campos", "ordem", "classificar"];
+
+  function listaTextos(v) {
+    if (typeof v === "string" && v.trim()) return [v];
+    if (Array.isArray(v) && v.length && v.every((t) => typeof t === "string" && t.trim())) return v.slice();
+    return null;
+  }
+
+  function camposStructValidos(campos) {
+    return Array.isArray(campos) && campos.length >= 2 && campos.length <= 6 && campos.every((c) =>
+      c && typeof c.decl === "string" && c.decl.trim() && Number.isInteger(c.bytes) && c.bytes >= 1 && [1, 2, 4, 8].includes(c.align));
+  }
+
+  function renderDesafio(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object" || !DESAFIO_TIPOS.includes(data.tipo)) {
+      return blockError("O bloco desafio precisa de um tipo: " + DESAFIO_TIPOS.join(", ") + ".");
+    }
+    const resolucao = listaTextos(data.resolucao);
+    if (!resolucao) return blockError("O bloco desafio precisa de uma resolucao: um texto ou uma lista de textos.");
+    const falha = (m) => blockError("Desafio " + data.tipo + ": " + m);
+    const cfg = { tipo: data.tipo, enunciado: typeof data.enunciado === "string" ? data.enunciado : "", resolucao };
+
+    if (data.tipo === "calculo") {
+      const cs = data.campos;
+      if (!Array.isArray(cs) || cs.length < 1 || cs.length > 5) return falha("use de 1 a 5 campos.");
+      if (!cs.every((c) => c && typeof c.rotulo === "string" && c.rotulo.trim() && Number.isFinite(c.resposta))) return falha("cada campo precisa de rotulo e de uma resposta numérica.");
+      cfg.campos = cs.map((c) => ({
+        rotulo: c.rotulo,
+        resposta: c.resposta,
+        unidade: typeof c.unidade === "string" ? c.unidade : "",
+        dica: typeof c.dica === "string" ? c.dica : "",
+        dicas: Array.isArray(c.dicas) ? c.dicas.filter((d) => d && Number.isFinite(d.valor) && typeof d.texto === "string").map((d) => ({ valor: d.valor, texto: d.texto })) : [],
+      }));
+      const f = data.figura;
+      if (f !== undefined) {
+        if (!f || typeof f !== "object") return falha("a figura tem um erro de formato.");
+        if (f.tipo === "rrn") {
+          if (!Number.isInteger(f.cab) || f.cab < 0 || f.cab > 4096 || !Number.isInteger(f.tam) || f.tam < 1 || f.tam > 4096 || !Number.isInteger(f.n) || f.n < 3 || f.n > 12 || !Number.isInteger(f.rrn) || f.rrn < 0 || f.rrn >= f.n) {
+            return falha("a figura rrn precisa de cab, tam, n (3 a 12) e rrn (0 a n-1).");
+          }
+          cfg.figura = { tipo: "rrn", cab: f.cab, tam: f.tam, n: f.n, rrn: f.rrn, legenda: typeof f.legenda === "string" ? f.legenda : "" };
+        } else if (f.tipo === "blocos") {
+          if (!Number.isInteger(f.bloco) || f.bloco < 100 || f.bloco > 400 || !Number.isInteger(f.registro) || f.registro < 20 || f.registro > 150 || !Number.isInteger(f.registros) || f.registros < 3 || f.registros > 12) {
+            return falha("a figura blocos precisa de bloco (100 a 400), registro (20 a 150) e registros (3 a 12).");
+          }
+          cfg.figura = { tipo: "blocos", bloco: f.bloco, registro: f.registro, registros: f.registros, espalhada: f.espalhada === true, legenda: typeof f.legenda === "string" ? f.legenda : "" };
+        } else if (f.tipo === "struct") {
+          if (!camposStructValidos(f.campos)) return falha("a figura struct precisa de 2 a 6 campos com decl, bytes e align.");
+          cfg.figura = { tipo: "struct", campos: f.campos.map((c) => ({ decl: c.decl, bytes: c.bytes, align: c.align })), legenda: typeof f.legenda === "string" ? f.legenda : "" };
+        } else return falha("a figura precisa ser do tipo rrn, blocos ou struct.");
+      }
+    } else if (data.tipo === "struct") {
+      if (!camposStructValidos(data.campos)) return falha("use de 2 a 6 campos com decl, bytes e align (1, 2, 4 ou 8).");
+      if (!Number.isInteger(data.meta) || data.meta < 1) return falha("a meta (sizeof desejado) precisa ser um inteiro.");
+      const campos = data.campos.map((c) => ({ decl: c.decl, bytes: c.bytes, align: c.align }));
+      if (calcStruct(campos, melhorOrdem(campos)).sizeof > data.meta) return falha("a meta é menor que o melhor sizeof possível.");
+      cfg.campos = campos;
+      cfg.meta = data.meta;
+    } else if (data.tipo === "campos") {
+      const cs = data.campos;
+      if (!Array.isArray(cs) || cs.length < 1 || cs.length > 4) return falha("use de 1 a 4 campos.");
+      for (const c of cs) {
+        if (!c || typeof c.nome !== "string" || !c.nome.trim() || !Array.isArray(c.valores) || c.valores.length < 1 || c.valores.length > 4 || !c.valores.every((v) => typeof v === "string" && v.trim())) {
+          return falha("cada campo precisa de nome e de 1 a 4 valores de exemplo.");
+        }
+        if (c.bytes !== undefined && (!Number.isInteger(c.bytes) || c.bytes < 2 || c.bytes > 64)) return falha("o tamanho inicial vai de 2 a 64 bytes.");
+      }
+      if (data.folga !== undefined && (!Number.isInteger(data.folga) || data.folga < 0 || data.folga > 8)) return falha("a folga vai de 0 a 8 bytes.");
+      cfg.campos = cs.map((c) => ({ nome: c.nome, valores: c.valores.slice(), bytes: c.bytes === undefined ? 20 : c.bytes }));
+      cfg.folga = data.folga === undefined ? 2 : data.folga;
+    } else if (data.tipo === "ordem") {
+      const ps = data.passos;
+      if (!Array.isArray(ps) || ps.length < 3 || ps.length > 8 || !ps.every((p) => typeof p === "string" && p.trim())) return falha("use de 3 a 8 passos, escritos na ordem certa.");
+      cfg.passos = ps.slice();
+      cfg.perm = ordemEmbaralhada(ps.length, String(data.title || "").length + ps.length);
+    } else if (data.tipo === "classificar") {
+      const ops = data.opcoes, its = data.itens;
+      if (!Array.isArray(ops) || ops.length < 2 || ops.length > 3 || !ops.every((o) => typeof o === "string" && o.trim())) return falha("use 2 ou 3 opções.");
+      if (!Array.isArray(its) || its.length < 2 || its.length > 6 || !its.every((it) => it && typeof it.texto === "string" && it.texto.trim() && Number.isInteger(it.resposta) && it.resposta >= 0 && it.resposta < ops.length)) {
+        return falha("use de 2 a 6 itens, cada um com texto e resposta (posição da opção certa).");
+      }
+      cfg.opcoes = ops.slice();
+      cfg.itens = its.map((it) => ({ texto: it.texto, resposta: it.resposta, dica: typeof it.dica === "string" ? it.dica : "" }));
+    }
+    return cascaRg("desafio", data, cfg);
+  }
+
   // ---- montagem do DOM ----
   function mk(tag, cls, texto) {
     const e = document.createElement(tag);
@@ -3244,6 +4191,50 @@ const src = new URL(simulator.path, siteRoot).href;
   }
 
   function celula(cls, texto) { return mk("span", "rg-cel " + cls, texto); }
+
+  function memoriaStruct(r, campos) {
+    // faixa de bytes da struct (campos coloridos e preenchimento em vermelho) e a régua numerada
+    const mem = mk("div", "rg-mem");
+    mem.setAttribute("role", "img");
+    mem.setAttribute("aria-label", "Memória da struct: " + r.sizeof + " bytes, " + r.padding + " de preenchimento");
+    for (const it of r.itens) {
+      if (it.pad) {
+        for (let k = 0; k < it.pad; k++) mem.append(celula("rg-pad", "pad"));
+      } else {
+        const c = campos[it.campo];
+        for (let k = 0; k < it.bytes; k++) mem.append(celula("rg-c" + (it.campo % 4), k === 0 ? c.decl.replace(/^\w+\s+/, "").replace(/\[.*$/, "") : ""));
+      }
+    }
+    const escala = mk("div", "rg-escala");
+    for (let b = 0; b < r.sizeof; b++) escala.append(mk("span", "", b % 4 === 0 ? String(b) : ""));
+    return { mem, escala };
+  }
+
+  function desenharBlocosArea(area, r) {
+    area.replaceChildren();
+    r.blocos.forEach((segs, b) => {
+      const linha = mk("div", "rg-bloco");
+      linha.append(mk("span", "rg-bnome", "bloco " + b));
+      const barra = mk("div", "rg-bbarra");
+      for (const s of segs) {
+        const seg = mk("span", "rg-seg");
+        if (s.livre !== undefined) {
+          seg.classList.add(s.sobra ? "rg-sobra" : "rg-livre");
+          seg.textContent = s.sobra ? "sobra " + s.livre : "vazio";
+          seg.style.flex = s.livre + " 1 0";
+        } else {
+          seg.classList.add("rg-c" + (s.rec % 4));
+          if (s.cont) seg.classList.add("rg-cortaE");
+          if (s.corta) seg.classList.add("rg-cortaD");
+          seg.textContent = "R" + s.rec;
+          seg.style.flex = s.bytes + " 1 0";
+        }
+        barra.append(seg);
+      }
+      linha.append(barra);
+      area.append(linha);
+    });
+  }
 
   function iniciarRegistro(el, cfg) {
     const app = el.querySelector(".rg-app");
@@ -3336,22 +4327,7 @@ const src = new URL(simulator.path, siteRoot).href;
       li.append(sobe, desce);
       lista.append(li);
     });
-    const mem = mk("div", "rg-mem");
-    mem.setAttribute("role", "img");
-    mem.setAttribute("aria-label", "Memória da struct: " + r.sizeof + " bytes, " + r.padding + " de preenchimento");
-    let byte = 0;
-    for (const it of r.itens) {
-      if (it.pad) {
-        for (let k = 0; k < it.pad; k++) mem.append(celula("rg-pad", "pad"));
-        byte += it.pad;
-      } else {
-        const c = cfg.campos[it.campo];
-        for (let k = 0; k < it.bytes; k++) mem.append(celula("rg-c" + (it.campo % 4), k === 0 ? c.decl.replace(/^\w+\s+/, "").replace(/\[.*$/, "") : ""));
-        byte += it.bytes;
-      }
-    }
-    const escala = mk("div", "rg-escala");
-    for (let b = 0; b < r.sizeof; b++) escala.append(mk("span", "", b % 4 === 0 ? String(b) : ""));
+    const { mem, escala } = memoriaStruct(r, cfg.campos);
     const info = mk("p", "rg-linha");
     info.innerHTML = "soma dos campos: <strong>" + r.soma + "</strong> · <code>sizeof</code>: <strong class=\"" + (r.padding ? "rg-ruim" : "rg-bom") + "\">" + r.sizeof + "</strong> bytes · preenchimento: <strong>" + r.padding + "</strong>";
     const msg = mk("p", "rg-msg", r.padding
@@ -3473,30 +4449,7 @@ const src = new URL(simulator.path, siteRoot).href;
       b.classList.toggle("rg-on", on);
       b.setAttribute("aria-pressed", String(on));
     });
-    const area = app.querySelector(".rg-area");
-    area.replaceChildren();
-    r.blocos.forEach((segs, b) => {
-      const linha = mk("div", "rg-bloco");
-      linha.append(mk("span", "rg-bnome", "bloco " + b));
-      const barra = mk("div", "rg-bbarra");
-      for (const s of segs) {
-        const seg = mk("span", "rg-seg");
-        if (s.livre !== undefined) {
-          seg.classList.add(s.sobra ? "rg-sobra" : "rg-livre");
-          seg.textContent = s.sobra ? "sobra " + s.livre : "vazio";
-          seg.style.flex = s.livre + " 1 0";
-        } else {
-          seg.classList.add("rg-c" + (s.rec % 4));
-          if (s.cont) seg.classList.add("rg-cortaE");
-          if (s.corta) seg.classList.add("rg-cortaD");
-          seg.textContent = "R" + s.rec;
-          seg.style.flex = s.bytes + " 1 0";
-        }
-        barra.append(seg);
-      }
-      linha.append(barra);
-      area.append(linha);
-    });
+    desenharBlocosArea(app.querySelector(".rg-area"), r);
     const nums = app.querySelector(".rg-nums");
     nums.replaceChildren();
     const item = (rot, val, cls) => { const d = mk("div", "rg-num"); d.append(mk("strong", cls || "", String(val)), mk("span", "", rot)); return d; };
@@ -5282,7 +6235,421 @@ const src = new URL(simulator.path, siteRoot).href;
     el.querySelector(".rg-bcont").textContent = "Passadas feitas: " + p.passada + " · unidades gravadas até aqui: " + p.unidades + " · runs restantes: " + p.runsDepois + ".";
   }
 
-  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, delimitacao: iniciarDelim, leituraprefixo: iniciarLeitura, arquivomisto: iniciarMisto, fixovariavel: iniciarFv, blob: iniciarBlob, blocosvariavel: iniciarBv, mergeexterno: iniciarMe, intercalacao: iniciarInter, polifasica: iniciarPoli, listalivres: iniciarLv, selecao: iniciarSel, balanceada: iniciarBal };
+
+  // ---- exercícios interativos: montagem e verificação ----
+  function botaoRg(texto, acao, sec) {
+    const b = mk("button", "rg-btn" + (sec ? " rg-sec" : ""), texto);
+    b.type = "button";
+    b.dataset.rg = acao;
+    return b;
+  }
+
+  function dsMsg(el, texto, ok) {
+    const m = el.querySelector(".rg-app > .rg-msg");
+    m.textContent = texto || "";
+    m.hidden = !texto;
+    m.classList.toggle("rg-ok", !!ok);
+  }
+
+  function dsAcerto(el, cfg, texto) {
+    el.__rg.feito = true;
+    el.classList.add("rg-resolvido");
+    const res = el.querySelector(".rg-app > .rg-res");
+    res.replaceChildren(mk("strong", "rg-res-tit", "Resolução"));
+    for (const t of cfg.resolucao) {
+      const p = mk("p");
+      p.innerHTML = renderInline(t);
+      res.append(p);
+    }
+    res.hidden = false;
+    dsMsg(el, texto || "✅ Correto! Veja a resolução abaixo.", true);
+    el.querySelectorAll(".rg-acoes button").forEach((b) => { b.disabled = true; });
+  }
+
+  function iniciarDesafio(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { feito: false };
+    if (cfg.enunciado) {
+      const p = mk("p", "rg-enun");
+      p.innerHTML = renderInline(cfg.enunciado);
+      app.append(p);
+    }
+    const msg = mk("p", "rg-msg");
+    msg.hidden = true;
+    msg.setAttribute("aria-live", "polite");
+    const res = mk("div", "rg-res");
+    res.hidden = true;
+    app.append(mk("div", "rg-corpo"), mk("div", "rg-acoes"), msg, res);
+    ({ calculo: iniciarDsCalculo, struct: iniciarDsStruct, campos: iniciarDsCampos, ordem: iniciarDsOrdem, classificar: iniciarDsClassificar })[cfg.tipo](el, cfg);
+  }
+
+  // -- calculo --
+  function iniciarDsCalculo(el, cfg) {
+    const corpo = el.querySelector(".rg-corpo");
+    if (cfg.figura) corpo.append(mk("div", "rg-fig"));
+    cfg.campos.forEach((c, i) => {
+      const linha = mk("div", "rg-calc");
+      linha.dataset.i = String(i);
+      const inp = mk("input", "rg-resp");
+      inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.dataset.rg = "resp"; inp.dataset.i = String(i);
+      inp.setAttribute("aria-label", c.rotulo);
+      const entrada = mk("div", "rg-calc-in");
+      entrada.append(inp);
+      if (c.unidade) entrada.append(mk("span", "rg-unid", c.unidade));
+      linha.append(mk("span", "rg-calc-rot", c.rotulo), entrada, mk("p", "rg-fb"));
+      corpo.append(linha);
+    });
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"));
+    desenharFiguraDs(el, cfg, false);
+  }
+
+  function desenharFiguraDs(el, cfg, resolvido) {
+    const fig = el.querySelector(".rg-fig");
+    if (!fig) return;
+    fig.replaceChildren();
+    const f = cfg.figura;
+    if (f.tipo === "rrn") {
+      const faixa = mk("div", "rg-faixa");
+      faixa.setAttribute("role", "img");
+      faixa.setAttribute("aria-label", "Arquivo com cabeçalho e " + f.n + " registros");
+      const cab = mk("span", "rg-rec rg-cabec");
+      cab.append(mk("b", "", "cab"), mk("small", "", resolvido ? "0" : "\u00a0"));
+      faixa.append(cab);
+      for (let i = 0; i < f.n; i++) {
+        const alvo = i === f.rrn;
+        const r = mk("span", "rg-rec" + (alvo ? (resolvido ? " rg-sel" : " rg-pergunta") : ""));
+        r.append(mk("b", "", "R" + i), mk("small", "", resolvido ? String(calcOffset(f.cab, f.tam, i)) : alvo ? "?" : "\u00a0"));
+        faixa.append(r);
+      }
+      faixa.append(mk("span", "rg-rec rg-mais", "…"));
+      fig.append(faixa);
+    } else if (resolvido && f.tipo === "blocos") {
+      const area = mk("div", "rg-area");
+      desenharBlocosArea(area, calcBlocos(f.bloco, f.registro, f.registros, f.espalhada));
+      fig.append(area);
+    } else if (resolvido && f.tipo === "struct") {
+      const r = calcStruct(f.campos, f.campos.map((_, i) => i));
+      const m = memoriaStruct(r, f.campos);
+      fig.append(m.mem, m.escala);
+    }
+    if (f.legenda && (resolvido || f.tipo === "rrn")) fig.append(mk("p", "rg-nota", f.legenda));
+    fig.hidden = !fig.childNodes.length;
+  }
+
+  function verificarDsCalculo(el, cfg) {
+    let certos = 0;
+    let vazios = 0;
+    cfg.campos.forEach((c, i) => {
+      const linha = el.querySelector('.rg-calc[data-i="' + i + '"]');
+      const inp = linha.querySelector("input");
+      const fb = linha.querySelector(".rg-fb");
+      if (linha.dataset.ok === "1") { certos++; return; }
+      const v = lerNumero(inp.value);
+      fb.classList.remove("rg-fb-ok");
+      if (v === null) {
+        vazios++;
+        inp.classList.add("rg-errado");
+        fb.textContent = "Digite um número.";
+      } else if (v === c.resposta) {
+        certos++;
+        linha.dataset.ok = "1";
+        inp.disabled = true;
+        inp.classList.remove("rg-errado");
+        inp.classList.add("rg-certo");
+        fb.classList.add("rg-fb-ok");
+        fb.textContent = "✓ Correto";
+      } else {
+        const d = c.dicas.find((x) => x.valor === v);
+        inp.classList.add("rg-errado");
+        fb.textContent = d ? d.texto : c.dica || "Ainda não. Confira a conta e tente de novo.";
+      }
+    });
+    if (certos === cfg.campos.length) {
+      if (cfg.figura) desenharFiguraDs(el, cfg, true);
+      dsAcerto(el, cfg);
+    } else if (vazios) {
+      dsMsg(el, "Preencha todos os campos com um número.", false);
+    } else {
+      dsMsg(el, certos + " de " + cfg.campos.length + " certos. Corrija os campos marcados e confira de novo.", false);
+    }
+  }
+
+  // -- struct --
+  function iniciarDsStruct(el, cfg) {
+    el.__rg.ordem = cfg.campos.map((_, i) => i);
+    const acoes = el.querySelector(".rg-acoes");
+    acoes.append(botaoRg("Verificar", "verificar"), botaoRg("Reiniciar", "reiniciar", true));
+    desenharDsStruct(el, cfg);
+  }
+
+  function desenharDsStruct(el, cfg) {
+    const st = el.__rg;
+    const corpo = el.querySelector(".rg-corpo");
+    corpo.replaceChildren();
+    const r = calcStruct(cfg.campos, st.ordem);
+    const lista = mk("ol", "rg-ordem");
+    st.ordem.forEach((idx, pos) => {
+      const li = mk("li", "rg-c" + (idx % 4));
+      li.append(mk("code", "", cfg.campos[idx].decl + ";"));
+      const sobe = mk("button", "rg-mini", "↑");
+      sobe.type = "button"; sobe.dataset.rg = "sobe"; sobe.dataset.i = String(pos); sobe.disabled = st.feito || pos === 0;
+      sobe.setAttribute("aria-label", "Subir " + cfg.campos[idx].decl);
+      const desce = mk("button", "rg-mini", "↓");
+      desce.type = "button"; desce.dataset.rg = "desce"; desce.dataset.i = String(pos); desce.disabled = st.feito || pos === st.ordem.length - 1;
+      desce.setAttribute("aria-label", "Descer " + cfg.campos[idx].decl);
+      li.append(sobe, desce);
+      lista.append(li);
+    });
+    const m = memoriaStruct(r, cfg.campos);
+    const info = mk("p", "rg-linha");
+    info.innerHTML = "<code>sizeof</code> agora: <strong class=\"" + (r.sizeof <= cfg.meta ? "rg-bom" : "rg-ruim") + "\">" + r.sizeof + "</strong> bytes · meta: no máximo <strong>" + cfg.meta + "</strong> bytes";
+    corpo.append(lista, m.mem, m.escala, info);
+  }
+
+  function verificarDsStruct(el, cfg) {
+    const r = calcStruct(cfg.campos, el.__rg.ordem);
+    if (r.sizeof <= cfg.meta) {
+      el.__rg.feito = true;
+      desenharDsStruct(el, cfg);
+      dsAcerto(el, cfg);
+    } else {
+      dsMsg(el, "Ainda não: o sizeof está em " + r.sizeof + " e a meta é " + cfg.meta + ". Procure os bytes vermelhos (pad) e mude a ordem dos campos.", false);
+    }
+  }
+
+  // -- campos --
+  function iniciarDsCampos(el, cfg) {
+    el.__rg.bytes = cfg.campos.map((c) => c.bytes);
+    const corpo = el.querySelector(".rg-corpo");
+    cfg.campos.forEach((c, i) => {
+      const row = mk("div", "rg-row");
+      row.dataset.i = String(i);
+      const head = mk("div", "rg-head");
+      head.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const slide = mk("label", "rg-slide", "tamanho ");
+      const rng = mk("input");
+      rng.type = "range"; rng.min = "2"; rng.max = "64"; rng.value = String(c.bytes);
+      rng.dataset.rg = "tam"; rng.dataset.i = String(i);
+      rng.setAttribute("aria-label", "Tamanho do campo " + c.nome + " em bytes");
+      slide.append(rng, mk("output", "rg-tamval"));
+      head.append(slide);
+      const vals = mk("p", "rg-nota");
+      vals.textContent = "Valores esperados: " + c.valores.map((v) => "“" + v + "”").join(", ");
+      row.append(head, vals, mk("div", "rg-cells"), mk("p", "rg-nota rg-estado"));
+      corpo.append(row);
+    });
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"));
+    atualizarDsCampos(el, cfg);
+  }
+
+  function atualizarDsCampos(el, cfg) {
+    const bytes = el.__rg.bytes;
+    cfg.campos.forEach((c, i) => {
+      const row = el.querySelector('.rg-row[data-i="' + i + '"]');
+      const d = calcDimensionamento(c.valores, bytes[i]);
+      const tam = (v) => new TextEncoder().encode(v).length;
+      const maior = c.valores.reduce((a, v) => (tam(v) > tam(a) ? v : a), c.valores[0]);
+      const r = calcCampo(maior, bytes[i]);
+      const cels = row.querySelector(".rg-cells");
+      cels.replaceChildren();
+      for (const k of r.cels) cels.append(celula("rg-c" + (i % 4) + (k.cont ? " rg-cont" : ""), k.cont ? "" : k.ch === " " ? "\u00b7" : k.ch));
+      for (let k = r.usados; k < bytes[i]; k++) cels.append(celula("rg-vazio"));
+      row.querySelector(".rg-tamval").textContent = bytes[i] + " bytes";
+      const estado = row.querySelector(".rg-estado");
+      estado.textContent = d.corta !== null ? "⚠ cortado: “" + d.corta + "” não cabe no campo" : "Nada cortado · " + d.sobra + " bytes sem uso no maior valor";
+      estado.classList.toggle("rg-corte", d.corta !== null);
+    });
+    const total = bytes.reduce((a, b) => a + b, 0);
+    let linha = el.querySelector(".rg-corpo > .rg-total");
+    if (!linha) { linha = mk("p", "rg-linha rg-total"); el.querySelector(".rg-corpo").append(linha); }
+    linha.innerHTML = "Registro inteiro: <strong>" + total + "</strong> bytes";
+  }
+
+  function verificarDsCampos(el, cfg) {
+    const bytes = el.__rg.bytes;
+    const falhas = [];
+    cfg.campos.forEach((c, i) => {
+      const d = calcDimensionamento(c.valores, bytes[i]);
+      if (d.corta !== null) falhas.push("o valor “" + d.corta + "” foi cortado no campo " + c.nome);
+      else if (d.sobra > cfg.folga) falhas.push("o campo " + c.nome + " reserva bytes demais");
+    });
+    if (!falhas.length) {
+      el.querySelectorAll('.rg-corpo input[type="range"]').forEach((r) => { r.disabled = true; });
+      dsAcerto(el, cfg, "✅ Correto! Nenhum valor foi cortado e quase nada foi desperdiçado.");
+    } else {
+      const t = falhas.join("; ");
+      dsMsg(el, "Ainda não: " + t.charAt(0).toLowerCase() + t.slice(1) + ".", false);
+    }
+  }
+
+  // -- ordem --
+  function iniciarDsOrdem(el, cfg) {
+    el.__rg.escolha = [];
+    el.__rg.marca = null;
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"), botaoRg("Limpar", "limpar", true));
+    desenharDsOrdem(el, cfg);
+  }
+
+  function desenharDsOrdem(el, cfg) {
+    const st = el.__rg;
+    const corpo = el.querySelector(".rg-corpo");
+    corpo.replaceChildren();
+    const lista = mk("div", "rg-passos");
+    cfg.perm.forEach((orig, k) => {
+      const pos = st.escolha.indexOf(k);
+      const b = mk("button", "rg-passo");
+      b.type = "button"; b.dataset.rg = "passo"; b.dataset.i = String(k);
+      b.disabled = st.feito;
+      b.setAttribute("aria-pressed", String(pos >= 0));
+      if (pos >= 0) b.classList.add("rg-sel");
+      if (st.marca && pos >= 0) {
+        if (pos < st.marca.certos) b.classList.add("rg-certo");
+        else if (pos === st.marca.certos && st.marca.erro) b.classList.add("rg-errado");
+      }
+      const tx = mk("span", "rg-passo-tx");
+      tx.innerHTML = renderInline(cfg.passos[orig]);
+      b.append(mk("span", "rg-badge", pos >= 0 ? String(pos + 1) : ""), tx);
+      lista.append(b);
+    });
+    corpo.append(lista, mk("p", "rg-nota", "Clique nos passos na ordem em que acontecem. Clique de novo para tirar um passo da sequência."));
+  }
+
+  function verificarDsOrdem(el, cfg) {
+    const st = el.__rg;
+    const n = cfg.passos.length;
+    if (st.escolha.length < n) {
+      dsMsg(el, "Escolha todos os passos, na ordem em que acontecem (faltam " + (n - st.escolha.length) + ").", false);
+      return;
+    }
+    const certos = prefixoCerto(st.escolha.map((k) => cfg.perm[k]));
+    if (certos === n) {
+      st.marca = { certos: n, erro: false };
+      st.feito = true;
+      desenharDsOrdem(el, cfg);
+      dsAcerto(el, cfg);
+    } else {
+      st.marca = { certos, erro: true };
+      desenharDsOrdem(el, cfg);
+      dsMsg(el, certos === 0
+        ? "Ainda não: o primeiro passo da sua sequência não é o primeiro a acontecer."
+        : "Quase! Os " + certos + " primeiros passos estão certos (em verde), mas o passo " + (certos + 1) + " da sua sequência não é esse.", false);
+    }
+  }
+
+  // -- classificar --
+  function iniciarDsClassificar(el, cfg) {
+    el.__rg.resp = cfg.itens.map(() => null);
+    el.__rg.ok = cfg.itens.map(() => false);
+    el.__rg.erro = cfg.itens.map(() => false);
+    el.querySelector(".rg-acoes").append(botaoRg("Verificar", "verificar"));
+    desenharDsClassificar(el, cfg);
+  }
+
+  function desenharDsClassificar(el, cfg) {
+    const st = el.__rg;
+    const corpo = el.querySelector(".rg-corpo");
+    corpo.replaceChildren();
+    cfg.itens.forEach((it, i) => {
+      const row = mk("div", "rg-cls");
+      row.classList.toggle("rg-certo", st.ok[i]);
+      row.classList.toggle("rg-errado", st.erro[i]);
+      const tx = mk("p", "rg-cls-tx");
+      tx.innerHTML = renderInline(it.texto);
+      const ops = mk("div", "rg-modo");
+      ops.setAttribute("role", "group");
+      ops.setAttribute("aria-label", "Resposta da situação " + (i + 1));
+      cfg.opcoes.forEach((o, v) => {
+        const b = mk("button", "rg-btn rg-sec" + (st.resp[i] === v ? " rg-on" : ""), o);
+        b.type = "button"; b.dataset.rg = "opcao"; b.dataset.i = String(i); b.dataset.v = String(v);
+        b.setAttribute("aria-pressed", String(st.resp[i] === v));
+        b.disabled = st.ok[i];
+        ops.append(b);
+      });
+      const fb = mk("p", "rg-fb" + (st.ok[i] ? " rg-fb-ok" : ""));
+      if (st.ok[i]) fb.textContent = "✓ Correto";
+      else if (st.erro[i]) fb.textContent = it.dica || "Ainda não. Pense de novo e escolha outra opção.";
+      row.append(tx, ops, fb);
+      corpo.append(row);
+    });
+  }
+
+  function verificarDsClassificar(el, cfg) {
+    const st = el.__rg;
+    if (st.resp.some((v) => v === null)) {
+      dsMsg(el, "Escolha uma opção em cada situação.", false);
+      return;
+    }
+    let certos = 0;
+    cfg.itens.forEach((it, i) => {
+      if (st.ok[i] || st.resp[i] === it.resposta) { st.ok[i] = true; st.erro[i] = false; certos++; }
+      else st.erro[i] = true;
+    });
+    if (certos === cfg.itens.length) {
+      st.feito = true;
+      desenharDsClassificar(el, cfg);
+      dsAcerto(el, cfg);
+    } else {
+      desenharDsClassificar(el, cfg);
+      dsMsg(el, certos + " de " + cfg.itens.length + " certas. Mude as marcadas em vermelho e confira de novo.", false);
+    }
+  }
+
+  function acaoDesafio(el, cfg, alvo) {
+    const st = el.__rg;
+    const acao = alvo.dataset.rg;
+    if (st.feito) return;
+    if (acao === "verificar") {
+      ({ calculo: verificarDsCalculo, struct: verificarDsStruct, campos: verificarDsCampos, ordem: verificarDsOrdem, classificar: verificarDsClassificar })[cfg.tipo](el, cfg);
+      return;
+    }
+    const i = Number(alvo.dataset.i);
+    if (cfg.tipo === "struct") {
+      if (acao === "sobe" && i > 0) [st.ordem[i - 1], st.ordem[i]] = [st.ordem[i], st.ordem[i - 1]];
+      if (acao === "desce" && i < st.ordem.length - 1) [st.ordem[i + 1], st.ordem[i]] = [st.ordem[i], st.ordem[i + 1]];
+      if (acao === "reiniciar") st.ordem = cfg.campos.map((_, k) => k);
+      dsMsg(el, "", false);
+      desenharDsStruct(el, cfg);
+      const foco = el.querySelector('[data-rg="' + acao + '"][data-i="' + (acao === "sobe" ? i - 1 : i + 1) + '"]');
+      if (foco && !foco.disabled && (acao === "sobe" || acao === "desce")) foco.focus();
+    } else if (cfg.tipo === "ordem") {
+      if (acao === "passo") {
+        const pos = st.escolha.indexOf(i);
+        if (pos >= 0) st.escolha.splice(pos, 1); else st.escolha.push(i);
+      }
+      if (acao === "limpar") st.escolha = [];
+      st.marca = null;
+      dsMsg(el, "", false);
+      desenharDsOrdem(el, cfg);
+      if (acao === "passo") { const b = el.querySelector('.rg-passo[data-i="' + i + '"]'); if (b) b.focus(); }
+    } else if (cfg.tipo === "classificar" && acao === "opcao") {
+      st.resp[i] = Number(alvo.dataset.v);
+      st.erro[i] = false;
+      dsMsg(el, "", false);
+      desenharDsClassificar(el, cfg);
+      const b = el.querySelector('[data-rg="opcao"][data-i="' + i + '"][data-v="' + alvo.dataset.v + '"]');
+      if (b) b.focus();
+    }
+  }
+
+  function entradaDesafio(el, cfg, alvo) {
+    const acao = alvo.dataset.rg;
+    if (el.__rg.feito) return;
+    if (cfg.tipo === "calculo" && acao === "resp") {
+      const linha = alvo.closest(".rg-calc");
+      if (linha && linha.dataset.ok !== "1") {
+        alvo.classList.remove("rg-errado");
+        linha.querySelector(".rg-fb").textContent = "";
+      }
+    } else if (cfg.tipo === "campos" && acao === "tam") {
+      el.__rg.bytes[Number(alvo.dataset.i)] = Number(alvo.value);
+      dsMsg(el, "", false);
+      atualizarDsCampos(el, cfg);
+    }
+  }
+
+  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, delimitacao: iniciarDelim, leituraprefixo: iniciarLeitura, arquivomisto: iniciarMisto, fixovariavel: iniciarFv, blob: iniciarBlob, blocosvariavel: iniciarBv, mergeexterno: iniciarMe, intercalacao: iniciarInter, polifasica: iniciarPoli, listalivres: iniciarLv, selecao: iniciarSel, balanceada: iniciarBal, desafio: iniciarDesafio };
 
   function iniciarWidgets(root) {
     for (const el of root.querySelectorAll(".rg:not([data-ok])")) {
@@ -5416,6 +6783,8 @@ const src = new URL(simulator.path, siteRoot).href;
         st.passo = v === "zera" ? 0 : v === "fim" ? 1e9 : st.passo + (v === "prox" ? 1 : -1);
       }
       atualizarLeitura(el, cfg);
+    } else if (el.dataset.kind === "desafio") {
+      acaoDesafio(el, cfg, alvo);
     }
   }
 
@@ -5432,6 +6801,8 @@ const src = new URL(simulator.path, siteRoot).href;
     } else if (el.dataset.kind === "rrn" && acao === "rrnslide") {
       st.rrn = Number(alvo.value); st.grande = false;
       atualizarRrn(el, cfg);
+    } else if (el.dataset.kind === "desafio") {
+      entradaDesafio(el, cfg, alvo);
     } else if (el.dataset.kind === "blocos") {
       if (acao === "B") st.B = Number(alvo.value);
       if (acao === "R") st.R = Number(alvo.value);
@@ -5498,7 +6869,7 @@ const src = new URL(simulator.path, siteRoot).href;
     }
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, delimitacao: renderDelimitacao, leituraprefixo: renderLeituraPrefixo, arquivomisto: renderArquivoMisto, fixovariavel: renderFixoVariavel, blob: renderBlob, blocosvariavel: renderBlocosVar, mergeexterno: renderMergeExterno, intercalacao: renderIntercalacao, polifasica: renderPolifasica, listalivres: renderListaLivres, selecao: renderSelecao, balanceada: renderBalanceada, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree };
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, delimitacao: renderDelimitacao, leituraprefixo: renderLeituraPrefixo, arquivomisto: renderArquivoMisto, fixovariavel: renderFixoVariavel, blob: renderBlob, blocosvariavel: renderBlocosVar, mergeexterno: renderMergeExterno, intercalacao: renderIntercalacao, polifasica: renderPolifasica, listalivres: renderListaLivres, selecao: renderSelecao, balanceada: renderBalanceada, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -5605,6 +6976,7 @@ observeSimulatorTheme();
     const panels = Array.from(stepper.querySelectorAll(".stepper-panel"));
     const next = stepIndex(panels.findIndex((panel) => !panel.hidden), delta, count);
     panels.forEach((panel, i) => { panel.hidden = i !== next; });
+    if (stepper.dataset.kind === "narrada") revealAll(stepper);
     stepper.querySelector(".stepper-counter").textContent = `${next + 1} / ${count}`;
     stepper.querySelector('[data-stepper="prev"]').disabled = next === 0;
     stepper.querySelector('[data-stepper="next"]').disabled = next === count - 1;
@@ -5664,6 +7036,7 @@ observeSimulatorTheme();
       if (campo) entradaRg(campo.closest(".rg"), campo);
     });
     root.addEventListener("click", (event) => {
+      if (handleLessonClick(event)) return;
       const avBtn = event.target.closest('.avaliacao button[data-av="check"]');
       if (avBtn && !avBtn.disabled) { checkAvaliacao(avBtn.closest(".avaliacao")); return; }
       const px = event.target.closest(".px [data-px], .px [data-px-no], .px [data-px-op], .px [data-px-letra], .px [data-px-bit]");
@@ -5694,6 +7067,10 @@ observeSimulatorTheme();
       stopPlay(stepper);
       showStep(stepper, button.dataset.stepper === "next" ? 1 : -1);
     });
+    root.addEventListener("input", (event) => {
+      const sim = event.target.closest(".lesson-sim");
+      if (sim && event.target.matches("[data-param]")) updateSimulator(sim);
+    });
     root.addEventListener("change", (event) => {
       const avRadio = event.target.closest('.avaliacao .av-q input[type="radio"]');
       if (avRadio) {
@@ -5705,6 +7082,14 @@ observeSimulatorTheme();
       }
     });
     root.addEventListener("keydown", (event) => {
+      const dsIn = event.target.closest && event.target.closest('.rg-desafio input[data-rg="resp"]');
+      if (dsIn && event.key === "Enter") {
+        event.preventDefault();
+        const el = dsIn.closest(".rg");
+        const cfg = parseJson(el.dataset.cfg || "");
+        if (cfg && el.__rg && !el.__rg.feito) verificarDsCalculo(el, cfg);
+        return;
+      }
       const stepper = event.target.closest(".stepper");
       if (!stepper || event.target !== stepper) return;
       if (event.key === "ArrowRight") { event.preventDefault(); stopPlay(stepper); showStep(stepper, 1); }
@@ -5803,5 +7188,5 @@ observeSimulatorTheme();
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, calcDelimitacao, calcArquivoPrefixo, calcLeitura, calcMisto, calcFixoVariavel, calcBlob, calcBlocosVar, calcMergeExterno, calcIntercalacao, calcPolifasica, calcListaLivres, calcSelecao, calcBalanceada } };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, calcDelimitacao, calcArquivoPrefixo, calcLeitura, calcMisto, calcFixoVariavel, calcBlob, calcBlocosVar, calcMergeExterno, calcIntercalacao, calcPolifasica, calcListaLivres, calcSelecao, calcBalanceada, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto } };
 });

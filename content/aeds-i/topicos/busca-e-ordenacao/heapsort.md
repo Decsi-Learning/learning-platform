@@ -44,6 +44,8 @@ $$i = \left\lfloor \frac{n}{2} \right\rfloor - 1 \;\longrightarrow\; 0$$
 
 Ao final dessa etapa, $V$ satisfaz a propriedade de Max-Heap ($V[\text{pai}] \ge V[\text{filho}]$), e o **maior elemento de todo o vetor** está garantidamente na raiz `V[0]`.
 
+> **Por que a construção de Floyd custa $O(n)$ e não $O(n \log n)$?** Metade dos nós da árvore são folhas e não descem nenhum nível; cerca de um quarto dos nós desce no máximo $1$ nível, um oitavo desce no máximo $2$, e apenas a raiz pode descer $\lfloor \log_2 n \rfloor$ níveis. Como a maioria esmagadora dos nós está próxima à base, o total de passos converge para uma série linear ($\le 2n$), resultando em $O(n)$.
+
 ### 3.2 Fase 2: Extração Sucessiva e Redução do Heap — Custo $O(n \log n)$
 
 Repetimos o seguinte ciclo para `fim` variando de `n - 1` até `1`:
@@ -86,7 +88,7 @@ Acompanhe a execução completa do Heapsort sobre o vetor `[19, 42, 10, 55, 27, 
 
 </details>
 
-### 4. Implementação em C
+### 4.1 Implementação em C
 
 Reutilizamos diretamente a função `sift_down` vista na unidade de estruturas hierárquicas:
 
@@ -161,11 +163,12 @@ O quadro abaixo consolida todos os algoritmos de ordenação estudados na discip
 | **Selection Sort** | $O(n^2)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Não | Seleção direta do mínimo a cada posição |
 | **Insertion Sort** | $O(n)$ | $O(n^2)$ | $O(n^2)$ | $O(1)$ | Sim | Inserção ordenada em subvetor à esquerda |
 | **Shellsort** | $O(n \log n)$ | Depende do *gap* | $O(n^{3/2})$\* | $O(1)$ | Não | Inserção com saltos decrescentes ($h$-ordenação) |
-| **Quicksort** | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | $O(\log n)$ | Não | Divisão e conquista via particionamento com pivô |
+| **Quicksort** | $O(n \log n)$ | $O(n \log n)$ | $O(n^2)$ | $O(\log n)$\*\* | Não | Divisão e conquista via particionamento com pivô |
 | **Mergesort** | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(n)$ | Sim | Divisão ao meio e intercalação ordenada |
 | **Heapsort** | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | $O(1)$ | Não | Seleção eficiente usando Max-Heap no vetor |
 
 *\*Considerando a sequência de incrementos de Knuth ($h = 3h + 1$).*
+*\*\*No caso médio; no pior caso, a pilha de recursão pode atingir $O(n)$.*
 
 ## 6. Teste de conhecimento
 

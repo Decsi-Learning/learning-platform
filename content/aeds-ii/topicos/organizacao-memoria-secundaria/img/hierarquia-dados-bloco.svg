@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" role="img" aria-label="Hierarquia lógica e física dos dados: Byte, Campo, Registro, Bloco e Arquivo, além do Fator de Bloco e fragmentação interna">
+  <rect width="840" height="420" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="420" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#0f172a">Hierarquia de Dados e Fator de Bloco (Bfr)</text>
+  <text x="420" y="56" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#475569">Do byte isolado até o empacotamento de registros em um bloco físico de 4.096 bytes</text>
+
+  <!-- Coluna Esquerda: 5 níveis -->
+  <rect x="24" y="74" width="372" height="320" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="210" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e293b">1. Os 5 Níveis de Organização</text>
+
+  <rect x="48" y="114" width="324" height="42" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="64" y="139" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Arquivo</text>
+  <text x="150" y="139" font-family="system-ui, sans-serif" font-size="12" fill="#1e40af">Coleção persistente de registros</text>
+
+  <rect x="48" y="168" width="324" height="42" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="64" y="193" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#312e81">Bloco</text>
+  <text x="150" y="193" font-family="system-ui, sans-serif" font-size="12" fill="#3730a3">Unidade de E/S disco ↔ RAM (4 KB)</text>
+
+  <rect x="48" y="222" width="324" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="64" y="247" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Registro</text>
+  <text x="150" y="247" font-family="system-ui, sans-serif" font-size="12" fill="#166534">Campos de uma entidade (ex.: Aluno)</text>
+
+  <rect x="48" y="276" width="324" height="42" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="64" y="301" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#78350f">Campo</text>
+  <text x="150" y="301" font-family="system-ui, sans-serif" font-size="12" fill="#92400e">Menor dado lógico (nome, matrícula)</text>
+
+  <rect x="48" y="330" width="324" height="42" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="64" y="355" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Byte</text>
+  <text x="150" y="355" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Unidade física de 8 bits</text>
+
+  <!-- Coluna Direita: Empacotamento em 1 bloco -->
+  <rect x="414" y="74" width="402" height="320" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="615" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e293b">2. Bloco B = 4.096 B (Unspanned)</text>
+
+  <!-- Barra do bloco -->
+  <text x="434" y="130" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Exemplo com registros fixos de R = 120 bytes:</text>
+  <rect x="434" y="144" width="362" height="62" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+
+  <!-- Registros dentro do bloco -->
+  <rect x="438" y="148" width="60" height="54" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="468" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#14532d">Reg 0</text>
+  <text x="468" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#166534">120 B</text>
+
+  <rect x="502" y="148" width="60" height="54" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="532" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#14532d">Reg 1</text>
+  <text x="532" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#166534">120 B</text>
+
+  <rect x="566" y="148" width="90" height="54" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="611" y="179" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#166534">... Reg 2..32 ...</text>
+
+  <rect x="660" y="148" width="66" height="54" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="693" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#14532d">Reg 33</text>
+  <text x="693" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#166534">120 B</text>
+
+  <!-- Sobra / fragmentação interna -->
+  <rect x="730" y="148" width="62" height="54" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="761" y="173" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Sobra</text>
+  <text x="761" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#b91c1c">16 B</text>
+
+  <!-- Chaves / explicações -->
+  <rect x="434" y="226" width="362" height="66" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="450" y="249" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Fator de Bloco: Bfr = floor(B / R)</text>
+  <text x="450" y="272" font-family="system-ui, sans-serif" font-size="12" fill="#1e40af">Bfr = floor(4.096 / 120) = 34 registros por bloco</text>
+
+  <rect x="434" y="306" width="362" height="66" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="450" y="329" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Fragmentação interna = B - (Bfr × R)</text>
+  <text x="450" y="352" font-family="system-ui, sans-serif" font-size="12" fill="#b91c1c">4.096 - (34 × 120) = 16 bytes sem uso no bloco</text>
+</svg>

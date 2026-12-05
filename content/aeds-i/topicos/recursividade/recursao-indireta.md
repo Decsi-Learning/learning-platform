@@ -24,38 +24,13 @@ bool impar(int n) {
 
 O exemplo considera `n >= 0`. O protótipo `bool impar(int n);` permite que `par` chame a função antes de sua definição.
 
-### Rastreio de `par(3)`
 
-`par(3) → impar(2) → par(1) → impar(0) → false`.
+## Simulador interativo
 
-As funções alternam e o argumento diminui até atingir o caso base.
+Avance pelos passos para acompanhar a execução.
 
-## Demonstração interativa
-
-Avance e volte pelos passos para acompanhar o rastreio.
-
-```demo
-{
-  "title": "Siga as chamadas de par(3)",
-  "steps": [
-    {
-      "caption": "par(3) não chegou ao caso base. Chama impar(2).",
-      "state": "par(3)\n3 != 0\n↓\nimpar(2)"
-    },
-    {
-      "caption": "impar(2) chama par(1). As funções alternam entre si.",
-      "state": "impar(2)\n2 != 0\n↓\npar(1)"
-    },
-    {
-      "caption": "par(1) chama impar(0).",
-      "state": "par(1)\n1 != 0\n↓\nimpar(0)"
-    },
-    {
-      "caption": "impar(0) é o caso base e retorna false. Esse valor retorna pelas chamadas anteriores.",
-      "state": "impar(0) → false\npar(1) → false\nimpar(2) → false\npar(3) → false"
-    }
-  ]
-}
+```simulador
+recursao-indireta
 ```
 
 ### Teste rápido

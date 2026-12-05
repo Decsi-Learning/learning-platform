@@ -2,6 +2,7 @@
   const API_ROOT = "https://gemini-proxy.scrrhdvp7v.workers.dev/api/progress";
   const STORAGE_KEY = "decsi.learningProgress";
   const PAGE_STORAGE_KEY = "decsi.learningPageProgress";
+  const QUIZ_ANSWERS_KEY = "decsi.quizAnswers";
   const token = () => sessionStorage.getItem("decsi.sessionToken");
 
   function readLocal() {
@@ -38,7 +39,13 @@
 
   function saveLocalPage(page) {
     const pages = readLocalPages();
-    pages[pageKey(page.trackId, page.topicId, page.pageId)] = page;
+    const recordKey = pageKey(page.trackId, page.topicId, page.pageId);
+    const existing = pages[recordKey];
+    pages[recordKey] = {
+      ...existing,
+      ...page,
+      completed: Boolean(existing?.completed || page.completed),
+    };
     localStorage.setItem(PAGE_STORAGE_KEY, JSON.stringify(pages));
   }
 
@@ -88,8 +95,11 @@
           for (const page of Array.isArray(result.pages) ? result.pages : []) {
             const recordKey = pageKey(page.trackId, page.topicId, page.pageId);
             const local = pagesByKey.get(recordKey);
+            const completed = Boolean(local?.completed || page.completed);
             if (!local || Date.parse(page.lastAccessedAt || "") > Date.parse(local.lastAccessedAt || "")) {
-              pagesByKey.set(recordKey, page);
+              pagesByKey.set(recordKey, { ...page, completed });
+            } else if (completed && !local.completed) {
+              pagesByKey.set(recordKey, { ...local, completed: true });
             }
           }
         }
@@ -148,7 +158,7 @@
     };
   }
 
-  async function mark(trackId, topicId, pageId, status) {
+  async function mark(trackId, topicId, pageId, status, options = {}) {
     const existing = readLocal()[key(trackId, topicId)];
     const progress = {
       trackId,
@@ -159,7 +169,8 @@
     };
     saveLocal(progress);
     const accessedAt = new Date().toISOString();
-    saveLocalPage({ trackId, topicId, pageId, lastAccessedAt: accessedAt });
+    const pageCompleted = Boolean(options.pageCompleted) || status === "completed";
+    saveLocalPage({ trackId, topicId, pageId, lastAccessedAt: accessedAt, completed: pageCompleted });
     if (status === "completed") {
       localStorage.setItem(`decsi-learning:${trackId}:${topicId}:concluido`, "true");
     }
@@ -180,5 +191,48 @@
     }
   }
 
-  window.decsiProgress = { getAll, mark, calculateTrack };
+  function markPageCompleted(trackId, topicId, pageId) {
+    return mark(trackId, topicId, pageId, "in_progress", { pageCompleted: true });
+  }
+
+  function isPageCompleted(trackId, topicId, pageId) {
+    const topicRecord = readLocal()[key(trackId, topicId)];
+    if (topicRecord?.status === "completed") return true;
+    if (localStorage.getItem(`decsi-learning:${trackId}:${topicId}:concluido`) === "true") return true;
+    const pageRecord = readLocalPages()[pageKey(trackId, topicId, pageId)];
+    return Boolean(pageRecord?.completed);
+  }
+
+  function getQuizAnswers(trackId, topicId, pageId) {
+    try {
+      const all = JSON.parse(localStorage.getItem(QUIZ_ANSWERS_KEY) || "{}");
+      const saved = all?.[pageKey(trackId, topicId, pageId)];
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveQuizAnswer(trackId, topicId, pageId, quizIndex, optionValue) {
+    try {
+      const all = JSON.parse(localStorage.getItem(QUIZ_ANSWERS_KEY) || "{}");
+      const pk = pageKey(trackId, topicId, pageId);
+      const current = all[pk] && typeof all[pk] === "object" ? all[pk] : {};
+      current[String(quizIndex)] = String(optionValue);
+      all[pk] = current;
+      localStorage.setItem(QUIZ_ANSWERS_KEY, JSON.stringify(all));
+    } catch {
+      // Ignore storage errors if localStorage is unavailable or full.
+    }
+  }
+
+  window.decsiProgress = {
+    getAll,
+    mark,
+    markPageCompleted,
+    isPageCompleted,
+    getQuizAnswers,
+    saveQuizAnswer,
+    calculateTrack,
+  };
 })();

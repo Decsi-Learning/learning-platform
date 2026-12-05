@@ -93,6 +93,14 @@ Não existe uma implementação universalmente melhor. A escolha deve considerar
 Essas analogias ajudam a reconhecer o comportamento, mas a implementação real depende dos requisitos do sistema.
 
 
+## Demonstração interativa
+
+Escolha uma estrutura e observe suas regras. Na lista, as posições começam em zero.
+
+```simulador
+tads-estruturas
+```
+
 ## Exercícios interativos
 
 ### Questão 1

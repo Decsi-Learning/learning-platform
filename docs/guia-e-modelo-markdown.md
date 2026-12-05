@@ -281,6 +281,20 @@ Além do `quiz`, a página entende estes blocos. Todos usam três crases seguida
 - `selecao` (ordenação em disco, seleção por substituição): `{ "dados": [29, 14, 36, ...], "n": 3 }`. Os dois campos são opcionais. `dados` tem de 6 a 24 inteiros (0 a 999) e `n` vai de 2 a 6, menor que a quantidade de dados. Mostra, passo a passo, a entrada, a memória, a run atual e as runs prontas, com os registros "congelados" que esperam a próxima run. O estudante edita a sequência, muda o `n` e usa os botões Embaralhar, Já em ordem e Ordem inversa. No fim compara com a ordenação só de blocos de `n`.
 - `balanceada` (ordenação em disco, intercalação balanceada): `{ "runs": 34, "p": 2 }`. Os dois campos são opcionais. `runs` vai de 2 a 40 (runs iniciais, de tamanho 1) e `p` de 2 a 4 (vias, com `2p` arquivos). Mostra uma passada por passo, com os arquivos de entrada e de saída trocando de papel, o tamanho de cada run, as unidades gravadas e o total de passadas `⌈log_p k⌉` para 2, 3 e 4 vias.
 
+**Exercícios interativos (bloco `desafio`).** O estudante responde na própria página, clica em **Verificar** e, se acertar, a `resolucao` aparece na hora; se errar, só vê uma dica e tenta de novo. Aceita `title`, `dica` e `enunciado` (texto curto, aceita `código` e **negrito**). `resolucao` é um texto ou uma lista de textos. O campo `tipo` escolhe o formato:
+
+- `calculo`: de 1 a 5 campos `{ "rotulo", "resposta", "unidade", "dicas": [ { "valor": 350, "texto": "Faltou o cabeçalho." } ], "dica" }`. O estudante digita números (aceita `14 008` e `1.950.000`). `dicas` responde a erros comuns; `dica` é a mensagem para qualquer outro erro. Opcional: `figura` do tipo `rrn` (`cab`, `tam`, `n`, `rrn`), `blocos` (`bloco`, `registro`, `registros`, `espalhada`) ou `struct` (`campos` como no bloco `alinhamento`). A figura de `rrn` aparece desde o início; as de `blocos` e `struct` só depois do acerto.
+- `struct`: `campos` como no `alinhamento` e `meta` (o `sizeof` que o estudante precisa alcançar reordenando). A meta tem de ser possível; senão o bloco mostra erro.
+- `campos`: `campos` com `nome`, `valores` (1 a 4 exemplos) e `bytes` inicial; `folga` (padrão 2). O estudante ajusta os tamanhos até nada ser cortado e sobrar no máximo `folga` bytes no maior valor.
+- `ordem`: `passos` (3 a 8), escritos **na ordem certa**; o site os embaralha de forma fixa. O estudante clica nos passos na ordem em que acontecem.
+- `classificar`: `opcoes` (2 ou 3) e `itens` com `texto`, `resposta` (posição da opção certa) e `dica` opcional.
+
+```desafio
+{ "tipo": "calculo", "enunciado": "Cabeçalho de 8 bytes e registros de 70 bytes.",
+  "campos": [ { "rotulo": "Byte do RRN 5", "resposta": 358, "unidade": "byte" } ],
+  "resolucao": "8 + 5 × 70 = 358." }
+```
+
 **Testes automáticos.** Com o Node 18 ou mais novo, rode na raiz do projeto `node --test "tests/*.test.js"`. Eles conferem o renderizador dos blocos acima e a estrutura de cada tópico publicado de AEDS II (seções, quizzes, exercícios com gabarito e vídeo reservado).
 
 ## Modelo copiável de aula

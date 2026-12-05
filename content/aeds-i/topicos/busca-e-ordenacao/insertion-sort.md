@@ -29,14 +29,14 @@ Ele é simples, não usa memória extra e é muito rápido em vetores pequenos o
 
 ## 3. Conceito principal
 
-Neste tópico, ordenamos vetores de números inteiros em ordem crescente. O Insertion Sort divide o vetor em duas partes: um **prefixo ordenado** `V[0..i - 1]` e o restante, ainda desordenado. Em cada iteração *i* (de 1 até *n* − 1):
+Neste tópico, ordenamos vetores de números inteiros em ordem crescente. O Insertion Sort divide o vetor em duas partes: um **prefixo ordenado** `V[0..i - 1]` e o restante, ainda desordenado. Em cada iteração $i$ (de $1$ até $n - 1$):
 
 - a **chave** `V[i]` é guardada em uma variável, porque a sua posição será sobrescrita;
 - os elementos do prefixo que são **maiores que a chave** são deslocados uma posição para a direita, percorrendo o prefixo da direita para a esquerda;
 - quando aparece um elemento menor ou igual à chave (ou o início do vetor é alcançado), a chave é inserida na posição que ficou livre;
-- depois da iteração *i*, o prefixo `V[0..i]` está ordenado.
+- depois da iteração $i$, o prefixo `V[0..i]` está ordenado.
 
-O primeiro elemento, sozinho, já é um prefixo ordenado, por isso a primeira iteração é a de *i* = 1.
+O primeiro elemento, sozinho, já é um prefixo ordenado, por isso a primeira iteração é a de $i = 1$.
 
 > Atenção: o prefixo está ordenado **entre si**, mas os seus elementos ainda não estão em posições definitivas. Se uma chave menor aparecer depois, os elementos maiores do prefixo serão empurrados para a direita. No Selection Sort, ao contrário, cada posição do prefixo é definitiva.
 
@@ -50,12 +50,12 @@ Observe:
 
 - Em **i = 1**, a chave 2 desloca o 5 e entra na posição 0.
 - Em **i = 3**, a chave 6 já é maior que o último elemento do prefixo (5): ela é comparada uma vez, não desloca ninguém e fica onde está.
-- Em **i = 4**, a chave 1 é menor que todo o prefixo: desloca 4 elementos e entra na posição 0, quando `j` chega a −1.
+- Em **i = 4**, a chave 1 é menor que todo o prefixo: desloca 4 elementos e entra na posição 0, quando `j` chega a $-1$.
 - No total são 9 deslocamentos, que é o número de **inversões** do vetor (pares fora de ordem).
 
 ### 3.2 Por que deslocar em vez de trocar?
 
-Inserir a chave por trocas sucessivas, como no Bubble Sort, custaria três atribuições por troca. O Insertion Sort guarda a chave uma vez, **desloca** cada elemento maior com uma única atribuição e escreve a chave no final. Para *k* elementos deslocados, são *k* + 2 atribuições, contra 3*k* de *k* trocas.
+Inserir a chave por trocas sucessivas, como no Bubble Sort, custaria três atribuições por troca. O Insertion Sort guarda a chave uma vez, **desloca** cada elemento maior com uma única atribuição e escreve a chave no final. Para $k$ elementos deslocados, são $k + 2$ atribuições, contra $3k$ de $k$ trocas.
 
 ## 4. Representação em C
 
@@ -96,7 +96,7 @@ O programa abaixo ordena `[5, 2, 4, 6, 1, 3]`. Repare nos deslocamentos de cada 
 
 ### 5.2 Melhor caso: vetor já ordenado
 
-Quando o vetor já está ordenado, o primeiro elemento comparado de cada iteração já não é maior que a chave: nenhum deslocamento acontece e cada iteração faz uma única comparação, com custo O(*n*).
+Quando o vetor já está ordenado, o primeiro elemento comparado de cada iteração já não é maior que a chave: nenhum deslocamento acontece e cada iteração faz uma única comparação, com custo $O(n)$.
 
 ```codigo
 {"title":"Insertion Sort em um vetor já ordenado","cols":5,"code":"#include <stdio.h>\n\nvoid insertion_sort(int V[], int n) {\n    for (int i = 1; i < n; i++) {\n        int chave = V[i];\n        int j = i - 1;\n        while (j >= 0 && V[j] > chave) {\n            V[j + 1] = V[j];\n            j--;\n        }\n        V[j + 1] = chave;\n    }\n}\n\nint main(void) {\n    int V[] = {1, 2, 3, 4, 5};\n    int n = 5;\n    insertion_sort(V, n);\n    return 0;\n}","steps":[{"line":17,"caption":"Vetor inicial com 5 elementos. Vamos ordená-lo em ordem crescente com o Insertion Sort. O primeiro elemento, sozinho, já forma um prefixo ordenado.","vars":{"n":5},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"main"},{"line":6,"caption":"Iteração i = 1: guardamos chave = V[1] = 2 e começamos a comparar com o elemento à esquerda (j = 0). O prefixo V[0..0] já está ordenado.","vars":{"i":1,"chave":2,"j":0},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","c",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}],[{"s":1,"n":1,"i":[["2","c",1]],"l":"chave (variável)"}]],"stack":"insertion_sort ← main"},{"line":11,"caption":"V[0] = 1 não é maior que a chave (2), então o laço para. Colocamos a chave 2 em V[1]. Agora V[0..1] está ordenado.","vars":{"i":1,"chave":2,"j":0},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","p",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"insertion_sort ← main"},{"line":6,"caption":"Iteração i = 2: guardamos chave = V[2] = 3 e começamos a comparar com o elemento à esquerda (j = 1). O prefixo V[0..1] já está ordenado.","vars":{"i":2,"chave":3,"j":1},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","c",2],["4","",3],["5","",4]],"l":"vetor V"}],[{"s":2,"n":1,"i":[["3","c",2]],"l":"chave (variável)"}]],"stack":"insertion_sort ← main"},{"line":11,"caption":"V[1] = 2 não é maior que a chave (3), então o laço para. Colocamos a chave 3 em V[2]. Agora V[0..2] está ordenado.","vars":{"i":2,"chave":3,"j":1},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","p",2],["4","",3],["5","",4]],"l":"vetor V"}]],"stack":"insertion_sort ← main"},{"line":6,"caption":"Iteração i = 3: guardamos chave = V[3] = 4 e começamos a comparar com o elemento à esquerda (j = 2). O prefixo V[0..2] já está ordenado.","vars":{"i":3,"chave":4,"j":2},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","c",3],["5","",4]],"l":"vetor V"}],[{"s":3,"n":1,"i":[["4","c",3]],"l":"chave (variável)"}]],"stack":"insertion_sort ← main"},{"line":11,"caption":"V[2] = 3 não é maior que a chave (4), então o laço para. Colocamos a chave 4 em V[3]. Agora V[0..3] está ordenado.","vars":{"i":3,"chave":4,"j":2},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","p",3],["5","",4]],"l":"vetor V"}]],"stack":"insertion_sort ← main"},{"line":6,"caption":"Iteração i = 4: guardamos chave = V[4] = 5 e começamos a comparar com o elemento à esquerda (j = 3). O prefixo V[0..3] já está ordenado.","vars":{"i":4,"chave":5,"j":3},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","c",4]],"l":"vetor V"}],[{"s":4,"n":1,"i":[["5","c",4]],"l":"chave (variável)"}]],"stack":"insertion_sort ← main"},{"line":11,"caption":"V[3] = 4 não é maior que a chave (5), então o laço para. Colocamos a chave 5 em V[4]. Agora V[0..4] está ordenado.","vars":{"i":4,"chave":5,"j":3},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","p",4]],"l":"vetor V"}]],"stack":"insertion_sort ← main"},{"line":19,"caption":"Vetor ordenado: [1, 2, 3, 4, 5]. Foram 0 deslocamentos e 4 comparações.","vars":{},"rows":[[{"s":0,"n":5,"i":[["1","",0],["2","",1],["3","",2],["4","",3],["5","",4]],"l":"vetor V (ordenado)"}]],"stack":"main"}]}
@@ -104,20 +104,20 @@ Quando o vetor já está ordenado, o primeiro elemento comparado de cada iteraç
 
 ## 6. Análise de complexidade
 
-Sejam *n* o número de elementos e *d* o número de **inversões** do vetor, isto é, de pares fora de ordem.
+Sejam $n$ o número de elementos e $d$ o número de **inversões** do vetor, isto é, de pares fora de ordem.
 
 | Caso | Comparações | Deslocamentos | Tempo |
 |:--|:--|:--|:--|
-| Melhor (vetor ordenado) | *n* − 1 | 0 | O(*n*) |
-| Médio (ordem aleatória) | O(*n*²) | cerca de *n*(*n* − 1)/4 | O(*n*²) |
-| Pior (ordem decrescente) | *n*(*n* − 1)/2 | *n*(*n* − 1)/2 | O(*n*²) |
+| Melhor (vetor ordenado) | $n - 1$ | $0$ | $O(n)$ |
+| Médio (ordem aleatória) | $O(n^2)$ | cerca de $n(n - 1)/4$ | $O(n^2)$ |
+| Pior (ordem decrescente) | $n(n - 1)/2$ | $n(n - 1)/2$ | $O(n^2)$ |
 
-- O número de deslocamentos é exatamente *d*, e o de comparações é no máximo *d* + *n* − 1.
-- Por isso o custo é O(*n* + *d*): quanto mais próximo de ordenado, mais rápido.
+- O número de deslocamentos é exatamente $d$, e o de comparações é no máximo $d + n - 1$.
+- Por isso o custo é $O(n + d)$: quanto mais próximo de ordenado, mais rápido.
 
 | Propriedade | Insertion Sort |
 |:--|:--|
-| Espaço extra | O(1): ordena no próprio vetor (*in place*) |
+| Espaço extra | $O(1)$: ordena no próprio vetor (*in place*) |
 | Estável | Sim |
 | Adaptativo | Sim: o custo cresce com o número de inversões |
 | Online | Sim: pode inserir elementos à medida que eles chegam |
@@ -126,18 +126,18 @@ Sejam *n* o número de elementos e *d* o número de **inversões** do vetor, ist
 
 | Algoritmo | Melhor caso | Pior caso | Trocas ou movimentos no pior caso | Estável | Espaço extra |
 |:--|:--|:--|:--|:--|:--|
-| Bubble Sort | O(*n*) | O(*n*²) | O(*n*²) trocas | Sim | O(1) |
-| Insertion Sort | O(*n*) | O(*n*²) | O(*n*²) deslocamentos | Sim | O(1) |
-| Selection Sort | O(*n*²) | O(*n*²) | no máximo *n* − 1 trocas | Não | O(1) |
-| Heap Sort | O(*n* log *n*) | O(*n* log *n*) | O(*n* log *n*) | Não | O(1) |
-| Merge Sort | O(*n* log *n*) | O(*n* log *n*) | O(*n* log *n*) | Sim | O(*n*) |
+| Bubble Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ trocas | Sim | $O(1)$ |
+| Insertion Sort | $O(n)$ | $O(n^2)$ | $O(n^2)$ deslocamentos | Sim | $O(1)$ |
+| Selection Sort | $O(n^2)$ | $O(n^2)$ | no máximo $n - 1$ trocas | Não | $O(1)$ |
+| Heap Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Não | $O(1)$ |
+| Merge Sort | $O(n \log n)$ | $O(n \log n)$ | $O(n \log n)$ | Sim | $O(n)$ |
 
 Entre os três algoritmos simples, o Insertion Sort costuma ser o mais rápido na prática: faz menos atribuições que o Bubble Sort e se aproveita de vetores parcialmente ordenados, o que o Selection Sort não faz.
 
 ## 8. Aplicações
 
-- **Vetores pequenos**: para poucos elementos, a baixa sobrecarga do Insertion Sort vence algoritmos O(*n* log *n*). Por isso muitas bibliotecas o usam nas partições pequenas de algoritmos híbridos, como o Timsort (usado, por exemplo, em listas do Python).
-- **Vetores quase ordenados**: poucos deslocamentos, custo próximo de O(*n*).
+- **Vetores pequenos**: para poucos elementos, a baixa sobrecarga do Insertion Sort vence algoritmos $O(n \log n)$. Por isso muitas bibliotecas o usam nas partições pequenas de algoritmos híbridos, como o Timsort (usado, por exemplo, em listas do Python).
+- **Vetores quase ordenados**: poucos deslocamentos, custo próximo de $O(n)$.
 - **Ordenação online**: os dados chegam aos poucos (por exemplo, leituras de um sensor) e a lista é mantida ordenada a cada novo elemento.
 - **Base de outros algoritmos**: o *Shell Sort* é uma generalização do Insertion Sort que compara elementos distantes para reduzir os deslocamentos.
 
@@ -168,6 +168,20 @@ Entre os três algoritmos simples, o Insertion Sort costuma ser o mais rápido n
   ],
   "correctFeedback": "Correto! Em i = 1 a chave 5 já está no lugar. Em i = 2 a chave 4 desloca o 5 uma posição à direita e é inserida em V[1]. O 1 ainda não foi tratado.",
   "incorrectFeedback": "A iteração i = 2 só mexe em V[0..2]: a chave é 4 e o prefixo é [2, 5]."
+}
+```
+
+```quiz
+{
+  "question": "Por que o Insertion Sort possui custo O(n + d) (sendo d o número de inversões) e usa a condição estrita V[j] > chave em vez de V[j] >= chave?",
+  "options": [
+    { "text": "Porque ele desloca apenas os d pares fora de ordem e, ao parar antes de elementos iguais à chave, preserva a estabilidade.", "correct": true },
+    { "text": "Porque ele troca apenas os elementos das extremidades e, usando >, elimina automaticamente chaves repetidas.", "correct": false },
+    { "text": "Porque ele divide o vetor ao meio em d partições e ordena apenas em ordem decrescente.", "correct": false },
+    { "text": "Porque usar >= causaria erro de compilação em vetores de inteiros.", "correct": false }
+  ],
+  "correctFeedback": "Correto! Cada deslocamento desfaz exatamente uma inversão (total de d deslocamentos), tornando-o adaptativo em O(n + d); e parar quando V[j] == chave mantém elementos iguais na ordem original, garantindo estabilidade.",
+  "incorrectFeedback": "Relacione o número de inversões d com o laço while e analise o que acontece quando V[j] e chave possuem o mesmo valor."
 }
 ```
 ---
