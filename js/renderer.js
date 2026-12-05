@@ -119,66 +119,6 @@ const SIMULATORS = {
     path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
     title: "Simulador de Arvore B*"
   },
-
-"tads-estruturas": {
-  path: "simuladores-tads/simulador-estruturas.html",
-  title: "Simulador de Pilha, Fila, Lista e Conjunto"
-},
-
-"tads-complexidade": {
-  path: "simuladores-tads/simulador-custos.html",
-  title: "Simulador de Implementação e Complexidade"
-},
-
-"complexidade-fundamentos": {
-  path: "simuladores-complexidade/simulador-fundamentos.html",
-  title: "Simulador de Fundamentos de Complexidade"
-},
-
-"complexidade-tempo-espaco": {
-  path: "simuladores-complexidade/simulador-tempo-espaco.html",
-  title: "Simulador de Tempo e Espaço"
-},
-
-"complexidade-assintotica": {
-  path: "simuladores-complexidade/simulador-assintotica.html",
-  title: "Simulador de Análise Assintótica"
-},
-
-"complexidade-hierarquia": {
-  path: "simuladores-complexidade/simulador-hierarquia.html",
-  title: "Simulador de Hierarquia de Funções"
-},
-
-  fatorial: {
-  path: "simuladores-recursividade/simulador-fatorial.html",
-  title: "Simulador de chamadas recursivas"
-  },
-
-  "recursao-aninhada": {
-  path: "simuladores-recursividade/simulador-recursao-aninhada.html",
-  title: "Simulador de Recursão Aninhada"
-  },
-
-  "recursao-cauda": {
-  path: "simuladores-recursividade/simulador-recursao-cauda.html",
-  title: "Simulador de Recursão de Cauda"
-  },
-
-  fibonacci: {
-  path: "simuladores-recursividade/simulador-fibonacci.html",
-  title: "Simulador de Recursão Excessiva"
-  },
-
-  "recursao-indireta": {
-  path: "simuladores-recursividade/simulador-recursao-indireta.html",
-  title: "Simulador de Recursão Indireta"
-  },
-
-  backtracking: {
-  path: "simuladores-recursividade/simulador-backtracking.html",
-  title: "Simulador de Backtracking"
-  },
 };
 
 // Cria o espaço onde o simulador será carregado
@@ -242,469 +182,28 @@ const src = new URL(simulator.path, siteRoot).href;
     return renderStepper("slides", "Slides", '<p class="stepper-title">Slides</p>', panels);
   }
 
-  // ---- Aula narrada v2: fórmulas seguras, escolhas, ordenar, associar, simulador, flashcards ----
-  const FASES = { gancho: "Gancho", previo: "Conhecimentos prévios", conceito: "Conceito", exemplo: "Exemplo", pratica: "Prática", sintese: "Síntese", ponte: "Próxima aula" };
-  const FORMULA_FUNCTIONS = {
-    ceil: Math.ceil, floor: Math.floor, round: Math.round, abs: Math.abs, sqrt: Math.sqrt,
-    log2: Math.log2, log10: Math.log10, ln: Math.log, min: Math.min, max: Math.max, pow: Math.pow
-  };
-
-  // Avalia uma fórmula aritmética (+ - * / ^, parênteses e as funções acima) sem usar eval.
-  function evalFormula(source, vars = {}) {
-    const tokens = String(source).match(/\d+(?:\.\d+)?|[A-Za-z_]\w*|[-+*/^(),]|\S/g) || [];
-    let pos = 0;
-    const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-    const peek = () => tokens[pos];
-    const take = () => tokens[pos++];
-    const fail = () => { throw new Error("Fórmula inválida"); };
-    function expr() {
-      let value = term();
-      while (peek() === "+" || peek() === "-") {
-        const op = take();
-        const right = term();
-        value = op === "+" ? value + right : value - right;
-      }
-      return value;
-    }
-    function term() {
-      let value = power();
-      while (peek() === "*" || peek() === "/") {
-        const op = take();
-        const right = power();
-        value = op === "*" ? value * right : value / right;
-      }
-      return value;
-    }
-    function power() {
-      const base = unary();
-      if (peek() === "^") { take(); return Math.pow(base, power()); }
-      return base;
-    }
-    function unary() {
-      if (peek() === "-") { take(); return -unary(); }
-      if (peek() === "+") { take(); return unary(); }
-      return atom();
-    }
-    function atom() {
-      const token = take();
-      if (token === undefined) fail();
-      if (/^\d/.test(token)) return Number(token);
-      if (token === "(") {
-        const value = expr();
-        if (take() !== ")") fail();
-        return value;
-      }
-      if (/^[A-Za-z_]/.test(token)) {
-        if (peek() === "(") {
-          if (!has(FORMULA_FUNCTIONS, token)) fail();
-          take();
-          const args = [];
-          if (peek() !== ")") {
-            args.push(expr());
-            while (peek() === ",") { take(); args.push(expr()); }
-          }
-          if (take() !== ")") fail();
-          return FORMULA_FUNCTIONS[token](...args);
-        }
-        if (!has(vars, token)) fail();
-        return Number(vars[token]);
-      }
-      return fail();
-    }
-    const result = expr();
-    if (pos < tokens.length) fail();
-    return result;
-  }
-
-  function safeFormula(formula, vars) {
-    try { return evalFormula(formula, vars); } catch { return NaN; }
-  }
-
-  function formatNumber(value) {
-    return Number.isFinite(value) ? value.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "—";
-  }
-
-  function clampStep(param, value) {
-    const snapped = Math.round(value / param.step) * param.step;
-    return Math.min(param.max, Math.max(param.min, snapped));
-  }
-
-  function renderChoice(q, explicacao) {
-    const raw = Array.isArray(q.opcoes) ? q.opcoes : [];
-    const options = raw.map(o => typeof o === "string" ? { texto: o } : (o || {}));
-    let correct = options.findIndex(o => o.correta === true);
-    if (correct < 0) correct = Number.isInteger(q.correta) ? q.correta : -1;
-    const max = Number.isInteger(q.tentativas) && q.tentativas > 0 ? q.tentativas : 2;
-    const buttons = options.map((o, i) => `<button type="button" class="lesson-opt" data-opt="${i}"${o.feedback ? ` data-feedback="${escapeHtml(o.feedback)}"` : ""}>${renderInline(String(o.texto || ""))}</button>`).join("");
-    const explain = explicacao || q.explicacao;
-    return `<div class="lesson-choice" data-correct="${correct}" data-max="${max}" data-tries="0"${explain ? ` data-explain="${escapeHtml(explain)}"` : ""}>`
-      + (q.pergunta ? `<strong class="lesson-q">${renderInline(String(q.pergunta))}</strong>` : "")
-      + `<div class="lesson-options">${buttons}</div>`
-      + (q.dica ? `<p class="lesson-hint" hidden>Dica: ${renderInline(String(q.dica))}</p>` : "")
-      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
-  }
-
-  function shuffledOrder(n) {
-    const order = Array.from({ length: n }, (_, i) => i).reverse();
-    if (n >= 3) order.push(order.shift());
-    return order;
-  }
-
-  function renderOrder(v) {
-    const itens = (Array.isArray(v.itens) ? v.itens : []).map(String);
-    const chips = shuffledOrder(itens.length).map(i => `<button type="button" class="lesson-chip" data-i="${i}">${renderInline(itens[i])}</button>`).join("");
-    return `<div class="lesson-order" data-n="${itens.length}" data-seq="">`
-      + (v.pergunta ? `<strong class="lesson-q">${renderInline(String(v.pergunta))}</strong>` : "")
-      + `<div class="lesson-options">${chips}</div><ol class="lesson-picked" aria-label="Sua ordem"></ol>`
-      + `<button type="button" class="lesson-reset" data-order-reset>Refazer</button>`
-      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
-  }
-
-  function renderMatch(v) {
-    const pares = (Array.isArray(v.pares) ? v.pares : []).filter(p => Array.isArray(p) && p.length >= 2);
-    const left = pares.map((p, i) => `<button type="button" class="lesson-pair" data-side="a" data-pair="${i}"${p[2] ? ` data-explain="${escapeHtml(String(p[2]))}"` : ""}>${renderInline(String(p[0]))}</button>`).join("");
-    const right = pares.map((p, i) => i).reverse().map(i => `<button type="button" class="lesson-pair" data-side="b" data-pair="${i}">${renderInline(String(pares[i][1]))}</button>`).join("");
-    return `<div class="lesson-match">`
-      + (v.pergunta ? `<strong class="lesson-q">${renderInline(String(v.pergunta))}</strong>` : "")
-      + `<div class="lesson-match-cols"><div>${left}</div><div>${right}</div></div>`
-      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
-  }
-
-  function simulatorValues(root) {
-    const vars = {};
-    root.querySelectorAll("[data-param]").forEach(input => {
-      const min = Number(input.dataset.min);
-      const max = Number(input.dataset.max);
-      const t = Number(input.value);
-      const raw = input.dataset.log === "1" ? min * Math.pow(max / min, t / 100) : t;
-      const step = Number(input.dataset.step) || 1;
-      vars[input.dataset.param] = Math.min(max, Math.max(min, Math.round(raw / step) * step));
-    });
-    return vars;
-  }
-
-  function simulatorCorners(params) {
-    let corners = [{}];
-    for (const p of params.slice(0, 4)) {
-      corners = corners.flatMap(c => [Object.assign({}, c, { [p.id]: p.min }), Object.assign({}, c, { [p.id]: p.max })]);
-    }
-    return corners;
-  }
-
-  function barWidth(value, top) {
-    if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(top) || top <= 0) return 2;
-    return Math.max(2, Math.min(100, value / top * 100));
-  }
-
-  function updateSimulator(root) {
-    const vars = simulatorValues(root);
-    root.querySelectorAll("[data-param]").forEach(input => {
-      const out = root.querySelector(`output[data-for="${input.dataset.param}"]`);
-      if (out) out.textContent = formatNumber(vars[input.dataset.param]);
-    });
-    const rows = Array.from(root.querySelectorAll("[data-formula]"));
-    const values = rows.map(row => safeFormula(row.dataset.formula, vars));
-    const groupTops = {};
-    rows.forEach((row, i) => {
-      const unit = row.dataset.unidade || "";
-      const stored = Number(row.dataset.top) || 0;
-      const val = Number.isFinite(values[i]) ? values[i] : 0;
-      groupTops[unit] = Math.max(1, groupTops[unit] || 0, stored, val);
-    });
-    rows.forEach((row, i) => {
-      const unit = row.dataset.unidade || "";
-      row.querySelector("b").textContent = formatNumber(values[i]) + (unit ? " " + unit : "");
-      const bar = row.querySelector(".lesson-bar");
-      if (bar) bar.style.width = barWidth(values[i], groupTops[unit]) + "%";
-    });
-  }
-
-  function renderLessonSimulator(v) {
-    const ID = /^[A-Za-z_]\w*$/;
-    const params = (Array.isArray(v.parametros) ? v.parametros : []).filter(p => p && ID.test(String(p.id)) && Number.isFinite(p.min) && Number.isFinite(p.max) && p.max > p.min)
-      .map(p => Object.assign({}, p, { step: p.passo > 0 ? p.passo : 1, log: p.escala === "log" && p.min > 0 }));
-    const vars = {};
-    params.forEach(p => { vars[p.id] = clampStep(p, Number.isFinite(p.valor) ? p.valor : p.min); });
-    const sims = (Array.isArray(v.saidas) ? v.saidas : []).filter(s => s && typeof s.formula === "string");
-    const results = sims.map(s => safeFormula(s.formula, vars));
-    const corners = simulatorCorners(params);
-    const groupTops = {};
-    sims.forEach((s, i) => {
-      const unit = s.unidade || "";
-      const peak = Math.max(Number.isFinite(results[i]) ? results[i] : 0, ...corners.map(c => {
-        const val = safeFormula(s.formula, c);
-        return Number.isFinite(val) ? val : 0;
-      }));
-      groupTops[unit] = Math.max(1, groupTops[unit] || 0, peak);
-    });
-    const inputs = params.map(p => {
-      const value = vars[p.id];
-      const pos = p.log ? Math.round(100 * Math.log(value / p.min) / Math.log(p.max / p.min)) : value;
-      return `<label class="lesson-param"><span>${renderInline(String(p.rotulo || p.id))}</span>`
-        + `<input type="range" min="${p.log ? 0 : p.min}" max="${p.log ? 100 : p.max}" step="${p.log ? 1 : p.step}" value="${pos}" data-param="${escapeHtml(p.id)}" data-min="${p.min}" data-max="${p.max}" data-step="${p.step}" data-log="${p.log ? 1 : 0}">`
-        + `<output data-for="${escapeHtml(p.id)}">${formatNumber(value)}</output></label>`;
-    }).join("");
-    const outs = sims.map((s, i) => {
-      const unit = s.unidade || "";
-      const top = groupTops[unit];
-      const width = barWidth(results[i], top);
-      return `<li class="lesson-sim-out" data-formula="${escapeHtml(s.formula)}" data-top="${top}"${unit ? ` data-unidade="${escapeHtml(unit)}"` : ""}><span>${renderInline(String(s.rotulo || ""))}</span><b>${formatNumber(results[i])}${unit ? " " + escapeHtml(unit) : ""}</b><span class="lesson-bar-track"><i class="lesson-bar" style="width:${width}%"></i></span></li>`;
-    }).join("");
-    return `<div class="lesson-sim">${inputs}<ul class="lesson-sim-outs">${outs}</ul>`
-      + (v.pergunta ? `<p class="lesson-q">${renderInline(String(v.pergunta))}</p>` : "") + `</div>`;
-  }
-
-  function renderCheckpoint(v) {
-    const itens = Array.isArray(v.itens) ? v.itens : [];
-    const levels = ["Ainda não", "Mais ou menos", "Sim"];
-    return `<div class="lesson-check">` + itens.map((item, i) =>
-      `<div class="lesson-conf-row" data-item="${i}"><span>${renderInline(String(item))}</span><span class="lesson-conf-opts">`
-      + levels.map((label, n) => `<button type="button" class="lesson-conf" data-nivel="${n + 1}" aria-pressed="false">${label}</button>`).join("")
-      + `</span></div>`).join("")
-      + `<p class="lesson-feedback" role="status" aria-live="polite"></p></div>`;
-  }
-
-  function renderCards(cartoes) {
-    return `<div class="lesson-cards">` + cartoes.map(c => {
-      const card = c || {};
-      return `<button type="button" class="lesson-card" aria-pressed="false"><span class="lesson-card-front">${renderInline(String(card.frente || ""))}</span><span class="lesson-card-back">${renderInline(String(card.verso || ""))}</span></button>`;
-    }).join("") + `</div><p class="lesson-note">Toque em um cartão para ver a resposta.</p>`;
-  }
-
-  function stepsList(items, firstPasso) {
-    return `<ol class="lesson-steps">` + items.map((item, i) => {
-      const step = typeof item === "string" ? { titulo: item } : (item || {});
-      const detail = step.detalhe || step.texto;
-      const title = step.titulo;
-      return `<li data-passo="${firstPasso + i}">${title ? `<strong>${renderInline(String(title))}</strong>` : ""}${detail ? `<span>${renderInline(String(detail))}</span>` : ""}${step.resultado ? `<em class="lesson-result">${renderInline(String(step.resultado))}</em>` : ""}</li>`;
-    }).join("") + `</ol>`;
-  }
-
   function renderLessonVisual(slide, sourceUrl) {
     const v = slide.visual;
     if (!v) return "";
     const list = items => `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
-    const I = text => renderInline(String(text));
     switch (slide.layout) {
       case "diagrama": {
-        if (!/^(?:\.\.\/){0,2}[\w/-]+\.(svg|png|webp|jpe?g)$/i.test(v.figura)) return "";
+        if (!/^[\w/-]+\.(svg|png|webp|jpe?g)$/i.test(v.figura)) return "";
         const src = sourceUrl ? new URL(v.figura, sourceUrl).href : v.figura;
         return `<figure><img src="${escapeHtml(src)}" alt="${escapeHtml(v.legenda)}"><figcaption>${escapeHtml(v.legenda)}</figcaption></figure>`;
       }
       case "codigo":
-        return `<pre><code>${v.trecho.split("\n").map((line, i) => `<span data-line="${i+1}">${escapeHtml(line)}</span>`).join("\n")}</code></pre>`
-          + (v.explicacao ? `<p class="lesson-code-explain">${I(v.explicacao)}</p>` : "");
-      case "referencias":
-        return `<ul class="lesson-refs">${(Array.isArray(v.itens) ? v.itens : []).map(r => `<li><strong>${I(r.autor || "")}</strong> — <em>${I(r.titulo || "")}</em>${r.detalhe ? ` (${I(r.detalhe)})` : ""}</li>`).join("")}</ul>`;
+        return `<pre><code>${v.trecho.split("\n").map((line, i) => `<span data-line="${i+1}">${escapeHtml(line)}</span>`).join("\n")}</code></pre>`;
       case "comparativo":
       case "tabela":
         return `<div class="table-wrap"><table><thead><tr>${v.colunas.map(col => `<th>${escapeHtml(col)}</th>`).join("")}</tr></thead><tbody>${v.linhas.map((row,i) => `<tr data-line="${i+1}">${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
       case "quiz":
-        return renderChoice(v);
+        return `<strong>${escapeHtml(v.pergunta)}</strong>${list(v.opcoes)}<details class="lesson-answer"><summary>Conferir resposta</summary>${escapeHtml(v.opcoes[v.correta])}</details>`;
       case "aplicacao":
         return list(v.itens.map(item => item.nome + " — " + item.detalhe));
-      case "gancho":
-        return `<div class="lesson-hook">${v.cenario ? `<p class="lesson-scenario">${I(v.cenario)}</p>` : ""}${v.palpite ? renderChoice(v.palpite) : ""}${Array.isArray(v.objetivos) && v.objetivos.length ? `<div class="lesson-goals"><strong>Nesta aula você vai:</strong>${list(v.objetivos)}</div>` : ""}</div>`;
-      case "previo":
-        return (Array.isArray(v.perguntas) ? v.perguntas : []).map(q => renderChoice(q || {})).join("");
-      case "definicao":
-        return `<dl class="lesson-def"><div data-passo="0"><dt>${I(v.termo || "")}</dt><dd>${I(v.definicao || "")}</dd></div>`
-          + (v.exemplo ? `<div data-passo="1" class="lesson-ex"><dt>Exemplo</dt><dd>${I(v.exemplo)}</dd></div>` : "")
-          + (v.contraexemplo ? `<div data-passo="2" class="lesson-counter"><dt>Não é</dt><dd>${I(v.contraexemplo)}</dd></div>` : "") + `</dl>`;
-      case "processo":
-        return stepsList(Array.isArray(v.etapas) ? v.etapas : [], 0);
-      case "exemplo-resolvido":
-        return `<div class="lesson-worked">${v.problema ? `<p class="lesson-problem" data-passo="0"><strong>Problema:</strong> ${I(v.problema)}</p>` : ""}${stepsList(Array.isArray(v.passos) ? v.passos : [], 1)}${v.resultado ? `<p class="lesson-answer-box" data-passo="${(Array.isArray(v.passos) ? v.passos.length : 0) + 1}"><strong>Resultado:</strong> ${I(v.resultado)}</p>` : ""}</div>`;
-      case "mito-realidade":
-        return `<div class="lesson-myth"><p class="lesson-claim">${I(v.afirmacao || "")}</p>${renderChoice({ opcoes: [{ texto: "Mito", correta: v.mito !== false }, { texto: "Realidade", correta: v.mito === false }], dica: v.dica }, v.explicacao)}</div>`;
-      case "caso-real":
-        return `<div class="lesson-case">${v.sistema ? `<p class="lesson-system">${I(v.sistema)}</p>` : ""}${v.situacao ? `<p>${I(v.situacao)}</p>` : ""}${v.pergunta ? `<strong class="lesson-q">${I(v.pergunta)}</strong>` : ""}${v.reflexao ? `<details class="lesson-more"><summary>Ver comentário</summary>${I(v.reflexao)}</details>` : ""}</div>`;
-      case "ordenar":
-        return renderOrder(v);
-      case "associar":
-        return renderMatch(v);
-      case "simulador":
-        return renderLessonSimulator(v);
-      case "checkpoint":
-        return renderCheckpoint(v);
-      case "recap":
-        return Array.isArray(v.cartoes) && v.cartoes.length ? renderCards(v.cartoes) : list(v.pontos || []);
       default:
         return list(v.topicos || v.pontos || []);
     }
-  }
-
-  function renderLessonExtras(slide) {
-    const parts = [];
-    if (typeof slide.erroComum === "string" && slide.erroComum) parts.push(`<p class="lesson-warn"><strong>Cuidado:</strong> ${renderInline(slide.erroComum)}</p>`);
-    if (slide.glossario && typeof slide.glossario === "object") {
-      const entries = Object.entries(slide.glossario);
-      if (entries.length) parts.push(`<details class="lesson-more"><summary>Glossário</summary><dl>${entries.map(([term, def]) => `<dt>${escapeHtml(term)}</dt><dd>${renderInline(String(def))}</dd>`).join("")}</dl></details>`);
-    }
-    if (typeof slide.aprofundamento === "string" && slide.aprofundamento) parts.push(`<details class="lesson-more"><summary>Quero ir além</summary><p>${renderInline(slide.aprofundamento)}</p></details>`);
-    if (slide.conexao && typeof slide.conexao.texto === "string") parts.push(`<p class="lesson-link"><strong>Conexão:</strong> ${renderInline(slide.conexao.texto)}</p>`);
-    return parts.join("");
-  }
-
-  function revealAll(root) {
-    root.querySelectorAll(".lesson-oculto").forEach(el => el.classList.remove("lesson-oculto"));
-  }
-
-  function markAnswered(el) {
-    const slide = el.closest(".narrated-slide");
-    if (!slide) return;
-    slide.dataset.answered = "true";
-    slide.dispatchEvent(new CustomEvent("lesson-answered"));
-  }
-
-  function saveReview(el, label) {
-    try {
-      const slide = el.closest(".narrated-slide");
-      const key = "aula-revisar";
-      const list = JSON.parse(localStorage.getItem(key) || "[]");
-      const entry = { tema: slide?.dataset.tema || "", slide: slide?.querySelector("h4")?.textContent || "", item: label };
-      if (!list.some(e => e.tema === entry.tema && e.item === entry.item)) list.push(entry);
-      localStorage.setItem(key, JSON.stringify(list));
-    } catch { /* armazenamento indisponível: o aluno continua normalmente */ }
-  }
-
-  function revealCorrect(root) {
-    root.querySelectorAll(".lesson-choice").forEach(box => {
-      if (box.dataset.done) return;
-      box.dataset.done = "true";
-      const right = box.querySelector(`.lesson-opt[data-opt="${box.dataset.correct}"]`);
-      box.querySelectorAll(".lesson-opt").forEach(b => { b.disabled = true; });
-      if (right) {
-        right.classList.add("correta");
-        const fb = box.querySelector(".lesson-feedback");
-        fb.textContent = right.dataset.feedback || "Resposta correta.";
-        fb.className = "lesson-feedback ok";
-      }
-    });
-  }
-
-  function chooseOption(button) {
-    const box = button.closest(".lesson-choice");
-    if (box.dataset.done) return;
-    const ok = button.dataset.opt === box.dataset.correct;
-    const tries = Number(box.dataset.tries) + 1;
-    box.dataset.tries = String(tries);
-    const fb = box.querySelector(".lesson-feedback");
-    button.classList.add(ok ? "correta" : "errada");
-    fb.textContent = button.dataset.feedback || (ok ? "Correto!" : "Ainda não.");
-    fb.className = "lesson-feedback " + (ok ? "ok" : "no");
-    if (ok || tries >= Number(box.dataset.max)) {
-      box.dataset.done = "true";
-      const right = box.querySelector(`.lesson-opt[data-opt="${box.dataset.correct}"]`);
-      box.querySelectorAll(".lesson-opt").forEach(b => { b.disabled = true; });
-      if (right) right.classList.add("correta");
-      if (!ok && right) fb.textContent += " Resposta certa: " + right.textContent + ".";
-      if (box.dataset.explain) fb.textContent += " " + box.dataset.explain;
-      markAnswered(box);
-    } else {
-      button.disabled = true;
-      const hint = box.querySelector(".lesson-hint");
-      if (hint) hint.hidden = false;
-    }
-  }
-
-  function pickChip(chip) {
-    const box = chip.closest(".lesson-order");
-    if (chip.disabled || box.dataset.done) return;
-    chip.disabled = true;
-    const seq = box.dataset.seq ? box.dataset.seq.split(",") : [];
-    seq.push(chip.dataset.i);
-    box.dataset.seq = seq.join(",");
-    const li = document.createElement("li");
-    li.textContent = chip.textContent;
-    box.querySelector(".lesson-picked").append(li);
-    if (seq.length < Number(box.dataset.n)) return;
-    const fb = box.querySelector(".lesson-feedback");
-    if (seq.every((value, i) => Number(value) === i)) {
-      box.dataset.done = "true";
-      fb.textContent = "Ordem correta!";
-      fb.className = "lesson-feedback ok";
-      markAnswered(box);
-    } else {
-      fb.textContent = "Ainda não. Toque em Refazer e tente outra ordem.";
-      fb.className = "lesson-feedback no";
-    }
-  }
-
-  function resetOrder(box) {
-    if (box.dataset.done) return;
-    box.dataset.seq = "";
-    box.querySelector(".lesson-picked").textContent = "";
-    box.querySelectorAll(".lesson-chip").forEach(c => { c.disabled = false; });
-    const fb = box.querySelector(".lesson-feedback");
-    fb.textContent = "";
-    fb.className = "lesson-feedback";
-  }
-
-  function matchPair(button) {
-    const box = button.closest(".lesson-match");
-    if (button.classList.contains("ok")) return;
-    const selected = box.querySelector(".lesson-pair.sel");
-    if (!selected || selected === button || selected.dataset.side === button.dataset.side) {
-      box.querySelectorAll(".lesson-pair.sel").forEach(b => b.classList.remove("sel"));
-      if (selected !== button) button.classList.add("sel");
-      return;
-    }
-    const fb = box.querySelector(".lesson-feedback");
-    if (selected.dataset.pair === button.dataset.pair) {
-      selected.classList.remove("sel");
-      selected.classList.add("ok");
-      button.classList.add("ok");
-      fb.textContent = "";
-      if (!box.querySelector(".lesson-pair:not(.ok)")) {
-        fb.textContent = "Todos os pares estão corretos!";
-        fb.className = "lesson-feedback ok";
-        markAnswered(box);
-      }
-    } else {
-      const leftBtn = selected.dataset.side === "a" ? selected : button;
-      const rightBtn = selected.dataset.side === "b" ? selected : button;
-      const explain = leftBtn.dataset.explain;
-      selected.classList.remove("sel");
-      fb.textContent = explain
-        ? `Não combina: "${leftBtn.textContent}" não corresponde a "${rightBtn.textContent}". Dica: ${explain}`
-        : `"${leftBtn.textContent}" não combina com "${rightBtn.textContent}". Tente outra combinação.`;
-      fb.className = "lesson-feedback no";
-    }
-  }
-
-  function rateCheckpoint(button) {
-    const row = button.closest(".lesson-conf-row");
-    row.querySelectorAll(".lesson-conf").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
-    row.dataset.nivel = button.dataset.nivel;
-    if (Number(button.dataset.nivel) < 3) saveReview(row, row.firstElementChild.textContent);
-    const box = row.closest(".lesson-check");
-    const total = box.querySelectorAll(".lesson-conf-row").length;
-    const rated = box.querySelectorAll(".lesson-conf-row[data-nivel]").length;
-    if (rated < total) return;
-    const weak = box.querySelectorAll('.lesson-conf-row[data-nivel="1"], .lesson-conf-row[data-nivel="2"]').length;
-    const fb = box.querySelector(".lesson-feedback");
-    fb.textContent = weak ? `Você marcou ${weak} ${weak === 1 ? "ponto" : "pontos"} para revisar. Eles ficaram salvos neste navegador.` : "Ótimo! Você se sente seguro em todos os pontos.";
-    fb.className = "lesson-feedback ok";
-    markAnswered(box);
-  }
-
-  // Cliques das atividades da aula narrada (escuta delegada). Devolve true quando tratou o clique.
-  function handleLessonClick(event) {
-    const t = event.target;
-    const option = t.closest(".lesson-opt");
-    if (option) { chooseOption(option); return true; }
-    const chip = t.closest(".lesson-chip");
-    if (chip) { pickChip(chip); return true; }
-    const reset = t.closest("[data-order-reset]");
-    if (reset) { resetOrder(reset.closest(".lesson-order")); return true; }
-    const pair = t.closest(".lesson-pair");
-    if (pair) { matchPair(pair); return true; }
-    const conf = t.closest(".lesson-conf");
-    if (conf) { rateCheckpoint(conf); return true; }
-    const card = t.closest(".lesson-card");
-    if (card) { card.setAttribute("aria-pressed", String(card.getAttribute("aria-pressed") !== "true")); return true; }
-    return false;
   }
 
   function renderNarratedLesson(source, options = {}) {
@@ -716,21 +215,12 @@ const src = new URL(simulator.path, siteRoot).href;
     const folder = lesson.videoFolder;
     const hasVideos = typeof folder === "string" && /^[\w-]+(?:\/[\w-]+)*$/.test(folder);
     const panels = slides.map((slide, index) => {
-      const path = hasVideos ? `${folder}/s${String(index + 1).padStart(2, "0")}` : "";
+      const path = hasVideos ? `${folder}/${index + 1}.mp4` : "";
       const video = path && options.sourceUrl ? new URL(path, options.sourceUrl).href : path;
-      const resolvedClips = Array.isArray(slide.clips) ? slide.clips.map(c => {
-        if (!c || !c.avatarLive || !c.audio) return c;
-        const audioUrl = options.sourceUrl ? new URL(c.audio, options.sourceUrl).href : c.audio;
-        const wordsUrl = c.words ? (options.sourceUrl ? new URL(c.words, options.sourceUrl).href : c.words) : "";
-        return Object.assign({}, c, { audioUrl, wordsUrl });
-      }) : null;
       const books = Array.isArray(slide.stack) ? slide.stack.map(book => `<li>${escapeHtml(book)}</li>`).join("") : "";
-      const fase = FASES[slide.fase] ? `<span class="lesson-fase" data-fase="${escapeHtml(slide.fase)}">${FASES[slide.fase]}</span>` : "";
-      const bodyHtml = String(slide.body || "").split(/\n\n+/).filter(Boolean).map(p => `<p>${renderInline(p)}</p>`).join("");
-      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}"${slide.layout ? ` data-layout="${escapeHtml(slide.layout)}"` : ""} data-tema="${escapeHtml(lesson.tema || "")}" data-speech="${escapeHtml(slide.speech || "")}"${resolvedClips ? ` data-clips="${escapeHtml(JSON.stringify(resolvedClips))}"` : ""}${video ? ` data-video-prefix="${escapeHtml(video)}"` : ""}>
-        <div>${fase}<h4>${renderInline(slide.title)}</h4>${bodyHtml}</div>
+      return `<article class="narrated-slide${slide.visual ? " lesson-layout" : ""}" data-speech="${escapeHtml(slide.speech || "")}"${slide.clips ? ` data-clips="${escapeHtml(JSON.stringify(slide.clips))}"` : ""}${video ? ` data-avatar-video="${escapeHtml(video)}"` : ""}>
+        <div><h4>${renderInline(slide.title)}</h4><p>${renderInline(slide.body || "")}</p></div>
         ${renderLessonVisual(slide, options.sourceUrl)}
-        ${renderLessonExtras(slide)}
         ${books ? `<figure><figcaption>Topo ↓</figcaption><ol>${books}</ol></figure>` : ""}
       </article>`;
     });
@@ -751,115 +241,12 @@ const src = new URL(simulator.path, siteRoot).href;
   }
 
   let activeSpeech = null;
-  let liveAvatarSeq = 0;
-
-  function createLiveAvatarStage(clip) {
-    const uid = ++liveAvatarSeq;
-    const stage = document.createElement("div");
-    stage.className = "narrator-video narrator-live";
-    stage.setAttribute("role", "img");
-    stage.setAttribute("aria-label", "Professor 2D apresentando o slide");
-    const firstBeat = Array.isArray(clip.beats) && clip.beats[0] ? clip.beats[0] : null;
-    const title = clip.card?.titulo || clip.badge || "";
-    const itemsHtml = clip.card && Array.isArray(clip.card.itens)
-      ? `<div class="narrator-live-items">${clip.card.itens.map((it, i) => `<span class="narrator-live-item" data-av-item="${i}">${escapeHtml(it)}</span>`).join("")}</div>`
-      : "";
-    const hasCard = Boolean(title || firstBeat || itemsHtml);
-    const card = hasCard
-      ? `<div class="narrator-live-card">${title ? `<span class="narrator-live-card-title">${escapeHtml(title)}</span>` : ""}<span class="narrator-live-beat" data-av="beat">${escapeHtml(firstBeat?.text || "")}</span><span class="narrator-live-note" data-av="note">${escapeHtml(firstBeat?.nota || "")}</span>${itemsHtml}</div>`
-      : "";
-    stage.innerHTML = `<svg class="narrator-live-svg" viewBox="1140 190 600 660" aria-hidden="true">
-      <defs>
-        <linearGradient id="av-skin-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3A881"/><stop offset="100%" stop-color="#C8845B"/></linearGradient>
-        <linearGradient id="av-polo-${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#272B33"/><stop offset="100%" stop-color="#14171C"/></linearGradient>
-      </defs>
-      <g data-av="torso">
-        <path d="M1580 578 C1635 595 1672 675 1665 895 L1595 895 L1582 670 Z" fill="#1b1e25"/>
-        <path d="M1288 574 C1304 536 1365 520 1440 520 C1515 520 1576 536 1592 574 L1612 905 L1268 905 Z" fill="url(#av-polo-${uid})"/>
-        <path d="M1325 630 Q1440 660 1555 630" stroke="#15181e" stroke-width="4" fill="none" opacity="0.55"/>
-        <path d="M1396 468 L1484 468 L1484 542 C1484 562 1396 562 1396 542 Z" fill="#C6835B"/>
-        <ellipse cx="1440" cy="492" rx="44" ry="16" fill="#9E623E" opacity="0.55"/>
-        <path d="M1376 522 L1440 578 L1398 602 L1352 548 Z" fill="#2E333D" stroke="#121419" stroke-width="3"/>
-        <path d="M1504 522 L1440 578 L1482 602 L1528 548 Z" fill="#2E333D" stroke="#121419" stroke-width="3"/>
-        <rect x="1428" y="572" width="24" height="86" rx="6" fill="#23272F" stroke="#121419" stroke-width="2.5"/>
-        <circle cx="1440" cy="602" r="5" fill="#4B515E"/><circle cx="1440" cy="634" r="5" fill="#4B515E"/>
-        <g data-av="arm-rest">
-          <path d="M1302 578 C1245 600 1222 685 1235 895 L1298 895 L1312 672 Z" fill="#1b1e25"/>
-        </g>
-        <g data-av="arm-wave" style="opacity:0">
-          <path d="M1306 582 C1256 595 1215 628 1192 676 L1245 702 L1310 645 Z" fill="#1b1e25"/>
-          <g data-av="wave-forearm">
-            <path d="M1194 676 C1168 640 1154 585 1154 542 L1196 544 C1202 588 1216 635 1238 668 Z" fill="#D8976F"/>
-            <ellipse cx="1172" cy="526" rx="26" ry="28" fill="#E3A881"/>
-            <rect x="1146" y="482" width="11" height="36" rx="5.5" fill="#E3A881"/>
-            <rect x="1159" y="476" width="11" height="40" rx="5.5" fill="#E3A881"/>
-            <rect x="1172" y="480" width="11" height="38" rx="5.5" fill="#E3A881"/>
-            <rect x="1185" y="490" width="10" height="30" rx="5" fill="#E3A881"/>
-            <rect x="1194" y="516" width="22" height="11" rx="5.5" transform="rotate(-24 1194 516)" fill="#E3A881"/>
-          </g>
-        </g>
-        <g data-av="arm-point" style="opacity:0">
-          <path d="M1304 582 C1262 606 1234 652 1216 704 L1266 724 L1312 652 Z" fill="#1b1e25"/>
-          <path d="M1220 706 C1198 686 1184 658 1174 630 L1204 614 C1222 640 1238 666 1252 688 Z" fill="#D8976F"/>
-          <ellipse cx="1182" cy="614" rx="22" ry="19" fill="#E3A881"/>
-          <rect x="1148" y="594" width="30" height="10" rx="5" transform="rotate(-18 1148 594)" fill="#E3A881"/>
-          <rect x="1146" y="608" width="32" height="10" rx="5" transform="rotate(-6 1146 608)" fill="#E3A881"/>
-          <rect x="1152" y="622" width="28" height="9" rx="4.5" transform="rotate(6 1152 622)" fill="#E3A881"/>
-        </g>
-      </g>
-      <g data-av="head">
-        <ellipse cx="1330" cy="390" rx="18" ry="32" fill="#CC8B62"/><ellipse cx="1333" cy="392" rx="9" ry="18" fill="#AD6D48"/>
-        <ellipse cx="1550" cy="390" rx="18" ry="32" fill="#CC8B62"/><ellipse cx="1547" cy="392" rx="9" ry="18" fill="#AD6D48"/>
-        <path d="M1336 338 C1336 250 1544 250 1544 338 L1542 422 C1542 488 1492 522 1440 522 C1388 522 1338 488 1338 422 Z" fill="url(#av-skin-${uid})"/>
-        <ellipse cx="1440" cy="306" rx="58" ry="22" fill="#ECC09F" opacity="0.22"/>
-        <path d="M1332 342 C1328 250 1388 214 1440 214 C1496 214 1552 250 1548 342 C1540 310 1518 282 1482 276 C1448 272 1398 274 1364 290 C1346 300 1336 320 1332 342 Z" fill="#1B1613"/>
-        <path d="M1336 338 L1348 342 L1348 402 L1338 408 Z" fill="#1B1613"/><path d="M1544 338 L1532 342 L1532 402 L1542 408 Z" fill="#1B1613"/>
-        <path d="M1338 408 C1344 484 1390 528 1440 528 C1490 528 1536 484 1542 408 L1524 412 C1516 464 1482 494 1440 494 C1398 494 1364 464 1356 412 Z" fill="#1A1512"/>
-        <path d="M1382 436 C1402 418 1428 420 1440 426 C1452 420 1478 418 1498 436 C1482 444 1462 438 1440 436 C1418 438 1398 444 1382 436 Z" fill="#17120F"/>
-        <path d="M1424 478 Q1440 500 1456 478 Q1440 484 1424 478 Z" fill="#17120F"/>
-        <path d="M1425 404 C1422 418 1458 418 1455 404" stroke="#B06C46" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-        <g>
-          <ellipse cx="1398" cy="364" rx="25" ry="22" fill="#FFFFFF"/>
-          <g data-av="pupils"><circle cx="1400" cy="364" r="13" fill="#2A1910"/><circle cx="1400" cy="364" r="6.5" fill="#0B0705"/><circle cx="1405" cy="359" r="4.2" fill="#FFFFFF"/>
-          <ellipse cx="1482" cy="364" rx="25" ry="22" fill="#FFFFFF"/>
-          <circle cx="1480" cy="364" r="13" fill="#2A1910"/><circle cx="1480" cy="364" r="6.5" fill="#0B0705"/><circle cx="1485" cy="359" r="4.2" fill="#FFFFFF"/></g>
-          <g data-av="eyelids" style="opacity:0">
-            <ellipse cx="1398" cy="364" rx="27" ry="24" fill="#D5956B"/><path d="M1374 366 Q1398 378 1422 366" stroke="#5A3925" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-            <ellipse cx="1482" cy="364" rx="27" ry="24" fill="#D5956B"/><path d="M1458 366 Q1482 378 1506 366" stroke="#5A3925" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-          </g>
-        </g>
-        <g data-av="brows"><path d="M1372 332 Q1398 320 1422 332" stroke="#1B1512" stroke-width="10.5" stroke-linecap="round" fill="none"/><path d="M1458 332 Q1482 320 1508 332" stroke="#1B1512" stroke-width="10.5" stroke-linecap="round" fill="none"/></g>
-        <g>
-          <path data-av="m-smile" d="M1412 452 Q1440 470 1468 452" stroke="#3B1A14" stroke-width="6" stroke-linecap="round" fill="none"/>
-          <g data-av="m-teeth" style="opacity:0"><path d="M1410 448 Q1440 476 1470 448 Q1440 452 1410 448 Z" fill="#FFFFFF" stroke="#5B241C" stroke-width="3"/></g>
-          <g data-av="m-a" style="opacity:0"><path d="M1412 446 Q1440 450 1468 446 Q1468 476 1440 478 Q1412 476 1412 446 Z" fill="#5D1B18"/><path d="M1418 448 Q1440 452 1462 448 Q1460 458 1420 458 Z" fill="#FFFFFF"/><ellipse cx="1440" cy="469" rx="14" ry="7" fill="#C95954"/></g>
-          <g data-av="m-o" style="opacity:0"><ellipse cx="1440" cy="458" rx="15" ry="17" fill="#5D1B18"/><ellipse cx="1440" cy="466" rx="8" ry="5" fill="#C95954"/></g>
-          <g data-av="m-e" style="opacity:0"><rect x="1414" y="450" width="52" height="16" rx="8" fill="#5D1B18"/><rect x="1418" y="451" width="44" height="6.5" rx="3" fill="#FFFFFF"/></g>
-        </g>
-      </g>
-      <g data-av="arm-think" style="opacity:0">
-        <path d="M1308 584 C1262 618 1245 680 1254 745 L1306 742 L1316 655 Z" fill="#1b1e25"/>
-        <path d="M1264 742 C1272 686 1320 605 1390 540 L1422 566 C1362 624 1322 698 1304 752 Z" fill="#D8976F"/>
-        <ellipse cx="1414" cy="542" rx="22" ry="18" fill="#E3A881"/>
-        <rect x="1420" y="508" width="12" height="32" rx="6" transform="rotate(14 1420 508)" fill="#E3A881"/>
-      </g>
-    </svg>${card}`;
-    return stage;
-  }
 
   function stopNarration() {
     if (!activeSpeech) return;
-    const { button, video, audio, stage, timeline, rafId } = activeSpeech;
+    const { button, video, timeline } = activeSpeech;
     activeSpeech = null;
-    if (rafId) cancelAnimationFrame(rafId);
-    const stepperEl = button.closest(".stepper");
-    if (stepperEl) {
-      revealAll(stepperEl);
-      const statusEl = stepperEl.querySelector('[role="status"]');
-      if (statusEl && statusEl.querySelector(".lesson-continue")) statusEl.textContent = "";
-    }
     if (video) { video.pause(); video.remove(); timeline.remove(); }
-    else if (audio) { audio.pause(); audio.remove(); stage?.remove(); timeline.remove(); }
     else window.speechSynthesis?.cancel();
     button.textContent = "Ouvir aula";
   }
@@ -870,15 +257,14 @@ const src = new URL(simulator.path, siteRoot).href;
     const button = stepper.querySelector("[data-narrate]");
     const status = stepper.querySelector('[role="status"]');
     const wasPlaying = activeSpeech?.button === button;
-    if (wasPlaying && (activeSpeech.video || activeSpeech.audio)) {
-      const media = activeSpeech.video || activeSpeech.audio;
-      const key = activeSpeech.video ? "video" : "audio";
-      if (media.paused) {
-        media.play().catch(() => {
-          if (activeSpeech?.[key] === media) status.textContent = "Toque em Continuar para retomar o áudio.";
+    if (wasPlaying && activeSpeech.video) {
+      const { video } = activeSpeech;
+      if (video.paused) {
+        video.play().catch(() => {
+          if (activeSpeech?.video === video) status.textContent = "Toque em Continuar para retomar o vídeo.";
         });
       } else {
-        media.pause();
+        video.pause();
       }
       return;
     }
@@ -891,7 +277,6 @@ const src = new URL(simulator.path, siteRoot).href;
       const slide = stepper.querySelector(".stepper-panel:not([hidden]) .narrated-slide");
       button.textContent = "Parar narração";
       function finish(seconds) {
-        revealAll(slide);
         if (seconds > 0) {
           const index = slide.closest(".stepper-panel").dataset.step;
           const cell = stepper.parentElement.querySelector(`[data-measured="${index}"]`);
@@ -914,36 +299,15 @@ const src = new URL(simulator.path, siteRoot).href;
       const clips = slide.dataset.clips ? JSON.parse(slide.dataset.clips) : [{ speech: slide.dataset.speech }];
       let clipIndex = 0;
       let spokenSeconds = 0;
-      function completeClip(seconds) {
-        spokenSeconds += seconds;
-        const paused = clips[clipIndex]?.pausa;
-        clipIndex++;
-        const proceed = () => { if (clipIndex < clips.length) playClip(); else finish(spokenSeconds); };
-        if (!paused || slide.dataset.answered || clipIndex >= clips.length) { proceed(); return; }
-        waitForAnswer(proceed);
-      }
-      // Pausa da narração até o aluno responder a atividade (ou tocar em Continuar).
-      function waitForAnswer(proceed) {
-        const token = {};
-        activeSpeech = { button, pause: token };
-        button.textContent = "Parar narração";
-        status.textContent = "Responda à atividade para continuar. ";
-        const skip = document.createElement("button");
-        skip.type = "button";
-        skip.className = "lesson-continue";
-        skip.textContent = "Continuar";
-        status.append(skip);
-        const resume = () => {
-          if (activeSpeech?.pause !== token) return;
-          status.textContent = "";
-          activeSpeech = null;
-          proceed();
-        };
-        skip.addEventListener("click", resume);
-        slide.addEventListener("lesson-answered", resume, { once: true });
-      }
-      function speakText(clip) {
+      function speakText() {
         if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { unavailable(); return; }
+        const clip = clips[clipIndex];
+        const lines = clip.focus?.linhas || [];
+        slide.querySelectorAll("[data-line]").forEach(line => {
+          line.classList.toggle("lesson-focus", line.dataset.line >= lines[0] && line.dataset.line <= lines[1]);
+        });
+        const answer = slide.querySelector(".lesson-answer");
+        if (answer) answer.open = clip.focus?.mostrar === "opção correta";
         const utterance = new window.SpeechSynthesisUtterance(clip.speech);
         utterance.lang = "pt-BR";
         activeSpeech = { button, utterance };
@@ -951,235 +315,60 @@ const src = new URL(simulator.path, siteRoot).href;
         utterance.onstart = () => { startedAt = performance.now(); };
         utterance.onend = event => {
           if (activeSpeech?.utterance !== utterance) return;
-          completeClip(event.elapsedTime || (startedAt === undefined ? 0 : (performance.now() - startedAt) / 1000));
+          spokenSeconds += event.elapsedTime || (startedAt === undefined ? 0 : (performance.now() - startedAt) / 1000);
+          clipIndex++;
+          if (clipIndex < clips.length) speakText();
+          else finish(spokenSeconds);
         };
         utterance.onerror = () => { if (activeSpeech?.utterance === utterance) unavailable(); };
         window.speechSynthesis.speak(utterance);
       }
-      function playClip() {
-        const clip = clips[clipIndex];
-        function applyLineFocus(linhas) {
-          const range = Array.isArray(linhas) ? linhas : [];
-          slide.querySelectorAll("[data-line]").forEach(line => {
-            const num = Number(line.dataset.line);
-            line.classList.toggle("lesson-focus", range.length >= 2 && num >= range[0] && num <= range[1]);
-          });
-        }
-        applyLineFocus(clip.focus?.linhas);
-        const passo = clip.focus?.passo;
-        slide.querySelectorAll("[data-passo]").forEach(el => {
-          el.classList.toggle("lesson-oculto", Number.isInteger(passo) && Number(el.dataset.passo) > passo);
-        });
-        if (clip.focus?.mostrar === "opção correta") revealCorrect(slide);
-
-        const timeline = document.createElement("label");
-        timeline.className = "narration-timeline";
-        timeline.innerHTML = `<span>Clipe ${clipIndex + 1} de ${clips.length}</span><input type="range" min="0" step="0.1" value="0" disabled><span class="video-clock" aria-hidden="true"></span>`;
-        const seek = timeline.querySelector("input");
-        const clock = timeline.querySelector(".video-clock");
-        const formatTime = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
-
-        if (clip.avatarLive && clip.audioUrl) {
-          const audio = document.createElement("audio");
-          const stage = createLiveAvatarStage(clip);
-          stepper.querySelector(".stepper-controls").before(timeline);
-          button.before(stage);
-
-          const torsoEl = stage.querySelector('[data-av="torso"]');
-          const headEl = stage.querySelector('[data-av="head"]');
-          const pupilsEl = stage.querySelector('[data-av="pupils"]');
-          const browsEl = stage.querySelector('[data-av="brows"]');
-          const eyelidsEl = stage.querySelector('[data-av="eyelids"]');
-          const waveArmEl = stage.querySelector('[data-av="wave-forearm"]');
-          const beatTextEl = stage.querySelector('[data-av="beat"]');
-          const beatNoteEl = stage.querySelector('[data-av="note"]');
-          const armMap = {
-            rest: stage.querySelector('[data-av="arm-rest"]'),
-            wave: stage.querySelector('[data-av="arm-wave"]'),
-            point: stage.querySelector('[data-av="arm-point"]'),
-            think: stage.querySelector('[data-av="arm-think"]')
-          };
-          const mouthMap = {
-            "m-smile": stage.querySelector('[data-av="m-smile"]'),
-            "m-teeth": stage.querySelector('[data-av="m-teeth"]'),
-            "m-a": stage.querySelector('[data-av="m-a"]'),
-            "m-o": stage.querySelector('[data-av="m-o"]'),
-            "m-e": stage.querySelector('[data-av="m-e"]')
-          };
-          const phonemes = ["m-a", "m-e", "m-o", "m-teeth", "m-a", "m-e"];
-          const beats = Array.isArray(clip.beats) ? clip.beats : [];
-          let wordTimings = null;
-          let lastBeatIdx = -1;
-          let lastMouth = "";
-          let lastPose = "";
-
-          if (clip.wordsUrl) {
-            fetch(clip.wordsUrl).then(r => (r.ok ? r.json() : null)).then(d => {
-              if (d && Array.isArray(d.words)) wordTimings = d.words;
-            }).catch(() => {});
-          }
-
-          function setPose(pose) {
-            const p = armMap[pose] ? pose : "rest";
-            if (p === lastPose) return;
-            lastPose = p;
-            Object.keys(armMap).forEach(k => {
-              if (armMap[k]) armMap[k].style.opacity = k === p ? "1" : "0";
-            });
-          }
-
-          function setMouth(id) {
-            if (id === lastMouth) return;
-            lastMouth = id;
-            Object.keys(mouthMap).forEach(k => {
-              if (mouthMap[k]) mouthMap[k].style.opacity = k === id ? "1" : "0";
-            });
-          }
-
-          function updateAudioTime() {
-            if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-            seek.disabled = false;
-            seek.max = audio.duration;
-            seek.value = audio.currentTime;
-            const time = formatTime(audio.currentTime) + " / " + formatTime(audio.duration);
-            seek.setAttribute("aria-valuetext", time);
-            clock.textContent = time;
-          }
-
-          function tickAvatar() {
-            if (activeSpeech?.audio !== audio) return;
-            const t = audio.currentTime || 0;
-            const breath = Math.sin(t * 2.2) * 2.5;
-            if (torsoEl) torsoEl.setAttribute("transform", `translate(0 ${breath.toFixed(2)})`);
-            const blink = (t % 3.0) > 2.86;
-            if (eyelidsEl) eyelidsEl.style.opacity = blink ? "1" : "0";
-
-            let beatIdx = -1;
-            for (let i = 0; i < beats.length; i++) {
-              if (t >= beats[i].t) beatIdx = i;
-            }
-            const curBeat = beatIdx >= 0 ? beats[beatIdx] : null;
-            const pose = curBeat?.pose || "rest";
-            setPose(pose);
-
-            if (waveArmEl && pose === "wave") {
-              const ang = Math.sin(t * 9.5) * 9;
-              waveArmEl.setAttribute("transform", `rotate(${ang.toFixed(1)} 1205 675)`);
-            }
-            if (beatIdx !== lastBeatIdx) {
-              lastBeatIdx = beatIdx;
-              if (beatTextEl && curBeat?.text) beatTextEl.textContent = curBeat.text;
-              if (beatNoteEl) beatNoteEl.textContent = curBeat?.nota || "";
-              if (curBeat?.linhas) applyLineFocus(curBeat.linhas);
-              const items = stage.querySelectorAll("[data-av-item]");
-              items.forEach((el, idx) => el.classList.toggle("is-active", curBeat && curBeat.item === idx));
-            }
-            const headRot = pose === "point" ? -3.0 : pose === "think" ? 3.0 : Math.sin(t * 1.1) * 1.2;
-            const pupilX = (pose === "point" || curBeat?.look === "side") ? -7 : 0;
-            const browY = pose === "think" ? -3 : 0;
-            if (headEl) headEl.setAttribute("transform", `translate(0 ${(breath * 1.15).toFixed(2)}) rotate(${headRot.toFixed(2)} 1440 485)`);
-            if (pupilsEl) pupilsEl.setAttribute("transform", `translate(${pupilX} 0)`);
-            if (browsEl) browsEl.setAttribute("transform", `translate(0 ${browY})`);
-
-            let speaking = false;
-            if (wordTimings) {
-              for (let i = 0; i < wordTimings.length; i++) {
-                const w = wordTimings[i];
-                if (t >= w.start && t <= w.end) { speaking = true; break; }
-                if (w.start > t) break;
-              }
-            } else if (!audio.paused && t > 0.05) {
-              speaking = true;
-            }
-            if (speaking) {
-              const pIdx = Math.floor(t / 0.13) % phonemes.length;
-              setMouth(phonemes[pIdx]);
-            } else {
-              setMouth(audio.ended ? "m-teeth" : "m-smile");
-            }
-
-            if (activeSpeech?.audio === audio) {
-              activeSpeech.rafId = requestAnimationFrame(tickAvatar);
-            }
-          }
-
-          seek.oninput = () => { audio.currentTime = Number(seek.value); updateAudioTime(); };
-          audio.ontimeupdate = audio.ondurationchange = updateAudioTime;
-          audio.onplay = () => { if (activeSpeech?.audio === audio) button.textContent = "Pausar"; };
-          audio.onpause = () => { if (activeSpeech?.audio === audio) button.textContent = "Continuar"; };
-          activeSpeech = { button, audio, stage, timeline, rafId: 0 };
-
-          const fallbackLive = () => {
-            if (activeSpeech?.audio !== audio) return;
-            if (activeSpeech.rafId) cancelAnimationFrame(activeSpeech.rafId);
-            activeSpeech = null;
-            audio.pause();
-            audio.remove();
-            stage.remove();
-            timeline.remove();
-            button.textContent = "Parar narração";
-            speakText(clip);
-          };
-          audio.onerror = fallbackLive;
-          audio.onended = () => {
-            if (activeSpeech?.audio !== audio) return;
-            if (activeSpeech.rafId) cancelAnimationFrame(activeSpeech.rafId);
-            const seconds = audio.currentTime || audio.duration || 0;
-            audio.remove();
-            stage.remove();
-            timeline.remove();
-            activeSpeech = null;
-            completeClip(seconds);
-          };
-          audio.src = clip.audioUrl;
-          activeSpeech.rafId = requestAnimationFrame(tickAvatar);
-          audio.play().catch(fallbackLive);
-          return;
-        }
-
-        if (!slide.dataset.videoPrefix) { timeline.remove(); speakText(clip); return; }
-        const video = document.createElement("video");
-        video.className = "narrator-video";
-        video.playsInline = true;
-        video.setAttribute("aria-label", "Vídeo do avatar");
-        stepper.querySelector(".stepper-controls").before(timeline);
-        function updateTime() {
-          if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-          seek.disabled = false;
-          seek.max = video.duration;
-          seek.value = video.currentTime;
-          const time = formatTime(video.currentTime) + " / " + formatTime(video.duration);
-          seek.setAttribute("aria-valuetext", time);
-          clock.textContent = time;
-        }
-        seek.oninput = () => { video.currentTime = Number(seek.value); updateTime(); };
-        video.ontimeupdate = video.ondurationchange = updateTime;
-        video.onplay = () => { if (activeSpeech?.video === video) button.textContent = "Pausar"; };
-        video.onpause = () => { if (activeSpeech?.video === video) button.textContent = "Continuar"; };
-        activeSpeech = { button, video, timeline };
-        const fallback = () => {
-          if (activeSpeech?.video !== video) return;
-          activeSpeech = null;
-          video.pause();
-          video.remove();
-          timeline.remove();
-          button.textContent = "Parar narração";
-          speakText(clip);
-        };
-        video.onerror = fallback;
-        video.onended = () => {
-          if (activeSpeech?.video !== video) return;
-          const seconds = video.currentTime;
-          video.remove();
-          timeline.remove();
-          activeSpeech = null;
-          completeClip(seconds);
-        };
-        button.before(video);
-        video.src = `${slide.dataset.videoPrefix}-c${clipIndex + 1}.mp4`;
-        video.play().catch(fallback);
+      if (!slide.dataset.avatarVideo) { speakText(); return; }
+      const video = document.createElement("video");
+      video.className = "narrator-video";
+      video.playsInline = true;
+      video.setAttribute("aria-label", "Vídeo do avatar");
+      const timeline = document.createElement("label");
+      timeline.className = "narration-timeline";
+      timeline.innerHTML = '<span>Tempo do slide</span><input type="range" min="0" step="0.1" value="0" disabled><span class="video-clock" aria-hidden="true"></span>';
+      stepper.querySelector(".stepper-controls").before(timeline);
+      const seek = timeline.querySelector("input");
+      const clock = timeline.querySelector(".video-clock");
+      const formatTime = value => Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
+      function updateTime() {
+        if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+        seek.disabled = false;
+        seek.max = video.duration;
+        seek.value = video.currentTime;
+        const time = formatTime(video.currentTime) + " / " + formatTime(video.duration);
+        seek.setAttribute("aria-valuetext", time);
+        clock.textContent = time;
       }
-      playClip();
+      seek.oninput = () => { video.currentTime = Number(seek.value); updateTime(); };
+      video.ontimeupdate = video.ondurationchange = updateTime;
+      video.onplay = () => { if (activeSpeech?.video === video) button.textContent = "Pausar"; };
+      video.onpause = () => { if (activeSpeech?.video === video) button.textContent = "Continuar"; };
+      activeSpeech = { button, video, timeline };
+      const fallback = () => {
+        if (activeSpeech?.video !== video) return;
+        activeSpeech = null;
+        video.pause();
+        video.remove();
+        timeline.remove();
+        button.textContent = "Parar narração";
+        speakText();
+      };
+      video.onerror = fallback;
+      video.onended = () => {
+        if (activeSpeech?.video !== video) return;
+        const seconds = video.currentTime;
+        video.remove();
+        timeline.remove();
+        finish(seconds);
+      };
+      button.before(video);
+      video.src = slide.dataset.avatarVideo;
+      video.play().catch(fallback);
     }
     speakSlide();
   }
@@ -4467,6 +3656,758 @@ const src = new URL(simulator.path, siteRoot).href;
   }
 
 
+  // ==== Organização de dados em arquivos: blocos interativos ====
+  // busca-chave, tecnicas-campos, disco, corrida, buffering e alocacao. Mesma ideia dos blocos acima:
+  // o renderizador só emite a "casca" (data-cfg) e iniciarWidgets() monta a parte interativa depois.
+
+  // ---- contas puras (testadas em tests/renderer.test.js) ----
+  function chaveCanonica(t) { return String(t).trim().toUpperCase(); }
+
+  function calcBusca(regs, campo, texto, canonica) {
+    // chave primária (matrícula): para no primeiro achado. Chave secundária (nome): lê o arquivo todo.
+    const q = campo === "nome" && canonica ? chaveCanonica(texto) : String(texto).trim();
+    if (!q) return { chave: q, lidos: 0, achados: [], vazio: true, quase: false };
+    const achados = [];
+    let lidos = 0;
+    for (let i = 0; i < regs.length; i++) {
+      lidos++;
+      const v = String(campo === "nome" ? regs[i].nome : regs[i].matricula);
+      if (v === q) {
+        achados.push(i);
+        if (campo === "matricula") break;
+      }
+    }
+    const quase = campo === "nome" && !canonica && !achados.length && regs.some((r) => String(r.nome) === chaveCanonica(q));
+    return { chave: q, lidos, achados, vazio: false, quase };
+  }
+
+  const TECNICAS_CAMPO = ["estrutura", "comprimento", "delimitador", "keyword"];
+
+  function bytesTexto(t) { return new TextEncoder().encode(String(t)).length; }
+
+  function calcTecnica(campos, valores, tecnica) {
+    // devolve os pedaços (segs) do registro, em ordem, com o tamanho em bytes de cada um
+    const segs = [];
+    const cortes = [];
+    let util = 0;
+    campos.forEach((c, i) => {
+      const v = String(valores[i] === undefined ? "" : valores[i]);
+      if (tecnica === "estrutura") {
+        const r = calcCampo(v, c.bytes);
+        const dado = r.cels.filter((k) => !k.cont).map((k) => k.ch).join("");
+        if (r.usados) segs.push({ tipo: "dado", texto: dado, i, bytes: r.usados });
+        if (c.bytes - r.usados) segs.push({ tipo: "vazio", texto: "", i, bytes: c.bytes - r.usados });
+        if (r.corte) cortes.push({ i, texto: r.corte });
+        util += r.usados;
+        return;
+      }
+      const n = bytesTexto(v);
+      if (tecnica === "comprimento") {
+        const p = String(n).padStart(2, "0");
+        segs.push({ tipo: "len", texto: p, i, bytes: bytesTexto(p) });
+      }
+      if (tecnica === "keyword") segs.push({ tipo: "chave", texto: c.nome + "=", i, bytes: bytesTexto(c.nome + "=") });
+      if (n) segs.push({ tipo: "dado", texto: v, i, bytes: n });
+      if (tecnica === "delimitador" || tecnica === "keyword") segs.push({ tipo: "sep", texto: "|", i, bytes: 1 });
+      util += n;
+    });
+    const total = segs.reduce((a, s) => a + s.bytes, 0);
+    // com delimitador, um "|" dentro do dado vira separador falso: o programa enxerga campos a mais
+    const lidos = (tecnica === "delimitador" || tecnica === "keyword")
+      ? campos.reduce((a, _, i) => a + String(valores[i] === undefined ? "" : valores[i]).split("|").length, 0)
+      : campos.length;
+    return { segs, total, util, extra: total - util, cortes, lidos };
+  }
+
+  function calcAcessoDisco(cfg, cabeca, alvo) {
+    // seek: trilhas atravessadas; latência: setores que passam até chegar no alvo; transferência: ler o setor
+    const S = cfg.setores;
+    const porSetor = cfg.rotacao / S;
+    const espera = (((alvo.s - cabeca.s) % S) + S) % S;
+    const seek = Math.abs(alvo.t - cabeca.t) * cfg.seekTrilha;
+    return { seek, espera, rot: espera * porSetor, transf: porSetor, total: seek + espera * porSetor + porSetor };
+  }
+
+  function calcMuitos(n, seek, lat, transf) {
+    // n blocos em sequência pagam seek e latência uma vez; espalhados, pagam em todos
+    return { seq: seek + lat + n * transf, esp: n * (seek + lat + transf) };
+  }
+
+  function alturaIndice(n) {
+    // quantos níveis um índice em árvore (cerca de 100 filhos por nó) precisa para cobrir n blocos
+    let h = 0;
+    let cap = 1;
+    while (cap < n) { cap *= 100; h++; }
+    return Math.max(1, h);
+  }
+
+  function calcCorrida(n, alvo) {
+    const bin = [];
+    let lo = 0;
+    let hi = n - 1;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      bin.push(mid);
+      if (mid === alvo) break;
+      if (alvo < mid) hi = mid - 1; else lo = mid + 1;
+    }
+    const h = alturaIndice(n);
+    return { seq: alvo + 1, bin, indice: h + 1, alturaIndice: h, hash: 1 };
+  }
+
+  function fmtDec(x) { return String(Number(x.toFixed(1))).replace(".", ","); }
+
+  function fmtTempo(ms) {
+    if (ms < 1000) return fmtDec(ms) + " ms";
+    const s = ms / 1000;
+    if (s < 60) return fmtDec(s) + " s";
+    const min = s / 60;
+    if (min < 60) return fmtNum(Math.round(min)) + " min";
+    return fmtDec(min / 60) + " h";
+  }
+
+  function calcBuffering(n, l, c) {
+    // simples: lê, depois processa, e repete. Duplo: enquanto a CPU usa um buffer, o disco enche o outro.
+    const simples = { leit: [], proc: [], total: n * (l + c) };
+    for (let i = 0; i < n; i++) {
+      const ini = i * (l + c);
+      simples.leit.push([ini, ini + l]);
+      simples.proc.push([ini + l, ini + l + c]);
+    }
+    const duplo = { leit: [], proc: [], total: 0 };
+    let discoLivre = 0;
+    let cpuLivre = 0;
+    const bufLivre = [0, 0];
+    for (let i = 0; i < n; i++) {
+      const ini = Math.max(discoLivre, bufLivre[i % 2]);
+      const fimLeit = ini + l;
+      duplo.leit.push([ini, fimLeit]);
+      discoLivre = fimLeit;
+      const iniProc = Math.max(fimLeit, cpuLivre);
+      const fimProc = iniProc + c;
+      duplo.proc.push([iniProc, fimProc]);
+      cpuLivre = fimProc;
+      bufLivre[i % 2] = fimProc;
+    }
+    duplo.total = cpuLivre;
+    return { simples, duplo };
+  }
+
+  // ---- as cascas ----
+  function numEm(v, padrao, min, max) {
+    if (v === undefined) return padrao;
+    return Number.isInteger(v) && v >= min && v <= max ? v : null;
+  }
+
+  function renderBuscaChave(source) {
+    const data = parseJson(source);
+    const regs = data && data.registros;
+    if (!Array.isArray(regs) || regs.length < 3 || regs.length > 8) return blockError("O bloco busca-chave precisa de 3 a 8 registros.");
+    for (const r of regs) {
+      const okMat = r && (typeof r.matricula === "number" || typeof r.matricula === "string") && String(r.matricula).trim();
+      if (!okMat || typeof r.nome !== "string" || !r.nome.trim()) return blockError("Cada registro do bloco busca-chave precisa de matricula e nome.");
+    }
+    const cfg = {
+      registros: regs.map((r) => ({ matricula: String(r.matricula).trim(), nome: r.nome.trim() })),
+      campo: data.campo === "matricula" ? "matricula" : "nome",
+      busca: typeof data.busca === "string" ? data.busca : "",
+    };
+    return cascaRg("busca-chave", data, cfg);
+  }
+
+  function renderTecnicasCampos(source) {
+    const data = parseJson(source);
+    const campos = data && data.campos;
+    if (!Array.isArray(campos) || campos.length < 2 || campos.length > 4) return blockError("O bloco tecnicas-campos precisa de 2 a 4 campos.");
+    for (const c of campos) {
+      if (!c || typeof c.nome !== "string" || !/^[\p{L}_][\p{L}\p{N}_]*$/u.test(c.nome) || !Number.isInteger(c.bytes) || c.bytes < 4 || c.bytes > 40) {
+        return blockError("Cada campo do bloco tecnicas-campos precisa de um nome simples (sem espaços, | ou =) e de bytes (4 a 40).");
+      }
+    }
+    const tecnica = data.tecnica === undefined ? "delimitador" : data.tecnica;
+    if (!TECNICAS_CAMPO.includes(tecnica)) return blockError("A técnica do bloco tecnicas-campos deve ser: " + TECNICAS_CAMPO.join(", ") + ".");
+    return cascaRg("tecnicas-campos", data, {
+      campos: campos.map((c) => ({ nome: c.nome, bytes: c.bytes, valor: String(c.valor === undefined ? "" : c.valor).slice(0, 40) })),
+      tecnica,
+    });
+  }
+
+  function renderDisco(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco disco tem um erro de formato.");
+    const trilhas = numEm(data.trilhas, 5, 3, 6);
+    const setores = numEm(data.setores, 8, 6, 12);
+    const pratos = numEm(data.pratos, 3, 2, 4);
+    const seekTrilha = numEm(data.seekTrilha, 2, 1, 5);
+    const rotacao = numEm(data.rotacao, 8, 4, 20);
+    const seekMedio = numEm(data.seekMedio, 9, 1, 30);
+    if ([trilhas, setores, pratos, seekTrilha, rotacao, seekMedio].includes(null)) {
+      return blockError("O bloco disco aceita trilhas (3 a 6), setores (6 a 12), pratos (2 a 4), seekTrilha (1 a 5), rotacao (4 a 20) e seekMedio (1 a 30).");
+    }
+    const transfBloco = data.transfBloco === undefined ? 0.1 : data.transfBloco;
+    if (!(typeof transfBloco === "number" && transfBloco >= 0.01 && transfBloco <= 1)) return blockError("O bloco disco aceita transfBloco de 0,01 a 1 ms.");
+    return cascaRg("disco", data, { trilhas, setores, pratos, seekTrilha, rotacao, seekMedio, transfBloco });
+  }
+
+  function renderCorrida(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco corrida tem um erro de formato.");
+    const blocos = numEm(data.blocos, 24, 8, 48);
+    const ms = numEm(data.msAcesso, 10, 1, 100);
+    if (blocos === null || ms === null) return blockError("O bloco corrida aceita blocos (8 a 48) e msAcesso (1 a 100).");
+    const alvo = data.alvo === undefined ? Math.round(blocos * 0.7) : data.alvo;
+    if (!Number.isInteger(alvo) || alvo < 0 || alvo >= blocos) return blockError("O alvo do bloco corrida precisa estar entre 0 e blocos - 1.");
+    return cascaRg("corrida", data, { blocos, alvo, ms });
+  }
+
+  function renderBuffering(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco buffering tem um erro de formato.");
+    const blocos = numEm(data.blocos, 5, 3, 8);
+    const leitura = numEm(data.leitura, 2, 1, 5);
+    const cpu = numEm(data.cpu, 1, 1, 5);
+    if ([blocos, leitura, cpu].includes(null)) return blockError("O bloco buffering aceita blocos (3 a 8), leitura (1 a 5) e cpu (1 a 5).");
+    return cascaRg("buffering", data, { blocos, leitura, cpu });
+  }
+
+  function renderAlocacao(source) {
+    const data = parseJson(source);
+    if (!data || typeof data !== "object") return blockError("Este bloco alocacao tem um erro de formato.");
+    return cascaRg("alocacao", data, {});
+  }
+
+  // ---- busca-chave: primária x secundária x forma canônica ----
+  function iniciarBuscaChave(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { campo: cfg.campo, texto: cfg.busca, canonica: true };
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Campo da pesquisa");
+    for (const [v, t] of [["matricula", "Por matrícula (chave primária)"], ["nome", "Por nome (chave secundária)"]]) {
+      const b = botaoRg(t, "campo", true);
+      b.dataset.v = v;
+      modo.append(b);
+    }
+    const linha = mk("div", "rg-ctrl");
+    const rot = mk("label", "rg-slide", "Pesquisar ");
+    const inp = mk("input", "rg-texto");
+    inp.type = "text"; inp.value = cfg.busca; inp.dataset.rg = "texto";
+    inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.setAttribute("aria-label", "Texto da pesquisa");
+    rot.append(inp);
+    linha.append(rot, botaoRg("", "canon", true));
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    app.append(modo, linha, mk("p", "rg-chave"), mk("div", "rg-tabela"), msg);
+    atualizarBuscaChave(el, cfg);
+  }
+
+  function atualizarBuscaChave(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const r = calcBusca(cfg.registros, st.campo, st.texto, st.canonica);
+    app.querySelectorAll('[data-rg="campo"]').forEach((b) => {
+      const on = b.dataset.v === st.campo;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const canon = app.querySelector('[data-rg="canon"]');
+    canon.hidden = st.campo !== "nome";
+    canon.textContent = "Forma canônica: " + (st.canonica ? "ligada (MAIÚSCULAS)" : "desligada");
+    canon.classList.toggle("rg-on", st.canonica);
+    canon.setAttribute("aria-pressed", String(st.canonica));
+    const ch = app.querySelector(".rg-chave");
+    ch.replaceChildren();
+    if (!r.vazio) {
+      ch.append("Chave usada na busca: ", mk("code", "", "“" + r.chave + "”"));
+      if (r.chave !== st.texto.trim()) ch.append(" (você digitou “" + st.texto.trim() + "”)");
+    }
+    const tab = app.querySelector(".rg-tabela");
+    tab.replaceChildren();
+    const cab = mk("div", "rg-reg rg-reg-cab");
+    cab.append(mk("span", "rg-reg-n", "RRN"), mk("span", "rg-reg-c", "matrícula"), mk("span", "rg-reg-c", "nome"), mk("span", "rg-reg-s", ""));
+    tab.append(cab);
+    cfg.registros.forEach((reg, i) => {
+      const achou = r.achados.includes(i);
+      const lido = i < r.lidos;
+      const linha = mk("div", "rg-reg" + (achou ? " rg-achou" : lido ? " rg-leu" : ""));
+      linha.append(mk("span", "rg-reg-n", "R" + i), mk("span", "rg-reg-c", reg.matricula), mk("span", "rg-reg-c", reg.nome), mk("span", "rg-reg-s", achou ? "✔ achou" : lido ? "lido" : ""));
+      tab.append(linha);
+    });
+    const n = cfg.registros.length;
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.toggle("rg-ok", r.achados.length > 0);
+    if (r.vazio) msg.textContent = "Digite uma chave para pesquisar.";
+    else if (st.campo === "matricula") {
+      msg.textContent = r.achados.length
+        ? "Achou com " + r.lidos + " leitura(s) e parou: a matrícula é única, então não existe outro registro igual."
+        : "Não existe essa matrícula. Foi preciso ler o arquivo inteiro (" + n + " leituras) para ter certeza.";
+    } else if (r.achados.length) {
+      msg.textContent = r.achados.length + " registro(s) com esse nome. Leu o arquivo inteiro (" + n + " leituras), porque podia haver mais um.";
+    } else if (r.quase) {
+      msg.textContent = "Nenhum! Os nomes estão guardados em MAIÚSCULAS e a chave “" + r.chave + "” não está. Ligue a forma canônica.";
+    } else {
+      msg.textContent = "Nenhum registro com esse nome. Leu o arquivo inteiro (" + n + " leituras).";
+    }
+  }
+
+  // ---- tecnicas-campos: o mesmo registro guardado de quatro jeitos ----
+  const TECNICAS_ROTULO = { estrutura: "Tamanho fixo", comprimento: "Indicador de comprimento", delimitador: "Delimitador", keyword: "keyword=value" };
+  const TECNICAS_NOTA = {
+    estrutura: "Cada campo tem um tamanho combinado de antemão: o que sobra é desperdício e o que passa é cortado.",
+    comprimento: "Cada campo guarda o próprio tamanho (2 bytes) antes do dado. Não desperdiça, mas gasta bytes com os tamanhos.",
+    delimitador: "Um caractere especial (aqui, |) marca o fim de cada campo. Gasta 1 byte por campo. Experimente digitar | em um valor!",
+    keyword: "Cada campo diz o próprio nome. É fácil de ler e de achar um campo perdido, mas é o que mais gasta bytes.",
+  };
+
+  function iniciarTecnicas(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { tec: cfg.tecnica, valor: cfg.campos.map((c) => c.valor) };
+    const ctrl = mk("div", "rg-ctrl");
+    cfg.campos.forEach((c, i) => {
+      const l = mk("label", "rg-slide");
+      l.append(mk("span", "rg-nome rg-c" + (i % 4), c.nome));
+      const inp = mk("input", "rg-texto");
+      inp.type = "text"; inp.value = c.valor; inp.maxLength = 40;
+      inp.dataset.rg = "valor"; inp.dataset.i = String(i);
+      inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.setAttribute("aria-label", "Valor do campo " + c.nome);
+      l.append(inp);
+      ctrl.append(l);
+    });
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Técnica para manter os campos");
+    for (const t of TECNICAS_CAMPO) {
+      const b = botaoRg(TECNICAS_ROTULO[t], "tec", true);
+      b.dataset.v = t;
+      modo.append(b);
+    }
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    app.append(ctrl, modo, mk("div", "rg-cells rg-bytes"), mk("p", "rg-legenda"), mk("p", "rg-linha"), mk("div", "rg-comp"), msg);
+    atualizarTecnicas(el, cfg);
+  }
+
+  function atualizarTecnicas(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    app.querySelectorAll('[data-rg="tec"]').forEach((b) => {
+      const on = b.dataset.v === st.tec;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const r = calcTecnica(cfg.campos, st.valor, st.tec);
+    const faixa = app.querySelector(".rg-bytes");
+    faixa.replaceChildren();
+    for (const s of r.segs) {
+      if (s.tipo === "vazio") { for (let k = 0; k < s.bytes; k++) faixa.append(celula("rg-vazio")); continue; }
+      const cls = s.tipo === "dado" ? "rg-c" + (s.i % 4) : s.tipo === "len" ? "rg-t-len" : s.tipo === "sep" ? "rg-t-sep" : "rg-t-chave";
+      for (const k of calcCampo(s.texto, 1e6).cels) faixa.append(celula(cls + (k.cont ? " rg-cont" : ""), k.cont ? "" : k.ch === " " ? "\u00b7" : k.ch));
+    }
+    const leg = app.querySelector(".rg-legenda");
+    leg.replaceChildren();
+    const chip = (cls, t) => { const c = mk("span", "rg-chip " + cls, t); leg.append(c, " "); };
+    cfg.campos.forEach((c, i) => chip("rg-c" + (i % 4), "dado: " + c.nome));
+    if (st.tec === "estrutura") chip("rg-vazio", "sem uso");
+    if (st.tec === "comprimento") chip("rg-t-len", "tamanho");
+    if (st.tec === "keyword") chip("rg-t-chave", "nome=");
+    if (st.tec === "delimitador" || st.tec === "keyword") chip("rg-t-sep", "separador");
+    app.querySelector(".rg-linha").innerHTML = "<strong>" + r.total + "</strong> bytes no total · <strong>" + r.util + "</strong> de dado · <strong class=\"" + (r.extra ? "rg-ruim" : "rg-bom") + "\">" + r.extra + "</strong> " + (st.tec === "estrutura" ? "sem uso" : "só de organização");
+    const comp = app.querySelector(".rg-comp");
+    comp.replaceChildren();
+    const totais = TECNICAS_CAMPO.map((t) => calcTecnica(cfg.campos, st.valor, t).total);
+    const maior = Math.max(...totais, 1);
+    TECNICAS_CAMPO.forEach((t, k) => {
+      const linha = mk("div", "rg-comp-l" + (t === st.tec ? " rg-sel" : ""));
+      const barra = mk("span", "rg-comp-b");
+      barra.style.width = Math.max(4, Math.round((totais[k] * 100) / maior)) + "%";
+      linha.append(mk("span", "rg-comp-t", TECNICAS_ROTULO[t]), barra, mk("span", "rg-comp-v", totais[k] + " bytes"));
+      comp.append(linha);
+    });
+    const msg = app.querySelector(".rg-msg");
+    let aviso = "";
+    if (r.cortes.length) aviso = " ⚠ Dado cortado: “" + r.cortes.map((c) => c.texto).join("”, “") + "” não coube no campo.";
+    if (r.lidos !== cfg.campos.length) aviso = " ⚠ O programa vai ler " + r.lidos + " campos em vez de " + cfg.campos.length + ": o | dentro do dado foi confundido com um separador!";
+    msg.textContent = TECNICAS_NOTA[st.tec] + aviso;
+    msg.classList.toggle("rg-ok", !aviso);
+  }
+
+  // ---- disco: pratos, trilhas, setores e o custo de um acesso ----
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function svgEl(tag, attrs) {
+    const e = document.createElementNS(SVG_NS, tag);
+    for (const k of Object.keys(attrs || {})) e.setAttribute(k, String(attrs[k]));
+    return e;
+  }
+
+  function caminhoSetor(cx, cy, r1, r2, a1, a2) {
+    const p = (r, a) => (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2);
+    return "M " + p(r2, a1) + " A " + r2 + " " + r2 + " 0 0 1 " + p(r2, a2) + " L " + p(r1, a2) + " A " + r1 + " " + r1 + " 0 0 0 " + p(r1, a1) + " Z";
+  }
+
+  function iniciarDisco(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { cab: { t: 0, s: 0 }, ult: null, n: 20 };
+    const topo = mk("div", "rg-disco-topo");
+    const fig = mk("div", "rg-disco-fig");
+    const svg = svgEl("svg", { viewBox: "0 0 260 260", role: "group", "aria-label": "Prato do disco visto de cima: " + cfg.trilhas + " trilhas e " + cfg.setores + " setores. Clique em um setor para lê-lo." });
+    svg.setAttribute("class", "rg-svg-disco");
+    fig.append(svg, mk("p", "rg-nota", "Clique (ou Tab + Enter) em um setor para lê-lo."));
+    const lat = mk("div", "rg-disco-lat");
+    const svg2 = svgEl("svg", { viewBox: "0 0 " + (cfg.trilhas * 34 + 8) + " " + (cfg.pratos * 30 + 8), role: "img", "aria-label": "Vista lateral: os mesmos números de trilha em todos os pratos formam um cilindro." });
+    svg2.setAttribute("class", "rg-svg-cil");
+    lat.append(svg2, mk("p", "rg-nota rg-cil-nota"));
+    topo.append(fig, lat);
+    const acoes = mk("div", "rg-acoes");
+    acoes.append(botaoRg("Ler o próximo setor", "proximo"), botaoRg("Reiniciar", "reinicia", true));
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    const muitos = mk("div", "rg-muitos");
+    const sl = mk("label", "rg-slide", "blocos lidos ");
+    const rng = mk("input");
+    rng.type = "range"; rng.min = "2"; rng.max = "60"; rng.value = "20"; rng.dataset.rg = "n";
+    rng.setAttribute("aria-label", "Quantidade de blocos lidos");
+    sl.append(rng, mk("output", "rg-tamval"));
+    muitos.append(mk("p", "rg-sub", "E se forem vários blocos? (valores típicos de um disco real)"), sl, mk("div", "rg-barras"));
+    app.append(topo, acoes, mk("div", "rg-custo"), msg, muitos);
+    el.__rg.svg = svg;
+    el.__rg.svg2 = svg2;
+    desenharDisco(el, cfg);
+  }
+
+  function lerDisco(el, cfg, t, s) {
+    // a cabeça termina o setor lido e fica sobre o seguinte: ler o vizinho não custa seek nem espera
+    const st = el.__rg;
+    st.ult = { de: st.cab, alvo: { t, s }, custo: calcAcessoDisco(cfg, st.cab, { t, s }) };
+    st.cab = { t, s: (s + 1) % cfg.setores };
+    desenharDisco(el, cfg);
+  }
+
+  function desenharDisco(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const { trilhas: T, setores: S } = cfg;
+    const cx = 130, cy = 130, rOut = 122, rIn = 30;
+    const w = (rOut - rIn) / T;
+    const ang = (s) => -Math.PI / 2 + (s * 2 * Math.PI) / S;
+    const ult = st.ult;
+    const espera = new Set();
+    if (ult) for (let k = 0; k < ult.custo.espera; k++) espera.add((ult.de.s + k) % S);
+    const svg = st.svg;
+    svg.replaceChildren();
+    for (let t = 0; t < T; t++) {
+      for (let s = 0; s < S; s++) {
+        const r2 = rOut - t * w;
+        const p = svgEl("path", { d: caminhoSetor(cx, cy, r2 - w, r2, ang(s), ang(s + 1)), tabindex: 0, role: "button", "aria-label": "trilha " + t + ", setor " + s });
+        let cls = "rg-set" + ((t + s) % 2 ? " rg-set-b" : "");
+        if (ult && ult.alvo.t === t && ult.alvo.s === s) cls += " rg-set-alvo";
+        else if (ult && ult.alvo.t === t && espera.has(s)) cls += " rg-set-espera";
+        p.setAttribute("class", cls);
+        const ler = () => {
+          lerDisco(el, cfg, t, s);
+          const foco = st.svg.querySelector('path[aria-label="trilha ' + t + ", setor " + s + '"]');
+          if (foco) foco.focus();
+        };
+        p.addEventListener("click", ler);
+        p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ler(); } });
+        svg.append(p);
+      }
+    }
+    svg.append(svgEl("circle", { cx, cy, r: rIn - 2, class: "rg-eixo" }));
+    // trajeto do seek (de onde a cabeça estava até a trilha do alvo) e posição atual da cabeça
+    const rMeio = (t) => rOut - (t + 0.5) * w;
+    const ponto = (t, s) => [cx + rMeio(t) * Math.cos(ang(s)), cy + rMeio(t) * Math.sin(ang(s))];
+    if (ult && ult.de.t !== ult.alvo.t) {
+      const [x1, y1] = ponto(ult.de.t, ult.de.s);
+      const [x2, y2] = ponto(ult.alvo.t, ult.de.s);
+      svg.append(svgEl("line", { x1, y1, x2, y2, class: "rg-seek-linha" }));
+      svg.append(svgEl("circle", { cx: x1, cy: y1, r: 5, class: "rg-cab-antes" }));
+    }
+    const [hx, hy] = ponto(st.cab.t, st.cab.s);
+    const [bx, by] = [cx + (rOut + 6) * Math.cos(ang(st.cab.s)), cy + (rOut + 6) * Math.sin(ang(st.cab.s))];
+    svg.append(svgEl("line", { x1: bx, y1: by, x2: hx, y2: hy, class: "rg-braco" }));
+    svg.append(svgEl("circle", { cx: hx, cy: hy, r: 5, class: "rg-cab" }));
+
+    // vista lateral: a trilha escolhida em todos os pratos é um cilindro
+    const sel = ult ? ult.alvo.t : st.cab.t;
+    const svg2 = st.svg2;
+    svg2.replaceChildren();
+    for (let p = 0; p < cfg.pratos; p++) {
+      for (let t = 0; t < T; t++) {
+        svg2.append(svgEl("rect", { x: 4 + t * 34, y: 4 + p * 30, width: 30, height: 22, rx: 4, class: "rg-cil" + (t === sel ? " rg-cil-sel" : "") }));
+      }
+    }
+    app.querySelector(".rg-cil-nota").textContent = "Vista lateral: " + cfg.pratos + " pratos. As trilhas de número " + sel + " formam o cilindro " + sel + ".";
+
+    const custo = app.querySelector(".rg-custo");
+    custo.replaceChildren();
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (!ult) {
+      msg.textContent = "A cabeça de leitura (o ponto na ponta da haste) está na trilha 0. Clique em um setor distante e depois no setor logo ao lado do que você leu.";
+    } else {
+      const c = ult.custo;
+      const barra = mk("div", "rg-pilha");
+      for (const [cls, v, rot] of [["rg-p-seek", c.seek, "seek"], ["rg-p-lat", c.rot, "latência"], ["rg-p-tr", c.transf, "transf."]]) {
+        if (v <= 0) continue;
+        const seg = mk("span", "rg-pseg " + cls, rot);
+        seg.style.flexGrow = String(v);
+        barra.append(seg);
+      }
+      const linha = mk("p", "rg-linha");
+      linha.innerHTML = "Trilha <strong>" + ult.alvo.t + "</strong>, setor <strong>" + ult.alvo.s + "</strong>: " +
+        "<span class=\"rg-k-seek\">seek " + fmtDec(c.seek) + " ms</span> + <span class=\"rg-k-lat\">latência " + fmtDec(c.rot) + " ms</span> + <span class=\"rg-k-tr\">transferência " + fmtDec(c.transf) + " ms</span> = <strong>" + fmtDec(c.total) + " ms</strong>";
+      custo.append(barra, linha);
+      if (!c.seek && !c.espera) { msg.textContent = "Setor vizinho: sem seek e sem espera. Só a transferência! É por isso que ler em sequência é rápido."; msg.classList.add("rg-ok"); }
+      else if (!c.seek) msg.textContent = "Mesma trilha: sem seek, mas " + c.espera + " setor(es) tiveram de passar sob a cabeça (latência rotacional).";
+      else msg.textContent = "A cabeça atravessou " + (c.seek / cfg.seekTrilha) + " trilha(s) (seek) e ainda esperou o setor girar até ela. Pular de lugar é a parte cara.";
+    }
+    const nBlocos = st.n;
+    const m = calcMuitos(nBlocos, cfg.seekMedio, cfg.rotacao / 2, cfg.transfBloco);
+    app.querySelector(".rg-muitos output").textContent = nBlocos + " blocos";
+    const barras = app.querySelector(".rg-barras");
+    barras.replaceChildren();
+    for (const [rot, v, cls] of [["Em sequência (vizinhos)", m.seq, "rg-p-tr"], ["Espalhados pelo disco", m.esp, "rg-p-seek"]]) {
+      const l = mk("div", "rg-comp-l");
+      const b = mk("span", "rg-comp-b " + cls);
+      b.style.width = Math.max(2, Math.round((v * 100) / m.esp)) + "%";
+      l.append(mk("span", "rg-comp-t", rot), b, mk("span", "rg-comp-v", fmtTempo(v)));
+      barras.append(l);
+    }
+    const razao = m.esp / m.seq;
+    const resumo = mk("p", "rg-linha");
+    resumo.innerHTML = "Espalhados custam <strong class=\"rg-ruim\">" + fmtDec(razao) + " vezes</strong> mais. (seek " + cfg.seekMedio + " ms, latência " + fmtDec(cfg.rotacao / 2) + " ms, transferência " + String(cfg.transfBloco).replace(".", ",") + " ms por bloco)";
+    barras.append(resumo);
+  }
+
+  // ---- corrida: quantos acessos cada organização precisa para achar um registro ----
+  const GRANDE_BLOCOS = 1000000;
+
+  function iniciarCorrida(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { alvo: cfg.alvo, grande: false };
+    app.append(mk("p", "rg-sub", "Clique no bloco onde está o registro procurado:"));
+    const faixa = mk("div", "rg-pick");
+    faixa.setAttribute("role", "group");
+    faixa.setAttribute("aria-label", "Blocos do arquivo");
+    for (let i = 0; i < cfg.blocos; i++) {
+      const b = mk("button", "rg-bq", String(i));
+      b.type = "button"; b.dataset.rg = "alvo"; b.dataset.i = String(i);
+      b.setAttribute("aria-label", "Bloco " + i);
+      faixa.append(b);
+    }
+    app.append(faixa);
+    const pistas = mk("div", "rg-pistas");
+    pistas.setAttribute("aria-live", "polite");
+    for (const [k, nome, nota] of [
+      ["seq", "Sequencial", "lê do início até achar"],
+      ["bin", "Ordenado + busca binária", "arquivo ordenado pela chave"],
+      ["ind", "Indexado", "um índice diz onde está"],
+      ["hash", "Hash", "uma função calcula a posição"],
+    ]) {
+      const p = mk("div", "rg-lane rg-pista");
+      p.dataset.k = k;
+      p.append(mk("span", "rg-lbl", nome), mk("span", "rg-nota", nota), mk("div", "rg-mini-faixa"), mk("p", "rg-conta"));
+      for (let i = 0; i < cfg.blocos; i++) p.querySelector(".rg-mini-faixa").append(mk("span", "rg-quad"));
+      pistas.append(p);
+    }
+    const acoes = mk("div", "rg-acoes");
+    acoes.append(botaoRg("E se o arquivo tivesse 1 milhão de blocos?", "grande"));
+    app.append(pistas, acoes, mk("p", "rg-nota rg-rodape"));
+    atualizarCorrida(el, cfg);
+  }
+
+  function atualizarCorrida(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const N = st.grande ? GRANDE_BLOCOS : cfg.blocos;
+    const alvo = st.grande ? Math.round((st.alvo * (N - 1)) / (cfg.blocos - 1)) : st.alvo;
+    const r = calcCorrida(N, alvo);
+    app.classList.toggle("rg-grande", st.grande);
+    app.querySelectorAll(".rg-pick .rg-bq").forEach((b) => {
+      const i = Number(b.dataset.i);
+      b.classList.toggle("rg-sel", i === st.alvo);
+      b.setAttribute("aria-pressed", String(i === st.alvo));
+    });
+    const pinta = (pista, lidos, achou) => {
+      pista.querySelectorAll(".rg-quad").forEach((q, i) => { q.className = "rg-quad" + (i === achou ? " rg-alvo" : lidos.has(i) ? " rg-lido" : ""); });
+    };
+    const lerSeq = new Set();
+    for (let i = 0; i < r.seq; i++) lerSeq.add(i);
+    const seqSet = st.grande ? new Set() : lerSeq;
+    const binSet = st.grande ? new Set() : new Set(r.bin);
+    const mostra = (k, qtd, detalhe) => {
+      const p = app.querySelector('.rg-pista[data-k="' + k + '"]');
+      p.querySelector(".rg-conta").innerHTML = "<strong class=\"" + (qtd > 20 ? "rg-ruim" : "rg-bom") + "\">" + fmtNum(qtd) + "</strong> acesso" + (qtd === 1 ? "" : "s") + " · ≈ " + fmtTempo(qtd * cfg.ms) + (detalhe ? "<small>" + detalhe + "</small>" : "");
+      return p;
+    };
+    pinta(mostra("seq", r.seq, ""), seqSet, st.grande ? -1 : alvo);
+    pinta(mostra("bin", r.bin.length, ""), binSet, st.grande ? -1 : alvo);
+    pinta(mostra("ind", r.indice, r.alturaIndice + " do índice + 1 do dado"), new Set(), st.grande ? -1 : alvo);
+    pinta(mostra("hash", r.hash, ""), new Set(), st.grande ? -1 : alvo);
+    app.querySelector('[data-rg="grande"]').textContent = st.grande ? "Voltar ao exemplo pequeno" : "E se o arquivo tivesse 1 milhão de blocos?";
+    app.querySelector(".rg-rodape").textContent = "Cada acesso ao disco custa " + cfg.ms + " ms (valor ilustrativo)." + (st.grande ? " Com " + fmtNum(N) + " blocos, o registro está no bloco " + fmtNum(alvo) + "." : "");
+  }
+
+  // ---- buffering: um buffer x dois buffers ----
+  function iniciarBuffering(el, cfg) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { l: cfg.leitura, c: cfg.cpu };
+    const ctrl = mk("div", "rg-ctrl");
+    for (const [rot, ch, v] of [["disco leva", "leitura", cfg.leitura], ["CPU leva", "cpu", cfg.cpu]]) {
+      const l = mk("label", "rg-slide", rot + " ");
+      const r = mk("input");
+      r.type = "range"; r.min = "1"; r.max = "5"; r.step = "1"; r.value = String(v); r.dataset.rg = ch;
+      r.setAttribute("aria-label", rot + " por bloco");
+      l.append(r, mk("output", "rg-tamval"));
+      ctrl.append(l);
+    }
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    app.append(ctrl, mk("div", "rg-gantts"), mk("div", "rg-nums"), msg);
+    atualizarBuffering(el, cfg);
+  }
+
+  function desenharGantt(titulo, d, escala) {
+    const caixa = mk("div", "rg-gantt");
+    caixa.append(mk("p", "rg-lbl", titulo + ": termina no tempo " + d.total));
+    for (const [rot, lista, prefixo] of [["Disco", d.leit, "lê"], ["CPU", d.proc, "processa"]]) {
+      const linha = mk("div", "rg-gl");
+      linha.append(mk("span", "rg-gl-rot", rot));
+      const trilho = mk("div", "rg-gl-trilho");
+      lista.forEach(([ini, fim], i) => {
+        const b = mk("span", "rg-gb rg-c" + (i % 4), "B" + (i + 1));
+        b.style.left = (ini * 100) / escala + "%";
+        b.style.width = ((fim - ini) * 100) / escala + "%";
+        b.title = prefixo + " o bloco " + (i + 1) + ": do tempo " + ini + " ao " + fim;
+        trilho.append(b);
+      });
+      linha.append(trilho);
+      caixa.append(linha);
+    }
+    return caixa;
+  }
+
+  function atualizarBuffering(el, cfg) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const sliders = app.querySelectorAll(".rg-slide");
+    sliders[0].querySelector("output").textContent = st.l + " un.";
+    sliders[1].querySelector("output").textContent = st.c + " un.";
+    const r = calcBuffering(cfg.blocos, st.l, st.c);
+    const escala = r.simples.total;
+    const g = app.querySelector(".rg-gantts");
+    g.replaceChildren(desenharGantt("1 buffer", r.simples, escala), desenharGantt("2 buffers (buffering duplo)", r.duplo, escala));
+    const ganho = r.simples.total - r.duplo.total;
+    const nums = app.querySelector(".rg-nums");
+    nums.replaceChildren();
+    const item = (rot, val, cls) => { const d = mk("div", "rg-num"); d.append(mk("strong", cls || "", String(val)), mk("span", "", rot)); return d; };
+    nums.append(item("tempo com 1 buffer", r.simples.total), item("tempo com 2 buffers", r.duplo.total, "rg-bom"), item("tempo economizado", ganho + " (" + Math.round((ganho * 100) / r.simples.total) + "%)", ganho ? "rg-bom" : ""));
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.remove("rg-ok");
+    if (st.l > st.c) msg.textContent = "O disco é o gargalo: a CPU termina cada bloco e espera o próximo. O buffering duplo esconde o tempo da CPU.";
+    else if (st.l < st.c) msg.textContent = "A CPU é o gargalo: o disco enche um buffer e precisa esperar o outro ficar livre.";
+    else msg.textContent = "Disco e CPU levam o mesmo tempo: os dois trabalham o tempo todo, sem espera.";
+  }
+
+  // ---- alocacao: como os blocos de um arquivo ficam no disco ----
+  const ALOC_TOTAL = 12;
+  const ALOCACOES = [
+    {
+      id: "contigua", nome: "Contígua",
+      A: [2, 3, 4, 5], outros: { 0: "B", 6: "C", 7: "C", 10: "D" },
+      leitura: "1 posicionamento: os blocos são vizinhos.", direto: "Sim: bloco inicial + posição.",
+      bloqueia: "Bloqueado: o bloco 6 já é de outro arquivo (C). Para crescer, seria preciso copiar o arquivo inteiro para outro lugar.",
+    },
+    {
+      id: "ligada", nome: "Ligada",
+      A: [1, 4, 6, 9], ptr: { 1: "4", 4: "6", 6: "9", 9: "fim" }, outros: { 0: "B", 2: "C", 5: "D", 7: "B", 10: "C" },
+      leitura: "Até 4 posicionamentos: um por bloco, seguindo os ponteiros.", direto: "Não: para chegar ao 3º bloco, passa pelo 1º e pelo 2º.",
+      depois: { A: [1, 4, 6, 9, 11], ptr: { 1: "4", 4: "6", 6: "9", 9: "11", 11: "fim" }, nota: "Fácil: pegou o bloco livre 11 e ligou o 9 a ele." },
+    },
+    {
+      id: "combinada", nome: "Combinada (clusters)",
+      A: [1, 2, 6, 7], ptr: { 2: "6", 7: "fim" }, clusters: [[1, 2], [6, 7]], outros: { 0: "B", 3: "C", 4: "C", 5: "D", 8: "B", 9: "B" },
+      leitura: "2 posicionamentos: um por grupo de blocos vizinhos.", direto: "Quase: pula de grupo em grupo, e dentro do grupo é direto.",
+      depois: { A: [1, 2, 6, 7, 10, 11], ptr: { 2: "6", 7: "10", 11: "fim" }, clusters: [[1, 2], [6, 7], [10, 11]], nota: "Fácil: alocou outro grupo (10 e 11) e ligou o 7 a ele." },
+    },
+    {
+      id: "indexada", nome: "Indexada",
+      A: [1, 4, 6, 9], idx: 11, outros: { 0: "B", 2: "C", 3: "C", 5: "D", 7: "B" },
+      leitura: "1 acesso ao índice + 1 por bloco de dados.", direto: "Sim: lê o índice e vai direto ao bloco (2 acessos).",
+      depois: { A: [1, 4, 6, 9, 8], nota: "Fácil: o bloco livre 8 entrou e o índice ganhou mais uma entrada." },
+    },
+  ];
+
+  function iniciarAlocacao(el) {
+    const app = el.querySelector(".rg-app");
+    app.replaceChildren();
+    el.__rg = { m: 0, cresceu: false, aviso: "" };
+    const modo = mk("div", "rg-modo");
+    modo.setAttribute("role", "group");
+    modo.setAttribute("aria-label", "Método de alocação");
+    ALOCACOES.forEach((a, i) => {
+      const b = botaoRg(a.nome, "metodo", true);
+      b.dataset.i = String(i);
+      modo.append(b);
+    });
+    const msg = mk("p", "rg-msg");
+    msg.setAttribute("aria-live", "polite");
+    const info = mk("dl", "rg-info");
+    app.append(modo, mk("div", "rg-aloc"), mk("p", "rg-legenda"), info, mk("div", "rg-acoes"), msg);
+    app.querySelector(".rg-acoes").append(botaoRg("Crescer o arquivo A em 1 bloco", "cresce"));
+    atualizarAlocacao(el);
+  }
+
+  function atualizarAlocacao(el) {
+    const st = el.__rg;
+    const app = el.querySelector(".rg-app");
+    const L = ALOCACOES[st.m];
+    app.querySelectorAll('[data-rg="metodo"]').forEach((b) => {
+      const on = Number(b.dataset.i) === st.m;
+      b.classList.toggle("rg-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const dep = st.cresceu && L.depois ? L.depois : null;
+    const A = dep ? dep.A : L.A;
+    const ptr = dep && dep.ptr ? dep.ptr : L.ptr || {};
+    const clusters = dep && dep.clusters ? dep.clusters : L.clusters || [];
+    const faixa = app.querySelector(".rg-aloc");
+    faixa.replaceChildren();
+    for (let b = 0; b < ALOC_TOTAL; b++) {
+      const ehA = A.includes(b);
+      const ehIdx = L.idx === b;
+      const outro = L.outros[b];
+      const cel = mk("div", "rg-ab" + (ehA ? " rg-ab-a" : ehIdx ? " rg-ab-idx" : outro ? " rg-ab-o" : " rg-ab-livre"));
+      for (const par of clusters) { if (par[0] === b) cel.classList.add("rg-cl-e"); if (par[1] === b) cel.classList.add("rg-cl-d"); }
+      const novo = dep && (dep.A.length > L.A.length) && !L.A.includes(b) && ehA;
+      if (novo) cel.classList.add("rg-ab-novo");
+      cel.append(mk("small", "", String(b)), mk("b", "", ehA ? "A" : ehIdx ? "índ." : outro || "·"));
+      if (ehA && ptr[b] !== undefined) cel.append(mk("small", "rg-ab-p", "→ " + ptr[b]));
+      if (ehIdx) cel.append(mk("small", "rg-ab-p", A.join(",")));
+      cel.setAttribute("aria-label", "Bloco " + b + ": " + (ehA ? "arquivo A" : ehIdx ? "bloco de índice" : outro ? "outro arquivo" : "livre"));
+      faixa.append(cel);
+    }
+    app.querySelector(".rg-legenda").innerHTML = "<span class=\"rg-chip rg-ab-a\">A</span> nosso arquivo &nbsp;<span class=\"rg-chip rg-ab-o\">B C D</span> outros arquivos &nbsp;<span class=\"rg-chip rg-ab-livre\">·</span> livre" + (L.idx !== undefined ? " &nbsp;<span class=\"rg-chip rg-ab-idx\">índ.</span> índice de A" : "");
+    const info = app.querySelector(".rg-info");
+    info.replaceChildren();
+    const par = (t, d) => { info.append(mk("dt", "", t), mk("dd", "", d)); };
+    par("Ler o arquivo todo", L.leitura);
+    par("Ir direto ao 3º bloco", L.direto);
+    const cresce = app.querySelector('[data-rg="cresce"]');
+    cresce.textContent = st.cresceu ? "Desfazer" : "Crescer o arquivo A em 1 bloco";
+    const msg = app.querySelector(".rg-msg");
+    msg.classList.toggle("rg-ok", !!dep);
+    msg.textContent = st.aviso || (dep ? dep.nota : "Escolha um método e tente crescer o arquivo.");
+  }
+
   // ---- exercícios interativos: montagem e verificação ----
   function botaoRg(texto, acao, sec) {
     const b = mk("button", "rg-btn" + (sec ? " rg-sec" : ""), texto);
@@ -4880,7 +4821,10 @@ const src = new URL(simulator.path, siteRoot).href;
     }
   }
 
-  const RG_INICIAL = { registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, desafio: iniciarDesafio };
+  const RG_INICIAL = {
+    registro: iniciarRegistro, alinhamento: iniciarAlinhamento, rrn: iniciarRrn, blocos: iniciarBlocos, desafio: iniciarDesafio,
+    "busca-chave": iniciarBuscaChave, "tecnicas-campos": iniciarTecnicas, disco: iniciarDisco, corrida: iniciarCorrida, buffering: iniciarBuffering, alocacao: iniciarAlocacao,
+  };
 
   function iniciarWidgets(root) {
     for (const el of root.querySelectorAll(".rg:not([data-ok])")) {
@@ -4915,6 +4859,27 @@ const src = new URL(simulator.path, siteRoot).href;
       atualizarBlocos(el, cfg);
     } else if (el.dataset.kind === "desafio") {
       acaoDesafio(el, cfg, alvo);
+    } else if (el.dataset.kind === "busca-chave") {
+      if (acao === "campo") st.campo = alvo.dataset.v;
+      if (acao === "canon") st.canonica = !st.canonica;
+      atualizarBuscaChave(el, cfg);
+    } else if (el.dataset.kind === "tecnicas-campos") {
+      if (acao === "tec") st.tec = alvo.dataset.v;
+      atualizarTecnicas(el, cfg);
+    } else if (el.dataset.kind === "disco") {
+      if (acao === "proximo") lerDisco(el, cfg, st.cab.t, st.cab.s);
+      if (acao === "reinicia") { st.cab = { t: 0, s: 0 }; st.ult = null; desenharDisco(el, cfg); }
+    } else if (el.dataset.kind === "corrida") {
+      if (acao === "alvo") { st.alvo = Number(alvo.dataset.i); }
+      if (acao === "grande") st.grande = !st.grande;
+      atualizarCorrida(el, cfg);
+    } else if (el.dataset.kind === "alocacao") {
+      if (acao === "metodo") { st.m = Number(alvo.dataset.i); st.cresceu = false; st.aviso = ""; }
+      if (acao === "cresce") {
+        const L = ALOCACOES[st.m];
+        if (L.bloqueia) { st.aviso = L.bloqueia; st.cresceu = false; } else { st.cresceu = !st.cresceu; st.aviso = ""; }
+      }
+      atualizarAlocacao(el);
     }
   }
 
@@ -4937,10 +4902,23 @@ const src = new URL(simulator.path, siteRoot).href;
       if (acao === "B") st.B = Number(alvo.value);
       if (acao === "R") st.R = Number(alvo.value);
       atualizarBlocos(el, cfg);
+    } else if (el.dataset.kind === "busca-chave" && acao === "texto") {
+      st.texto = alvo.value;
+      atualizarBuscaChave(el, cfg);
+    } else if (el.dataset.kind === "tecnicas-campos" && acao === "valor") {
+      st.valor[Number(alvo.dataset.i)] = alvo.value;
+      atualizarTecnicas(el, cfg);
+    } else if (el.dataset.kind === "disco" && acao === "n") {
+      st.n = Number(alvo.value);
+      desenharDisco(el, cfg);
+    } else if (el.dataset.kind === "buffering") {
+      if (acao === "leitura") st.l = Number(alvo.value);
+      if (acao === "cpu") st.c = Number(alvo.value);
+      atualizarBuffering(el, cfg);
     }
   }
 
-  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
+  const BLOCK_RENDERERS = { "aula-narrada": renderNarratedLesson, video: renderVideo, simulador: renderSimulator, slides: renderSlides, demo: renderDemo, carrossel: renderCarrossel, exercicio: renderExercise, codigo: renderCodigo, roteamento: renderRoteamento, patricia: renderPatricia, segtree: renderSegtree, pratica: renderPratica, registro: renderRegistro, alinhamento: renderAlinhamento, rrn: renderRrn, blocos: renderBlocosWidget, "busca-chave": renderBuscaChave, "tecnicas-campos": renderTecnicasCampos, disco: renderDisco, corrida: renderCorrida, buffering: renderBuffering, alocacao: renderAlocacao, "hash-simulador": renderHashSimulador, "hash-distribuicao": renderHashDistribuicao, "hash-fig-funcao": renderHashFigFuncao, "hash-fig-enc": renderHashFigEnc, "hash-fig-sond": renderHashFigSond, "hash-fig-curva": renderHashFigCurva, "hash-apoio": renderHashApoio, avaliacao: renderAvaliacao, quadtree: renderQuadtree, desafio: renderDesafio };
 
   // Ponte para o renderizador do site: devolve o HTML do bloco, ou null se a linguagem não é nossa.
   function renderBlock(language, source, options = {}) {
@@ -5047,7 +5025,6 @@ observeSimulatorTheme();
     const panels = Array.from(stepper.querySelectorAll(".stepper-panel"));
     const next = stepIndex(panels.findIndex((panel) => !panel.hidden), delta, count);
     panels.forEach((panel, i) => { panel.hidden = i !== next; });
-    if (stepper.dataset.kind === "narrada") revealAll(stepper);
     stepper.querySelector(".stepper-counter").textContent = `${next + 1} / ${count}`;
     stepper.querySelector('[data-stepper="prev"]').disabled = next === 0;
     stepper.querySelector('[data-stepper="next"]').disabled = next === count - 1;
@@ -5107,7 +5084,6 @@ observeSimulatorTheme();
       if (campo) entradaRg(campo.closest(".rg"), campo);
     });
     root.addEventListener("click", (event) => {
-      if (handleLessonClick(event)) return;
       const avBtn = event.target.closest('.avaliacao button[data-av="check"]');
       if (avBtn && !avBtn.disabled) { checkAvaliacao(avBtn.closest(".avaliacao")); return; }
       const px = event.target.closest(".px [data-px], .px [data-px-no], .px [data-px-op], .px [data-px-letra], .px [data-px-bit]");
@@ -5137,10 +5113,6 @@ observeSimulatorTheme();
       if (button.dataset.stepper === "play") { togglePlay(stepper); return; }
       stopPlay(stepper);
       showStep(stepper, button.dataset.stepper === "next" ? 1 : -1);
-    });
-    root.addEventListener("input", (event) => {
-      const sim = event.target.closest(".lesson-sim");
-      if (sim && event.target.matches("[data-param]")) updateSimulator(sim);
     });
     root.addEventListener("change", (event) => {
       const avRadio = event.target.closest('.avaliacao .av-q input[type="radio"]');
@@ -5259,5 +5231,5 @@ observeSimulatorTheme();
     return html.join("\n");
   }
 
-  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, evalFormula, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto } };
+  return { escapeHtml, renderInline, renderMarkdown, stepIndex, renderBlock, isAllowedEmbed, hydrateVideoEmbeds, hydrateSimulatorEmbeds, attachInteractions, highlightC, calc: { calcCampo, calcStruct, melhorOrdem, calcOffset, calcBlocos, lerNumero, calcDimensionamento, ordemEmbaralhada, prefixoCerto, calcBusca, calcTecnica, calcAcessoDisco, calcMuitos, alturaIndice, calcCorrida, calcBuffering, fmtTempo } };
 });

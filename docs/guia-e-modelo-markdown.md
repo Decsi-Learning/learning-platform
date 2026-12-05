@@ -268,6 +268,12 @@ Além do `quiz`, a página entende estes blocos. Todos usam três crases seguida
 - `alinhamento`: 2 a 6 campos `{ "decl": "int codigo", "bytes": 4, "align": 4 }` (`align` é 1, 2, 4 ou 8). O estudante reordena os campos e vê o preenchimento e o `sizeof`.
 - `rrn`: `{ "cab": 8, "tam": 70, "n": 8, "rrn": 3 }`. Mostra a conta do offset e compara acesso sequencial e direto.
 - `blocos`: `{ "bloco": 200, "registro": 70, "registros": 5, "espalhada": false }`. O estudante muda os tamanhos e alterna entre organização espalhada e não espalhada.
+- `busca-chave`: `{ "registros": [ { "matricula": 1001, "nome": "ANA" } ], "campo": "nome", "busca": "ana" }` (3 a 8 registros). O estudante pesquisa por matrícula (chave primária, para no primeiro achado) ou por nome (chave secundária, lê tudo) e liga ou desliga a forma canônica.
+- `tecnicas-campos`: `{ "campos": [ { "nome": "nome", "bytes": 14, "valor": "Ana Souza" } ], "tecnica": "delimitador" }` (2 a 4 campos; `nome` sem espaços, `|` ou `=`; `bytes` de 4 a 40; `tecnica` é `estrutura`, `comprimento`, `delimitador` ou `keyword`). O estudante digita os valores e compara os bytes de cada técnica. Digitar `|` mostra o problema do delimitador.
+- `disco`: todos os campos são opcionais: `trilhas` (3 a 6), `setores` (6 a 12), `pratos` (2 a 4), `seekTrilha` (ms por trilha), `rotacao` (ms por volta), `seekMedio` e `transfBloco` (ms, usados na comparação sequencial x espalhado). O estudante clica nos setores e vê seek, latência e transferência; a vista lateral mostra o cilindro.
+- `corrida`: `{ "blocos": 24, "alvo": 17, "msAcesso": 10 }` (`blocos` de 8 a 48). O estudante escolhe o bloco do registro e compara os acessos de busca sequencial, binária, por índice e por hash. Um botão troca o arquivo por 1 milhão de blocos.
+- `buffering`: `{ "blocos": 5, "leitura": 2, "cpu": 1 }` (`blocos` de 3 a 8; `leitura` e `cpu` de 1 a 5). Mostra a linha do tempo de disco e CPU com 1 buffer e com 2 buffers; o estudante muda os tempos nos controles.
+- `alocacao`: sem configuração (só `title` e `dica`). O estudante alterna entre alocação contígua, ligada, combinada e indexada, e tenta crescer o arquivo.
 
 **Exercícios interativos (bloco `desafio`).** O estudante responde na própria página, clica em **Verificar** e, se acertar, a `resolucao` aparece na hora; se errar, só vê uma dica e tenta de novo. Aceita `title`, `dica` e `enunciado` (texto curto, aceita `código` e **negrito**). `resolucao` é um texto ou uma lista de textos. O campo `tipo` escolhe o formato:
 
