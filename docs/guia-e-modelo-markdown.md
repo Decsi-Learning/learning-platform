@@ -269,6 +269,20 @@ Além do `quiz`, a página entende estes blocos. Todos usam três crases seguida
 - `rrn`: `{ "cab": 8, "tam": 70, "n": 8, "rrn": 3 }`. Mostra a conta do offset e compara acesso sequencial e direto.
 - `blocos`: `{ "bloco": 200, "registro": 70, "registros": 5, "espalhada": false }`. O estudante muda os tamanhos e alterna entre organização espalhada e não espalhada.
 
+**Exercícios interativos (bloco `desafio`).** O estudante responde na própria página, clica em **Verificar** e, se acertar, a `resolucao` aparece na hora; se errar, só vê uma dica e tenta de novo. Aceita `title`, `dica` e `enunciado` (texto curto, aceita `código` e **negrito**). `resolucao` é um texto ou uma lista de textos. O campo `tipo` escolhe o formato:
+
+- `calculo`: de 1 a 5 campos `{ "rotulo", "resposta", "unidade", "dicas": [ { "valor": 350, "texto": "Faltou o cabeçalho." } ], "dica" }`. O estudante digita números (aceita `14 008` e `1.950.000`). `dicas` responde a erros comuns; `dica` é a mensagem para qualquer outro erro. Opcional: `figura` do tipo `rrn` (`cab`, `tam`, `n`, `rrn`), `blocos` (`bloco`, `registro`, `registros`, `espalhada`) ou `struct` (`campos` como no bloco `alinhamento`). A figura de `rrn` aparece desde o início; as de `blocos` e `struct` só depois do acerto.
+- `struct`: `campos` como no `alinhamento` e `meta` (o `sizeof` que o estudante precisa alcançar reordenando). A meta tem de ser possível; senão o bloco mostra erro.
+- `campos`: `campos` com `nome`, `valores` (1 a 4 exemplos) e `bytes` inicial; `folga` (padrão 2). O estudante ajusta os tamanhos até nada ser cortado e sobrar no máximo `folga` bytes no maior valor.
+- `ordem`: `passos` (3 a 8), escritos **na ordem certa**; o site os embaralha de forma fixa. O estudante clica nos passos na ordem em que acontecem.
+- `classificar`: `opcoes` (2 ou 3) e `itens` com `texto`, `resposta` (posição da opção certa) e `dica` opcional.
+
+```desafio
+{ "tipo": "calculo", "enunciado": "Cabeçalho de 8 bytes e registros de 70 bytes.",
+  "campos": [ { "rotulo": "Byte do RRN 5", "resposta": 358, "unidade": "byte" } ],
+  "resolucao": "8 + 5 × 70 = 358." }
+```
+
 **Testes automáticos.** Com o Node 18 ou mais novo, rode na raiz do projeto `node --test "tests/*.test.js"`. Eles conferem o renderizador dos blocos acima e a estrutura de cada tópico publicado de AEDS II (seções, quizzes, exercícios com gabarito e vídeo reservado).
 
 ## Modelo copiável de aula
