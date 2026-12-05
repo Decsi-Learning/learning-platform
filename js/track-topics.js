@@ -49,20 +49,10 @@
       const pageRecord = pageMap.get(pageId);
       const isDone = isTopicDone || Boolean(pageRecord?.completed);
       const isVisited = isDone || Boolean(pageRecord);
-      const prevPageId = index > 0 ? (pages[index - 1].id || topic.id) : null;
-      const prevDone = index === 0 ? true : (isTopicDone || Boolean(pageMap.get(prevPageId)?.completed));
-      const isUnlocked = index === 0 || isDone || prevDone;
-
       const item = document.createElement("li");
-      const container = document.createElement(isUnlocked ? "a" : "div");
-      container.className = isUnlocked ? "subtopic-link" : "subtopic-link is-locked";
-
-      if (isUnlocked) {
-        container.href = buildSubtopicUrl(trackId, topic.id, pageId);
-      } else {
-        container.setAttribute("aria-disabled", "true");
-        container.title = "Conclua as atividades do subtópico anterior para liberar";
-      }
+      const container = document.createElement("a");
+      container.className = "subtopic-link";
+      container.href = buildSubtopicUrl(trackId, topic.id, pageId);
 
       const idx = document.createElement("span");
       idx.className = "subtopic-index";
@@ -76,12 +66,7 @@
       title.textContent = page.title || pageId;
       main.append(title);
 
-      if (!isUnlocked) {
-        const lockNote = document.createElement("span");
-        lockNote.className = "subtopic-lock-note";
-        lockNote.textContent = "Conclua as atividades do subtópico anterior para liberar";
-        main.append(lockNote);
-      } else if (page.summary) {
+      if (page.summary) {
         const desc = document.createElement("span");
         desc.className = "subtopic-summary";
         desc.textContent = page.summary;
@@ -90,35 +75,23 @@
 
       container.append(idx, main);
 
-      if (isUnlocked) {
-        if (isDone) {
-          const badge = document.createElement("span");
-          badge.className = "subtopic-badge";
-          badge.textContent = "Concluído";
-          container.append(badge);
-        } else if (isVisited) {
-          const badge = document.createElement("span");
-          badge.className = "subtopic-badge is-visited";
-          badge.textContent = "Em andamento";
-          container.append(badge);
-        }
-
-        const arrow = document.createElement("span");
-        arrow.className = "subtopic-arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "→";
-        container.append(arrow);
-      } else {
-        const lock = document.createElement("span");
-        lock.className = "subtopic-lock";
-        lock.setAttribute("aria-hidden", "true");
-        lock.append(makeSvg(
-          "",
-          '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-          14
-        ));
-        container.append(lock);
+      if (isDone) {
+        const badge = document.createElement("span");
+        badge.className = "subtopic-badge";
+        badge.textContent = "Concluído";
+        container.append(badge);
+      } else if (isVisited) {
+        const badge = document.createElement("span");
+        badge.className = "subtopic-badge is-visited";
+        badge.textContent = "Em andamento";
+        container.append(badge);
       }
+
+      const arrow = document.createElement("span");
+      arrow.className = "subtopic-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      container.append(arrow);
 
       item.append(container);
       list.append(item);
