@@ -102,6 +102,7 @@
   "id": "tipos-abstratos-de-dados",
   "title": "Tipos Abstratos de Dados (TADs)",
   "summary": "Estudo dos conceitos, especificações, operações e implementações dos Tipos Abstratos de Dados.",
+  "narratedLesson": "tipos-abstratos-de-dados/aulas-narradas/aula-narrada.md",
   "pages": [
     {
       "id": "fundamentos-tads",
