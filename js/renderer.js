@@ -120,7 +120,17 @@ const SIMULATORS = {
     title: "Simulador de Arvore B*"
   },
 
-    "complexidade-fundamentos": {
+"tads-estruturas": {
+  path: "simuladores-tads/simulador-estruturas.html",
+  title: "Simulador de Pilha, Fila, Lista e Conjunto"
+},
+
+"tads-complexidade": {
+  path: "simuladores-tads/simulador-custos.html",
+  title: "Simulador de Implementação e Complexidade"
+},
+
+"complexidade-fundamentos": {
   path: "simuladores-complexidade/simulador-fundamentos.html",
   title: "Simulador de Fundamentos de Complexidade"
 },
