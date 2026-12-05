@@ -42,6 +42,7 @@
         <a href="index.html"><span class="nav-icon" data-lucide="house"></span><span class="label">Início</span></a>
         <a href="dashboard.html"><span class="nav-icon" data-lucide="layout-dashboard"></span><span class="label">Dashboard</span></a>
         <a class="active" href="index.html#trilhas" aria-current="page"><span class="nav-icon" data-lucide="book-open"></span><span class="label">Minhas trilhas</span></a>
+        <a href="laboratorio/laboratorio.html"><span class="icon" aria-hidden="true">⌘</span><span class="label">Laboratório de AEDS</span></a>
         <a href="forum.html"><span class="nav-icon" data-lucide="message-square"></span><span class="label">Fórum</span></a>
         <a href="admin-users.html" hidden style="display:none"><span class="nav-icon" data-lucide="users-round"></span><span class="label">Usuários</span></a>
       </nav></div>
@@ -85,6 +86,7 @@
   </main>
   </div>
   <script src="progress.js"></script>
+  <script src="js/track-topics.js"></script>
   <script>
     const topicList = document.getElementById("topic-list");
     const firstTopicLink = document.getElementById("first-topic-link");
@@ -111,8 +113,20 @@
         document.getElementById("track-progress-count").textContent = `${summary.completedPages} de ${summary.totalPages} páginas avançadas`;
         topicList.innerHTML = topics.map((topic) => {
           const progress = progressByTopic.get(topic.id);
-          return `<li><a href="topico.html?trilha=aeds-i&id=${encodeURIComponent(topic.id)}">${escapeHtml(topic.title)}</a><div class="topic-progress"><div class="topic-progress-head"><strong>Avanço do tópico</strong><span>${progress.completedPages}/${progress.totalPages} páginas · ${progress.percent}%</span></div><progress max="100" value="${progress.percent}" aria-label="Avanço de ${escapeHtml(topic.title)}"></progress><p>${escapeHtml(topic.summary || "")}</p></div></li>`;
+          return `<li data-topic-id="${escapeHtml(topic.id)}"><a href="topico.html?trilha=aeds-i&id=${encodeURIComponent(topic.id)}">${escapeHtml(topic.title)}</a><div class="topic-progress"><div class="topic-progress-head"><strong>Avanço do tópico</strong><span>${progress.completedPages}/${progress.totalPages} páginas · ${progress.percent}%</span></div><progress max="100" value="${progress.percent}" aria-label="Avanço de ${escapeHtml(topic.title)}"></progress><p>${escapeHtml(topic.summary || "")}</p></div></li>`;
         }).join("");
+        if (window.decsiTrackTopics) {
+          topics.forEach((topic, index) => {
+            window.decsiTrackTopics.enhanceTopicItem({
+              listItem: topicList.children[index],
+              trackId: "aeds-i",
+              topic,
+              progressState,
+              topicProgress: progressByTopic.get(topic.id),
+              index,
+            });
+          });
+        }
         document.querySelector(".count").textContent = `Plano da trilha · ${topics.length} ${topics.length === 1 ? "tópico disponível" : "tópicos disponíveis"}`;
         firstTopicLink.href = `topico.html?trilha=aeds-i&id=${encodeURIComponent(topics[0].id)}`;
         firstTopicLink.innerHTML = `${escapeHtml(topics[0].title)} <span class="direction" data-lucide="chevron-right"></span>`;

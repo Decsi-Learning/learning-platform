@@ -38,7 +38,9 @@ Por isso toda tabela hash precisa de uma estratégia de tratamento. As duas fam�
 
 Cada posição da tabela guarda uma **lista encadeada** com todos os elementos que caíram naquele índice.
 
-![Vetor de 5 posições; as posições 1, 3 e 4 apontam para listas encadeadas com os valores 34 e 12, 25, e 15 e 37.](img/encadeamento.svg)
+```hash-fig-enc
+{ "title": "Figura 2 — Simulador interativo de encadeamento separado (m = 5)" }
+```
 
 - **Inserção:** calcula $h(k)$ e adiciona o elemento na lista correspondente.
 - **Busca:** calcula $h(k)$ e percorre a lista dessa posição.
@@ -79,7 +81,9 @@ Usa uma **segunda função hash** para definir o passo, então chaves diferentes
 > - `17` → posição 3 ocupada; tenta 4, livre.
 > - `24` → posições 3 e 4 ocupadas; tenta 5, livre.
 
-![Sete células; 10, 17 e 24 ocupam as posições 3, 4 e 5 por sondagem linear.](img/sondagem-linear.svg)
+```hash-fig-sond
+{ "title": "Figura 3 — Simulador interativo de sondagem (m = 7)" }
+```
 
 ### Atenção à remoção
 

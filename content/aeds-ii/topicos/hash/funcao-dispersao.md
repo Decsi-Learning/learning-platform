@@ -32,7 +32,9 @@ Imagine uma biblioteca em que cada livro tem uma etiqueta com o número da prate
 
 Uma tabela hash associa **chaves** a **valores** e permite inserir, buscar e remover elementos em tempo médio **$O(1)$**. Ela usa um vetor de tamanho $m$ e uma **função de dispersão** que converte cada chave em um índice desse vetor.
 
-![Quatro chaves (ana, bia, caio, dani) passam pela função h(k) e caem nas posições 3, 0, 5 e 2 de um vetor de 7 posições.](img/hash-funcao.svg)
+```hash-fig-funcao
+{ "title": "Figura 1 — Visualizador interativo da função de dispersão" }
+```
 
 ## Definição
 

@@ -48,6 +48,10 @@ As questões cobrem os quatro tópicos da trilha: função de dispersão, tratam
 
 ## Teste de conhecimento
 
+```hash-apoio
+{ "title": "Calculadora e fórmulas de apoio" }
+```
+
 ```avaliacao
 {
   "title": "Responda e verifique",
