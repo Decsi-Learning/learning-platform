@@ -170,7 +170,8 @@
         {
           "id": "slides-registros-tamanho-variavel",
           "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "summary": "Aula narrada do tópico com slides e avatar, conteúdos abordados e referências.",
+          "narratedLesson": "registros-tamanho-variavel/aula-narrada.md",
           "file": "registros-tamanho-variavel/slides-registros-tamanho-variavel.md"
         }
       ]
@@ -208,7 +209,8 @@
         {
           "id": "slides-ordenacao-em-disco",
           "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "summary": "Aula narrada do tópico com slides e avatar, conteúdos abordados e referências.",
+          "narratedLesson": "ordenacao-em-disco/aula-narrada.md",
           "file": "ordenacao-em-disco/slides-ordenacao-em-disco.md"
         }
       ]
