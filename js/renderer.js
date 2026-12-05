@@ -119,6 +119,26 @@ const SIMULATORS = {
     path: "simuladores-arvores/arvores-b/simulador-arvore-b-estrela.html",
     title: "Simulador de Arvore B*"
   },
+
+    "complexidade-fundamentos": {
+  path: "simuladores-complexidade/simulador-fundamentos.html",
+  title: "Simulador de Fundamentos de Complexidade"
+},
+
+"complexidade-tempo-espaco": {
+  path: "simuladores-complexidade/simulador-tempo-espaco.html",
+  title: "Simulador de Tempo e Espaço"
+},
+
+"complexidade-assintotica": {
+  path: "simuladores-complexidade/simulador-assintotica.html",
+  title: "Simulador de Análise Assintótica"
+},
+
+"complexidade-hierarquia": {
+  path: "simuladores-complexidade/simulador-hierarquia.html",
+  title: "Simulador de Hierarquia de Funções"
+},
 };
 
 // Cria o espaço onde o simulador será carregado

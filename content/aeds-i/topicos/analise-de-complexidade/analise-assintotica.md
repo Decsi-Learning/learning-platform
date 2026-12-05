@@ -60,6 +60,12 @@ Para `T(n) = 3n + 2`, temos O(n), Ω(n) e, portanto, Θ(n).
 
 Uma função pode pertencer a várias classes O e Ω. Por exemplo, `n` também é O(n²), mas Θ(n) descreve seu crescimento de maneira mais justa.
 
+## Experimente: Limites assintóticos
+
+```simulador
+complexidade-assintotica
+```
+
 ## 6. Exemplo guiado: termo dominante
 
 Considere `T(n) = 4n² + 3n + 8`.
