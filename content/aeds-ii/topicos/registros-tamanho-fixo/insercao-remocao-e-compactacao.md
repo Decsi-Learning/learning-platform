@@ -167,10 +167,3 @@ O programa abaixo copia um arquivo de 8 registros, em que os RRNs 1, 4 e 5 foram
   "incorrectFeedback": "❌ Ainda não. Ao copiar pulando os removidos, cada registro ganha um RRN novo, menor ou igual ao antigo."
 }
 ```
-
-## Exercícios de fixação desta página
-
-1. Por que não apagamos de verdade um registro do meio do arquivo?
-2. O topo é -1 e os registros de RRN 0 a 4 estão em uso. Remova os RRNs 2 e 0, nessa ordem. Depois insira dois registros novos. Em que RRNs eles ficam?
-3. O que muda nos RRNs depois da compactação?
-4. Quando vale a pena compactar em vez de apenas reaproveitar os registros livres?

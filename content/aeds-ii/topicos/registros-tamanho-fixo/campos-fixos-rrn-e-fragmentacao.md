@@ -146,10 +146,3 @@ Clique em **Executar**. O programa cria um arquivo com 5 registros (RRN 0 a 4) e
   "incorrectFeedback": "❌ Ainda não. É o alinhamento: o compilador deixa 1 byte sem uso antes do int para ele começar em um endereço múltiplo de 4."
 }
 ```
-
-## Exercícios de fixação desta página
-
-1. Por que o `sizeof` de uma struct pode ser maior que a soma dos tamanhos dos campos?
-2. Em um arquivo com cabeçalho de 20 bytes e registros de 50 bytes, em que byte começa o registro de RRN 8?
-3. Cite uma vantagem e um desperdício do registro de tamanho fixo.
-4. Como representar um campo opcional em um registro de tamanho fixo?
