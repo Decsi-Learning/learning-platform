@@ -35,6 +35,8 @@ O catálogo preserva o Markdown de estudo em `file` e referencia a apresentaçã
 }
 ```
 
+Quando o tópico agrupa várias páginas em `pages`, coloque `narratedLesson` no objeto da página que corresponde à aula. O player exibirá essa apresentação junto ao conteúdo daquela página.
+
 ## Requisitos de geração
 
 O gerador requer Node.js 22 ou mais novo, Python 3.12 ou mais novo, FFmpeg e FFprobe. O HyperFrames CLI é usado como interface para instalar e executar o modelo Parakeet de reconhecimento de fala; não é usado para montar vídeos. Google Chrome não é necessário para o padrão V3.
