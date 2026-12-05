@@ -129,10 +129,10 @@ Considere uma entrada de $n$ símbolos e um alfabeto com $\sigma$ símbolos dist
   "incorrectFeedback": "Lembre que o decodificador só insere uma entrada depois de ler o código seguinte, ficando um passo atrás do codificador."
 }
 ```
-## 7. Ponte para a Próxima Trilha
+## 7. Ponte para o Próximo Tópico
 
 O **LZW** aprende padrões repetidos em uma única passagem e reconstrói o dicionário durante a decodificação, sem precisar transmitir a tabela junto aos dados.
 
 Com isso, encerramos os três algoritmos fundamentais de compressão sem perdas desta sequência (**RLE**, **Huffman** e **LZW**), cada um com sua lógica, custo e cenários ideais ou desfavoráveis.
 
-> **Próxima Trilha 🔜:** **Exercícios Avaliativos sobre Compressão de Dados** — prática para consolidar cálculos de taxa e custo em bits, rastreamento de codificação/decodificação e comparação entre **RLE**, **Huffman** e **LZW**.
+> **Próximo Tópico 🔜:** **Exercícios Avaliativos sobre Compressão de Dados** — prática para consolidar cálculos de taxa e custo em bits, rastreamento de codificação/decodificação e comparação entre **RLE**, **Huffman** e **LZW**.
