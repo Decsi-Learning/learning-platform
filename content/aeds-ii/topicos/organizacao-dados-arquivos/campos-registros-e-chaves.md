@@ -171,7 +171,7 @@ O usuário digita `ana` em minúsculas. Clique em **Executar** e veja duas coisa
     "",
     "int main(void) {",
     "    FILE *f = fopen(\"alunos.dat\", \"w+b\");",
-    "    struct aluno alunos[5] = {{1001, \"ANA\"}, {1002, \"BETO\"}, {1003, \"LUIZ\"}, {1004, \"ANA\"}, {1005, \"EVA\"}};",
+    "    struct aluno alunos[5] = { {1001, \"ANA\"}, {1002, \"BETO\"}, {1003, \"LUIZ\"}, {1004, \"ANA\"}, {1005, \"EVA\"}};",
     "    fwrite(alunos, sizeof(alunos[0]), 5, f);",
     "    buscaPorNome(f, \"ana\");",
     "    struct aluno a;",
