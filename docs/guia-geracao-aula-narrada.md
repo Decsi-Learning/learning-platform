@@ -167,7 +167,7 @@ Confira a aula em modo claro e escuro. Dê play e verifique a voz, boca e poses 
 
 ## Passo 10 — Finalize o vínculo e revise os arquivos
 
-Confirme que a entrada em `content/<trilha>/topicos.json` aponta para a apresentação em `narratedLesson` e continua apontando o material textual em `file`. Depois confira `git status`: inclua a aula, os MP3s, os arquivos `.words.json`, diagramas e a alteração de catálogo. Não inclua arquivos temporários nem chaves de outros serviços eventualmente usados pelo projeto.
+Confirme que a entrada correspondente em `content/<trilha>/topicos.json` aponta para a apresentação em `narratedLesson` e continua apontando o material textual em `file`. Se o catálogo agrupa várias páginas em `pages`, vincule a aula no objeto da página correspondente; para uma aula do tópico inteiro, use o objeto do tópico. Depois confira `git status`: inclua a aula, os MP3s, os arquivos `.words.json`, diagramas e a alteração de catálogo. Não inclua arquivos temporários nem chaves de outros serviços eventualmente usados pelo projeto.
 
 ## Checklist final
 

@@ -437,7 +437,7 @@
               "item": 0
             },
             {
-              "t": 10.0,
+              "t": 10,
               "pose": "point",
               "text": "Texto: 9 caracteres = 9 bytes",
               "nota": "Um byte por dígito ASCII",
@@ -931,7 +931,7 @@
       "visual": {
         "termo": "Cabeçalho (File Header)",
         "definicao": "Estrutura reservada nos primeiros bytes do arquivo. Guarda metadados (dados sobre os próprios dados) que permitem gerenciar o arquivo sem lê-lo inteiro.",
-        "exemplo": "[Assinatura: \"AEDS2\"] [Versão: 1] [Total de registros: 500] [TopoLixo: -1], e os registros começam logo depois, no byte 16.",
+        "exemplo": "[Assinatura: \"AEDS2\"] [Versão: 1] [Total de registros: 500] [TopoLixo: -1] [Consistente: 1], e os registros começam logo depois, no byte 24 (com padding de alinhamento).",
         "contraexemplo": "Gravar o primeiro registro no byte 0 e contar os registros varrendo o arquivo inteiro."
       },
       "glossario": {
@@ -1461,8 +1461,8 @@
       "body": "Módulo 5 · Gravado no byte 0, antes de qualquer registro",
       "visual": {
         "linguagem": "c",
-        "trecho": "typedef struct {\n    char assinatura[6]; /* \"AEDS2\" */\n    int  versao;\n    int  totalRegistros;\n    int  topoLixo;      /* -1: nenhum removido */\n    int  consistente;   /* 1: fechado corretamente */\n} Cabecalho;\n\nCabecalho cab = { \"AEDS2\", 1, 0, -1, 0 };\nfseek(fp, 0, SEEK_SET);\nfwrite(&cab, sizeof(Cabecalho), 1, fp);\n/* registros começam em sizeof(Cabecalho) */",
-        "explicacao": "O campo consistente fica em 0 enquanto o arquivo está aberto e só passa a 1 quando o arquivo é fechado corretamente."
+        "trecho": "typedef struct {\n    char assinatura[6]; /* \"AEDS2\" */\n    int  versao;\n    int  totalRegistros;\n    int  topoLixo;      /* -1: nenhum removido */\n    int  consistente;   /* 1: fechado corretamente */\n} Cabecalho;\n\nCabecalho cab = { \"AEDS2\", 1, 0, -1, 0 };\nfseek(fp, 0, SEEK_SET);\nfwrite(&cab, sizeof(Cabecalho), 1, fp);\n/* registros começam em sizeof(Cabecalho) = 24 bytes (com padding) */",
+        "explicacao": "O sizeof(Cabecalho) é 24 bytes (6 de assinatura + 2 de padding + 4 ints de 4 bytes). O campo consistente fica em 0 enquanto o arquivo está aberto e só passa a 1 quando o arquivo é fechado corretamente."
       },
       "clips": [
         {
@@ -1639,9 +1639,9 @@
       "fase": "exemplo",
       "title": "Cabeçalho, registros e blocos em números",
       "layout": "exemplo-resolvido",
-      "body": "Módulo 6 · Cabeçalho de 16 bytes, registros de 64 bytes e blocos de 4 KB",
+      "body": "Módulo 6 · Cabeçalho de 24 bytes, registros de 64 bytes e blocos de 4 KB",
       "visual": {
-        "problema": "Um arquivo binário tem cabeçalho de 16 bytes e 10.000 registros de 64 bytes, em blocos de 4.096 bytes. Quantos registros cabem em um bloco e onde começa o registro 500?",
+        "problema": "Um arquivo binário tem cabeçalho de 24 bytes e 10.000 registros de 64 bytes, em blocos de 4.096 bytes. Quantos registros cabem em um bloco e onde começa o registro 500?",
         "passos": [
           {
             "titulo": "Fator de bloco",
@@ -1655,8 +1655,8 @@
           },
           {
             "titulo": "Início do registro 500 (contando do 0)",
-            "detalhe": "16 + 500 × 64",
-            "resultado": "byte 32.016"
+            "detalhe": "24 + 500 × 64",
+            "resultado": "byte 32.024"
           }
         ],
         "resultado": "Com registros de tamanho fixo, a posição de qualquer registro é uma conta direta, base do acesso randômico do Tópico 3."
@@ -1700,14 +1700,14 @@
           "words": "audio/s21-c1.words.json"
         },
         {
-          "speech": "E onde começa o registro quinhentos? Pulamos os dezesseis baites do cabeçalho e mais quinhentos registros de sessenta e quatro baites: chegamos ao baite trinta e dois mil e dezesseis. Essa conta direta é a base do acesso randômico, no Tópico três.",
+          "speech": "E onde começa o registro quinhentos? Pulamos os vinte e quatro baites do cabeçalho e mais quinhentos registros de sessenta e quatro baites: chegamos ao baite trinta e dois mil e vinte e quatro. Essa conta direta é a base do acesso randômico, no Tópico três.",
           "durationSeconds": 17,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 6 · Posição",
             "itens": [
               "Pular cabeçalho",
-              "Byte 32.016",
+              "Byte 32.024",
               "Tópico 3"
             ]
           },
@@ -1722,14 +1722,14 @@
             {
               "t": 3.04,
               "pose": "point",
-              "text": "16 + 500 × 64",
+              "text": "24 + 500 × 64",
               "nota": "Cabeçalho + registros anteriores",
               "item": 0
             },
             {
               "t": 8.8,
               "pose": "point",
-              "text": "Byte 32.016",
+              "text": "Byte 32.024",
               "nota": "Sem varrer o arquivo",
               "item": 1
             },
