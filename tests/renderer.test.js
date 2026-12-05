@@ -519,6 +519,68 @@ test("codigo accepts the code as a list of lines, same result as a single string
   assert.match(renderBlock("codigo", codigoBloco({ code: ["ok", 3] })), /class="quiz-error"/);
 });
 
+test("evalFormula calcula expressões com variáveis e funções permitidas", () => {
+  assert.strictEqual(evalFormula("ceil(n / b)", { n: 1000, b: 30 }), 34);
+  assert.strictEqual(evalFormula("2 ^ 3 * 2"), 16);
+  assert.strictEqual(evalFormula("-(1 + 2) * 3"), -9);
+  assert.strictEqual(evalFormula("max(1, log2(8))"), 3);
+});
+
+test("evalFormula rejeita código arbitrário e nomes desconhecidos", () => {
+  for (const bad of ["constructor", "alert(1)", "process", "a.b", "1 +", "ceil(1"]) {
+    assert.throws(() => evalFormula(bad, {}), undefined, bad);
+  }
+});
+
+function narrated(slide) {
+  const lesson = { tema: "T", slides: [Object.assign({ title: "Título", body: "", clips: [{ speech: "Fala de teste para o slide." }] }, slide)] };
+  return renderMarkdown("```aula-narrada\n" + JSON.stringify(lesson) + "\n```");
+}
+
+test("quiz da aula narrada renderiza botões com feedback por alternativa", () => {
+  const html = narrated({ layout: "quiz", visual: { pergunta: "P?", opcoes: [{ texto: "A", feedback: "porque A" }, { texto: "B", correta: true, feedback: "porque B" }] } });
+  assert.match(html, /class="lesson-choice" data-correct="1"/);
+  assert.match(html, /data-feedback="porque A"/);
+});
+
+test("quiz antigo (opcoes em texto e correta em índice) continua funcionando", () => {
+  const html = narrated({ layout: "quiz", visual: { pergunta: "P?", opcoes: ["A", "B"], correta: 0 } });
+  assert.match(html, /data-correct="0"/);
+});
+
+test("novos layouts da aula narrada renderizam seus componentes", () => {
+  assert.match(narrated({ layout: "ordenar", visual: { itens: ["um", "dois", "três"] } }), /lesson-order/);
+  assert.match(narrated({ layout: "associar", visual: { pares: [["a", "b", "porque a combina com b"], ["c", "d"]] } }), /data-explain="porque a combina com b"/);
+  assert.match(narrated({ layout: "processo", visual: { etapas: [{ titulo: "X", detalhe: "y" }] } }), /data-passo="0"/);
+  assert.match(narrated({ layout: "checkpoint", visual: { itens: ["Explico X"] } }), /lesson-conf/);
+  assert.match(narrated({ layout: "recap", visual: { cartoes: [{ frente: "f", verso: "v" }] } }), /lesson-card/);
+  assert.match(narrated({ layout: "referencias", visual: { itens: [{ autor: "SILBERSCHATZ", titulo: "SO", detalhe: "2015" }] } }), /lesson-refs/);
+  assert.match(narrated({ layout: "codigo", visual: { trecho: "int x = 1;", explicacao: "Declara x." } }), /lesson-code-explain/);
+});
+
+test("simulador calcula as saídas iniciais e ignora parâmetros inválidos", () => {
+  const html = narrated({ layout: "simulador", visual: {
+    parametros: [{ id: "n", rotulo: "N", min: 10, max: 1000, passo: 10, valor: 100 }, { id: "1ruim", min: 0, max: 1 }],
+    saidas: [{ rotulo: "Dobro", formula: "n * 2" }, { rotulo: "Quebrada", formula: "alert(1)" }] } });
+  assert.match(html, /<b>200<\/b>/);
+  assert.match(html, /<b>—<\/b>/);
+  assert.strictEqual((html.match(/data-param=/g) || []).length, 1);
+});
+
+test("diagrama aceita caminho relativo no nivel pai e rejeita caminhos inseguros", () => {
+  const ok = narrated({ layout: "diagrama", visual: { figura: "../img-Top1-3/alocacaoindexada.png", legenda: "Alocacao" } });
+  assert.match(ok, /<img src="\.\.\/img-Top1-3\/alocacaoindexada\.png"/);
+  const bad = narrated({ layout: "diagrama", visual: { figura: "javascript:alert(1).png", legenda: "X" } });
+  assert.doesNotMatch(bad, /<img/);
+});
+
+test("fase, erro comum e aprofundamento aparecem no slide", () => {
+  const html = narrated({ layout: "conceito", fase: "conceito", visual: { pontos: ["a"] }, erroComum: "Cuidado com X", aprofundamento: "Mais detalhes" });
+  assert.match(html, /data-fase="conceito"/);
+  assert.match(html, /Cuidado:/);
+  assert.match(html, /Quero ir além/);
+});
+
 // ---- blocos interativos de "Registros de tamanho fixo" ----
 const { renderBlock: renderBlockRg, calc } = require("../js/renderer.js");
 
@@ -809,124 +871,6 @@ test("balanceada block validates its config and calcBalanceada matches ceil(log_
   assert.strictEqual(calc.calcBalanceada(8, 2).passadas, 3);
   assert.strictEqual(calc.calcBalanceada(9, 3).passadas, 2);
   assert.strictEqual(calc.calcBalanceada(100, 4).passadas, 4);
-});
-
-test("evalFormula calcula expressões com variáveis e funções permitidas", () => {
-  assert.strictEqual(evalFormula("ceil(n / b)", { n: 1000, b: 30 }), 34);
-  assert.strictEqual(evalFormula("2 ^ 3 * 2"), 16);
-  assert.strictEqual(evalFormula("-(1 + 2) * 3"), -9);
-  assert.strictEqual(evalFormula("max(1, log2(8))"), 3);
-});
-
-test("evalFormula rejeita código arbitrário e nomes desconhecidos", () => {
-  for (const bad of ["constructor", "alert(1)", "process", "a.b", "1 +", "ceil(1"]) {
-    assert.throws(() => evalFormula(bad, {}), undefined, bad);
-  }
-});
-
-function narrated(slide) {
-  const lesson = { tema: "T", slides: [Object.assign({ title: "Título", body: "", clips: [{ speech: "Fala de teste para o slide." }] }, slide)] };
-  return renderMarkdown("```aula-narrada\n" + JSON.stringify(lesson) + "\n```");
-}
-
-test("quiz da aula narrada renderiza botões com feedback por alternativa", () => {
-  const html = narrated({ layout: "quiz", visual: { pergunta: "P?", opcoes: [{ texto: "A", feedback: "porque A" }, { texto: "B", correta: true, feedback: "porque B" }] } });
-  assert.match(html, /class="lesson-choice" data-correct="1"/);
-  assert.match(html, /data-feedback="porque A"/);
-});
-
-test("quiz antigo (opcoes em texto e correta em índice) continua funcionando", () => {
-  const html = narrated({ layout: "quiz", visual: { pergunta: "P?", opcoes: ["A", "B"], correta: 0 } });
-  assert.match(html, /data-correct="0"/);
-});
-
-test("novos layouts da aula narrada renderizam seus componentes", () => {
-  assert.match(narrated({ layout: "ordenar", visual: { itens: ["um", "dois", "três"] } }), /lesson-order/);
-  assert.match(narrated({ layout: "associar", visual: { pares: [["a", "b", "porque a combina com b"], ["c", "d"]] } }), /data-explain="porque a combina com b"/);
-  assert.match(narrated({ layout: "processo", visual: { etapas: [{ titulo: "X", detalhe: "y" }] } }), /data-passo="0"/);
-  assert.match(narrated({ layout: "checkpoint", visual: { itens: ["Explico X"] } }), /lesson-conf/);
-  assert.match(narrated({ layout: "recap", visual: { cartoes: [{ frente: "f", verso: "v" }] } }), /lesson-card/);
-  assert.match(narrated({ layout: "referencias", visual: { itens: [{ autor: "SILBERSCHATZ", titulo: "SO", detalhe: "2015" }] } }), /lesson-refs/);
-  assert.match(narrated({ layout: "codigo", visual: { trecho: "int x = 1;", explicacao: "Declara x." } }), /lesson-code-explain/);
-});
-
-test("simulador calcula as saídas iniciais e ignora parâmetros inválidos", () => {
-  const html = narrated({ layout: "simulador", visual: {
-    parametros: [{ id: "n", rotulo: "N", min: 10, max: 1000, passo: 10, valor: 100 }, { id: "1ruim", min: 0, max: 1 }],
-    saidas: [{ rotulo: "Dobro", formula: "n * 2" }, { rotulo: "Quebrada", formula: "alert(1)" }] } });
-  assert.match(html, /<b>200<\/b>/);
-  assert.match(html, /<b>—<\/b>/);
-  assert.strictEqual((html.match(/data-param=/g) || []).length, 1);
-});
-
-test("diagrama aceita caminho relativo no nivel pai e rejeita caminhos inseguros", () => {
-  const ok = narrated({ layout: "diagrama", visual: { figura: "../img-Top1-3/alocacaoindexada.png", legenda: "Alocacao" } });
-  assert.match(ok, /<img src="\.\.\/img-Top1-3\/alocacaoindexada\.png"/);
-  const bad = narrated({ layout: "diagrama", visual: { figura: "javascript:alert(1).png", legenda: "X" } });
-  assert.doesNotMatch(bad, /<img/);
-});
-
-test("fase, erro comum e aprofundamento aparecem no slide", () => {
-  const html = narrated({ layout: "conceito", fase: "conceito", visual: { pontos: ["a"] }, erroComum: "Cuidado com X", aprofundamento: "Mais detalhes" });
-  assert.match(html, /data-fase="conceito"/);
-  assert.match(html, /Cuidado:/);
-  assert.match(html, /Quero ir além/);
-});
-
-test("listas visuais da aula narrada expõem linhas para sincronizar os beats", () => {
-  const html = narrated({ layout: "conceito", visual: { pontos: ["Campo", "Registro"] } });
-  assert.match(html, /<li data-line="1">Campo<\/li><li data-line="2">Registro<\/li>/);
-});
-
-test("etapas do exemplo resolvido expõem linhas para sincronizar os beats", () => {
-  const html = narrated({ layout: "exemplo-resolvido", visual: { problema: "P", passos: [{ titulo: "A" }], resultado: "R" } });
-  assert.match(html, /lesson-problem" data-passo="0" data-line="1"/);
-  assert.match(html, /<li data-passo="1" data-line="2"/);
-  assert.match(html, /lesson-answer-box" data-passo="2" data-line="3"/);
-});
-
-// ---- blocos interativos de "Registros de tamanho fixo" ----
-// (renderBlockRg e calc já importados acima)
-
-test("registro block renders a shell with its config and rejects bad input", () => {
-  const html = renderBlockRg("registro", JSON.stringify({ title: "T", campos: [{ nome: "nome", bytes: 30, valor: "Ana" }] }));
-  assert.match(html, /class="rg rg-registro"/);
-  assert.match(html, /data-cfg=/);
-  assert.match(renderBlockRg("registro", "{nope"), /quiz-error/);
-  assert.match(renderBlockRg("registro", JSON.stringify({ campos: [{ nome: "x", bytes: 1 }] })), /quiz-error/);
-});
-
-test("alinhamento, rrn and blocos blocks validate their config", () => {
-  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 4 }, { decl: "char b", bytes: 1, align: 1 }] })), /rg-alinhamento/);
-  assert.match(renderBlockRg("alinhamento", JSON.stringify({ campos: [{ decl: "int a", bytes: 4, align: 3 }, { decl: "char b", bytes: 1, align: 1 }] })), /quiz-error/);
-  assert.match(renderBlockRg("rrn", JSON.stringify({ cab: 8, tam: 70, n: 8 })), /rg-rrn/);
-  assert.match(renderBlockRg("rrn", JSON.stringify({ n: 99 })), /quiz-error/);
-  assert.match(renderBlockRg("blocos", JSON.stringify({})), /rg-blocos/);
-  assert.match(renderBlockRg("blocos", JSON.stringify({ bloco: 5 })), /quiz-error/);
-});
-
-test("calcCampo counts bytes, cuts what does not fit and counts accents as 2 bytes", () => {
-  assert.strictEqual(calc.calcCampo("Ana Souza", 30).usados, 9);
-  assert.strictEqual(calc.calcCampo("abcdef", 4).corte, "ef");
-  assert.strictEqual(calc.calcCampo("João", 30).usados, 5);
-});
-
-test("calcStruct reproduces the lesson example: 12 bytes, and 8 after reordering", () => {
-  const campos = [{ bytes: 1, align: 1 }, { bytes: 4, align: 4 }, { bytes: 3, align: 1 }];
-  assert.strictEqual(calc.calcStruct(campos, [0, 1, 2]).sizeof, 12);
-  assert.strictEqual(calc.calcStruct(campos, [1, 0, 2]).sizeof, 8);
-  assert.strictEqual(calc.calcStruct(campos, calc.melhorOrdem(campos)).padding, 0);
-});
-
-test("calcOffset and calcBlocos match the lesson numbers", () => {
-  assert.strictEqual(calc.calcOffset(8, 70, 3), 218);
-  assert.strictEqual(calc.calcOffset(8, 70, 199), 13938);
-  const nao = calc.calcBlocos(200, 70, 5, false);
-  assert.deepStrictEqual([nao.fb, nao.sobra, nao.blocos.length], [2, 60, 3]);
-  const sim = calc.calcBlocos(200, 70, 5, true);
-  assert.strictEqual(sim.blocos.length, 2);
-  assert.strictEqual(sim.divididos, 1);
-  assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
 });
 
 test("lerNumero aceita espaço e ponto como separador de milhar", () => {

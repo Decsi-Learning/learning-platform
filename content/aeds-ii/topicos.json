@@ -121,23 +121,15 @@
       "summary": "Representação e armazenamento de registros com tamanho constante.",
       "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
       "pages": [
-        {
-          "id": "campos-e-registros-fixos",
-          "title": "Campos e registros fixos",
-          "summary": "O que é um registro de tamanho fixo, struct em C, alinhamento e gravação em arquivo binário.",
-          "file": "registros-tamanho-fixo/campos-e-registros-fixos.md"
+        {          "id": "campos-fixos-rrn-e-fragmentacao",
+          "title": "Campos fixos, RRN e fragmentação interna",
+          "summary": "Registro de tamanho fixo, struct em C, RRN, fragmentação interna e blocos.",
+          "file": "registros-tamanho-fixo/campos-fixos-rrn-e-fragmentacao.md"
         },
-        {
-          "id": "rrn-e-acesso-direto",
-          "title": "RRN e acesso direto",
-          "summary": "Cabeçalho, número relativo do registro, cálculo do offset e atualização no lugar.",
-          "file": "registros-tamanho-fixo/rrn-e-acesso-direto.md"
-        },
-        {
-          "id": "blocos-e-fragmentacao",
-          "title": "Blocos, fragmentação e limites",
-          "summary": "Fator de bloco, organização espalhada e não espalhada, fragmentação interna e quando usar tamanho fixo.",
-          "file": "registros-tamanho-fixo/blocos-e-fragmentacao.md"
+        {          "id": "insercao-remocao-e-compactacao",
+          "title": "Inserção, remoção e compactação",
+          "summary": "Pilha de registros livres, reaproveitamento de espaço e compactação por cópia.",
+          "file": "registros-tamanho-fixo/insercao-remocao-e-compactacao.md"
         },
         {
           "id": "exercicios-avaliativos-registros-tamanho-fixo",
