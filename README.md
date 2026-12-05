@@ -6,13 +6,9 @@ O [guia e modelo de Markdown](docs/guia-e-modelo-markdown.md) descreve os elemen
 
 ## Gerar uma aula com IA
 
-Antes de gerar uma aula, consulte o [guia de geração de aula narrada](docs/guia-geracao-aula-narrada.md). Ele orienta a transformação do Markdown do tópico em slides, falas e tempos. Se a IA estiver fora do repositório, anexe a versão atual do guia e o Markdown do tópico à mesma conversa e peça que aplique o guia.
+Se você já tem o tópico escrito e nunca criou uma aula narrada, comece pelo [passo a passo do V3](docs/guia-geracao-aula-narrada.md). Ele parte do Markdown existente e acompanha você desde o primeiro pedido à IA até ouvir os áudios e conferir a aula no site. Use o mesmo guia para regenerar uma aula.
 
-Em todas as trilhas, vincule o arquivo da apresentação ao campo `narratedLesson` do tópico. Os slides abrem na página principal, antes do texto de estudo.
-
-Ao criar ou atualizar uma aula, a IA deve entregar o Markdown do player e um **roteiro de produção para o Google Flow**. Na resposta ao desenvolvedor, apresente todos os slides em ordem no formato **Slide N: "Título" (duração X s)**, com um bloco de texto pronto para copiar por clipe. Inclua a fala integral em português, a direção do Rafa em inglês e o nome do MP4. Para slides com várias falas, identifique cada clipe e sua duração. O guia contém o modelo e exemplos completos.
-
-Abra o roteiro com esta instrução: **No Google Flow, use o personagem @Rafa IA, gere cada clipe em 9:16 (vertical) e 360p. Na exportação, selecione 720p e mantenha 9:16.**
+O padrão de aula narrada do projeto é o V3: avatar 2D em SVG ao vivo, com os áudios e arquivos de palavras vinculados aos clipes. Não crie roteiros ou prompts para Google Flow nem clipes MP4 para aulas narradas. Use [Introdução a AEDS I](content/aeds-i/topicos/introducao-aeds-i/aula-narrada.md) como exemplo geral e consulte [Instruções Geração de Videos/README.md](Instruções%20Geração%20de%20Videos/README.md) para configurar e executar o gerador. Em qualquer trilha, mantenha o material de estudo em `file` e vincule a apresentação pelo campo `narratedLesson`; o player mostra os slides antes do texto.
 
 ## Adicionar e ordenar tópicos
 
@@ -65,11 +61,7 @@ O ícone de chat é incluído em todas as páginas HTML por `assistant.js` e `as
 6. Publique as alterações do site depois que o Worker correto estiver ativo.
 7. Configure uma regra de rate limiting no Cloudflare para o endpoint do Worker e monitore o uso/custo no Google AI Studio. CORS restringe uso em navegadores, mas sozinho não impede chamadas automatizadas diretas.
 
-<<<<<<< Updated upstream
-O Worker limita a pergunta do chat a 1.500 caracteres e não armazena conversas na Gemini API. No chat, somente as mensagens digitadas e o contexto recente da conversa são enviados. Ao clicar em **Resumir conteúdo** dentro de uma página de estudo, o título e o texto Markdown daquela página são enviados ao Worker para gerar o resumo; a Gemini recebe `store: false`. O modal informa que o resumo é um apoio e não substitui o estudo do material completo. Para uso local, sirva a pasta do projeto via HTTP na porta 5500 ou 8000; abrir por `file://` não é permitido pelo CORS.
-=======
-O Worker limita cada pergunta a 1.500 caracteres. O assistente mantém até oito trocas em memória enquanto a página estiver aberta e envia esse contexto junto com a nova pergunta; fecha a conversa ao navegar/recarregar. O Worker usa `store: false`, então o histórico é reenviado a cada chamada e não é mantido como sessão pela Gemini. O texto da aula e os metadados do tópico não são enviados. Para uso local, sirva a pasta do projeto via HTTP na porta 5500 ou 8000; abrir por `file://` não é permitido pelo CORS.
->>>>>>> Stashed changes
+O Worker limita cada pergunta do chat a 1.500 caracteres. Enquanto a página está aberta, o assistente mantém até oito trocas em memória e envia as mensagens recentes junto com a nova pergunta; o histórico não persiste ao navegar ou recarregar. O Worker envia as interações à Gemini com `store: false`. Ao clicar em **Resumir conteúdo**, o título e o texto Markdown da página são enviados ao Worker para gerar o resumo, também com `store: false`. O modal informa que o resumo é um apoio e não substitui o estudo do material completo. Para uso local, sirva a pasta do projeto via HTTP na porta 5500 ou 8000; abrir por `file://` não é permitido pelo CORS.
 
 Se o assistente retornar HTTP 502, publique novamente o Worker para que ele mostre a mensagem de erro da Gemini sem expor a chave. A mensagem exibida ajuda a identificar chave inválida, modelo/acesso indisponível ou erro de solicitação. Para ver logs em tempo real, execute `npx wrangler tail gemini-proxy`.
 

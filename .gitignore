@@ -150,3 +150,7 @@ vite.config.ts.timestamp-*
 
 # arquivos temporários dos geradores de animação
 tools/animacoes/tmp/
+
+#output/aula-narrada
+output/aula-narrada/
+
