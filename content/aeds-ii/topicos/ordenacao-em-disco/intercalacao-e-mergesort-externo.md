@@ -67,100 +67,42 @@ E se `k + 1` for maior que `n`? Aí não cabe nem 1 registro por buffer. Nesse c
 
 ## Estrutura
 
-Os arquivos e os buffers do mergesort externo:
+Clique em **Próximo passo** (ou em **Executar**) e acompanhe as duas fases. Depois mude `T` e `n` e veja como `k` e `b` mudam. Tente `n = 4` com `T = 24`: `k + 1` passa de `n`, e o bloco avisa que não cabe nem um registro por buffer.
 
-```estrutura
-MERGESORT EXTERNO (T registros no arquivo; a memória comporta n)
-
- FASE 1: gerar k = T / n arquivos ordenados
- +----------------+  lê n, ordena na RAM (Quicksort)  +----------+
- | arquivo de     | --------------------------------> | Temp1    |
- | entrada        |  lê n, ordena na RAM              | Temp2    |
- | (T registros)  | --------------------------------> | Temp3    |
- +----------------+              ...                 | ...      |
-                                                      | Tempk    |
-                                                      +----------+
-
- FASE 2: multi-way merging com k + 1 buffers de tamanho b = n / (k + 1)
-
-   Temp1 --> [buffer de entrada 1] --+
-   Temp2 --> [buffer de entrada 2] --+--> escolhe o menor --> [buffer de saída] --> ARQUIVO ORDENADO
-   ...                               |        das cabeças          (1 buffer)
-   Tempk --> [buffer de entrada k] --+
-
-   entrada vazio  -> lê mais dados do arquivo
-   saída cheio    -> grava no arquivo final
+```mergeexterno
+{
+  "title": "Mergesort externo, fase por fase",
+  "dica": "Na fase 2, o contorno amarelo marca a cabeça escolhida: o menor valor entre as cabeças dos buffers.",
+  "T": 24,
+  "n": 8
+}
 ```
+
+
 
 ## Demonstração
 
 Duas demonstrações: a intercalação de duas runs e o mergesort externo com `k + 1` buffers, como na aula.
 
-```demo
+Primeiro, a intercalação de duas runs. Edite os números das runs (em ordem crescente) ou sorteie outras, e acompanhe uma comparação por passo.
+
+```intercalacao
 {
   "title": "Intercalação de duas runs",
-  "steps": [
-    {
-      "caption": "Duas runs ordenadas. Os marcadores mostram o próximo elemento de cada uma.",
-      "state": "A: [2] 5  9  14\nB: [3] 4  10 11\nsaída: (vazia)"
-    },
-    {
-      "caption": "Compara 2 e 3. O 2 é menor: vai para a saída. Avança em A.",
-      "state": "A:  2 [5] 9  14\nB: [3] 4  10 11\nsaída: 2"
-    },
-    {
-      "caption": "Compara 5 e 3, depois 5 e 4. Saem o 3 e o 4 (ambos de B).",
-      "state": "A:  2 [5] 9  14\nB:  3  4 [10] 11\nsaída: 2 3 4"
-    },
-    {
-      "caption": "Compara 5 e 10: sai o 5. Compara 9 e 10: sai o 9.",
-      "state": "A:  2  5  9 [14]\nB:  3  4 [10] 11\nsaída: 2 3 4 5 9"
-    },
-    {
-      "caption": "Compara 14 e 10, depois 14 e 11: saem o 10 e o 11. A run B acabou.",
-      "state": "A:  2  5  9 [14]\nB:  3  4  10 11 (acabou)\nsaída: 2 3 4 5 9 10 11\n\ncomparações até aqui: 7"
-    },
-    {
-      "caption": "Sobrou só o 14 em A: é copiado sem comparar. Fim.",
-      "state": "saída: 2 3 4 5 9 10 11 14\n\ntotal: 8 elementos, 7 comparações\n(cada run foi lida uma única vez)"
-    }
-  ]
+  "dica": "Escolha runs de tamanhos muito diferentes e veja quantas comparações sobram quando uma delas acaba.",
+  "a": [2, 5, 9, 14],
+  "b": [3, 4, 10, 11]
 }
 ```
 
-```demo
+Agora o mergesort externo com `k + 1` buffers, no mesmo exemplo da aula. São `T = 12` registros e `n = 6`. Eles geram `k = 2` arquivos ordenados e buffers de tamanho `b = 2`. Mude `T` e `n` e compare.
+
+```mergeexterno
 {
-  "title": "Mergesort externo: k arquivos e k + 1 buffers",
-  "steps": [
-    {
-      "caption": "Fase 1 já feita: T = 12 registros e n = 6 geraram k = 2 arquivos ordenados: (1 2 3 7 8 9) e (4 5 6 10 11 12). Fase 2: k + 1 = 3 buffers de tamanho b = piso(6 / 3) = 2. Cada buffer de entrada recebe os 2 primeiros valores do seu arquivo.",
-      "state": "entrada 1: [1, 2]   (no disco: 3, 7, 8, 9)\nentrada 2: [4, 5]   (no disco: 6, 10, 11, 12)\nsaída:     []\narquivo final: (vazio)"
-    },
-    {
-      "caption": "Menor entre as cabeças (1 e 4): é o 1. Vai para o buffer de saída.",
-      "state": "entrada 1: [2]   (no disco: 3, 7, 8, 9)\nentrada 2: [4, 5]   (no disco: 6, 10, 11, 12)\nsaída:     [1]\narquivo final: (vazio)"
-    },
-    {
-      "caption": "Depois do 2 a saída encheu e foi gravada, e a entrada 1 esvaziou e foi recarregada (3 e 7). Agora o 3 acabou de sair.",
-      "state": "entrada 1: [7]   (no disco: 8, 9)\nentrada 2: [4, 5]   (no disco: 6, 10, 11, 12)\nsaída:     [3]\narquivo final: 1 2"
-    },
-    {
-      "caption": "O 4 e o 5 saíram da entrada 2. Ao esvaziar, ela foi recarregada com 6 e 10.",
-      "state": "entrada 1: [7]   (no disco: 8, 9)\nentrada 2: [6, 10]   (no disco: 11, 12)\nsaída:     [5]\narquivo final: 1 2 3 4"
-    },
-    {
-      "caption": "O 7 foi o último da entrada 1. Ela esvaziou e recebeu os últimos valores do arquivo 1: 8 e 9.",
-      "state": "entrada 1: [8, 9]   (no disco: nada)\nentrada 2: [10]   (no disco: 11, 12)\nsaída:     [7]\narquivo final: 1 2 3 4 5 6"
-    },
-    {
-      "caption": "O 9 foi o último valor do arquivo 1. Não há mais o que ler dele: esse buffer é ignorado daqui em diante.",
-      "state": "entrada 1: []   (no disco: nada)\nentrada 2: [10]   (no disco: 11, 12)\nsaída:     [9]\narquivo final: 1 2 3 4 5 6 7 8"
-    },
-    {
-      "caption": "Só o arquivo 2 continua. Quando o 12 sai, todos os buffers de entrada estão vazios: o arquivo final está completo e ordenado.",
-      "state": "entrada 1: []\nentrada 2: []\nsaída:     []\narquivo final: 1 2 3 4 5 6 7 8 9 10 11 12\n\nTodos os registros foram lidos e gravados uma vez na fase 2."
-    }
-  ]
+  "title": "Mergesort externo com T = 12 e n = 6",
+  "dados": [8, 2, 9, 1, 7, 3, 12, 5, 10, 4, 11, 6],
+  "T": 12,
+  "n": 6
 }
 ```
 
@@ -1561,112 +1503,130 @@ Repare nas duas fases. Primeiro criamos arquivos pequenos e ordenados. Depois ju
 
 O programa abaixo é o mesmo, mas com `N = 100`. Ele já está pronto para ordenar um arquivo de verdade.
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
+```explicado c
+#include <stdio.h> @@ Funções de arquivo: `fopen`, `fscanf`, `fprintf`, `fclose`.
+#include <stdlib.h> @@ `malloc`, `free`, `qsort` e `rand`.
 
-#define N 100                       /* n: registros que cabem na memória */
+#define N 100 @@ **n**: quantos números cabem na memória de uma vez.
 
-typedef struct {                    /* buffer de entrada de um arquivo ordenado */
-    FILE *f;
-    int  *dados;
-    int   pos, max;                 /* posição atual e quantidade de valores válidos */
-} Entrada;
+typedef struct { @@ Guarda um arquivo ordenado que está sendo lido aos poucos.
+    FILE *f; @@ O arquivo temporário aberto (vira `NULL` quando acaba).
+    int  *dados; @@ O buffer de entrada: um pedaço do arquivo já lido para a memória.
+    int   pos, max; @@ `pos` é o próximo valor a usar; `max` é quantos valores válidos o buffer tem.
+} Entrada; @@ Fim da definição do tipo `Entrada`.
 
-static int compara(const void *a, const void *b) {
-    int x = *(const int *)a, y = *(const int *)b;
-    return (x > y) - (x < y);
-}
+static int compara(const void *a, const void *b) { @@ Função de comparação que o `qsort` exige.
+    int x = *(const int *)a, y = *(const int *)b; @@ Converte os ponteiros genéricos para `int`.
+    return (x > y) - (x < y); @@ Devolve 1, 0 ou -1, sem risco de estouro de `int`.
+} @@ Fim da função `compara`.
 
-static void salva(const char *nome, const int *v, int tam) {
-    FILE *f = fopen(nome, "a");
-    for (int i = 0; i < tam; i++) fprintf(f, "%d\n", v[i]);
-    fclose(f);
-}
+static void salva(const char *nome, const int *v, int tam) { @@ Acrescenta `tam` números ao final de um arquivo de texto.
+    FILE *f = fopen(nome, "a"); @@ Modo `a` (*append*): escreve depois do que já existe.
+    for (int i = 0; i < tam; i++) fprintf(f, "%d\n", v[i]); @@ Um número por linha.
+    fclose(f); @@ Fecha o arquivo.
+} @@ Fim da função `salva`.
 
-/* Fase 1: gera os k arquivos ordenados Temp1.txt, Temp2.txt, ... */
-static int criaArquivosOrdenados(const char *nome) {
-    int v[N], total = 0, k = 0;
-    char tmp[32];
-    FILE *f = fopen(nome, "r");
-    while (fscanf(f, "%d", &v[total]) == 1) {
-        if (++total == N) {                       /* memória cheia */
-            sprintf(tmp, "Temp%d.txt", ++k);
-            qsort(v, total, sizeof(int), compara);
-            salva(tmp, v, total);
-            total = 0;
-        }
-    }
-    if (total > 0) {                              /* sobrou um pedaço */
-        sprintf(tmp, "Temp%d.txt", ++k);
-        qsort(v, total, sizeof(int), compara);
-        salva(tmp, v, total);
-    }
-    fclose(f);
-    return k;
-}
+/* Fase 1: gera os k arquivos ordenados Temp1.txt, Temp2.txt, ... */ @@ Comentário: a fase 1 cria as runs ordenadas.
+static int criaArquivosOrdenados(const char *nome) { @@ Fase 1: divide o arquivo grande em runs ordenadas.
+    int v[N], total = 0, k = 0; @@ `v` é a memória disponível; `total` conta quantos números há nela; `k` conta as runs.
+    char tmp[32]; @@ Nome do arquivo temporário da vez.
+    FILE *f = fopen(nome, "r"); @@ Abre o arquivo grande, só para leitura.
+    while (fscanf(f, "%d", &v[total]) == 1) { @@ Lê um número por vez e coloca na memória.
+        if (++total == N) { @@ A memória encheu.
+            sprintf(tmp, "Temp%d.txt", ++k); @@ Monta o nome: `Temp1.txt`, `Temp2.txt`...
+            qsort(v, total, sizeof(int), compara); @@ Ordena os N números na memória (ordenação interna).
+            salva(tmp, v, total); @@ Grava essa run ordenada em um arquivo temporário.
+            total = 0; @@ Esvazia a memória para o próximo pedaço.
+        } @@ Fim do `if` da memória cheia.
+    } @@ Fim do `while`.
+    if (total > 0) { @@ Sobrou um pedaço menor que N no final.
+        sprintf(tmp, "Temp%d.txt", ++k); @@ Monta o nome do último arquivo temporário.
+        qsort(v, total, sizeof(int), compara); @@ Ordena o pedaço que sobrou.
+        salva(tmp, v, total); @@ Também vira uma run ordenada.
+    } @@ Fim do `if`.
+    fclose(f); @@ Fecha o arquivo grande.
+    return k; @@ Devolve quantas runs foram criadas.
+} @@ Fim da fase 1.
 
-static void preencheBuffer(Entrada *e, int b) {
-    if (e->f == NULL) return;
-    e->pos = e->max = 0;
-    while (e->max < b && fscanf(e->f, "%d", &e->dados[e->max]) == 1) e->max++;
-    if (e->max < b) { fclose(e->f); e->f = NULL; }   /* acabou o arquivo */
-}
+static void preencheBuffer(Entrada *e, int b) { @@ Reabastece o buffer de um arquivo com até `b` números.
+    if (e->f == NULL) return; @@ Esse arquivo já acabou: nada a fazer.
+    e->pos = e->max = 0; @@ Zera a posição e a quantidade de valores válidos.
+    while (e->max < b && fscanf(e->f, "%d", &e->dados[e->max]) == 1) e->max++; @@ Lê até encher o buffer ou acabar o arquivo.
+    if (e->max < b) { fclose(e->f); e->f = NULL; } @@ Leu menos que `b`: chegou ao fim, então fecha o arquivo.
+} @@ Fim da função `preencheBuffer`.
 
-/* Procura o menor valor entre as "cabeças" dos k buffers: custo O(k) */
-static int procuraMenor(Entrada *e, int k, int b, int *menor) {
-    int idx = -1;
-    for (int i = 0; i < k; i++)
-        if (e[i].pos < e[i].max &&
-            (idx == -1 || e[i].dados[e[i].pos] < e[idx].dados[e[idx].pos]))
-            idx = i;
-    if (idx == -1) return 0;                      /* todos os buffers vazios */
-    *menor = e[idx].dados[e[idx].pos++];
-    if (e[idx].pos == e[idx].max) preencheBuffer(&e[idx], b);
-    return 1;
-}
+/* Procura o menor valor entre as "cabeças" dos k buffers: custo O(k) */ @@ Comentário: compara só as primeiras posições dos `k` buffers, por isso o custo é O(k).
+static int procuraMenor(Entrada *e, int k, int b, int *menor) { @@ Acha e entrega o menor valor entre os buffers.
+    int idx = -1; @@ Índice do buffer que tem o menor valor (ainda nenhum).
+    for (int i = 0; i < k; i++) @@ Olha a "cabeça" de cada um dos `k` buffers.
+        if (e[i].pos < e[i].max && @@ Só vale se esse buffer ainda tem valores.
+            (idx == -1 || e[i].dados[e[i].pos] < e[idx].dados[e[idx].pos])) @@ É o primeiro candidato ou é menor que o melhor até agora.
+            idx = i; @@ Guarda o buffer com o menor valor até agora.
+    if (idx == -1) return 0; @@ Todos os buffers estão vazios: acabou a intercalação.
+    *menor = e[idx].dados[e[idx].pos++]; @@ Pega o menor valor e avança a posição daquele buffer.
+    if (e[idx].pos == e[idx].max) preencheBuffer(&e[idx], b); @@ O buffer esvaziou: busca mais números do arquivo dele.
+    return 1; @@ Encontrou um valor.
+} @@ Fim da função `procuraMenor`.
 
-/* Fase 2: intercala os k arquivos de uma só vez, com k+1 buffers de tamanho b */
-static void merge(const char *saida, int k, int b) {
-    Entrada *e = malloc(k * sizeof(Entrada));
-    int *buf = malloc(b * sizeof(int)), qtd = 0, menor;
-    char tmp[32];
-    for (int i = 0; i < k; i++) {
-        sprintf(tmp, "Temp%d.txt", i + 1);
-        e[i].f = fopen(tmp, "r");
-        e[i].dados = malloc(b * sizeof(int));
-        preencheBuffer(&e[i], b);
-    }
-    while (procuraMenor(e, k, b, &menor)) {
-        buf[qtd++] = menor;
-        if (qtd == b) { salva(saida, buf, b); qtd = 0; }   /* saída cheia */
-    }
-    if (qtd > 0) salva(saida, buf, qtd);
-    for (int i = 0; i < k; i++) free(e[i].dados);
-    free(e); free(buf);
-}
+/* Fase 2: intercala os k arquivos de uma só vez, com k+1 buffers de tamanho b */ @@ Comentário: a fase 2 intercala todas as runs de uma vez.
+static void merge(const char *saida, int k, int b) { @@ Fase 2: junta as `k` runs em um único arquivo ordenado.
+    Entrada *e = malloc(k * sizeof(Entrada)); @@ Um buffer de entrada para cada arquivo temporário.
+    int *buf = malloc(b * sizeof(int)), qtd = 0, menor; @@ O buffer de saída (`k + 1`-ésimo buffer) e seu contador.
+    char tmp[32]; @@ Nome do arquivo temporário da vez.
+    for (int i = 0; i < k; i++) { @@ Prepara cada arquivo temporário.
+        sprintf(tmp, "Temp%d.txt", i + 1); @@ Monta o nome da run `i + 1`.
+        e[i].f = fopen(tmp, "r"); @@ Abre a run `i + 1`.
+        e[i].dados = malloc(b * sizeof(int)); @@ Reserva o buffer dela.
+        preencheBuffer(&e[i], b); @@ Carrega os primeiros `b` números.
+    } @@ Fim do `for` que prepara os buffers.
+    while (procuraMenor(e, k, b, &menor)) { @@ Enquanto existir algum valor para intercalar...
+        buf[qtd++] = menor; @@ ...põe o menor deles no buffer de saída.
+        if (qtd == b) { salva(saida, buf, b); qtd = 0; } @@ Saída cheia: grava no arquivo final e esvazia.
+    } @@ Fim do `while` da intercalação.
+    if (qtd > 0) salva(saida, buf, qtd); @@ Grava o que sobrou no buffer de saída.
+    for (int i = 0; i < k; i++) free(e[i].dados); @@ Libera os buffers de entrada.
+    free(e); free(buf); @@ Libera a memória dos vetores de buffers.
+} @@ Fim da função `merge`.
 
-void mergeSortExterno(const char *nome, const char *saida) {
-    int k = criaArquivosOrdenados(nome);
-    int b = N / (k + 1);                          /* tamanho de cada buffer */
-    char tmp[32];
-    if (b < 1) b = 1;
-    remove(saida);
-    merge(saida, k, b);
-    for (int i = 1; i <= k; i++) { sprintf(tmp, "Temp%d.txt", i); remove(tmp); }
-}
+void mergeSortExterno(const char *nome, const char *saida) { @@ Ordena um arquivo grande usando as duas fases.
+    int k = criaArquivosOrdenados(nome); @@ Fase 1: cria as `k` runs ordenadas.
+    int b = N / (k + 1); @@ A memória é dividida em `k + 1` buffers (`k` de entrada e 1 de saída).
+    char tmp[32]; @@ Nome do arquivo temporário da vez.
+    if (b < 1) b = 1; @@ Garante pelo menos 1 número por buffer.
+    remove(saida); @@ Apaga um resultado antigo, para não acrescentar no final dele.
+    merge(saida, k, b); @@ Fase 2: intercala tudo de uma vez.
+    for (int i = 1; i <= k; i++) { sprintf(tmp, "Temp%d.txt", i); remove(tmp); } @@ Apaga os arquivos temporários.
+} @@ Fim da função.
 ```
 
-A função `main` só chama `mergeSortExterno`:
+A função `main` gera os números, chama `mergeSortExterno` e depois confere o resultado:
 
-```c
-int main(void) {
-    FILE *f = fopen("dados.txt", "w");           /* gera 1000 números aleatórios */
-    for (int i = 0; i < 1000; i++) fprintf(f, "%d\n", rand() % 5000);
-    fclose(f);
-    mergeSortExterno("dados.txt", "ordenado.txt");
-    return 0;
-}
+```explicado c
+int main(void) { @@ Início do programa.
+    FILE *f = fopen("dados.txt", "w"); @@ Cria o arquivo de entrada.
+    for (int i = 0; i < 1000; i++) fprintf(f, "%d\n", rand() % 5000); @@ Grava 1000 números aleatórios entre 0 e 4999, um por linha.
+    fclose(f); @@ Fecha o arquivo de entrada.
+    mergeSortExterno("dados.txt", "ordenado.txt"); @@ Ordena `dados.txt` e escreve o resultado em `ordenado.txt`.
+
+    f = fopen("ordenado.txt", "r"); @@ Abre o resultado para conferir.
+    int anterior = -1, x, total = 0, ok = 1; @@ `anterior` guarda o número lido antes; `ok` vira 0 se algum vier fora de ordem.
+    while (fscanf(f, "%d", &x) == 1) { @@ Lê o arquivo ordenado, um número por vez.
+        if (x < anterior) ok = 0; @@ Um número menor que o anterior quebra a ordem crescente.
+        anterior = x; @@ Guarda o número atual para comparar com o próximo.
+        total++; @@ Conta quantos números foram lidos.
+    } @@ Fim do `while`.
+    fclose(f); @@ Fecha o arquivo ordenado.
+    printf("numeros no arquivo ordenado: %d\n", total); @@ Deve mostrar os mesmos 1000 números.
+    printf("em ordem crescente: %s\n", ok ? "sim" : "nao"); @@ Confirma se o arquivo está mesmo ordenado.
+    return 0; @@ Termina o programa sem erro.
+} @@ Fim do `main`.
+```
+
+Ao executar, o programa escreve na tela:
+
+```text
+numeros no arquivo ordenado: 1000
+em ordem crescente: sim
 ```
 
 ## Teste rápido

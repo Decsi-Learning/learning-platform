@@ -21,7 +21,7 @@ Esta página abre o estudo de **Tabelas Hash** em AEDS II, apresentando a funç�
 |:---|:---|:---|
 | [TADs: Pilha, Fila, Lista e Conjunto](../../../../topico.html?trilha=aeds-i&id=tipos-abstratos-de-dados&pagina=tads-pilha-fila-lista-conjunto) | AEDS I | Tabelas hash são a principal implementação dos TADs Conjunto e Dicionário (pares chave-valor) |
 | [Análise Assintótica](../../../../topico.html?trilha=aeds-i&id=analise-de-complexidade&pagina=analise-assintotica) | AEDS I | Fundamenta o conceito de tempo médio $O(1)$ nas operações de inserção, busca e remoção |
-| [RRN e acesso direto](../../../../topico.html?trilha=aeds-ii&id=registros-tamanho-fixo&pagina=rrn-e-acesso-direto) | AEDS II | Usa a mesma ideia de calcular diretamente a posição de acesso em vez de percorrer toda a estrutura |
+| [Campos fixos, RRN e fragmentação interna](../../../../topico.html?trilha=aeds-ii&id=registros-tamanho-fixo&pagina=campos-fixos-rrn-e-fragmentacao) | AEDS II | Usa a mesma ideia de calcular diretamente a posição de acesso em vez de percorrer toda a estrutura |
 | [Tratamento de colisões](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=tratamento-colisoes) | AEDS II · Hash | Próxima etapa: resolve o que fazer quando duas chaves distintas caem no mesmo índice |
 
 ---
