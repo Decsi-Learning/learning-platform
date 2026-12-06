@@ -318,7 +318,8 @@
           "title": "Busca Sequencial e Busca Binária",
           "summary": "Estratégias de pesquisa linear e por divisão de intervalo em vetores, com análise de custo.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/busca-sequencial-binaria.md"
+          "file": "busca-e-ordenacao/busca-sequencial-binaria.md",
+          "narratedLesson": "busca-e-ordenacao/busca-sequencial-binaria/aula-narrada.md"
         },
         {
           "id": "eficiencia-estabilidade",
