@@ -113,10 +113,49 @@
             }
           ],
           "audio": "audio/s01-c2.mp3",
-          "words": "audio/s01-c2.words.json"
+          "words": "audio/s01-c2.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Exato: onze, vinte e cinco, doze, vinte e dois e sessenta e quatro! O menor elemento, onze, troca diretamente com o primeiro valor sem deslocar quem está no meio.",
+          "durationSeconds": 12,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Uma única troca",
+            "itens": [
+              "Menor valor encontrado: 11 (índice 4)",
+              "Troca direta com V[0] = 64",
+              "Resultado: [11, 25, 12, 22, 64]"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Resultado: [11, 25, 12, 22, 64]",
+              "nota": "Apenas 11 e 64 trocam de lugar",
+              "item": 0
+            },
+            {
+              "t": 6,
+              "pose": "wave",
+              "text": "Sem deslocar o meio",
+              "nota": "Os demais elementos ficam parados",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s01-c3.mp3",
+          "words": "audio/s01-c3.words.json"
         }
       ],
-      "durationSeconds": 32
+      "durationSeconds": 44,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s02",
@@ -834,10 +873,49 @@
             }
           ],
           "audio": "audio/s09-c1.mp3",
-          "words": "audio/s09-c1.words.json"
+          "words": "audio/s09-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "É mito! Mesmo quando o vetor já chega ordenado e nenhuma troca acontece, o laço interno continua percorrendo todo o restante para procurar o mínimo, mantendo o custo quadrático.",
+          "durationSeconds": 11,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "É mito!",
+            "itens": [
+              "Laço interno não para cedo",
+              "Sempre faz n(n - 1) / 2 comparações",
+              "Não é adaptativo: sempre O(n²)"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Mito! Continua em O(n²)",
+              "nota": "0 trocas, mas todas as comparações ocorrem",
+              "item": 0
+            },
+            {
+              "t": 6,
+              "pose": "think",
+              "text": "Algoritmo não adaptativo",
+              "nota": "Custo independe da ordem inicial",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s09-c2.mp3",
+          "words": "audio/s09-c2.words.json"
         }
       ],
-      "durationSeconds": 15
+      "durationSeconds": 26,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s10",
@@ -903,10 +981,49 @@
             }
           ],
           "audio": "audio/s10-c1.mp3",
-          "words": "audio/s10-c1.words.json"
+          "words": "audio/s10-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Correto: onze, vinte e cinco, doze, vinte e dois e sessenta e quatro! Encontramos o onze no índice quatro e fazemos uma única troca com a posição zero.",
+          "durationSeconds": 11,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Após a 1ª iteração",
+            "itens": [
+              "Mínimo do trecho: 11 em V[4]",
+              "Troca V[0] ↔ V[4]",
+              "Vetor: [11, 25, 12, 22, 64]"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Vetor: [11, 25, 12, 22, 64]",
+              "nota": "11 vai para o índice 0 definitivo",
+              "item": 0
+            },
+            {
+              "t": 5.5,
+              "pose": "wave",
+              "text": "Prefixo definitivo cresce",
+              "nota": "Próxima busca começa no índice 1",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s10-c2.mp3",
+          "words": "audio/s10-c2.words.json"
         }
       ],
-      "durationSeconds": 17
+      "durationSeconds": 28,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s11",
