@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="title desc">
+  <title id="title">Passadas do Bubble Sort no vetor de exemplo</title>
+  <desc id="desc">O vetor 2, 4, 1, 3, 5 fica 2, 1, 3, 4, 5 após a primeira passada; depois 1, 2, 3, 4, 5; a terceira passada não faz trocas.</desc>
+  <rect width="880" height="420" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="30" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#0f172a">Bubble Sort · cada passada fixa o maior restante à direita</text>
+  <text x="440" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">Exemplo do tópico: [2, 4, 1, 3, 5] · ordem crescente</text>
+
+  <text x="34" y="75" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#1e40af">Passada 1 · quatro avança; cinco já está no final</text>
+  <g transform="translate(166, 82)" text-anchor="middle" font-family="system-ui, sans-serif">
+    <rect x="0" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="46" y="14" font-family="monospace" font-size="10" fill="#1e40af">[0]</text><text x="46" y="31" font-size="14" font-weight="700" fill="#0f172a">2</text>
+    <rect x="100" y="0" width="92" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="146" y="14" font-family="monospace" font-size="10" fill="#92400e">[1] ↔ [2]</text><text x="146" y="31" font-size="14" font-weight="700" fill="#0f172a">4 ↔ 1</text>
+    <rect x="200" y="0" width="92" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="246" y="14" font-family="monospace" font-size="10" fill="#92400e">[2] ↔ [3]</text><text x="246" y="31" font-size="14" font-weight="700" fill="#0f172a">4 ↔ 3</text>
+    <rect x="300" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="346" y="14" font-family="monospace" font-size="10" fill="#1e40af">[3] ↔ [4]</text><text x="346" y="31" font-size="14" font-weight="700" fill="#0f172a">4 ↔ 5</text>
+    <rect x="400" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="446" y="14" font-family="monospace" font-size="10" fill="#1e40af">[4]</text><text x="446" y="31" font-size="14" font-weight="700" fill="#0f172a">5</text>
+  </g>
+  <text x="34" y="139" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Depois</text>
+  <g transform="translate(166, 124)" text-anchor="middle" font-family="system-ui, sans-serif">
+    <rect x="0" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="46" y="14" font-family="monospace" font-size="10" fill="#1e40af">[0]</text><text x="46" y="31" font-size="14" font-weight="700" fill="#0f172a">2</text>
+    <rect x="100" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="146" y="14" font-family="monospace" font-size="10" fill="#1e40af">[1]</text><text x="146" y="31" font-size="14" font-weight="700" fill="#0f172a">1</text>
+    <rect x="200" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="246" y="14" font-family="monospace" font-size="10" fill="#1e40af">[2]</text><text x="246" y="31" font-size="14" font-weight="700" fill="#0f172a">3</text>
+    <rect x="300" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="346" y="14" font-family="monospace" font-size="10" fill="#1e40af">[3]</text><text x="346" y="31" font-size="14" font-weight="700" fill="#0f172a">4</text>
+    <rect x="400" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="446" y="14" font-family="monospace" font-size="10" font-weight="700" fill="#166534">fixo [4]</text><text x="446" y="31" font-size="14" font-weight="800" fill="#14532d">5</text>
+  </g>
+
+  <text x="34" y="190" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f766e">Passada 2 · o um avança para a primeira posição</text>
+  <g transform="translate(166, 197)" text-anchor="middle" font-family="system-ui, sans-serif">
+    <rect x="0" y="0" width="92" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="46" y="14" font-family="monospace" font-size="10" fill="#92400e">[0] ↔ [1]</text><text x="46" y="31" font-size="14" font-weight="700" fill="#0f172a">2 ↔ 1</text>
+    <rect x="100" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="146" y="14" font-family="monospace" font-size="10" fill="#1e40af">[1] ↔ [2]</text><text x="146" y="31" font-size="14" font-weight="700" fill="#0f172a">2 ↔ 3</text>
+    <rect x="200" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="246" y="14" font-family="monospace" font-size="10" fill="#1e40af">[2] ↔ [3]</text><text x="246" y="31" font-size="14" font-weight="700" fill="#0f172a">3 ↔ 4</text>
+    <rect x="300" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="346" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [3]</text><text x="346" y="31" font-size="14" font-weight="700" fill="#14532d">4</text>
+    <rect x="400" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="446" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [4]</text><text x="446" y="31" font-size="14" font-weight="700" fill="#14532d">5</text>
+  </g>
+  <text x="34" y="254" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Depois</text>
+  <g transform="translate(166, 239)" text-anchor="middle" font-family="system-ui, sans-serif">
+    <rect x="0" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="46" y="14" font-family="monospace" font-size="10" font-weight="700" fill="#166534">fixo [0]</text><text x="46" y="31" font-size="14" font-weight="800" fill="#14532d">1</text>
+    <rect x="100" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="146" y="14" font-family="monospace" font-size="10" fill="#1e40af">[1]</text><text x="146" y="31" font-size="14" font-weight="700" fill="#0f172a">2</text>
+    <rect x="200" y="0" width="92" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="246" y="14" font-family="monospace" font-size="10" fill="#1e40af">[2]</text><text x="246" y="31" font-size="14" font-weight="700" fill="#0f172a">3</text>
+    <rect x="300" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="346" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [3]</text><text x="346" y="31" font-size="14" font-weight="700" fill="#14532d">4</text>
+    <rect x="400" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="446" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [4]</text><text x="446" y="31" font-size="14" font-weight="700" fill="#14532d">5</text>
+  </g>
+
+  <text x="34" y="306" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#7c3aed">Passada 3 · a flag trocou permanece false</text>
+  <g transform="translate(166, 313)" text-anchor="middle" font-family="system-ui, sans-serif">
+    <rect x="0" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="46" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [0]</text><text x="46" y="31" font-size="14" font-weight="700" fill="#14532d">1</text>
+    <rect x="100" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="146" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [1]</text><text x="146" y="31" font-size="14" font-weight="700" fill="#14532d">2</text>
+    <rect x="200" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="246" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [2]</text><text x="246" y="31" font-size="14" font-weight="700" fill="#14532d">3</text>
+    <rect x="300" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="346" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [3]</text><text x="346" y="31" font-size="14" font-weight="700" fill="#14532d">4</text>
+    <rect x="400" y="0" width="92" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+    <text x="446" y="14" font-family="monospace" font-size="10" fill="#166534">fixo [4]</text><text x="446" y="31" font-size="14" font-weight="700" fill="#14532d">5</text>
+  </g>
+  <text x="440" y="382" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#334155">Sem trocas, o vetor está ordenado: pare antes da quarta passada.</text>
+</svg>
