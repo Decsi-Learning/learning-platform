@@ -8,13 +8,14 @@ Ao final deste tópico, você deverá ser capaz de:
 
 ## Como este tópico se liga à trilha
 
-Esta última página reúne questões sobre todo o percurso de **Tabelas Hash** e retoma fundamentos de complexidade e estruturas de dados de AEDS I que sustentam a análise das tabelas.
+Esta página reúne questões sobre todo o percurso de **Tabelas Hash**, retoma fundamentos de complexidade e estruturas de dados de AEDS I e prepara para o fechamento na página de slides e revisão.
 
 1. [Função de dispersão](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=funcao-dispersao)
 2. [Tratamento de colisões](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=tratamento-colisoes)
 3. [Eficiência de tabelas hash](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=eficiencia)
 4. [Exemplos e aplicações](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=exemplos-aplicacoes)
 5. **Exercícios** *(você está aqui)*
+6. [Slides e revisão](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=slides-revisao)
 
 | Conteúdo relacionado | Trilha | Como se conecta a esta página |
 |:---|:---|:---|
@@ -33,7 +34,7 @@ As questões cobrem os quatro tópicos da trilha: função de dispersão, tratam
 1. Marque uma alternativa em cada questão e clique em **Verificar respostas**.
 2. Em cada questão errada aparece uma dica com o tópico a revisar e um link. O link abre em outra aba, para você não perder o que já respondeu.
 3. As questões certas ficam travadas. Você só precisa refazer as erradas.
-4. O botão **Finalizar tópico** só é liberado com **10 de 10** acertos.
+4. A avaliação é concluída ao atingir **10 de 10** acertos; em seguida, avance para **Slides e revisão** para fechar a unidade.
 
 > **Dica:** se tiver dúvida em alguma questão, use os links da tabela acima ou as dicas após a verificação para revisar a teoria antes de tentar novamente.
 
