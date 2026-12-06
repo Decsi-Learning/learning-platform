@@ -73,46 +73,59 @@ O registro é: `Ana Souza`, `Sistemas`, `Mariana`.
 
 ## Estrutura
 
-Os campos nome = "Ana Souza" e curso = "Sistemas" de cinco maneiras. Abaixo também há um registro *keyword=value* com os três separadores:
+Veja o mesmo registro guardado de cinco maneiras. Digite outros valores, troque a forma de guardar e compare quantos bytes cada uma gasta. Depois, digite um `;` ou um `#` no meio de um dado e veja o que acontece com cada forma.
 
-[Vídeo: Estrutura da tabela explicada](videos/estrutura_da_tabela.mp4)
+```delimitacao
+{
+  "title": "O mesmo registro, de cinco formas",
+  "dica": "Comece pela forma Separadores e digite Ana;Souza no nome.",
+  "campos": [
+    { "nome": "nome", "valor": "Ana Souza" },
+    { "nome": "curso", "valor": "Sistemas" },
+    { "nome": "cidade", "valor": "Mariana" }
+  ],
+  "tamanhos": [30, 20, 20],
+  "forma": "sep"
+}
+```
+
 
 ## Código em C
 
 O programa abaixo monta o mesmo registro nas quatro formas da tabela e conta os bytes de cada uma. Rode no seu computador e confira o resultado.
 
-```c
-#include <stdio.h>
-#include <string.h>
+```explicado c
+#include <stdio.h> @@ Funções de tela e de texto: `printf`, `sprintf`.
+#include <string.h> @@ `strlen`, para medir o tamanho de cada campo.
 
-int main(void) {
-    const char *nome = "Ana Souza", *curso = "Sistemas", *cidade = "Mariana";
-    char buf[128];
+int main(void) { @@ Início do programa.
+    const char *nome = "Ana Souza", *curso = "Sistemas", *cidade = "Mariana"; @@ Os três campos do mesmo registro, usados nas quatro formas.
+    char buf[128]; @@ Guarda o registro montado como texto.
 
-    /* 1. Separadores: ';' entre os campos e '#' no fim do registro */
-    int n1 = sprintf(buf, "%s;%s;%s#", nome, curso, cidade);
-    printf("separadores: %s (%d bytes)\n", buf, n1);
+    /* 1. Separadores: ';' entre os campos e '#' no fim do registro */ @@ **Forma 1** — separadores: `;` entre os campos e `#` no fim do registro.
+    int n1 = sprintf(buf, "%s;%s;%s#", nome, curso, cidade); @@ Monta `Ana Souza;Sistemas;Mariana#`; o `sprintf` devolve quantos bytes escreveu.
+    printf("separadores: %s (%d bytes)\n", buf, n1); @@ Mostra o registro e o tamanho: 27 bytes.
 
-    /* 2. Prefixo de 2 bytes no registro, com ';' entre os campos */
-    int dados = sprintf(buf, "%s;%s;%s", nome, curso, cidade);
-    printf("prefixo no registro: [%d]%s (%d bytes)\n", dados, buf, 2 + dados);
+    /* 2. Prefixo de 2 bytes no registro, com ';' entre os campos */ @@ **Forma 2** — prefixo de 2 bytes com o tamanho do registro e `;` entre os campos.
+    int dados = sprintf(buf, "%s;%s;%s", nome, curso, cidade); @@ Monta só os dados, sem o `#` final: 26 bytes.
+    printf("prefixo no registro: [%d]%s (%d bytes)\n", dados, buf, 2 + dados); @@ O prefixo (2 bytes) guarda o tamanho dos dados, então o total é 2 + 26 = 28.
 
-    /* 3. Prefixo de 1 byte em cada campo */
-    int a = (int)strlen(nome), b = (int)strlen(curso), c = (int)strlen(cidade);
-    printf("prefixo em cada campo: [%d]%s[%d]%s[%d]%s (%d bytes)\n", a, nome, b, curso, c, cidade, 3 + a + b + c);
+    /* 3. Prefixo de 1 byte em cada campo */ @@ **Forma 3** — um prefixo de 1 byte antes de cada campo.
+    int a = (int)strlen(nome), b = (int)strlen(curso), c = (int)strlen(cidade); @@ O tamanho de cada campo: 9, 8 e 7.
+    printf("prefixo em cada campo: [%d]%s[%d]%s[%d]%s (%d bytes)\n", a, nome, b, curso, c, cidade, 3 + a + b + c); @@ Um byte de prefixo por campo (3 no total) mais as letras: 3 + 9 + 8 + 7 = 27.
 
-    /* 4. Tamanho fixo: 30 + 20 + 20 bytes reservados */
-    printf("tamanho fixo: %d bytes\n", 30 + 20 + 20);
-    return 0;
-}
+    /* 4. Tamanho fixo: 30 + 20 + 20 bytes reservados */ @@ **Forma 4** — tamanho fixo: cada campo reserva 30 + 20 + 20 bytes.
+    printf("tamanho fixo: %d bytes\n", 30 + 20 + 20); @@ No tamanho fixo cada campo reserva o espaço máximo, usando ou não: 70 bytes.
+    return 0; @@ Termina o programa sem erro.
+} @@ Fim do `main`.
 ```
 
-A saída do programa é:
+Ao executar, o programa escreve na tela:
 
 ```text
-separadores:            Ana Souza;Sistemas;Mariana# (27 bytes)
-prefixo no registro:    [26]Ana Souza;Sistemas;Mariana (28 bytes)
-prefixo em cada campo:  [9]Ana Souza[8]Sistemas[7]Mariana (27 bytes)
+separadores: Ana Souza;Sistemas;Mariana# (27 bytes)
+prefixo no registro: [26]Ana Souza;Sistemas;Mariana (28 bytes)
+prefixo em cada campo: [9]Ana Souza[8]Sistemas[7]Mariana (27 bytes)
 tamanho fixo: 70 bytes
 ```
 
@@ -146,6 +159,3 @@ Na próxima página você vai ver como o programa **lê** esses registros de vol
 }
 ```
 
-## Vídeo-resumo do tópico
-
-[Resumo em vídeo: Delimitando campos e registros](videos/delimitando_dados_variaveis.mp4)
