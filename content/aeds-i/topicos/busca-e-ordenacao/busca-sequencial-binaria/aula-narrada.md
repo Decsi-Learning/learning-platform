@@ -7,7 +7,7 @@
     "maxClipSeconds": 18,
     "charsPorSegundo": 14.5,
     "maxSlides": 16,
-    "maxClipes": 24,
+    "maxClipes": 26,
     "glossarioPronuncia": {
       "AEDS I": "AEDS um",
       "O(1)": "ordem de um",
@@ -25,7 +25,6 @@
       "title": "Pilha de provas bagunçada ou dicionário?",
       "layout": "gancho",
       "body": "Por que a ordem dos dados muda completamente a velocidade da busca",
-      "pauseForActivity": true,
       "visual": {
         "cenario": "Imagine procurar um aluno específico em uma lista com 1.000.000 de matrículas. Se os registros estiverem embaralhados, você pode precisar olhar um por um. Se estiverem ordenados, basta abrir no meio e descartar metade a cada passo.",
         "palpite": {
@@ -111,10 +110,49 @@
             }
           ],
           "audio": "audio/s01-c2.mp3",
-          "words": "audio/s01-c2.words.json"
+          "words": "audio/s01-c2.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Boa! A resposta é no máximo vinte comparações. Como dois elevado a vinte já passa de um milhão, cortar o intervalo pela metade vinte vezes basta para encontrar qualquer elemento!",
+          "durationSeconds": 13,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Resposta do palpite",
+            "itens": [
+              "2²⁰ = 1.048.576 > 1 milhão",
+              "No máximo 20 comparações",
+              "Poder da Busca Binária"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "wave",
+              "text": "No máximo 20 comparações!",
+              "nota": "2²⁰ já ultrapassa 1 milhão",
+              "item": 0
+            },
+            {
+              "t": 4.64,
+              "pose": "point",
+              "text": "Cortar pela metade acelera muito",
+              "nota": "Vamos ver como isso funciona na prática",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s01-c3.mp3",
+          "words": "audio/s01-c3.words.json"
         }
       ],
-      "durationSeconds": 30
+      "durationSeconds": 43,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s02",
@@ -835,7 +873,6 @@
       "title": "Atenção às chaves duplicadas!",
       "layout": "mito-realidade",
       "body": "O que acontece quando o mesmo valor aparece várias vezes?",
-      "pauseForActivity": true,
       "visual": {
         "afirmacao": "Se o vetor ordenado tiver valores repetidos, a Busca Binária padrão garante devolver sempre a PRIMEIRA ocorrência da chave.",
         "mito": true,
@@ -872,10 +909,49 @@
             }
           ],
           "audio": "audio/s10-c1.mp3",
-          "words": "audio/s10-c1.words.json"
+          "words": "audio/s10-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "É mito! A busca binária padrão para imediatamente assim que encontra a chave no meio, podendo devolver qualquer ocorrência do bloco repetido. Para achar o início ou o fim, usamos lower bound e upper bound.",
+          "durationSeconds": 14,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "É mito!",
+            "itens": [
+              "Para no primeiro V[meio] == x",
+              "Não garante a 1ª ocorrência",
+              "Use lower/upper bound"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Mito! Devolve uma ocorrência qualquer",
+              "nota": "Ela interrompe assim que V[meio] == x",
+              "item": 0
+            },
+            {
+              "t": 9.44,
+              "pose": "point",
+              "text": "Lower bound e upper bound",
+              "nota": "Localizam o início e o fim do bloco",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s10-c2.mp3",
+          "words": "audio/s10-c2.words.json"
         }
       ],
-      "durationSeconds": 20
+      "durationSeconds": 34,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s11",
@@ -1020,7 +1096,6 @@
       "title": "Desafio final: qual opção custa menos?",
       "layout": "quiz",
       "body": "Pausa para aplicar o trade-off na prática",
-      "pauseForActivity": true,
       "visual": {
         "pergunta": "Você recebeu um vetor completamente desordenado com 50.000 registros e precisa realizar UMA ÚNICA consulta por uma chave específica. Qual abordagem tem menor custo assintótico total?",
         "opcoes": [
@@ -1073,10 +1148,49 @@
             }
           ],
           "audio": "audio/s12-c1.mp3",
-          "words": "audio/s12-c1.words.json"
+          "words": "audio/s12-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Acertou quem marcou Busca Sequencial direta em ordem de n! Para uma única consulta em dados desordenados, gastar ordem de n log n para ordenar antes sai mais caro do que varrer o vetor uma vez.",
+          "durationSeconds": 13,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Resposta correta",
+            "itens": [
+              "1 consulta: Sequencial O(n)",
+              "Ordenar custaria O(n log n)",
+              "Ordene só para várias consultas"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "wave",
+              "text": "Busca Sequencial direta vence!",
+              "nota": "O(n) < O(n log n + log n)",
+              "item": 0
+            },
+            {
+              "t": 4.48,
+              "pose": "point",
+              "text": "Ordenar compensa em k consultas",
+              "nota": "Dilui o custo inicial",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s12-c2.mp3",
+          "words": "audio/s12-c2.words.json"
         }
       ],
-      "durationSeconds": 17
+      "durationSeconds": 30,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s13",
@@ -1129,7 +1243,7 @@
               "item": 0
             },
             {
-              "t": 6.0,
+              "t": 6,
               "pose": "point",
               "text": "Dados ordenados desbloqueiam O(log n)",
               "nota": "Por isso estudamos ordenação",
