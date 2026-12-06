@@ -381,9 +381,9 @@
         },
         {
           "id": "slides-casamento-padroes-texto",
-          "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico e vídeo explicativo (em preparação).",
-          "file": null
+          "title": "Slides e aula narrada",
+          "summary": "Apresentação interativa V3 com slides, áudio narrado e avatar 2D ao vivo.",
+          "file": "casamento-padroes-texto/aula-narrada.md"
         }
       ]
     },
