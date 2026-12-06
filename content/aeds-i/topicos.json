@@ -318,7 +318,8 @@
           "title": "Busca Sequencial e Busca Binária",
           "summary": "Estratégias de pesquisa linear e por divisão de intervalo em vetores, com análise de custo.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/busca-sequencial-binaria.md"
+          "file": "busca-e-ordenacao/busca-sequencial-binaria.md",
+          "narratedLesson": "busca-e-ordenacao/busca-sequencial-binaria/aula-narrada.md"
         },
         {
           "id": "eficiencia-estabilidade",
@@ -332,21 +333,24 @@
           "title": "Bubble Sort",
           "summary": "Troca de vizinhos fora de ordem, passada a passada, até o vetor ficar ordenado.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/bubble-sort.md"
+          "file": "busca-e-ordenacao/bubble-sort.md",
+          "narratedLesson": "busca-e-ordenacao/bubble-sort/aula-narrada.md"
         },
         {
           "id": "selection-sort",
           "title": "Selection Sort",
           "summary": "Escolhe o menor elemento restante e o coloca na sua posição definitiva a cada iteração.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/selection-sort.md"
+          "file": "busca-e-ordenacao/selection-sort.md",
+          "narratedLesson": "busca-e-ordenacao/selection-sort/aula-narrada.md"
         },
         {
          "id": "insertion-sort",
          "title": "Insertion Sort",
          "summary": "Insere cada elemento na posição correta dentro do prefixo já ordenado.",
          "requiresQuizAnswers": true,
-         "file": "busca-e-ordenacao/insertion-sort.md"
+         "file": "busca-e-ordenacao/insertion-sort.md",
+         "narratedLesson": "busca-e-ordenacao/insertion-sort/aula-narrada.md"
         },
         {
           "id": "shellsort",
