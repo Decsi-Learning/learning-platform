@@ -129,9 +129,11 @@ trie
 | Variação | Ideia | Quando usar |
 |:--|:--|:--|
 | Trie com lista ou mapa de filhos | Cada nó guarda só os filhos existentes, em lista encadeada, vetor ordenado ou tabela hash | Alfabetos grandes ou nós com poucos filhos |
-| Trie compacta (árvore Patricia / *radix tree*) | Cadeias de nós com um único filho são fundidas em uma única aresta rotulada com uma subcadeia | Economizar espaço quando há muitos ramos longos sem bifurcação |
+| Trie compacta (*radix tree*; a árvore Patricia é a versão binária) | Cadeias de nós com um único filho são fundidas em uma única aresta rotulada com uma subcadeia | Economizar espaço quando há muitos ramos longos sem bifurcação |
 | Trie ternária de busca | Cada nó tem três filhos: menor, igual e maior, como uma árvore binária por caractere | Equilíbrio entre espaço e tempo |
 | Árvore de sufixos | Trie compacta com todos os sufixos de um texto | Casamento de padrões e busca de subcadeias |
+
+> Os nomes variam entre livros, e alguns usam árvore Patricia e *radix tree* como sinônimos. Nestes tópicos, *radix tree* é a Trie compacta com arestas rotuladas por texto, e árvore Patricia é a versão binária, que testa um bit por nó.
 
 ## Comparação com outras estruturas
 

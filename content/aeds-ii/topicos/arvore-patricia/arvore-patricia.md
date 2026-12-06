@@ -124,9 +124,9 @@ Sejam *n* o número de chaves armazenadas e *b* o número de bits de cada chave.
 | Pesquisa | O(*b*) | Desce no máximo *b* níveis, pois os índices testados são crescentes, e compara a chave inteira uma vez |
 | Inserção | O(*b*) | Uma descida, uma comparação bit a bit e uma segunda descida |
 | Remoção | O(*b*) | Uma descida e um ajuste de ponteiros |
-| Espaço | O(*n*) | *n* folhas e *n* − 1 nós internos, não importa o tamanho das chaves |
+| Espaço | O(*n*) nós | *n* folhas e *n* − 1 nós internos, qualquer que seja o tamanho das chaves. As folhas guardam as chaves inteiras, então a memória total também cresce com o tamanho delas |
 
-Na prática, a altura costuma ser bem menor que *b*: com chaves bem distribuídas, ela fica próxima de log₂ *n*, porque cada nó interno separa as chaves em dois grupos.
+Na prática, a altura costuma ser bem menor que *b*: com chaves bem distribuídas, ela fica próxima de log₂ *n*, porque cada nó interno separa as chaves em dois grupos. Isso é uma expectativa, não uma garantia: a Patricia não se rebalanceia, e chaves que compartilham prefixos longos podem formar um caminho de até *b* níveis.
 
 ```simulador
 patricia
@@ -138,7 +138,7 @@ patricia
 |:--|:--|:--|:--|:--|
 | Árvore binária de busca balanceada | O(log *n*) comparações | O(log *n*) | O(*n*) | podem existir |
 | Trie binária | O(*b*) | nenhuma | até O(*n* · *b*) nós | muitos |
-| Árvore Patricia | O(*b*), em geral perto de log₂ *n* | **1**, na folha | 2*n* − 1 nós | nenhum |
+| Árvore Patricia | O(*b*); perto de log₂ *n* com chaves bem distribuídas | **1**, na folha | 2*n* − 1 nós | nenhum |
 
 ## Aplicações
 
