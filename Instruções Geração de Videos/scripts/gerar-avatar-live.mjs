@@ -27,6 +27,7 @@ Opções:
   --batch-size <N>           Máximo de clipes por requisição TTS (padrão: 5 no gemini, 1 no edge)
   --max-batch-seconds <S>    Duração estimada máxima por lote em segundos (padrão: 180)
   --max-requests <R>         Limite de requisições TTS nesta execução (útil para lotes diários)
+  config.audioSubdir         Subpasta opcional em audio/, definida no JSON da aula
   --force                    Re-gerar mesmo se MP3 e words.json já existirem
   --update-md                Atualizar avatarLive, audio, words e durationSeconds no aula-narrada.md
   --dry-run                  Mostrar plano e lotes sem gerar arquivos ou consumir cota`);
@@ -68,7 +69,12 @@ const lesson = JSON.parse(mdMatch[2]);
 if (!Array.isArray(lesson.slides)) throw new Error("JSON inválido: campo slides[] ausente.");
 
 const lessonDir = dirname(inputPath);
-const audioDir = join(lessonDir, "audio");
+const audioSubdir = lesson.config?.audioSubdir ?? "";
+if (typeof audioSubdir !== "string" || (audioSubdir && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(audioSubdir))) {
+  throw new Error("config.audioSubdir deve conter apenas letras, números e hífens.");
+}
+const audioDir = join(lessonDir, "audio", audioSubdir);
+const audioPrefix = `audio/${audioSubdir ? `${audioSubdir}/` : ""}`;
 
 function estimateSeconds(clip) {
   const explicit = Number(clip?.durationSeconds);
@@ -690,8 +696,8 @@ async function main() {
         t.clip = t.slide.clips[0];
       }
       t.clip.avatarLive = true;
-      t.clip.audio = `audio/${t.id}.mp3`;
-      t.clip.words = `audio/${t.id}.words.json`;
+      t.clip.audio = `${audioPrefix}${t.id}.mp3`;
+      t.clip.words = `${audioPrefix}${t.id}.words.json`;
       t.clip.durationSeconds = sec;
       updatedClips += 1;
     }
