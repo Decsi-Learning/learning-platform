@@ -343,21 +343,21 @@
       "body": "Módulo 2 · No disco tudo é binário; muda a codificação dos bits",
       "visual": {
         "termo": "Arquivo de texto × arquivo binário",
-        "definicao": "Texto (.txt, .csv, .json, .c): os dados viram códigos de caracteres legíveis, como ASCII ou UTF-8. Binário (.bin, .dat, .db, .jpg): os dados são gravados exatamente como estão na RAM, byte a byte, sem conversão.",
+        "definicao": "Texto (.txt, .csv, .json, .c): os dados viram códigos de caracteres legíveis, como ASCII ou UTF-8. Binário (.bin, .dat, .db, .jpg): os dados seguem um formato binário, que pode incluir codificação ou compressão.",
         "exemplo": "Um .csv abre normalmente no Bloco de Notas; um .dat mostra símbolos estranhos no mesmo editor.",
         "contraexemplo": "Achar que só o arquivo binário é gravado em 0s e 1s: no disco, todo arquivo é binário."
       },
       "clips": [
         {
-          "speech": "No computador, absolutamente tudo vira zeros e uns. O que muda é a forma de codificar esses bits. No arquivo de texto, cada dado é convertido em caracteres legíveis, usando tabelas como ASCII ou u tê éfe oito. No binário, os baites saem da RAM e vão para o disco exatamente como estão.",
-          "durationSeconds": 21,
+          "speech": "No computador, absolutamente tudo vira zeros e uns. O que muda é a forma de codificar esses bits. No arquivo de texto, cada dado é convertido em caracteres legíveis, usando tabelas como ASCII ou u tê éfe oito. No binário, os dados seguem um formato próprio, que pode ou não copiar diretamente os baites da RAM.",
+          "durationSeconds": 22,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 2 · Codificação",
             "itens": [
               "Tudo é binário",
               "Texto legível",
-              "Cópia da RAM"
+              "Formato binário"
             ]
           },
           "beats": [
@@ -378,8 +378,8 @@
             {
               "t": 15.2,
               "pose": "point",
-              "text": "Binário: cópia fiel da RAM",
-              "nota": "Byte a byte, sem conversão",
+              "text": "Binário: formato próprio",
+              "nota": "Pode usar serialização",
               "item": 2
             }
           ],
@@ -387,7 +387,7 @@
           "words": "audio/s05-c1.words.json"
         }
       ],
-      "durationSeconds": 21
+      "durationSeconds": 22
     },
     {
       "id": "s06",
@@ -455,7 +455,7 @@
           "words": "audio/s06-c1.words.json"
         },
         {
-          "speech": "Agora pense em um milhão de números de nove dígitos. Em texto, são nove milhões de baites. Em binário, quatro milhões. E, além de ocupar menos, cada valor binário tem sempre o mesmo tamanho.",
+          "speech": "Agora pense em um milhão de números de nove dígitos. Em texto, são nove milhões de baites. Em binário, quatro milhões. E, além de ocupar menos, cada inteiro deste exemplo tem o mesmo tamanho.",
           "durationSeconds": 16,
           "avatarLive": true,
           "card": {
@@ -516,25 +516,25 @@
           ],
           [
             "Espaço ocupado",
-            "Maior; varia com os dígitos",
-            "Menor e padronizado"
+            "Varia com os dígitos",
+            "Pode ser menor"
           ],
           [
             "Velocidade (I/O)",
-            "Mais lenta: converte texto ↔ número",
-            "Muito rápida: cópia direta"
+            "Pode converter texto ↔ número",
+            "Pode evitar conversão textual"
           ],
           [
             "Acesso direto",
             "Difícil: tamanhos irregulares",
-            "Excelente: posição calculável"
+            "Posição calculável se tamanho fixo"
           ]
         ]
       },
       "clips": [
         {
-          "speech": "Repare que o texto só vence em uma linha: a leitura humana. Em espaço e em velocidade, o binário ganha, porque não há conversão entre texto e número. E, como cada valor tem tamanho fixo, dá para calcular onde um registro começa, em vez de procurar por ele.",
-          "durationSeconds": 18,
+          "speech": "O texto facilita a leitura humana. O binário pode economizar espaço e evitar conversão textual. Quando os registros têm tamanho fixo, podemos calcular diretamente onde cada registro começa.",
+          "durationSeconds": 14,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 2 · Comparativo",
@@ -548,7 +548,7 @@
             {
               "t": 0,
               "pose": "point",
-              "text": "Texto vence só na leitura",
+              "text": "Texto facilita a leitura",
               "nota": "Abre em qualquer editor",
               "item": 0,
               "linhas": [
@@ -559,7 +559,7 @@
             {
               "t": 4.32,
               "pose": "point",
-              "text": "Binário: menor e mais rápido",
+              "text": "Binário: possíveis ganhos",
               "nota": "Sem conversão texto ↔ número",
               "item": 1,
               "linhas": [
@@ -583,7 +583,7 @@
           "words": "audio/s07-c1.words.json"
         }
       ],
-      "durationSeconds": 18
+      "durationSeconds": 14
     },
     {
       "id": "s08",
@@ -594,15 +594,15 @@
       "visual": {
         "pontos": [
           "Economia de espaço: mais registros por bloco (maior fator de bloco)",
-          "Zero conversão: fwrite e fread copiam memória; fprintf e fscanf convertem",
-          "Tamanho previsível: struct de 64 bytes na RAM = 64 bytes no arquivo",
+          "Sem conversão textual: fwrite e fread copiam memória; fprintf e fscanf convertem",
+          "Tamanho previsível: fwrite direto de struct de 64 bytes = 64 bytes no arquivo",
           "Consequência: saltar direto para qualquer registro"
         ]
       },
       "clips": [
         {
-          "speech": "Em AEDS dois, queremos desempenho e controle sobre o disco. Registros menores significam mais registros em cada bloco. As funções binárias copiam memória sem gastar processamento com conversões. E uma estrutura de sessenta e quatro baites ocupa exatamente sessenta e quatro baites no arquivo, o que permite saltar direto para qualquer registro.",
-          "durationSeconds": 23,
+          "speech": "Em AEDS dois, queremos desempenho e controle sobre o disco. Registros menores significam mais registros em cada bloco. As funções binárias copiam memória sem gastar processamento com conversões. E uma estrutura de sessenta e quatro baites gravada diretamente ocupa exatamente sessenta e quatro baites no arquivo, o que permite saltar direto para qualquer registro.",
+          "durationSeconds": 24,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 2 · Padrão AEDS 2",
@@ -637,7 +637,7 @@
             {
               "t": 14.16,
               "pose": "think",
-              "text": "64 bytes na RAM = 64 no disco",
+              "text": "64 bytes com fwrite direto",
               "nota": "Salto direto ao registro",
               "item": 2
             }
@@ -646,7 +646,7 @@
           "words": "audio/s08-c1.words.json"
         }
       ],
-      "durationSeconds": 23
+      "durationSeconds": 24
     },
     {
       "id": "s09",
@@ -932,7 +932,7 @@
         "termo": "Cabeçalho (File Header)",
         "definicao": "Estrutura reservada nos primeiros bytes do arquivo. Guarda metadados (dados sobre os próprios dados) que permitem gerenciar o arquivo sem lê-lo inteiro.",
         "exemplo": "[Assinatura: \"AEDS2\"] [Versão: 1] [Total de registros: 500] [TopoLixo: -1] [Consistente: 1], e os registros começam logo depois, no byte 24 (com padding de alinhamento).",
-        "contraexemplo": "Gravar o primeiro registro no byte 0 e contar os registros varrendo o arquivo inteiro."
+        "contraexemplo": "Supor que todo formato exige um cabeçalho."
       },
       "glossario": {
         "Total de registros ativos": "Tamanho lógico do arquivo, conhecido sem varrer os dados.",
@@ -942,8 +942,8 @@
       },
       "clips": [
         {
-          "speech": "Um arquivo de dados profissional não começa direto pelos registros. Os primeiros baites formam o cabeçalho, com dados sobre os próprios dados. Ali ficam a quantidade de registros ativos, o endereço do primeiro espaço removido, uma assinatura com a versão do formato e uma flag de consistência.",
-          "durationSeconds": 20,
+          "speech": "Quando o formato prevê um cabeçalho, os primeiros baites formam essa estrutura, com dados sobre os próprios dados. Ali ficam a quantidade de registros ativos, o endereço do primeiro espaço removido, uma assinatura com a versão do formato e uma flag de consistência.",
+          "durationSeconds": 17,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 3 · Cabeçalho",
@@ -987,7 +987,7 @@
               "t": 17.28,
               "pose": "think",
               "text": "Flag de consistência",
-              "nota": "Detecta escrita interrompida",
+              "nota": "Pode indicar escrita interrompida",
               "item": 3
             }
           ],
@@ -995,7 +995,7 @@
           "words": "audio/s13-c1.words.json"
         },
         {
-          "speech": "A assinatura permite ao sistema reconhecer um pê dê éfe ou um pê ene gê, mesmo que alguém troque o nome do arquivo. E a flag de consistência revela se o programa travou no meio de uma escrita.",
+          "speech": "A assinatura permite ao sistema reconhecer um pê dê éfe ou um pê ene gê, mesmo que alguém troque o nome do arquivo. E a flag de consistência pode indicar uma escrita interrompida.",
           "durationSeconds": 12,
           "avatarLive": true,
           "card": {
@@ -1017,7 +1017,7 @@
               "t": 7.44,
               "pose": "think",
               "text": "Flag: fechou corretamente?",
-              "nota": "Detecta escrita interrompida",
+              "nota": "Pode indicar escrita interrompida",
               "item": 1
             }
           ],
@@ -1026,7 +1026,7 @@
         }
       ],
       "motivoClipeExtra": "O clipe 1 apresenta os campos; o clipe 2 explica por que assinatura e flag importam.",
-      "durationSeconds": 32
+      "durationSeconds": 29
     },
     {
       "id": "s14",
@@ -1129,7 +1129,7 @@
         "etapas": [
           {
             "titulo": "Criar (create)",
-            "detalhe": "Pede ao SO espaço no diretório e grava o cabeçalho inicial."
+            "detalhe": "Cria o arquivo; o programa grava o cabeçalho se necessário."
           },
           {
             "titulo": "Abrir (open)",
@@ -1141,14 +1141,14 @@
           },
           {
             "titulo": "Fechar (close)",
-            "detalhe": "Descarrega (flush) o buffer para o disco e libera o arquivo."
+            "detalhe": "Descarrega o buffer da biblioteca para o SO e fecha o fluxo."
           }
         ]
       },
       "clips": [
         {
-          "speech": "Veja a sequência típica. Criar o arquivo já grava o cabeçalho inicial. Ao abrir, o sistema cria um canal de comunicação e reserva um bâfer na RAM. Leituras e escritas passam por esse bâfer, para economizar viagens ao disco. Por fim, fechar descarrega tudo o que ficou pendente e libera o arquivo.",
-          "durationSeconds": 21,
+          "speech": "Veja a sequência típica. Após criar o arquivo, o programa grava o cabeçalho, se previsto. Ao abrir, o sistema cria um canal de comunicação e reserva um bâfer na RAM. Leituras e escritas passam por esse bâfer, para economizar viagens ao disco. Por fim, fechar descarrega o buffer da biblioteca para o sistema operacional, sem garantir persistência física.",
+          "durationSeconds": 25,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 4 · Ciclo de vida",
@@ -1163,7 +1163,7 @@
             {
               "t": 0,
               "pose": "point",
-              "text": "Criar já grava o cabeçalho",
+              "text": "Criar e gravar o cabeçalho",
               "nota": "create inicializa o arquivo",
               "item": 0
             },
@@ -1185,7 +1185,7 @@
               "t": 16.32,
               "pose": "think",
               "text": "Fechar: flush do buffer",
-              "nota": "Só então os dados estão no disco",
+              "nota": "Persistência física não garantida",
               "item": 3
             }
           ],
@@ -1193,7 +1193,7 @@
           "words": "audio/s15-c1.words.json"
         }
       ],
-      "durationSeconds": 21
+      "durationSeconds": 25
     },
     {
       "id": "s16",
@@ -1241,8 +1241,8 @@
           "words": "audio/s16-c1.words.json"
         },
         {
-          "speech": "É mito. Para economizar viagens ao disco, as escritas ficam um tempo no bâfer da RAM. O fechamento força a descarga desse bâfer. Se o programa travar antes, os registros mais recentes podem nunca chegar ao disco.",
-          "durationSeconds": 16,
+          "speech": "É mito. Para economizar viagens ao disco, as escritas ficam um tempo no bâfer da RAM. O fechamento descarrega esse bâfer para o sistema operacional, sem garantir persistência física. Se o programa travar antes, os registros mais recentes podem nunca chegar ao disco.",
+          "durationSeconds": 19,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 4 · Correção",
@@ -1264,14 +1264,14 @@
               "t": 6.88,
               "pose": "point",
               "text": "close() descarrega o buffer",
-              "nota": "Faz o flush para o disco",
+              "nota": "Entrega ao sistema operacional",
               "item": 1
             },
             {
               "t": 10.24,
               "pose": "think",
               "text": "Travou antes? Dados perdidos",
-              "nota": "Os registros recentes somem",
+              "nota": "Registros recentes podem se perder",
               "item": 2
             }
           ],
@@ -1280,7 +1280,7 @@
         }
       ],
       "motivoClipeExtra": "Atividade interativa: o clipe 1 pausa no desafio e o clipe 2 comenta a resposta.",
-      "durationSeconds": 29
+      "durationSeconds": 32
     },
     {
       "id": "s17",
@@ -1385,12 +1385,12 @@
       "visual": {
         "linguagem": "c",
         "trecho": "typedef struct {\n    int   matricula;\n    char  nome[56];\n    float cr;\n} Aluno;             /* 4 + 56 + 4 = 64 bytes */\n\nFILE *fp = fopen(\"alunos.bin\", \"wb\");\nif (fp == NULL) return 1;\nAluno a = { 202601, \"Ana Silva\", 8.75f };\nfwrite(&a, sizeof(Aluno), 1, fp);\nfclose(fp);         /* descarrega o buffer */",
-        "explicacao": "Com int e float de 4 bytes, a struct ocupa 64 bytes e é copiada para o arquivo sem nenhuma conversão para texto."
+        "explicacao": "Neste ambiente, com int e float de 4 bytes e alinhamento usual, a struct ocupa 64 bytes e é copiada para o arquivo sem nenhuma conversão para texto."
       },
       "clips": [
         {
-          "speech": "Vamos para o código. A estrutura Aluno ocupa sessenta e quatro baites. Abrimos o arquivo no modo dáblio bê, de escrita binária, e sempre testamos se o ponteiro voltou nul. A função éfe ráite copia os sessenta e quatro baites da RAM para o bâfer, sem conversão. E o éfe clôuz garante que eles cheguem ao disco.",
-          "durationSeconds": 22,
+          "speech": "Vamos para o código. Neste exemplo, a estrutura Aluno ocupa sessenta e quatro baites. Abrimos o arquivo no modo dáblio bê, de escrita binária, e sempre testamos se o ponteiro voltou nul. A função éfe ráite copia os sessenta e quatro baites da RAM para o bâfer, sem conversão. E o éfe clôuz descarrega o bâfer para o sistema operacional. Isso não garante persistência física.",
+          "durationSeconds": 26,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 5 · Gravação",
@@ -1438,7 +1438,7 @@
             {
               "t": 18.08,
               "pose": "think",
-              "text": "fclose leva os dados ao disco",
+              "text": "fclose descarrega o buffer",
               "nota": "Flush do buffer",
               "item": 3,
               "linhas": [
@@ -1451,7 +1451,7 @@
           "words": "audio/s18-c1.words.json"
         }
       ],
-      "durationSeconds": 22
+      "durationSeconds": 26
     },
     {
       "id": "s19",
@@ -1461,13 +1461,13 @@
       "body": "Módulo 5 · Gravado no byte 0, antes de qualquer registro",
       "visual": {
         "linguagem": "c",
-        "trecho": "typedef struct {\n    char assinatura[6]; /* \"AEDS2\" */\n    int  versao;\n    int  totalRegistros;\n    int  topoLixo;      /* -1: nenhum removido */\n    int  consistente;   /* 1: fechado corretamente */\n} Cabecalho;\n\nCabecalho cab = { \"AEDS2\", 1, 0, -1, 0 };\nfseek(fp, 0, SEEK_SET);\nfwrite(&cab, sizeof(Cabecalho), 1, fp);\n/* registros começam em sizeof(Cabecalho) = 24 bytes (com padding) */",
-        "explicacao": "O sizeof(Cabecalho) é 24 bytes (6 de assinatura + 2 de padding + 4 ints de 4 bytes). O campo consistente fica em 0 enquanto o arquivo está aberto e só passa a 1 quando o arquivo é fechado corretamente."
+        "trecho": "typedef struct {\n    char assinatura[6]; /* \"AEDS2\" */\n    int  versao;\n    int  totalRegistros;\n    int  topoLixo;      /* -1: nenhum removido */\n    int  consistente;   /* 1: atualização concluída */\n} Cabecalho;\n\nCabecalho cab = { \"AEDS2\", 1, 0, -1, 0 };\nfseek(fp, 0, SEEK_SET);\nfwrite(&cab, sizeof(Cabecalho), 1, fp);\n/* registros começam em sizeof(Cabecalho) = 24 bytes (com padding) */\n/* Após concluir e verificar as escritas dos registros: */\nif (fflush(fp) != 0) return 1;\ncab.consistente = 1;\nif (fseek(fp, 0, SEEK_SET) != 0 ||\n    fwrite(&cab, sizeof cab, 1, fp) != 1) return 1;\nif (fclose(fp) != 0) return 1;",
+        "explicacao": "Neste ambiente, sizeof(Cabecalho) é 24 bytes (6 de assinatura + 2 de padding + 4 ints de 4 bytes). O programa marca 0 antes de alterar os dados e grava 1 ao concluir a atualização. Isso não garante recuperação após falha física."
       },
       "clips": [
         {
-          "speech": "O cabeçalho também vira uma estrutura em C, com assinatura, versão, total de registros, topo da lista de removidos e a flag de consistência. A função éfe síque leva o cursor ao baite zero, e o cabeçalho é gravado ali. A flag começa em zero: ela só vira um quando o arquivo é fechado corretamente.",
-          "durationSeconds": 21,
+          "speech": "O cabeçalho também vira uma estrutura em C, com assinatura, versão, total de registros, topo da lista de removidos e a flag de consistência. A função éfe síque leva o cursor ao baite zero, e o cabeçalho é gravado ali. A flag começa em zero. Ao concluir a atualização, o programa deve gravar um no cabeçalho antes de fechar.",
+          "durationSeconds": 23,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 5 · Cabeçalho em C",
@@ -1503,12 +1503,12 @@
             {
               "t": 15.44,
               "pose": "think",
-              "text": "consistente = 0 até fechar",
-              "nota": "Vira 1 no fechamento correto",
+              "text": "consistente = 0 durante atualização",
+              "nota": "Programa grava 1 ao concluir",
               "item": 2,
               "linhas": [
-                6,
-                6
+                13,
+                18
               ]
             }
           ],
@@ -1516,7 +1516,7 @@
           "words": "audio/s19-c1.words.json"
         }
       ],
-      "durationSeconds": 21
+      "durationSeconds": 23
     },
     {
       "id": "s20",
@@ -1526,12 +1526,12 @@
       "body": "Módulo 5 · Validar abertura, cabeçalho e fim de arquivo",
       "visual": {
         "linguagem": "c",
-        "trecho": "FILE *fp = fopen(\"alunos.bin\", \"rb\");\nif (fp == NULL) { perror(\"fopen\"); return 1; }\n\nCabecalho cab;\nif (fread(&cab, sizeof cab, 1, fp) != 1 ||\n    memcmp(cab.assinatura, \"AEDS2\", 6) != 0) {\n    fclose(fp);\n    return 2;                 /* formato inválido */\n}\nif (!cab.consistente)\n    puts(\"Aviso: fechamento incompleto.\");\nAluno a;\nwhile (fread(&a, sizeof(Aluno), 1, fp) == 1) { /* ... */ }\nfclose(fp);"
+        "trecho": "FILE *fp = fopen(\"alunos.bin\", \"rb\");\nif (fp == NULL) { perror(\"fopen\"); return 1; }\n\nCabecalho cab;\nif (fread(&cab, sizeof cab, 1, fp) != 1 ||\n    memcmp(cab.assinatura, \"AEDS2\", 6) != 0) {\n    fclose(fp);\n    return 2;                 /* formato inválido */\n}\nif (!cab.consistente)\n    puts(\"Aviso: fechamento incompleto.\");\nAluno a;\nwhile (fread(&a, sizeof(Aluno), 1, fp) == 1) { /* ... */ }\nif (ferror(fp)) { fclose(fp); return 3; }\nif (fclose(fp) != 0) return 4;"
       },
       "erroComum": "Ignorar o retorno de fopen e fread: um ponteiro NULL ou uma leitura parcial compromete todo o processamento.",
       "clips": [
         {
-          "speech": "Na leitura, o cuidado é ainda maior. Primeiro, conferimos se a abertura deu certo. Depois, lemos o cabeçalho e validamos a assinatura: se ela não bate, aquele arquivo não está no nosso formato. E se a flag de consistência estiver em zero, o último programa travou no meio de uma escrita.",
+          "speech": "Na leitura, o cuidado é ainda maior. Primeiro, conferimos se a abertura deu certo. Depois, lemos o cabeçalho e validamos a assinatura: se ela não bate, aquele arquivo não está no nosso formato. E se a flag de consistência estiver em zero, uma atualização pode ter sido interrompida.",
           "durationSeconds": 20,
           "avatarLive": true,
           "card": {
@@ -1568,7 +1568,7 @@
             {
               "t": 14.32,
               "pose": "think",
-              "text": "Flag em 0: escrita interrompida",
+              "text": "Flag em 0: possível interrupção",
               "nota": "Avise antes de confiar",
               "item": 2,
               "linhas": [
@@ -1581,14 +1581,14 @@
           "words": "audio/s20-c1.words.json"
         },
         {
-          "speech": "Só então lemos os alunos, um por vez. O laço para quando éfe ríd não devolve um registro completo, o que indica o fim do arquivo. E, no final, fechamos o arquivo.",
-          "durationSeconds": 13,
+          "speech": "Só então lemos os alunos, um por vez. O laço para quando éfe ríd não devolve um registro completo, o que pode indicar fim do arquivo ou erro de leitura. E, no final, fechamos o arquivo.",
+          "durationSeconds": 14,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 5 · Leitura",
             "itens": [
               "fread em laço",
-              "Fim do arquivo",
+              "EOF ou erro",
               "fclose"
             ]
           },
@@ -1607,12 +1607,12 @@
             {
               "t": 3.44,
               "pose": "think",
-              "text": "Retorno ≠ 1: fim do arquivo",
-              "nota": "Ou leitura incompleta",
+              "text": "Retorno ≠ 1: EOF ou erro",
+              "nota": "Verifique feof e ferror",
               "item": 1,
               "linhas": [
                 13,
-                13
+                14
               ]
             },
             {
@@ -1622,8 +1622,8 @@
               "nota": "fclose libera o arquivo",
               "item": 2,
               "linhas": [
-                14,
-                14
+                15,
+                15
               ]
             }
           ],
@@ -1632,7 +1632,7 @@
         }
       ],
       "motivoClipeExtra": "O clipe 1 trata as validações; o clipe 2, o laço de leitura e o fechamento.",
-      "durationSeconds": 33
+      "durationSeconds": 34
     },
     {
       "id": "s21",
@@ -1644,9 +1644,9 @@
         "problema": "Um arquivo binário tem cabeçalho de 24 bytes e 10.000 registros de 64 bytes, em blocos de 4.096 bytes. Quantos registros cabem em um bloco e onde começa o registro 500?",
         "passos": [
           {
-            "titulo": "Fator de bloco",
-            "detalhe": "4.096 ÷ 64",
-            "resultado": "64 registros por bloco"
+            "titulo": "Capacidade do bloco",
+            "detalhe": "4.096 ÷ 64; no primeiro: piso((4.096 − 24) ÷ 64)",
+            "resultado": "64 sem cabeçalho; 63 completos no primeiro bloco"
           },
           {
             "titulo": "Espaço dos registros",
@@ -1659,17 +1659,17 @@
             "resultado": "byte 32.024"
           }
         ],
-        "resultado": "Com registros de tamanho fixo, a posição de qualquer registro é uma conta direta, base do acesso randômico do Tópico 3."
+        "resultado": "Admitindo registros consecutivos que podem atravessar limites de blocos, a posição de qualquer registro é uma conta direta, base do acesso randômico do Tópico 3."
       },
       "clips": [
         {
-          "speech": "Vamos juntar tudo em números. Com blocos de quatro mil e noventa e seis baites e registros de sessenta e quatro, cabem sessenta e quatro registros em cada bloco. E os dez mil registros ocupam seiscentos e quarenta mil baites.",
-          "durationSeconds": 15,
+          "speech": "Vamos juntar tudo em números. Com blocos de quatro mil e noventa e seis baites e registros de sessenta e quatro, cabem sessenta e quatro registros em um bloco sem cabeçalho. No primeiro, cabem sessenta e três completos. E os dez mil registros ocupam seiscentos e quarenta mil baites.",
+          "durationSeconds": 19,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 6 · Em números",
             "itens": [
-              "Fator de bloco",
+              "Capacidade do bloco",
               "Espaço total"
             ]
           },
@@ -1684,8 +1684,8 @@
             {
               "t": 6.88,
               "pose": "point",
-              "text": "4.096 ÷ 64 = 64 por bloco",
-              "nota": "Fator de bloco",
+              "text": "64 sem cabeçalho; 63 no primeiro",
+              "nota": "Capacidade do bloco",
               "item": 0
             },
             {
@@ -1746,7 +1746,7 @@
         }
       ],
       "motivoClipeExtra": "O clipe 1 calcula fator de bloco e espaço; o clipe 2, a posição do registro.",
-      "durationSeconds": 32
+      "durationSeconds": 36
     },
     {
       "id": "s22",
@@ -1980,8 +1980,8 @@
           "words": "audio/s24-c1.words.json"
         },
         {
-          "speech": "A ordem segura é: abrir o arquivo, validar o cabeçalho, gravar o registro e, por fim, atualizar o cabeçalho e fechar. O fechamento vem por último, porque é ele que descarrega o bâfer para o disco.",
-          "durationSeconds": 14,
+          "speech": "A ordem segura é: abrir o arquivo, validar o cabeçalho, gravar o registro e, por fim, atualizar o cabeçalho e fechar. O fechamento descarrega o bâfer da biblioteca para o sistema operacional, sem garantir persistência física.",
+          "durationSeconds": 16,
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 6 · Correção",
@@ -2010,7 +2010,7 @@
               "t": 8.8,
               "pose": "think",
               "text": "close() por último",
-              "nota": "Descarrega o buffer no disco",
+              "nota": "Descarrega o buffer para o SO",
               "item": 2
             }
           ],
@@ -2019,7 +2019,7 @@
         }
       ],
       "motivoClipeExtra": "Atividade interativa: o clipe 1 pausa no desafio e o clipe 2 comenta a resposta.",
-      "durationSeconds": 25
+      "durationSeconds": 27
     },
     {
       "id": "s25",
@@ -2035,11 +2035,11 @@
           },
           {
             "frente": "Por que binários em AEDS 2?",
-            "verso": "Não gastam tempo com conversão, economizam espaço e mantêm o tamanho das estruturas da RAM."
+            "verso": "A gravação direta evita conversão textual e pode economizar espaço; registros fixos facilitam o acesso direto."
           },
           {
             "frente": "Cabeçalho e close()",
-            "verso": "O cabeçalho organiza os metadados; o close() garante que o buffer seja descarregado no disco."
+            "verso": "O cabeçalho organiza os metadados; o fechamento descarrega o buffer da biblioteca, sem garantir persistência física."
           }
         ]
       },
