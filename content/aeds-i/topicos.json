@@ -142,7 +142,6 @@
 },
     {
       "id": "estruturas-dados-lineares-lista",
-      "narratedLesson": "lista-conceito-tad/aula-narrada.md",
       "title": "Estruturas de Dados lineares - Lista",
       "summary": "Listas: TAD, implementação por vetor e encadeadas (simples, dupla e circular); operações de inserção, remoção e busca.",
       "pages": [
@@ -150,7 +149,8 @@
           "id": "lista-conceito-tad",
           "title": "Lista - Conceito e TAD",
           "summary": "O que é uma lista, as operações padrão do TAD e as duas formas de implementá-la.",
-          "file": "lista-conceito-tad.md"
+          "file": "lista-conceito-tad.md",
+          "narratedLesson": "lista-conceito-tad/aula-narrada.md"
         },
         {
           "id": "lista-por-vetor",
