@@ -40,15 +40,15 @@ Esta atividade reúne os conteúdos de compressão sem perdas: fundamentos, Run-
 
 ```quiz
 {
-  "question": "Em qual das entradas abaixo o RLE, com pares (contagem, símbolo), produz uma saída com o dobro do tamanho original?",
+  "question": "Em qual das entradas abaixo o RLE, na notação didática em que cada contagem e símbolo ocupa um caractere, produz uma saída com o dobro do tamanho da entrada?",
   "options": [
     { "text": "AAAAAAAA", "correct": false },
     { "text": "AABBCCDD", "correct": false },
     { "text": "AAAABBBB", "correct": false },
     { "text": "ABCDEFGH", "correct": true }
   ],
-  "correctFeedback": "Correto! Sem repetições, cada símbolo vira o par (1, símbolo): 8 símbolos geram 16. É o pior caso do RLE.",
-  "incorrectFeedback": "Calcule o tamanho da saída de cada opção: o dobro só ocorre quando todas as corridas têm tamanho 1."
+  "correctFeedback": "Correto! Sem repetições, cada símbolo vira o par (1, símbolo): na notação didática, 8 caracteres de entrada geram 16 caracteres de saída. O tamanho de um arquivo real depende da serialização.",
+  "incorrectFeedback": "Na notação didática, cada corrida de tamanho 1 ocupa dois caracteres. O tamanho de um arquivo real depende de como os pares são serializados."
 }
 ```
 
