@@ -12,6 +12,7 @@
   "id": "recursividade",
   "title": "Recursividade",
   "summary": "Fundamentos, recursão de cauda, indireta e aninhada; recursão excessiva e backtracking.",
+  "narratedLesson": "recursividade/aulas-narradas/aula-narrada.md",
   "pages": [
     {
       "id": "fundamentos-recursividade",
@@ -55,12 +56,6 @@
       "summary": "Questões sobre todos os conteúdos de recursividade.",
       "file": "recursividade/exercicios-avaliativos-recursividade.md",
       "requiresQuizAnswers": true
-    },
-    {
-      "id": "slides-recursividade",
-      "title": "Slides — Revisão Geral",
-      "summary": "Apresentação completa de todos os conteúdos de recursividade.",
-      "file": "recursividade/slides-recursividade.md"
     }
   ]
 },
@@ -68,6 +63,7 @@
   "id": "analise-de-complexidade",
   "title": "Análise de Complexidade",
   "summary": "Estudo da eficiência dos algoritmos por meio da análise de tempo, espaço e crescimento assintótico.",
+  "narratedLesson": "analise-de-complexidade/aulas-narradas/aula-narrada.md",
   "pages": [
     {
       "id": "fundamentos-analise-complexidade",
@@ -106,6 +102,7 @@
   "id": "tipos-abstratos-de-dados",
   "title": "Tipos Abstratos de Dados (TADs)",
   "summary": "Estudo dos conceitos, especificações, operações e implementações dos Tipos Abstratos de Dados.",
+  "narratedLesson": "tipos-abstratos-de-dados/aulas-narradas/aula-narrada.md",
   "pages": [
     {
       "id": "fundamentos-tads",
@@ -142,7 +139,6 @@
 },
     {
       "id": "estruturas-dados-lineares-lista",
-      "narratedLesson": "lista-conceito-tad/aula-narrada.md",
       "title": "Estruturas de Dados lineares - Lista",
       "summary": "Listas: TAD, implementação por vetor e encadeadas (simples, dupla e circular); operações de inserção, remoção e busca.",
       "pages": [
@@ -150,7 +146,8 @@
           "id": "lista-conceito-tad",
           "title": "Lista - Conceito e TAD",
           "summary": "O que é uma lista, as operações padrão do TAD e as duas formas de implementá-la.",
-          "file": "lista-conceito-tad.md"
+          "file": "lista-conceito-tad.md",
+          "narratedLesson": "lista-conceito-tad/aula-narrada.md"
         },
         {
           "id": "lista-por-vetor",
@@ -334,21 +331,24 @@
           "title": "Bubble Sort",
           "summary": "Troca de vizinhos fora de ordem, passada a passada, até o vetor ficar ordenado.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/bubble-sort.md"
+          "file": "busca-e-ordenacao/bubble-sort.md",
+          "narratedLesson": "busca-e-ordenacao/bubble-sort/aula-narrada.md"
         },
         {
           "id": "selection-sort",
           "title": "Selection Sort",
           "summary": "Escolhe o menor elemento restante e o coloca na sua posição definitiva a cada iteração.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/selection-sort.md"
+          "file": "busca-e-ordenacao/selection-sort.md",
+          "narratedLesson": "busca-e-ordenacao/selection-sort/aula-narrada.md"
         },
         {
          "id": "insertion-sort",
          "title": "Insertion Sort",
          "summary": "Insere cada elemento na posição correta dentro do prefixo já ordenado.",
          "requiresQuizAnswers": true,
-         "file": "busca-e-ordenacao/insertion-sort.md"
+         "file": "busca-e-ordenacao/insertion-sort.md",
+         "narratedLesson": "busca-e-ordenacao/insertion-sort/aula-narrada.md"
         },
         {
           "id": "shellsort",

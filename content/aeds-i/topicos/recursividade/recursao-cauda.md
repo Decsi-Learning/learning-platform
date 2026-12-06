@@ -20,6 +20,7 @@ Recursão de cauda pode facilitar a transformação em laço, mas C não garante
 
 ## Simulador interativo
 
+Experimente inicialmente `soma_cauda(3, 0)` e observe como o acumulador é atualizado a cada chamada recursiva até atingir o caso base e retornar o resultado final de 6.
 Avance pelos passos para acompanhar a execução.
 
 ```simulador
