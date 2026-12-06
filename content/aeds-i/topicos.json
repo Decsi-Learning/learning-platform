@@ -4,7 +4,7 @@
       "id": "introducao-aeds-i",
       "title": "Introdução aos Algoritmos e Estruturas de Dados I",
       "summary": "Introdução aos conceitos fundamentais de algoritmos e estruturas de dados.",
-      "file": "introducao-aeds-i/introducao.md",
+      "file": "introducao-aeds-i.md",
       "narratedLesson": "introducao-aeds-i/aula-narrada.md"
     },
     
