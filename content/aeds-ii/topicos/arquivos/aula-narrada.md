@@ -963,28 +963,28 @@
               "item": 0
             },
             {
-              "t": 9.84,
+              "t": 8.32,
               "pose": "point",
               "text": "Registros ativos",
               "nota": "Tamanho lógico sem varrer tudo",
               "item": 0
             },
             {
-              "t": 12.96,
+              "t": 10.56,
               "pose": "point",
               "text": "Primeiro espaço removido",
               "nota": "Para reaproveitar depois",
               "item": 1
             },
             {
-              "t": 15.28,
+              "t": 12.96,
               "pose": "point",
               "text": "Assinatura e versão",
               "nota": "Identidade do formato",
               "item": 2
             },
             {
-              "t": 17.28,
+              "t": 15.04,
               "pose": "think",
               "text": "Flag de consistência",
               "nota": "Pode indicar escrita interrompida",
@@ -1182,7 +1182,7 @@
               "item": 2
             },
             {
-              "t": 16.32,
+              "t": 17.8,
               "pose": "think",
               "text": "Fechar: flush do buffer",
               "nota": "Persistência física não garantida",
@@ -1268,7 +1268,7 @@
               "item": 1
             },
             {
-              "t": 10.24,
+              "t": 14.1,
               "pose": "think",
               "text": "Travou antes? Dados perdidos",
               "nota": "Registros recentes podem se perder",

@@ -74,7 +74,7 @@ Imagine uma variável `int x = 123456789;` na linguagem C (supondo que um `int` 
 | :--- | :--- | :--- |
 | **Leitura Humana** | Fácil (abre no Bloco de Notas) | Ilegível em editores comuns (aparecem símbolos estranhos) |
 | **Espaço Ocupado** | Pode variar conforme o número de dígitos | Pode ser menor; depende do formato |
-| **Velocidade (I/O)** | Pode exigir conversão texto $\leftrightarrow$ número) | Pode evitar conversão textual |
+| **Velocidade (I/O)** | Pode exigir conversão texto $\leftrightarrow$ número | Pode evitar conversão textual |
 | **Acesso Direto** | Difícil (tamanhos irregulares) | Fácil quando os registros têm tamanho fixo |
 
 > Essas vantagens dependem do formato. A gravação direta de estruturas em C pode incluir padding e não é necessariamente portátil entre arquiteturas.
