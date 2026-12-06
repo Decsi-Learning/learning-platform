@@ -75,6 +75,7 @@
       "id": "organizacao-dados-arquivos",
       "title": "Organização de dados em arquivos",
       "summary": "Métodos de disposição e organização de dados em arquivos.",
+      "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
       "pages": [
         {
           "id": "campos-registros-e-chaves",
@@ -111,6 +112,7 @@
           "id": "slides-organizacao-dados-arquivos",
           "title": "Slides e vídeo",
           "summary": "Apresentação do tópico e vídeo explicativo.",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
           "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
         }
       ]
@@ -400,6 +402,7 @@
       "id": "arvore-radix",
       "title": "Árvore Radix",
       "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+      "narratedLesson": "arvore-radix/aula-narrada.md",
       "pages": [
         {
           "id": "arvore-radix",
@@ -421,6 +424,7 @@
       "id": "arvore-patricia",
       "title": "Árvore Patricia",
       "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
+      "narratedLesson": "arvore-patricia/aula-narrada.md",
       "pages": [
         {
           "id": "arvore-patricia",
@@ -442,6 +446,7 @@
       "id": "segment-tree",
       "title": "Segment Tree",
       "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+      "narratedLesson": "segment-tree/aula-narrada.md",
       "pages": [
         {
           "id": "segment-tree",
@@ -463,6 +468,7 @@
       "id": "quadtree-octree",
       "title": "QuadTree e Octree",
       "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+      "narratedLesson": "quadtree-octree/aula-narrada.md",
       "pages": [
         {
           "id": "quadtree-octree",

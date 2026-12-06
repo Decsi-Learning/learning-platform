@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+<svg data-tema="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
   <title id="t">Árvore Radix com as palavras casa, caso, cama, cao e dia</title>
   <desc id="d">A raiz tem dois filhos: ca e dia. O nó dia é fim de palavra. Do nó ca saem três filhos: s, ma e o; ma (cama) e o (cao) são fim de palavra. O nó s tem os filhos a (casa) e o (caso). São 7 nós além da raiz, contra 11 na Trie com as mesmas palavras, porque cada cadeia de letras sem bifurcação virou um único nó.</desc>
-  <rect width="760" height="500" fill="#ffffff"/>
+  <rect width="760" height="500" style="fill:var(--svg-fundo,#ffffff)"/>
 
-  <text x="20" y="30" font-size="16" font-weight="bold" fill="#1e3a8a">Árvore Radix com as palavras casa, caso, cama, cao e dia</text>
+  <text x="20" y="30" font-size="16" font-weight="bold" style="fill:var(--svg-titulo,#1e3a8a)">Árvore Radix com as palavras casa, caso, cama, cao e dia</text>
 
   <!-- Arestas -->
-  <g stroke="#4e575d" stroke-width="2.5" fill="none">
+  <g style="stroke:var(--svg-linha,#4e575d)" stroke-width="2.5" fill="none">
     <line x1="380" y1="80" x2="260" y2="170"/>
     <line x1="380" y1="80" x2="600" y2="170"/>
     <line x1="260" y1="170" x2="140" y2="270"/>
@@ -54,7 +54,7 @@
   </g>
 
   <!-- Palavras formadas pelo caminho -->
-  <g font-family="Courier New, monospace" font-size="15" font-weight="bold" text-anchor="middle" fill="#9b123b">
+  <g font-family="Courier New, monospace" font-size="15" font-weight="bold" text-anchor="middle" style="fill:var(--svg-destaque,#9b123b)">
     <text x="600" y="216">"dia"</text>
     <text x="290" y="316">"cama"</text>
     <text x="420" y="316">"cao"</text>
@@ -71,7 +71,7 @@
   </g>
 
   <!-- Legenda -->
-  <g font-size="13" fill="#292d30">
+  <g font-size="13" style="fill:var(--svg-texto,#292d30)">
     <rect x="30" y="460" width="22" height="20" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
     <text x="60" y="475">nó de prefixo (fimDePalavra = false)</text>
     <rect x="320" y="458" width="24" height="24" rx="12" fill="#f5eaed" stroke="#9b123b" stroke-width="2.5"/>
