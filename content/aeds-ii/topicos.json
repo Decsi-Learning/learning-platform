@@ -445,6 +445,7 @@
       "id": "segment-tree",
       "title": "Segment Tree",
       "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+      "narratedLesson": "segment-tree/aula-narrada.md",
       "pages": [
         {
           "id": "segment-tree",
