@@ -402,6 +402,7 @@
       "id": "arvore-radix",
       "title": "Árvore Radix",
       "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+      "narratedLesson": "arvore-radix/aula-narrada.md",
       "pages": [
         {
           "id": "arvore-radix",
