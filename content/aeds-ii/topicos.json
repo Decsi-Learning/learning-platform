@@ -375,15 +375,15 @@
       ]
     },
     {
-      "id": "arvore-trie",
-      "title": "Árvore Trie",
-      "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
-      "narratedLesson": "arvore-trie/aula-narrada.md",
+      "id": "arvores-avancadas",
+      "title": "Árvores Avançadas",
+      "summary": "Trie, Radix, Patricia, Segment Tree, QuadTree e Octree: árvores para chaves de texto, intervalos e pontos no espaço.",
       "pages": [
         {
           "id": "arvore-trie",
           "title": "Árvore Trie",
           "summary": "Árvore de prefixos: inserção, busca, remoção, complexidade e variações.",
+          "narratedLesson": "arvore-trie/aula-narrada.md",
           "requiresQuizAnswers": false,
           "file": "arvore-trie/arvore-trie.md"
         },
@@ -393,18 +393,12 @@
           "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "arvore-trie/exercicios-arvore-trie.md"
-        }
-      ]
-    },
-    {
-      "id": "arvore-radix",
-      "title": "Árvore Radix",
-      "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
-      "pages": [
+        },
         {
           "id": "arvore-radix",
           "title": "Árvore Radix",
           "summary": "Trie compacta: nós com rótulos de texto, divisão na inserção, fusão na remoção e economia de nós.",
+          "narratedLesson": "arvore-radix/aula-narrada.md",
           "requiresQuizAnswers": false,
           "file": "arvore-radix/arvore-radix.md"
         },
@@ -414,18 +408,12 @@
           "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "arvore-radix/exercicios-arvore-radix.md"
-        }
-      ]
-    },
-    {
-      "id": "arvore-patricia",
-      "title": "Árvore Patricia",
-      "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
-      "pages": [
+        },
         {
           "id": "arvore-patricia",
           "title": "Árvore Patricia",
           "summary": "Trie binária compacta: nós internos testam bits, folhas guardam chaves; pesquisa, inserção e complexidade.",
+          "narratedLesson": "arvore-patricia/aula-narrada.md",
           "requiresQuizAnswers": false,
           "file": "arvore-patricia/arvore-patricia.md"
         },
@@ -435,18 +423,12 @@
           "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "arvore-patricia/exercicios-arvore-patricia.md"
-        }
-      ]
-    },
-    {
-      "id": "segment-tree",
-      "title": "Segment Tree",
-      "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
-      "pages": [
+        },
         {
           "id": "segment-tree",
           "title": "Segment Tree",
           "summary": "Árvore de segmentos: somas de trechos do vetor, consulta de intervalo e atualização em O(log n).",
+          "narratedLesson": "segment-tree/aula-narrada.md",
           "requiresQuizAnswers": false,
           "file": "segment-tree/segment-tree.md"
         },
@@ -456,18 +438,12 @@
           "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "segment-tree/exercicios-segment-tree.md"
-        }
-      ]
-    },
-    {
-      "id": "quadtree-octree",
-      "title": "QuadTree e Octree",
-      "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
-      "pages": [
+        },
         {
           "id": "quadtree-octree",
           "title": "QuadTree e Octree",
           "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+          "narratedLesson": "quadtree-octree/aula-narrada.md",
           "requiresQuizAnswers": false,
           "file": "quadtree-octree/quadtree-octree.md"
         },
