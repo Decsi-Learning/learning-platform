@@ -94,7 +94,7 @@ O dashboard consulta os catálogos das trilhas e o progresso da conta em `/api/p
 
 ### Teste interativo dentro do Markdown
 
-Não use `<form>`, `<script>`, `onclick` ou HTML dentro do arquivo Markdown: o renderizador escapa HTML e não executa JavaScript incluído no conteúdo. Para uma pergunta de múltipla escolha, use um bloco cercado por três crases com a palavra `quiz`. Escreva o conteúdo do bloco como JSON e marque a alternativa correta com `"correct": true`. Para exigir que o estudante selecione uma alternativa em cada questão antes de avançar ou finalizar, marque a página correspondente no catálogo com `"requiresQuizAnswers": true`. O exemplo está em `content/aeds-i/topicos.json`, na página de exercícios da pilha.
+Não use `<form>`, `<script>`, `onclick` ou HTML dentro do arquivo Markdown: o renderizador escapa HTML e não executa JavaScript incluído no conteúdo. Para uma pergunta de múltipla escolha, use um bloco cercado por três crases com a palavra `quiz`. Escreva o conteúdo do bloco como JSON e marque a alternativa correta com `"correct": true`. Para exigir uma resposta em cada pergunta e a conclusão de cada exercício interativo (`desafio` ou `pratica`) antes de avançar ou finalizar, marque a página correspondente no catálogo com `"requiresQuizAnswers": true`. As respostas de múltipla escolha não precisam estar corretas; os exercícios interativos precisam ser concluídos. O exemplo está em `content/aeds-i/topicos.json`, na página de exercícios da pilha.
 
 ### Imagens no texto
 

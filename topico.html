@@ -580,16 +580,28 @@
       });
     }
 
-    function checkPageActivitiesCompletion() {
-      if (!currentPageRef || currentPageMarkedCompleted) return;
+    function getPageActivityState() {
       const forms = [...lessonContainer.querySelectorAll(".quiz-form")];
       const praticas = [...lessonContainer.querySelectorAll('.px[data-kind="pratica"]')];
-      const hasActivities = forms.length + praticas.length > 0;
+      const desafios = [...lessonContainer.querySelectorAll('.rg[data-kind="desafio"]')];
       const formsOk = forms.every((form) => form.querySelector('input[type="radio"]:checked'));
       const praticasOk = praticas.every((pratica) => pratica.dataset.feito === "true");
-      const completed = hasActivities
-        ? (formsOk && praticasOk)
-        : !currentPageRef.requiresQuizAnswers;
+      const desafiosOk = desafios.every((desafio) => desafio.dataset.feito === "true");
+      const hasActivities = forms.length + praticas.length + desafios.length > 0;
+      return {
+        forms,
+        desafios,
+        hasActivities,
+        formsOk,
+        completed: hasActivities
+          ? formsOk && praticasOk && desafiosOk
+          : !currentPageRef.requiresQuizAnswers,
+      };
+    }
+
+    function checkPageActivitiesCompletion() {
+      if (!currentPageRef || currentPageMarkedCompleted) return;
+      const { completed } = getPageActivityState();
       if (!completed) return;
       currentPageMarkedCompleted = true;
       window.decsiProgress?.markPageCompleted?.(
@@ -601,15 +613,13 @@
 
     function updateQuizGate() {
       if (quizGate) {
-        const forms = [...lessonContainer.querySelectorAll(".quiz-form")];
-        const praticas = [...lessonContainer.querySelectorAll('.px[data-kind="pratica"]')];
-        const formsOk = forms.every((form) => form.querySelector('input[type="radio"]:checked'));
-        const praticasOk = praticas.every((pratica) => pratica.dataset.feito === "true");
-        const allAnswered = currentPageMarkedCompleted || (forms.length + praticas.length > 0 && formsOk && praticasOk);
+        const activities = getPageActivityState();
+        const priorCompletionApplies = currentPageMarkedCompleted && !activities.desafios.length;
+        const allAnswered = priorCompletionApplies || (activities.hasActivities && activities.completed);
         quizGate.message.hidden = allAnswered;
-        quizGate.message.textContent = !forms.length && !praticas.length
+        quizGate.message.textContent = !activities.hasActivities
           ? "As questões obrigatórias ainda não foram carregadas."
-          : !formsOk
+          : !activities.formsOk
             ? "Selecione uma alternativa em cada questão para continuar."
             : "Conclua as questões interativas para continuar.";
 
@@ -664,6 +674,7 @@
     });
 
     lessonContainer.addEventListener("pratica-feita", updateQuizGate);
+    lessonContainer.addEventListener("desafio-feito", updateQuizGate);
 
     lessonContainer.addEventListener("submit", (event) => {
       const form = event.target.closest(".quiz-form");
