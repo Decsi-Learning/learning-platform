@@ -31,10 +31,11 @@ Como pode ser visto no exemplo anterior, o campo nome teve apenas 9 bytes ocupad
 
 É feito o deslocamento exato a partir do índice zero. Com custo O(1).
 
-$$ Byte = (N - 1) * Tamanho $$
+$$ Byte = Cabeçalho + (N - 1) \times Tamanho $$
 
 > Exemplo: 10º aluno
-> (10 - 1) × 100 bytes = Byte 900
+> Sem cabeçalho: (10 - 1) × 100 bytes = Byte 900
+> Com cabeçalho de 24 bytes: 24 + (10 - 1) × 100 = Byte 924
 
 ## 5. Exclusão e reaproveitamento de espaço
 
@@ -50,7 +51,7 @@ Questão 1:
 
 ```quiz
 {
-  "question": "Um arquivo binário organiza dados de produtos utilizando registros de tamanho fixo de $64$ bytes. No início do arquivo, há um cabeçalho de metadados com tamanho fixo de $24$ bytes. Considerando que a indexação de bytes começa em $0$, em qual byte exato inicia o $15^{\circ}$ registro cadastrado nesse arquivo?",
+  "question": "Um arquivo binário organiza dados de produtos utilizando registros de tamanho fixo de 64 bytes. No início do arquivo, há um cabeçalho de metadados com tamanho fixo de 24 bytes. Considerando que a indexação de bytes começa em 0, em qual byte exato inicia o 15º registro cadastrado nesse arquivo?",
   "options": [
     { "text": "Byte 984", "correct": false },
     { "text": "Byte 960", "correct": false },
