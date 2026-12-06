@@ -378,6 +378,48 @@ async function moderateDeleteReply(request: Request, env: Env, cors: Headers, re
 	}
 }
 
+const practiceExercises = new Set(["pilha", "inserir", "saida", "ordenar", "topo", "erro", "programa", "custo", "avl"]);
+
+async function practiceStats(request: Request, env: Env, cors: Headers): Promise<Response> {
+	const user = await progressUser(request, env);
+	if (!user) return json({ error: "Entre na sua conta para sincronizar a prática." }, 401, cors);
+	const db = env.chat_db;
+	const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+	try {
+		if (request.method !== "GET") {
+			const body = await request.json().catch(() => null) as { exercise?: string; day?: string; participate?: boolean } | null;
+			if (request.method === "PATCH" && typeof body?.participate === "boolean") {
+				const sql = body.participate ? "INSERT OR IGNORE INTO practice_ranking_members VALUES (?)" : "DELETE FROM practice_ranking_members WHERE user_id = ?";
+				await db.prepare(sql).bind(user.id).run();
+			} else if (request.method === "POST" && body?.exercise && practiceExercises.has(body.exercise) && body.day && /^\d{4}-\d{2}-\d{2}$/.test(body.day) && body.day <= today && Number.isFinite(Date.parse(body.day)) && new Date(body.day).toISOString().startsWith(body.day)) {
+				await db.prepare("INSERT OR IGNORE INTO practice_completions VALUES (?, ?, ?)").bind(user.id, body.day, body.exercise).run();
+			} else {
+				return json({ error: "Atividade ou data inválida." }, 400, cors);
+			}
+		}
+		const member = await db.prepare("SELECT 1 FROM practice_ranking_members WHERE user_id = ?").bind(user.id).first();
+		const history = await db.prepare("SELECT study_day AS day, exercise FROM practice_completions WHERE user_id = ?").bind(user.id).all();
+		const monday = new Date(today + "T00:00:00Z");
+		monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+		const ranking = member ? await db.prepare(`
+			WITH scores AS (
+				SELECT p.user_id, COUNT(*) * 10 AS xp FROM practice_completions p
+				JOIN practice_ranking_members m ON m.user_id = p.user_id
+				WHERE p.study_day BETWEEN ? AND ? GROUP BY p.user_id
+			), positions AS (
+				SELECT *, RANK() OVER (ORDER BY xp DESC) AS position,
+					ROW_NUMBER() OVER (ORDER BY xp DESC, user_id) AS line FROM scores
+			)
+			SELECT position, xp, u.first_name AS name, (u.id = ?) AS self
+			FROM positions JOIN users u ON u.id = positions.user_id
+			WHERE line <= 3 OR u.id = ? ORDER BY line
+		`).bind(monday.toISOString().slice(0, 10), today, user.id, user.id).all() : null;
+		return json({ history: history.results, participating: Boolean(member), ranking: ranking?.results ?? [] }, 200, cors);
+	} catch {
+		return json({ error: "Estatísticas indisponíveis no momento." }, 503, cors);
+	}
+}
+
 async function readProgress(request: Request, env: Env, cors: Headers): Promise<Response> {
 	const user = await progressUser(request, env);
 	if (!user) return json({ error: "Entre na sua conta para acessar seu progresso." }, 401, cors);
@@ -740,6 +782,7 @@ export default {
 		const cors = corsHeaders(request.headers.get("Origin"), env);
 		if (!cors) return json({ error: "Origem não autorizada." }, 403);
 		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+		if (url.pathname === "/api/practice" && ["GET", "POST", "PATCH"].includes(request.method)) return practiceStats(request, env, cors);
 		if (url.pathname === "/api/progress" && request.method === "GET") return readProgress(request, env, cors);
 		if (url.pathname === "/api/progress" && request.method === "POST") return saveProgress(request, env, cors);
 		if (url.pathname === "/api/forum/posts" && request.method === "GET") return listForumPosts(request, env, cors);
