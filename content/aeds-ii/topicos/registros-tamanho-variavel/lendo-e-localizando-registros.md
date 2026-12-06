@@ -26,15 +26,23 @@ Ao remover, o buraco deixado tem o **tamanho do registro removido**, que varia. 
 
 ## Estrutura
 
-Os mesmos três registros, guardados com **prefixo de 2 bytes no registro e `;` entre os campos**. O número entre colchetes é o prefixo. Os deslocamentos são contados a partir do início do arquivo.
+Veja três registros guardados com **prefixo de 2 bytes no registro e `;` entre os campos**. O número laranja no começo de cada registro é o prefixo: quantos bytes de dado vêm depois dele. O primeiro byte de cada registro (o "offset") é contado a partir do início do arquivo. Edite os textos para ver o arquivo mudar.
 
-[Vídeo: Estrutura do arquivo de registros explicada](videos/arquivo_de_registro.mp4)
+```leituraprefixo
+{
+  "title": "O arquivo de registros e a leitura com prefixo",
+  "dica": "Escolha o registro a ler e clique em Próximo passo. Depois troque para Com índice de offsets e compare os contadores.",
+  "registros": [
+    "Ana Souza;Sistemas;Mariana",
+    "Bruno Lima;Civil;Ouro Preto",
+    "Carla;Minas;Itabirito"
+  ],
+  "alvo": 2,
+  "modo": "sem"
+}
+```
 
-## Demonstração
 
-Acompanhe a leitura de um arquivo com prefixo de 2 bytes. A "cabeça de leitura" mostra a posição atual, em bytes.
-
-[Vídeo: Lendo registros com prefixo de tamanho](videos/leitura_com_prefixo.mp4)
 
 ## Código em C
 
@@ -242,6 +250,53 @@ O registro é `Ana;TI;BH#`. Os campos são separados por `;` e o registro termin
 }
 ```
 
+Se preferir ler o programa inteiro, com uma explicação em cada linha, passe o mouse (ou toque) sobre as linhas abaixo:
+
+```explicado c
+#include <stdio.h> @@ Funções de arquivo e de tela.
+#include <string.h> @@ Funções de texto.
+
+/* Lê um registro: campos separados por ';' e registro terminado por '#'. @@ Comentário: os campos são separados por `;` e o registro termina em `#`.
+   Devolve quantos campos leu. */ @@ A função devolve quantos campos leu.
+int lerRegistro(FILE *f, char campos[][20]) { @@ Lê um registro e guarda cada campo em `campos`.
+    int n = 0, tam = 0, c; @@ `n` é o campo atual, `tam` é quantas letras ele já tem e `c` é o caractere lido.
+    while ((c = fgetc(f)) != EOF) { @@ Lê um caractere por vez, até o arquivo acabar.
+        if (c == ';' || c == '#') { @@ Achou um separador: o campo terminou.
+            campos[n][tam] = '\0'; @@ Fecha o texto do campo.
+            n++; @@ Passa para o próximo campo.
+            tam = 0; @@ O próximo campo começa vazio.
+            if (c == '#') { @@ O `#` marca o fim do **registro**.
+                break; @@ Para de ler: o registro acabou.
+            } @@ Fim do `if (c == '#')`.
+        } else { @@ Se não for separador, é uma letra do campo.
+            campos[n][tam++] = (char)c; @@ Uma letra comum: guarda no campo atual.
+        } @@ Fim do `if/else`.
+    } @@ Fim do `while`: volta para ler o próximo caractere.
+    return n; @@ Devolve quantos campos foram lidos.
+} @@ Fim da função `lerRegistro`.
+
+int main(void) { @@ Início do programa.
+    FILE *f = fopen("reg.txt", "w+"); @@ Cria o arquivo de teste.
+    fputs("Ana;TI;BH#", f); @@ Um registro com três campos.
+    rewind(f); @@ Volta ao início para ler.
+    char campos[3][20]; @@ Espaço para até 3 campos de 19 letras.
+    int n = lerRegistro(f, campos); @@ Lê o registro e guarda quantos campos vieram.
+    for (int i = 0; i < n; i++) { @@ Percorre os campos lidos.
+        printf("campo %d: %s\n", i, campos[i]); @@ Mostra cada campo lido.
+    } @@ Fim do `for`.
+    fclose(f); @@ Fecha o arquivo.
+    return 0; @@ Termina o programa sem erro.
+} @@ Fim do `main`.
+```
+
+Ao executar, o programa escreve na tela:
+
+```text
+campo 0: Ana
+campo 1: TI
+campo 2: BH
+```
+
 ### Lendo com prefixo e com índice de offsets
 
 Agora os registros começam com 2 bytes de prefixo, como na demonstração. O programa quer o registro 2 (o terceiro). Primeiro ele **pula** os registros 0 e 1, lendo só os prefixos. Depois ele monta um **índice de offsets** e vai direto ao registro 1 com um único `fseek`.
@@ -428,6 +483,71 @@ Agora os registros começam com 2 bytes de prefixo, como na demonstração. O pr
 }
 ```
 
+Se preferir ler o programa inteiro, com uma explicação em cada linha, passe o mouse (ou toque) sobre as linhas abaixo:
+
+```explicado c
+#include <stdio.h> @@ Funções de arquivo e de tela.
+#include <string.h> @@ `strlen`, para medir cada registro.
+
+/* grava um registro: 2 bytes com o tamanho, depois os dados */ @@ Comentário: grava o tamanho (2 bytes) e depois os dados.
+void grava(FILE *f, const char *dados) { @@ Grava um registro no arquivo.
+    unsigned short tam = (unsigned short)strlen(dados); @@ O tamanho dos dados cabe em 2 bytes.
+    fwrite(&tam, sizeof(tam), 1, f); @@ Grava o prefixo (o tamanho) primeiro...
+    fwrite(dados, 1, tam, f); @@ ...e os dados logo depois.
+} @@ Fim da função `grava`.
+
+/* vai até o registro n, pulando de prefixo em prefixo (sem ler os dados) */ @@ Comentário: pula de prefixo em prefixo, sem ler os dados.
+void localiza(FILE *f, int n) { @@ Posiciona o arquivo no início do registro `n`.
+    unsigned short tam; @@ Guarda o tamanho lido do prefixo.
+    rewind(f); @@ Começa no início do arquivo.
+    for (int i = 0; i < n; i++) { @@ Passa pelos `n` registros anteriores.
+        fread(&tam, sizeof(tam), 1, f); @@ Lê só o prefixo, para saber o tamanho.
+        fseek(f, tam, SEEK_CUR); @@ Pula os dados, sem lê-los.
+    } @@ Fim do `for`.
+} @@ Fim da função `localiza`.
+
+/* lê o registro que começa na posição atual */ @@ Comentário: lê o registro que começa na posição atual.
+void le(FILE *f, char *dados) { @@ Lê um registro e guarda os dados em `dados`.
+    unsigned short tam; @@ Guarda o tamanho lido do prefixo.
+    fread(&tam, sizeof(tam), 1, f); @@ Lê o tamanho do registro.
+    fread(dados, 1, tam, f); @@ Lê exatamente `tam` bytes de dados.
+    dados[tam] = '\0'; @@ Fecha o texto para poder imprimir.
+} @@ Fim da função `le`.
+
+int main(void) { @@ Início do programa.
+    FILE *f = fopen("reg.dat", "w+b"); @@ Cria o arquivo binário, aberto para escrita e leitura.
+    grava(f, "Ana Souza;Sistemas;Mariana"); @@ Registro 0.
+    grava(f, "Bruno Lima;Civil;Ouro Preto"); @@ Registro 1.
+    grava(f, "Carla;Minas;Itabirito"); @@ Registro 2.
+    char dados[64]; @@ Recebe os dados do registro lido.
+
+    localiza(f, 2); @@ Sem índice: pula os registros 0 e 1, lendo só os prefixos.
+    le(f, dados); @@ Lê o registro que está na posição atual.
+    printf("registro 2: %s\n", dados); @@ Mostra o registro 2.
+
+    long indice[3]; @@ Índice de *byte offsets*: onde cada registro começa.
+    rewind(f); @@ Volta ao início do arquivo para varrer tudo.
+    for (int i = 0; i < 3; i++) { @@ Uma única varredura para montar o índice.
+        unsigned short tam; @@ Guarda o tamanho do registro.
+        indice[i] = ftell(f); @@ Anota a posição em que o registro `i` começa.
+        fread(&tam, sizeof(tam), 1, f); @@ Lê o prefixo (o tamanho).
+        fseek(f, tam, SEEK_CUR); @@ Pula os dados, indo para o próximo prefixo.
+    } @@ Fim do `for`: o índice está completo.
+    fseek(f, indice[1], SEEK_SET); @@ Com o índice: um único salto direto ao registro 1.
+    le(f, dados); @@ Lê o registro 1, que está na posição do índice.
+    printf("registro 1: %s\n", dados); @@ Mostra o registro 1.
+    fclose(f); @@ Fecha o arquivo.
+    return 0; @@ Termina o programa sem erro.
+} @@ Fim do `main`.
+```
+
+Ao executar, o programa escreve na tela:
+
+```text
+registro 2: Carla;Minas;Itabirito
+registro 1: Bruno Lima;Civil;Ouro Preto
+```
+
 ## Teste rápido
 
 ```quiz
@@ -456,6 +576,3 @@ Agora os registros começam com 2 bytes de prefixo, como na demonstração. O pr
 }
 ```
 
-## Vídeo-resumo do tópico
-
-[Resumo em vídeo: Lendo e localizando registros](videos/lendo_registros.mp4)
