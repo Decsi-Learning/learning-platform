@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-label="Árvore de divisão ao meio e intercalação ordenada do Mergesort em [38, 27, 43, 3, 9, 82]">
+  <defs>
+    <marker id="arr-div" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-mrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="430" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#0f172a">Mergesort: dividir ao meio (sem comparar) e intercalar na volta</text>
+  <text x="440" y="55" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">Entrada: [38, 27, 43, 3, 9, 82] · ⌈log₂ n⌉ níveis · cada nível custa Θ(n) → sempre O(n log n)</text>
+
+  <!-- Rótulos laterais -->
+  <text x="26" y="128" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#1e40af">DIVISÃO</text>
+  <text x="26" y="144" font-family="system-ui, sans-serif" font-size="11" fill="#475569">(descida)</text>
+  <text x="26" y="294" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#0f766e">MERGE</text>
+  <text x="26" y="310" font-family="system-ui, sans-serif" font-size="11" fill="#475569">(retorno)</text>
+
+  <!-- Nível 0: Entrada -->
+  <rect x="300" y="72" width="280" height="38" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="440" y="96" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#0f172a">[ 38 | 27 | 43 | 3 | 9 | 82 ]</text>
+
+  <!-- Setas N0 -> N1 -->
+  <line x1="380" y1="110" x2="290" y2="132" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-div)"/>
+  <line x1="500" y1="110" x2="590" y2="132" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-div)"/>
+
+  <!-- Nível 1: Duas metades -->
+  <rect x="190" y="136" width="180" height="36" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="280" y="159" text-anchor="middle" font-family="monospace" font-size="13.5" font-weight="700" fill="#1e3a8a">[ 38 | 27 | 43 ]</text>
+
+  <rect x="510" y="136" width="180" height="36" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="600" y="159" text-anchor="middle" font-family="monospace" font-size="13.5" font-weight="700" fill="#1e3a8a">[ 3 | 9 | 82 ]</text>
+
+  <!-- Setas N1 -> Caso Base -->
+  <line x1="250" y1="172" x2="180" y2="198" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-div)"/>
+  <line x1="280" y1="172" x2="280" y2="198" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-div)"/>
+  <line x1="310" y1="172" x2="375" y2="198" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-div)"/>
+
+  <line x1="570" y1="172" x2="505" y2="198" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-div)"/>
+  <line x1="600" y1="172" x2="600" y2="198" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-div)"/>
+  <line x1="630" y1="172" x2="700" y2="198" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-div)"/>
+
+  <!-- Caso Base: 6 blocos unitários -->
+  <g font-family="monospace" font-size="13.5" font-weight="800" text-anchor="middle">
+    <rect x="145" y="202" width="64" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="177" y="224" fill="#92400e">[38]</text>
+    <rect x="248" y="202" width="64" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="280" y="224" fill="#92400e">[27]</text>
+    <rect x="345" y="202" width="64" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="377" y="224" fill="#92400e">[43]</text>
+
+    <rect x="473" y="202" width="64" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="505" y="224" fill="#92400e">[3]</text>
+    <rect x="568" y="202" width="64" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="600" y="224" fill="#92400e">[9]</text>
+    <rect x="668" y="202" width="64" height="34" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="700" y="224" fill="#92400e">[82]</text>
+  </g>
+  <text x="802" y="223" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#b45309">Caso base (n = 1)</text>
+
+  <!-- Setas Caso Base -> Merge Metades -->
+  <line x1="180" y1="236" x2="250" y2="266" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-mrg)"/>
+  <line x1="280" y1="236" x2="280" y2="266" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-mrg)"/>
+  <line x1="375" y1="236" x2="310" y2="266" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-mrg)"/>
+
+  <line x1="505" y1="236" x2="570" y2="266" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-mrg)"/>
+  <line x1="600" y1="236" x2="600" y2="266" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-mrg)"/>
+  <line x1="700" y1="236" x2="630" y2="266" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-mrg)"/>
+
+  <!-- Metades intercaladas ordenadas -->
+  <rect x="190" y="270" width="180" height="36" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="280" y="293" text-anchor="middle" font-family="monospace" font-size="13.5" font-weight="800" fill="#134e4a">[ 27 | 38 | 43 ]</text>
+
+  <rect x="510" y="270" width="180" height="36" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="600" y="293" text-anchor="middle" font-family="monospace" font-size="13.5" font-weight="800" fill="#134e4a">[ 3 | 9 | 82 ]</text>
+
+  <!-- Setas Merge Final -->
+  <line x1="290" y1="306" x2="380" y2="334" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-mrg)"/>
+  <line x1="590" y1="306" x2="500" y2="334" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-mrg)"/>
+
+  <!-- Resultado Final -->
+  <rect x="280" y="338" width="320" height="40" rx="8" fill="#10b981" stroke="#047857" stroke-width="2.5"/>
+  <text x="440" y="363" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#ffffff">[ 3 | 9 | 27 | 38 | 43 | 82 ]</text>
+
+  <text x="440" y="405" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#334155">Estabilidade garantida na intercalação: em caso de empate, copia primeiro a metade esquerda (aux[i] ≤ aux[j]).</text>
+</svg>

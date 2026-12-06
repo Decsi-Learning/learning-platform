@@ -113,10 +113,49 @@
             }
           ],
           "audio": "audio/s01-c2.mp3",
-          "words": "audio/s01-c2.words.json"
+          "words": "audio/s01-c2.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Isso mesmo: dois, quatro e cinco! A chave quatro desloca o cinco uma posição para a direita e ocupa o espaço livre logo depois do dois.",
+          "durationSeconds": 10,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Inserção no prefixo",
+            "itens": [
+              "Prefixo anterior: [2, 5]",
+              "Chave 4 desloca 5 para a direita",
+              "Novo prefixo: [2, 4, 5]"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Novo prefixo: [2, 4, 5]",
+              "nota": "5 desliza para a direita e abre espaço",
+              "item": 0
+            },
+            {
+              "t": 5,
+              "pose": "wave",
+              "text": "Prefixo ordenado cresce",
+              "nota": "Agora a próxima chave entra no processo",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s01-c3.mp3",
+          "words": "audio/s01-c3.words.json"
         }
       ],
-      "durationSeconds": 34
+      "durationSeconds": 44,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s02",
@@ -834,10 +873,49 @@
             }
           ],
           "audio": "audio/s09-c1.mp3",
-          "words": "audio/s09-c1.words.json"
+          "words": "audio/s09-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "É mito! O prefixo fica ordenado entre si, mas seus elementos ainda podem mudar de posição sempre que uma chave menor aparecer depois e empurrar os maiores para a direita.",
+          "durationSeconds": 11,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "É mito!",
+            "itens": [
+              "Prefixo é ordenado entre si",
+              "Posições ainda não são definitivas",
+              "Chaves menores futuras deslocam o prefixo"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Mito! Posições ainda mudam",
+              "nota": "Diferente da seleção direta",
+              "item": 0
+            },
+            {
+              "t": 6,
+              "pose": "think",
+              "text": "Chave menor empurra os maiores",
+              "nota": "Só no fim do algoritmo tudo fixa",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s09-c2.mp3",
+          "words": "audio/s09-c2.words.json"
         }
       ],
-      "durationSeconds": 18
+      "durationSeconds": 29,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s10",
@@ -903,10 +981,49 @@
             }
           ],
           "audio": "audio/s10-c1.mp3",
-          "words": "audio/s10-c1.words.json"
+          "words": "audio/s10-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Correto: dois, quatro, cinco, seis, um e três! Na primeira iteração o dois passa o cinco, e na segunda o quatro desloca o cinco e entra logo depois do dois.",
+          "durationSeconds": 12,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Após i = 1 e i = 2",
+            "itens": [
+              "i = 1: chave 2 → [2, 5, ...]",
+              "i = 2: chave 4 → [2, 4, 5, ...]",
+              "Vetor: [2, 4, 5, 6, 1, 3]"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Vetor: [2, 4, 5, 6, 1, 3]",
+              "nota": "Prefixo V[0..2] já está ordenado",
+              "item": 0
+            },
+            {
+              "t": 5.5,
+              "pose": "wave",
+              "text": "6, 1 e 3 ainda virão depois",
+              "nota": "Cada iteração trata um novo elemento",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s10-c2.mp3",
+          "words": "audio/s10-c2.words.json"
         }
       ],
-      "durationSeconds": 18
+      "durationSeconds": 30,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s11",
