@@ -11,7 +11,7 @@ Sem progresso em direção ao caso base, a função pode continuar chamando a si
 
 ### Exemplo: fatorial
 
-\(n! = n 	imes (n-1)!\), com \(0! = 1\).
+\(n! = n \times (n-1)!\), para \(n \geq 2\), com \(0! = 1\) e \(1! = 1\).
 
 ```c
 int fatorial(int n) {
@@ -20,9 +20,11 @@ int fatorial(int n) {
 }
 ```
 
-### Simulador de chamadas recursivas
+## Simulador interativo
 
 Cada bonequinho representa uma chamada da função. Avance pelos passos para observar a pilha de execução, o caso base e o retorno dos resultados.
+
+Experimente inicialmente `fatorial(4)` e observe como as chamadas recursivas são empilhadas até atingir o caso base e como os resultados retornam até obter o valor final de 24.
 
 ```simulador
 fatorial

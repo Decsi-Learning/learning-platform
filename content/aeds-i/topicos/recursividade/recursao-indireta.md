@@ -25,8 +25,9 @@ bool impar(int n) {
 O exemplo considera `n >= 0`. O protótipo `bool impar(int n);` permite que `par` chame a função antes de sua definição.
 
 
-## Simulador interativo
 
+## Simulador interativo
+Experimente inicialmente `par(3)` e observe como as funções `par` e `impar` chamam uma à outra até atingir o caso base, retornando falso como resultado final.
 Avance pelos passos para acompanhar a execução.
 
 ```simulador
