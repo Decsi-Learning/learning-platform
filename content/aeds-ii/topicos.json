@@ -331,6 +331,7 @@
           "id": "exercicios",
           "title": "Exercícios",
           "summary": "Dez questões que revisam toda a trilha de Tabelas Hash com dicas e verificação de acertos.",
+          "requiresQuizAnswers": true,
           "file": "hash/exercicios.md"
         },
         {
