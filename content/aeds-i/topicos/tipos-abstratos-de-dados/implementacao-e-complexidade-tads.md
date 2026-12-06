@@ -1,4 +1,14 @@
-# Projeto e Comparação de Implementações de TADs
+## Projeto e Comparação de Implementações de TADs
+
+## Objetivos de aprendizagem
+
+- Comparar implementações de pilhas e filas.
+- Interpretar custos de tempo e memória.
+- Explicar o avanço circular de índices.
+
+## Conexão com a Trilha
+
+Depois de conhecer os contratos de pilha, fila, lista e conjunto, podemos aplicar a análise de complexidade para escolher suas representações.
 
 ## 1. Um TAD, diferentes implementações
 
@@ -18,8 +28,8 @@ As duas alternativas podem respeitar o mesmo contrato de pilha.
 | Armazenamento | posições contíguas | nós ligados |
 | Capacidade | pode ser fixa ou redimensionável | cresce conforme a memória disponível |
 | `topo` | acesso direto pelo índice | acesso direto ao nó do topo, se mantido um ponteiro |
-| `empilhar` | geralmente O(1) amortizado em vetor dinâmico; pode haver redimensionamento | O(1), inserindo no início |
-| `desempilhar` | O(1) | O(1), removendo do início |
+| `empilhar` | \(O(1)\) amortizado com crescimento geométrico; expansão \(O(n)\) | \(O(1)\), inserindo no início |
+| `desempilhar` | \(O(1)\), sem redução de capacidade | \(O(1)\), removendo do início |
 | Memória extra | baixa por elemento | ponteiro(s) por nó |
 
 Os custos dependem dos detalhes da implementação. A tabela apresenta implementações comuns, não uma regra obrigatória para toda solução.
@@ -29,6 +39,40 @@ Os custos dependem dos detalhes da implementação. A tabela apresenta implement
 Uma fila com vetor circular mantém índices para o início e para a próxima posição de inserção. O avanço dos índices é feito de forma circular, evitando deslocar todos os elementos a cada remoção.
 
 Uma fila com lista encadeada pode manter referências para o primeiro e o último nó. Assim, inserir no final e remover do início podem ser realizadas em tempo constante.
+
+### Comparação das implementações de fila
+
+| Aspecto | Vetor circular de capacidade fixa | Lista encadeada com início e fim |
+|---|---|---|
+| Enfileirar | \(O(1)\), se houver espaço | \(O(1)\), considerando alocação de nó constante |
+| Desenfileirar | \(O(1)\) | \(O(1)\), considerando liberação de nó constante |
+| Consultar primeiro | \(O(1)\) | \(O(1)\) |
+| Capacidade | Definida na criação | Limitada pela memória e pelo contrato |
+| Memória | Espaço reservado para a capacidade | Espaço por elemento e ponteiro por nó |
+
+Em um vetor circular redimensionável, uma expansão pode custar \(O(n)\); com crescimento geométrico, a inserção tem custo amortizado \(O(1)\). A tabela considera o modelo usual de custo das operações elementares.
+
+### Avanço circular em C
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int capacidade = 4;
+    int fim = 2;
+
+    for (int i = 0; i < 4; i++) {
+        printf("%d -> ", fim);
+        fim = (fim + 1) % capacidade;
+        printf("%d\n", fim);
+    }
+    return 0;
+}
+```
+
+A sequência de transições é `2 -> 3`, `3 -> 0`, `0 -> 1`, `1 -> 2`. O operador `%` calcula o resto da divisão e permite retornar à primeira posição quando o índice chega ao limite.
+
+Este exemplo demonstra apenas o avanço do índice, não uma fila completa. Para inserir de fato, é necessário verificar se há espaço e atualizar a quantidade de elementos, como na implementação do módulo anterior.
 
 ## 4. Complexidade não muda a definição do TAD
 
@@ -57,13 +101,17 @@ Considere um sistema de atendimento que insere pessoas no final e remove sempre 
 O TAD define o contrato. A implementação escolhe estruturas e algoritmos para cumprir esse contrato. A análise de complexidade permite comparar essas escolhas de maneira fundamentada.
 
 
-## Demonstração interativa
+## Simulador interativo
 
 As duas representações respondem às mesmas operações. Compare a organização e a memória reservada.
 
 ```simulador
 tads-complexidade
 ```
+
+## Ponte para o Próximo Módulo
+
+Após os exercícios avaliativos, a trilha de estruturas lineares aprofundará a implementação de listas e suas operações.
 
 ## Exercícios interativos
 
@@ -74,19 +122,19 @@ tads-complexidade
   "question": "Duas implementações de pilha oferecem as mesmas operações e regras, mas possuem custos de memória diferentes. Isso significa que:",
   "options": [
     {
-      "text": "Elas não podem implementar o mesmo TAD",
-      "correct": false
-    },
-    {
       "text": "O TAD define o comportamento, não exige custos internos idênticos",
       "correct": true
     },
     {
-      "text": "Uma delas obrigatoriamente está incorreta",
+      "text": "Custos diferentes implicam contratos diferentes",
       "correct": false
     },
     {
-      "text": "A pilha deixou de seguir LIFO",
+      "text": "As duas precisam usar a mesma representação para cumprir o contrato",
+      "correct": false
+    },
+    {
+      "text": "A equivalência depende de ambas terem o mesmo custo assintótico",
       "correct": false
     }
   ],
@@ -102,23 +150,23 @@ tads-complexidade
   "question": "Uma pilha implementada por vetor dinâmico precisa aumentar sua capacidade quando fica cheia. O que pode ocorrer nesse momento?",
   "options": [
     {
+      "text": "O redimensionamento sempre custa O(1) no pior caso",
+      "correct": false
+    },
+    {
+      "text": "O custo amortizado passa necessariamente a O(n) com crescimento geométrico",
+      "correct": false
+    },
+    {
       "text": "Uma operação de redimensionamento com custo maior que o usual",
       "correct": true
     },
     {
-      "text": "A pilha passa a seguir FIFO",
-      "correct": false
-    },
-    {
-      "text": "O TAD muda automaticamente para fila",
-      "correct": false
-    },
-    {
-      "text": "O topo deixa de existir",
+      "text": "Todos os elementos precisam ser deslocados em cada inserção, mesmo sem expansão",
       "correct": false
     }
   ],
-  "correctFeedback": "Isso mesmo. Redimensionar pode exigir alocar outro vetor e copiar elementos, embora o custo de empilhar seja O(1) amortizado em implementações dinâmicas comuns.",
+  "correctFeedback": "Correto. A expansão pode copiar n elementos, mas com crescimento geométrico a inserção tem custo O(1) amortizado.",
   "incorrectFeedback": "O crescimento do vetor pode exigir copiar elementos para uma área maior."
 }
 ```
@@ -130,19 +178,19 @@ tads-complexidade
   "question": "Uma lista encadeada usada como pilha insere e remove elementos pelo início. Qual é o custo típico dessas operações?",
   "options": [
     {
+      "text": "O(n) para ambas, pois é preciso percorrer todos os nós",
+      "correct": false
+    },
+    {
       "text": "O(1) para ambas, mantendo o ponteiro do início",
       "correct": true
     },
     {
-      "text": "O(n) para ambas obrigatoriamente",
+      "text": "O(1) para inserir e O(n) para remover, pois é preciso localizar o predecessor",
       "correct": false
     },
     {
-      "text": "O(log n) para ambas",
-      "correct": false
-    },
-    {
-      "text": "O(n²) para ambas",
+      "text": "O(n) para inserir e O(1) para remover, pois é preciso localizar o último nó",
       "correct": false
     }
   ],

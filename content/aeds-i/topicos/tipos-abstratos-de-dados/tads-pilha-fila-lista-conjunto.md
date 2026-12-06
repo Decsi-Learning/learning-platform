@@ -1,4 +1,14 @@
-# TADs na Prática: Pilha, Fila, Lista e Conjunto
+## TADs na Prática: Pilha, Fila, Lista e Conjunto
+
+## Objetivos de aprendizagem
+
+- Diferenciar pilha, fila, lista e conjunto.
+- Rastrear operações e reconhecer suas regras.
+- Relacionar o contrato às necessidades de uma aplicação.
+
+## Conexão com a Trilha
+
+Com a separação entre interface e implementação estabelecida, podemos comparar os contratos de quatro TADs comuns.
 
 Este material aplica a ideia de TAD a tipos comuns em AEDS I. Em cada caso, observe primeiro o comportamento e as operações; depois pense em possíveis implementações.
 
@@ -93,13 +103,30 @@ Não existe uma implementação universalmente melhor. A escolha deve considerar
 Essas analogias ajudam a reconhecer o comportamento, mas a implementação real depende dos requisitos do sistema.
 
 
-## Demonstração interativa
+## Exemplo de execução das operações
+
+Considere estruturas inicialmente vazias e as operações abaixo.
+
+| TAD | Operações em ordem | Resultado observado |
+|---|---|---|
+| Pilha | empilhar(10), empilhar(20), desempilhar() | Retorna 20; resta 10 |
+| Fila | enfileirar(10), enfileirar(20), desenfileirar() | Retorna 10; resta 20 |
+| Lista | inserir(0, 10), inserir(1, 20), consultar(1) | Retorna 20; lista inalterada |
+| Conjunto | inserir(10), inserir(20), inserir(10) | Dois elementos distintos |
+
+Na lista do exemplo, os índices começam em zero. Para conjuntos, considere também A = {2, 4} e B = {4, 6}: a união contém 2, 4 e 6, enquanto a interseção contém apenas 4.
+
+## Simulador interativo
 
 Escolha uma estrutura e observe suas regras. Na lista, as posições começam em zero.
 
 ```simulador
 tads-estruturas
 ```
+
+## Ponte para o Próximo Módulo
+
+No próximo módulo, compararemos os custos de diferentes implementações desses contratos.
 
 ## Exercícios interativos
 
@@ -122,7 +149,7 @@ tads-estruturas
       "correct": true
     },
     {
-      "text": "Nenhum, pois pilhas não removem",
+      "text": "Não é possível determinar sem conhecer a representação",
       "correct": false
     }
   ],
@@ -138,19 +165,19 @@ tads-estruturas
   "question": "Uma fila recebe os elementos X, Y e Z, nessa ordem. Qual será o primeiro removido?",
   "options": [
     {
-      "text": "X",
-      "correct": true
-    },
-    {
       "text": "Y",
       "correct": false
+    },
+    {
+      "text": "X",
+      "correct": true
     },
     {
       "text": "Z",
       "correct": false
     },
     {
-      "text": "A ordem é aleatória",
+      "text": "Depende de a fila usar vetor ou lista",
       "correct": false
     }
   ],
@@ -166,20 +193,20 @@ tads-estruturas
   "question": "Um sistema precisa consultar frequentemente o elemento na posição 20 de uma sequência. Qual característica deve ser considerada ao escolher a implementação de lista?",
   "options": [
     {
-      "text": "A lista precisa obrigatoriamente ser uma pilha",
+      "text": "Apenas o custo de inserir no início",
+      "correct": false
+    },
+    {
+      "text": "Apenas a quantidade de ponteiros por nó",
+      "correct": false
+    },
+    {
+      "text": "A ordem de remoção, independentemente do acesso por posição",
       "correct": false
     },
     {
       "text": "O custo de acesso por posição na implementação escolhida",
       "correct": true
-    },
-    {
-      "text": "A regra FIFO",
-      "correct": false
-    },
-    {
-      "text": "A proibição de armazenar inteiros",
-      "correct": false
     }
   ],
   "correctFeedback": "Correto. O padrão de acesso influencia a escolha entre implementações, como vetor e lista encadeada.",

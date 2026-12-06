@@ -1,4 +1,14 @@
-# Especificação, Interface e Implementação de TADs
+## Especificação, Interface e Implementação de TADs
+
+## Objetivos de aprendizagem
+
+- Distinguir especificação, interface e implementação.
+- Identificar pré-condições, pós-condições e invariantes.
+- Implementar e utilizar uma fila com tipo opaco em C.
+
+## Conexão com a Trilha
+
+Após definir o comportamento de um TAD, precisamos expressar seu contrato em uma interface utilizável pelo código cliente.
 
 ## 1. Do problema ao contrato
 
@@ -67,10 +77,172 @@ Os testes devem verificar o comportamento prometido pela interface. Para uma fil
 - remover elementos até esvaziar;
 - testar a operação de remoção quando a fila está vazia, conforme o contrato.
 
+## Exemplo completo em C: fila com tipo opaco
+
+Neste exemplo, a fila armazena inteiros e possui capacidade fixa positiva. As operações retornam `true` quando realizadas com sucesso e `false` quando não podem ser realizadas. A criação retorna `NULL` em caso de falha de alocação ou capacidade inválida.
+
+### Interface pública — `fila.h`
+
+```c
+#ifndef FILA_H
+#define FILA_H
+
+#include <stdbool.h>
+#include <stddef.h>
+
+typedef struct Fila Fila;
+
+/* Cria uma fila vazia; retorna NULL em caso de falha. */
+Fila *fila_criar(size_t capacidade);
+
+/* Libera a fila; aceita NULL. */
+void fila_destruir(Fila *f);
+
+/* Insere no final; falha se cheia ou f == NULL. */
+bool fila_enfileirar(Fila *f, int valor);
+
+/* Remove o primeiro; falha se vazia ou ponteiros nulos. */
+bool fila_desenfileirar(Fila *f, int *valor);
+
+/* Consulta sem remover; mesmas condições de sucesso. */
+bool fila_primeiro(const Fila *f, int *valor);
+
+/* Retorna true se a fila válida estiver vazia. */
+bool fila_vazia(const Fila *f);
+
+#endif
+```
+
+O tipo `Fila` é incompleto para o cliente: ele pode manipular um ponteiro para a fila, mas não acessar seus campos internos.
+
+### Implementação privada — `fila.c`
+
+```c
+#include "fila.h"
+#include <stdint.h>
+#include <stdlib.h>
+
+struct Fila {
+    int *dados;
+    size_t capacidade;
+    size_t inicio;
+    size_t fim;
+    size_t quantidade;
+};
+
+Fila *fila_criar(size_t capacidade) {
+    if (capacidade == 0 ||
+        capacidade > SIZE_MAX / sizeof(int))
+        return NULL;
+
+    Fila *f = malloc(sizeof *f);
+    if (!f) return NULL;
+
+    f->dados = malloc(capacidade * sizeof *f->dados);
+    if (!f->dados) {
+        free(f);
+        return NULL;
+    }
+
+    f->capacidade = capacidade;
+    f->inicio = f->fim = f->quantidade = 0;
+    return f;
+}
+
+void fila_destruir(Fila *f) {
+    if (f) {
+        free(f->dados);
+        free(f);
+    }
+}
+
+bool fila_enfileirar(Fila *f, int valor) {
+    if (!f || f->quantidade == f->capacidade)
+        return false;
+
+    f->dados[f->fim] = valor;
+    f->fim = (f->fim + 1) % f->capacidade;
+    f->quantidade++;
+    return true;
+}
+
+bool fila_desenfileirar(Fila *f, int *valor) {
+    if (!f || !valor || f->quantidade == 0)
+        return false;
+
+    *valor = f->dados[f->inicio];
+    f->inicio = (f->inicio + 1) % f->capacidade;
+    f->quantidade--;
+    return true;
+}
+
+bool fila_primeiro(const Fila *f, int *valor) {
+    if (!f || !valor || f->quantidade == 0)
+        return false;
+
+    *valor = f->dados[f->inicio];
+    return true;
+}
+
+bool fila_vazia(const Fila *f) {
+    return f && f->quantidade == 0;
+}
+```
+
+### Código cliente — `main.c`
+
+```c
+#include "fila.h"
+#include <stdio.h>
+
+int main(void) {
+    Fila *f = fila_criar(3);
+    if (!f) return 1;
+
+    if (!fila_enfileirar(f, 10) ||
+        !fila_enfileirar(f, 20) ||
+        !fila_enfileirar(f, 30)) {
+        fila_destruir(f);
+        return 1;
+    }
+
+    int valor;
+    while (fila_desenfileirar(f, &valor))
+        printf("%d\n", valor);
+
+    fila_destruir(f);
+    return 0;
+}
+```
+
+Salve os três arquivos na mesma pasta. Compile com `gcc -std=c11 -Wall -Wextra fila.c main.c -o fila`. Execute `./fila` (ou `.\fila.exe` no PowerShell).
+
+A saída esperada é:
+
+```text
+10
+20
+30
+```
+
+### Entendendo o contrato e os invariantes
+
+- Em uma inserção bem-sucedida, o valor passa a ocupar o final lógico da fila e a quantidade aumenta em um.
+- Em uma remoção bem-sucedida, o primeiro elemento é devolvido pelo ponteiro de saída e a quantidade diminui em um.
+- Uma operação que retorna `false` não altera a fila nem o valor de saída.
+- Nos estados válidos, `quantidade` está entre zero e `capacidade`, e ambos os índices estão entre zero e `capacidade - 1`.
+- A quantidade distingue uma fila cheia de uma vazia, mesmo quando os índices coincidem.
+
+O cliente usa somente as funções públicas. Uma implementação encadeada poderia substituí-la sem alterar o cliente, desde que preservasse também a capacidade e as regras de erro do contrato.
+
 ## 8. Resumo
 
 A especificação define o contrato; a interface apresenta as operações; a implementação realiza essas operações; e os invariantes ajudam a manter a estrutura em estados válidos.
 
+
+## Ponte para o Próximo Módulo
+
+No próximo módulo, aplicaremos esses conceitos aos TADs pilha, fila, lista e conjunto.
 
 ## Exercícios interativos
 
@@ -78,7 +250,7 @@ A especificação define o contrato; a interface apresenta as operações; a imp
 
 ```quiz
 {
-  "question": "Uma operação `remover()` exige que a lista não esteja vazia. Essa exigência é um exemplo de:",
+  "question": "Uma operação remover() exige que a lista não esteja vazia. Essa exigência é um exemplo de:",
   "options": [
     {
       "text": "Pós-condição",
@@ -89,11 +261,11 @@ A especificação define o contrato; a interface apresenta as operações; a imp
       "correct": true
     },
     {
-      "text": "Invariante de ordenação",
+      "text": "Invariante que exige lista sempre não vazia",
       "correct": false
     },
     {
-      "text": "Representação física",
+      "text": "Detalhe de representação interna",
       "correct": false
     }
   ],
@@ -106,23 +278,23 @@ A especificação define o contrato; a interface apresenta as operações; a imp
 
 ```quiz
 {
-  "question": "Após `desenfileirar()` terminar corretamente, o elemento que estava no início não deve mais pertencer à fila. Isso descreve uma:",
+  "question": "Após desenfileirar() terminar corretamente, a primeira ocorrência foi removida e a quantidade diminuiu em um. Isso descreve uma:",
   "options": [
     {
       "text": "Pré-condição",
       "correct": false
     },
     {
+      "text": "Invariante que exige fila sempre vazia",
+      "correct": false
+    },
+    {
+      "text": "Assinatura da função",
+      "correct": false
+    },
+    {
       "text": "Pós-condição",
       "correct": true
-    },
-    {
-      "text": "Variável global",
-      "correct": false
-    },
-    {
-      "text": "Escolha de compilador",
-      "correct": false
     }
   ],
   "correctFeedback": "Isso mesmo. A pós-condição descreve o resultado esperado depois da operação.",
@@ -137,19 +309,19 @@ A especificação define o contrato; a interface apresenta as operações; a imp
   "question": "Qual informação pertence à interface de um TAD?",
   "options": [
     {
-      "text": "A lista exata de endereços dos nós",
-      "correct": false
-    },
-    {
       "text": "As operações disponíveis e suas assinaturas",
       "correct": true
     },
     {
-      "text": "O código interno de alocação de memória",
+      "text": "O algoritmo interno de alocação",
       "correct": false
     },
     {
-      "text": "A disposição física dos dados na RAM",
+      "text": "A definição privada dos campos da estrutura",
+      "correct": false
+    },
+    {
+      "text": "A sequência de endereços dos nós",
       "correct": false
     }
   ],
