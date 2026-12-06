@@ -75,6 +75,7 @@
       "id": "organizacao-dados-arquivos",
       "title": "Organização de dados em arquivos",
       "summary": "Métodos de disposição e organização de dados em arquivos.",
+      "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
       "pages": [
         {
           "id": "campos-registros-e-chaves",
@@ -111,6 +112,7 @@
           "id": "slides-organizacao-dados-arquivos",
           "title": "Slides e vídeo",
           "summary": "Apresentação do tópico e vídeo explicativo.",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
           "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
         }
       ]
