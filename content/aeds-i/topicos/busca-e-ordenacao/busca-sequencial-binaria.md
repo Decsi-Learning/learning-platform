@@ -34,7 +34,7 @@ A **Busca Sequencial** é a estratégia mais direta possível: como não há gar
 - **Vantagem:** funciona sobre qualquer coleção de dados, mesmo completamente desordenada, e não exige pré-processamento.
 - **Limitação:** no pior caso (quando $x$ está na última posição ou não existe no vetor), todas as $n$ posições precisam ser verificadas, resultando em custo linear $O(n)$.
 
-> **Otimização clássica — Busca com Sentinela:** em vetores que possuem uma posição extra reservada ao final (`V[n]`), podemos gravar a própria chave $x$ em `V[n]` antes de iniciar o laço. Isso garante que a busca sempre encontrará $x$, eliminando o teste de limite `i < n` a cada iteração do `while` e reduzindo pela metade o número de comparações de controle do laço.
+> **Otimização clássica — Busca com Sentinela:** em vetores que possuem uma posição extra reservada ao final (`V[n]`), podemos gravar a própria chave $x$ em `V[n]` antes de iniciar o laço. Isso garante que a busca sempre encontrará $x$, eliminando o teste de limite `i < n` dentro de cada iteração do `while` (reduzindo os testes por iteração e exigindo apenas uma verificação final `i < n` após o laço).
 
 ### Visualização passo a passo — Busca Sequencial
 
@@ -98,7 +98,7 @@ Em vez de avançar de um em um, mantemos dois delimitadores que definem o interv
 
 Se em algum momento `inicio > fim`, o intervalo ativo tornou-se vazio e concluímos com certeza que $x$ não pertence ao vetor.
 
-> **Regra fundamental:** a cada comparação malsucedida, a Busca Binária **elimina metade dos candidatos restantes**. Partindo de $n$ elementos, o tamanho do intervalo cai sucessivamente para $n/2, n/4, n/8, \dots, 1$. O número máximo de passos $k$ satisfaz $2^k \le n$, o que implica no máximo $\lfloor \log_2 n \rfloor + 1$ comparações — complexidade $O(\log n)$.
+> **Regra fundamental:** a cada comparação malsucedida, a Busca Binária **elimina aproximadamente metade dos candidatos restantes** (descartando inclusive `V[meio]`). Partindo de $n$ elementos, após $k$ comparações malsucedidas restam no máximo $\lfloor n / 2^k \rfloor$ candidatos no intervalo ativo. Quando $2^k > n$, esse limite chega a $0$, o que garante no máximo $\lfloor \log_2 n \rfloor + 1$ comparações — complexidade $O(\log n)$.
 
 > **Atenção — Chaves duplicadas:** na presença de elementos repetidos ($V[i] = V[j] = x$), a Busca Binária padrão interrompe a execução assim que encontra `V[meio] == x`, retornando o índice de *uma* ocorrência qualquer (não necessariamente a primeira nem a última). Quando é necessário localizar exatamente o início ou o fim do bloco de repetições, utilizam-se variações conhecidas como ***lower bound*** (primeiro índice tal que $V[i] \ge x$) e ***upper bound*** (primeiro índice tal que $V[i] > x$).
 
@@ -133,7 +133,7 @@ Agora acompanhe a versão recursiva procurando por `x = 27` (valor ausente no ve
 
 ### 4.1 Implementação em C
 
-Um detalhe técnico importante em C diz respeito ao cálculo do índice central. Em vetores muito grandes (próximos ao limite de representação do tipo `int`, $2^{31} - 1$), a expressão clássica `(inicio + fim) / 2` pode causar **estouro de inteiro (*integer overflow*)**, resultando em um índice negativo e falha de segmentação (*Segmentation Fault*). A forma segura e recomendada é:
+Um detalhe técnico importante em C diz respeito ao cálculo do índice central. Em vetores muito grandes (com índices próximos ao limite de representação do tipo `int`, $2^{31} - 1$), a expressão clássica `(inicio + fim) / 2` pode causar **estouro de inteiro com sinal (*signed integer overflow*)**, o que em C constitui **comportamento indefinido (*undefined behavior*)** — podendo gerar um índice inválido (frequentemente negativo na prática) e falhas de acesso à memória. A forma segura e recomendada é:
 
 $$\text{meio} = \text{inicio} + \left\lfloor \frac{\text{fim} - \text{inicio}}{2} \right\rfloor$$
 
@@ -193,7 +193,7 @@ int main(void) {
 Ordenar um vetor de $n$ elementos com um algoritmo eficiente custa $O(n \log n)$. Portanto:
 
 - Se você precisa realizar **apenas uma única busca** em um vetor desordenado, usar **Busca Sequencial** diretamente ($O(n)$) é mais rápido do que ordenar ($O(n \log n)$) para depois aplicar Busca Binária ($O(\log n)$).
-- Se o vetor será consultado **$k$ vezes** (com $k$ grande, como em catálogos e consultas frequentes), o custo acumulado de $k$ buscas sequenciais seria $O(k \cdot n)$, enquanto ordenar uma vez e realizar $k$ buscas binárias custa $O(n \log n + k \log n)$ — uma diferença ordens de grandeza superior.
+- Se o vetor será consultado **$k$ vezes** (com $k$ grande, como em catálogos) e **permanecerá ordenado** entre as consultas (sem alterações frequentes que exijam reordenação), o custo acumulado de $k$ buscas sequenciais seria $O(k \cdot n)$, enquanto ordenar uma vez e realizar $k$ buscas binárias custa $O(n \log n + k \log n)$ — o que pode reduzir drasticamente o custo total quando há muitas consultas.
 
 | Critério | Busca Sequencial | Busca Binária (Iterativa) | Busca Binária (Recursiva) |
 |:--|:--|:--|:--|

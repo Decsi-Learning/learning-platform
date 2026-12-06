@@ -9,18 +9,24 @@
     "maxSlides": 12,
     "maxClipes": 22,
     "glossarioPronuncia": {
-      "AEDS I": "AEDS um",
-      "Mergesort": "Mêrge sórt",
-      "Quicksort": "Quícsórt",
-      "Heapsort": "Rípsórt",
-      "merge": "mêrge",
-      "wrapper": "ráper",
-      "malloc": "malóque",
-      "free": "frí",
+      "AEDS I": "Aédes um",
+      "AEDS": "Aédes",
+      "linguagem C": "linguagem Cê",
+      "em C": "em Cê",
+      "Mergesort": "Mérge sórte",
+      "merge": "mérge",
+      "Heapsort": "Rípi sórte",
+      "heap": "rípi",
+      "Quicksort": "Quíqui sórte",
       "in-place": "in plêice",
+      "wrapper": "ráper",
+      "malloc": "malóqui",
+      "free": "frí",
+      "NULL": "nulo",
+      "else": "élse",
+      "aux": "áux",
       "O(1)": "ordem de um",
       "O(n)": "ordem de êne",
-      "O(n²)": "ordem de êne ao quadrado",
       "O(log n)": "ordem de lóg de êne",
       "O(n log n)": "ordem de êne lóg de êne"
     }
@@ -59,7 +65,7 @@
       "clips": [
         {
           "speech": "No Quicksort, vimos dois pontos sensíveis: o pior caso teórico ainda pode chegar a n ao quadrado, e as trocas quebram a estabilidade. Proposto por John von Neumann em mil novecentos e quarenta e cinco, o Mergesort resolve exatamente esses dois desafios!",
-          "durationSeconds": 18,
+          "durationSeconds": 17,
           "avatarLive": true,
           "card": {
             "titulo": "A proposta de von Neumann",
@@ -90,7 +96,7 @@
         },
         {
           "speech": "Em vez de escolher pivô, o Mergesort corta o vetor exatamente ao meio até sobrarem blocos de um elemento e concentra todo o trabalho na intercalação durante o retorno. Antes de seguir, dê seu palpite na tela sobre a grande vantagem do Mergesort!",
-          "durationSeconds": 17,
+          "durationSeconds": 16,
           "pausa": true,
           "avatarLive": true,
           "focus": {
@@ -159,7 +165,7 @@
         }
       ],
       "motivoClipeExtra": "Atividade interativa: clipe 2 pausa esperando a resposta do palpite e clipe 3 comenta a opção correta.",
-      "durationSeconds": 46
+      "durationSeconds": 44
     },
     {
       "id": "s02",
@@ -178,7 +184,7 @@
       "clips": [
         {
           "speech": "Nesta aula, vamos percorrer as três etapas do Mergesort, visualizar a árvore de divisão e intercalação, rastrear o merge por dentro, escrever o código em linguagem C com alocação dinâmica segura e analisar por que ele garante n log n cobrando espaço extra linear.",
-          "durationSeconds": 18,
+          "durationSeconds": 17,
           "avatarLive": true,
           "card": {
             "titulo": "Roteiro da aula",
@@ -227,7 +233,7 @@
           "words": "audio/s02-c1.words.json"
         }
       ],
-      "durationSeconds": 18
+      "durationSeconds": 17
     },
     {
       "id": "s03",
@@ -254,7 +260,7 @@
       "clips": [
         {
           "speech": "O Mergesort segue três passos muito limpos. Primeiro, calcula o índice do meio e quebra o vetor em duas metades quase idênticas, sem fazer nenhuma comparação. Segundo, chama a si mesmo para ordenar cada metade até atingir blocos de um único elemento — que já estão ordenados por definição!",
-          "durationSeconds": 21,
+          "durationSeconds": 20,
           "avatarLive": true,
           "focus": {
             "passo": 1
@@ -337,7 +343,7 @@
           "words": "audio/s03-c2.words.json"
         }
       ],
-      "durationSeconds": 42
+      "durationSeconds": 41
     },
     {
       "id": "s04",
@@ -564,7 +570,7 @@
               ]
             },
             {
-              "t": 12.0,
+              "t": 12,
               "pose": "point",
               "text": "Metade esquerda vence no empate",
               "nota": "Mantém a ordem relativa original",
@@ -580,7 +586,7 @@
         },
         {
           "speech": "E veja a boa prática de engenharia na função wrapper mergesort: alocamos um único vetor auxiliar aux com malloc antes da recursão, checamos se deu NULL para não deixar o vetor bagunçado pela metade e liberamos com free no final. Isso evita milhares de chamadas a malloc durante a recursão!",
-          "durationSeconds": 19,
+          "durationSeconds": 18,
           "avatarLive": true,
           "card": {
             "titulo": "Wrapper com malloc único",
@@ -618,7 +624,7 @@
           "words": "audio/s06-c2.words.json"
         }
       ],
-      "durationSeconds": 38
+      "durationSeconds": 37
     },
     {
       "id": "s07",
@@ -663,7 +669,7 @@
       "clips": [
         {
           "speech": "Na nossa régua técnica, o Mergesort entrega um perfil muito claro: melhor caso, caso médio e pior caso cravados em ordem de n log n, com estabilidade garantida. O único preço cobrado é não ser in-place: em vetores na memória principal, ele precisa de um arranjo auxiliar de tamanho ordem de n.",
-          "durationSeconds": 21,
+          "durationSeconds": 20,
           "avatarLive": true,
           "card": {
             "titulo": "Trade-off do Mergesort",
@@ -686,7 +692,7 @@
               ]
             },
             {
-              "t": 12.0,
+              "t": 12,
               "pose": "think",
               "text": "Preço: vetor auxiliar O(n)",
               "nota": "Não é in-place em vetores",
@@ -701,7 +707,7 @@
           "words": "audio/s07-c1.words.json"
         }
       ],
-      "durationSeconds": 21
+      "durationSeconds": 20
     },
     {
       "id": "s08",
@@ -718,7 +724,7 @@
       "clips": [
         {
           "speech": "Teste de atenção no código! Se trocarmos menor ou igual por apenas menor estrito dentro da função intercalar, o Mergesort continua estável? Leia a afirmação na tela e escolha mito ou realidade!",
-          "durationSeconds": 15,
+          "durationSeconds": 14,
           "pausa": true,
           "avatarLive": true,
           "focus": {
@@ -787,7 +793,7 @@
         }
       ],
       "motivoClipeExtra": "Atividade interativa: clipe 1 pausa no mito-realidade e clipe 2 comenta a resposta após a escolha.",
-      "durationSeconds": 28
+      "durationSeconds": 27
     },
     {
       "id": "s09",

@@ -9,17 +9,21 @@
     "maxSlides": 14,
     "maxClipes": 26,
     "glossarioPronuncia": {
-      "AEDS I": "AEDS um",
-      "Shellsort": "Xéusórt",
-      "Insertion Sort": "Insérxon Sórt",
-      "Quicksort": "Quícsórt",
-      "gap": "guép",
-      "gaps": "guéps",
-      "Knuth": "Canúf",
+      "AEDS I": "Aédes um",
+      "AEDS": "Aédes",
+      "linguagem C": "linguagem Cê",
+      "em C": "em Cê",
+      "Quicksort": "Quíqui sórte",
+      "Shellsort": "Xél sórte",
+      "Insertion Sort": "Insérxon sórte",
+      "Insertion": "Insérxon",
+      "Knuth": "Canúti",
       "in-place": "in plêice",
+      "gaps": "guéps",
+      "gap": "guép",
       "O(1)": "ordem de um",
       "O(n)": "ordem de êne",
-      "O(n²)": "ordem de êne ao quadrado",
+      "O(log n)": "ordem de lóg de êne",
       "O(n log n)": "ordem de êne lóg de êne"
     }
   },
@@ -145,7 +149,7 @@
               "item": 0
             },
             {
-              "t": 8.0,
+              "t": 8,
               "pose": "point",
               "text": "Só h = 1 fecha a ordenação",
               "nota": "E já encontra o vetor quase pronto",
@@ -276,7 +280,7 @@
         },
         {
           "speech": "A grande vantagem aparece no último passo, quando h chega em um. Como o Insertion Sort é muito rápido em vetores quase ordenados e os saltos anteriores já eliminaram as inversões distantes, a passada final só faz ajustes curtos entre vizinhos e termina quase em tempo linear!",
-          "durationSeconds": 17,
+          "durationSeconds": 18,
           "avatarLive": true,
           "focus": {
             "passo": 2
@@ -309,7 +313,7 @@
           "words": "audio/s03-c2.words.json"
         }
       ],
-      "durationSeconds": 37
+      "durationSeconds": 38
     },
     {
       "id": "s04",
@@ -661,7 +665,7 @@
         },
         {
           "speech": "Por dentro, é literalmente o Insertion Sort com passo h: guardamos a chave V de i, comparamos com V de j menos h e deslocamos recuando j de h em h posições. Ao acabar a rodada, dividimos h por três na divisão inteira — o que percorre a sequência de Knuth de trás para frente até h igual a um!",
-          "durationSeconds": 20,
+          "durationSeconds": 21,
           "avatarLive": true,
           "card": {
             "titulo": "Insertion Sort de passo h",
@@ -699,7 +703,7 @@
           "words": "audio/s07-c2.words.json"
         }
       ],
-      "durationSeconds": 40
+      "durationSeconds": 41
     },
     {
       "id": "s08",
@@ -804,7 +808,7 @@
       "visual": {
         "afirmacao": "Como o Shellsort executa Insertion Sort em cada subvetor, ele também é um algoritmo de ordenação ESTÁVEL.",
         "mito": true,
-        "dica": "Lembre-se do que vimos no módulo anterior sobre trocas ou deslocamentos de longa distância (h > 1).",
+        "dica": "Lembre-se do que vimos nos módulos anteriores sobre trocas ou deslocamentos de longa distância (h > 1).",
         "explicacao": "Mito! Embora o Insertion Sort com h = 1 seja estável, os deslocamentos com salto h > 1 no Shellsort podem saltar por cima de elementos intermediários que têm a mesma chave, invertendo sua ordem relativa original."
       },
       "clips": [
@@ -1015,7 +1019,7 @@
       "clips": [
         {
           "speech": "Toque nos quatro cartões da tela para revisar: saltos decrescentes, passo obrigatório h igual a um, sequência de Knuth e execução in-place em ordem de um. Agora vamos dar o próximo salto de desempenho na trilha e alcançar ordem de n log n com Divisão e Conquista no Quicksort. Até lá!",
-          "durationSeconds": 19,
+          "durationSeconds": 20,
           "avatarLive": true,
           "card": {
             "titulo": "Resumo e próximo passo",
@@ -1045,7 +1049,7 @@
           "words": "audio/s11-c1.words.json"
         }
       ],
-      "durationSeconds": 19
+      "durationSeconds": 20
     }
   ]
 }

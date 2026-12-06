@@ -9,21 +9,29 @@
     "maxSlides": 12,
     "maxClipes": 22,
     "glossarioPronuncia": {
-      "AEDS I": "AEDS um",
-      "Heapsort": "Rípsórt",
-      "Max-Heap": "Máx Ríp",
-      "Mergesort": "Mêrge sórt",
-      "Quicksort": "Quícsórt",
-      "Selection Sort": "Selécxon Sórt",
-      "Shellsort": "Xéusórt",
-      "Bubble Sort": "Bâbol Sórt",
-      "Insertion Sort": "Insérxon Sórt",
-      "sift_down": "síft dáun",
-      "build-heap": "bíld ríp",
+      "AEDS I": "Aédes um",
+      "AEDS": "Aédes",
+      "linguagem C": "linguagem Cê",
+      "em C": "em Cê",
+      "Mergesort": "Mérge sórte",
+      "merge": "mérge",
+      "Heapsort": "Rípi sórte",
+      "Max-Heap": "Máx Rípi",
+      "heap": "rípi",
+      "Quicksort": "Quíqui sórte",
+      "Shellsort": "Xél sórte",
+      "Insertion": "Insérxon",
+      "Bubble Sort": "Bâbou sórte",
+      "Bubble": "Bâbou",
+      "Selection Sort": "Selécxon sórte",
+      "Selection": "Selécxon",
+      "Knuth": "Canúti",
       "in-place": "in plêice",
+      "while": "uáil",
+      "sift down": "síft dáun",
+      "aux": "áux",
       "O(1)": "ordem de um",
       "O(n)": "ordem de êne",
-      "O(n²)": "ordem de êne ao quadrado",
       "O(log n)": "ordem de lóg de êne",
       "O(n log n)": "ordem de êne lóg de êne"
     }
@@ -204,7 +212,7 @@
               ]
             },
             {
-              "t": 10.0,
+              "t": 10,
               "pose": "point",
               "text": "Código iterativo in-place em C",
               "nota": "Reutilizando a função sift_down",
@@ -215,7 +223,7 @@
               ]
             },
             {
-              "t": 14.0,
+              "t": 14,
               "pose": "wave",
               "text": "Síntese final de toda a trilha",
               "nota": "Quando escolher cada algoritmo",
@@ -321,7 +329,7 @@
               ]
             },
             {
-              "t": 14.0,
+              "t": 14,
               "pose": "point",
               "text": "sift_down restaura em O(log n)",
               "nota": "n - 1 extrações × O(log n) = O(n log n)",
@@ -693,7 +701,7 @@
         ]
       },
       "conexao": {
-        "texto": "Na prática: Heapsort é um pouco mais lento que o Quicksort (menor localidade de cache e ~2x mais comparações), mas vence quando memória O(1) e pior caso O(n log n) são inegociáveis."
+        "texto": "*Quicksort usa O(log n) na pilha no caso médio e O(n) no pior caso. Na prática, o Heapsort é um pouco mais lento que o Quicksort (menor localidade de cache e ~2x mais comparações), mas vence quando memória O(1) e pior caso O(n log n) são inegociáveis."
       },
       "clips": [
         {
@@ -737,7 +745,7 @@
         },
         {
           "speech": "E no topo estão os três gigantes de ordem de n log n: Quicksort é o campeão de velocidade prática, mas tem pior caso n ao quadrado; Mergesort garante n log n e estabilidade, porém cobra memória ordem de n; e o Heapsort garante n log n em ordem de um de espaço, sendo apenas instável e um pouco menos amigável ao cache!",
-          "durationSeconds": 23,
+          "durationSeconds": 22,
           "avatarLive": true,
           "card": {
             "titulo": "Como decidir no topo",
@@ -775,7 +783,7 @@
           "words": "audio/s07-c2.words.json"
         }
       ],
-      "durationSeconds": 44
+      "durationSeconds": 43
     },
     {
       "id": "s08",

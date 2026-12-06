@@ -9,13 +9,18 @@
     "maxSlides": 16,
     "maxClipes": 26,
     "glossarioPronuncia": {
-      "AEDS I": "AEDS um",
+      "AEDS I": "Aédes um",
+      "AEDS": "Aédes",
+      "linguagem C": "linguagem Cê",
+      "em C": "em Cê",
+      "lower bound": "lôuer báundi",
+      "upper bound": "âper báundi",
+      "while": "uáil",
+      "overflow": "ouverflôu",
       "O(1)": "ordem de um",
       "O(n)": "ordem de êne",
       "O(log n)": "ordem de lóg de êne",
-      "O(n log n)": "ordem de êne lóg de êne",
-      "lower bound": "lôuer báund",
-      "upper bound": "âper báund"
+      "O(n log n)": "ordem de êne lóg de êne"
     }
   },
   "slides": [
@@ -52,7 +57,7 @@
       "clips": [
         {
           "speech": "Bem-vindo à unidade de Busca e Ordenação de AEDS um! Pense em procurar o seu nome em uma pilha de provas totalmente embaralhadas. Não tem truque: você olha folha por folha até encontrar.",
-          "durationSeconds": 14,
+          "durationSeconds": 13,
           "avatarLive": true,
           "card": {
             "titulo": "Intuição inicial",
@@ -151,7 +156,7 @@
           "words": "audio/s01-c3.words.json"
         }
       ],
-      "durationSeconds": 43,
+      "durationSeconds": 42,
       "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
@@ -380,7 +385,7 @@
       "body": "Eliminando o teste de limite i < n dentro do laço",
       "visual": {
         "trecho": "int busca_sequencial_sentinela(int V[], int n, int x) {\n    int i = 0;\n    V[n] = x; // grava a sentinela na posição extra\n    while (V[i] != x) {\n        i++;\n    }\n    if (i < n) return i;\n    return -1;\n}",
-        "explicacao": "Exige vetor com capacidade para n + 1 elementos. Mantém O(n) assintoticamente, mas corta pela metade os testes do laço."
+        "explicacao": "Exige vetor com capacidade para n + 1 elementos. Mantém O(n) assintoticamente, mas elimina o teste de limite i < n em cada iteração do laço."
       },
       "clips": [
         {
@@ -423,7 +428,7 @@
           "words": "audio/s05-c1.words.json"
         },
         {
-          "speech": "Como x garantidamente está lá no fim, o laço while só testa se V de i é diferente de x, cortando pela metade as comparações de controle! Quando o laço termina, um único if decide: se i for menor que n, achamos antes da sentinela; se i for igual a n, x não existia e devolvemos menos um.",
+          "speech": "Como x garantidamente está lá no fim, o laço while só testa se V de i é diferente de x, eliminando a verificação de limite a cada iteração! Quando o laço termina, um único if decide: se i for menor que n, achamos antes da sentinela; se i for igual a n, x não existia e devolvemos menos um.",
           "durationSeconds": 20,
           "avatarLive": true,
           "card": {
@@ -784,18 +789,18 @@
         "trecho": "int busca_binaria_iterativa(const int V[], int n, int x) {\n    int inicio = 0, fim = n - 1;\n    while (inicio <= fim) {\n        int meio = inicio + (fim - inicio) / 2;\n        if (V[meio] == x) return meio;\n        else if (x < V[meio]) fim = meio - 1;\n        else inicio = meio + 1;\n    }\n    return -1;\n}",
         "explicacao": "A versão recursiva faz as mesmas comparações em O(log n), mas empilha chamadas e usa O(log n) de memória auxiliar na pilha."
       },
-      "erroComum": "Nunca escreva (inicio + fim) / 2 em vetores gigantes: se inicio e fim forem próximos de 2 bilhões, a soma ultrapassa INT_MAX (2³¹ - 1), vira negativa e causa falha de segmentação.",
+      "erroComum": "Nunca escreva (inicio + fim) / 2 em vetores gigantes: se inicio e fim forem próximos de 2 bilhões, a soma ultrapassa INT_MAX (2³¹ - 1), gerando estouro de inteiro com sinal (comportamento indefinido em C, podendo produzir índice inválido).",
       "clips": [
         {
-          "speech": "Na implementação em linguagem C, há um bug famoso que já derrubou até bibliotecas reais. Muita gente calcula o meio somando início mais fim e dividindo por dois. Só que em vetores gigantes, somar dois inteiros perto de dois bilhões estoura o limite de trinta e dois bits e vira um índice negativo!",
-          "durationSeconds": 20,
+          "speech": "Na implementação em linguagem C, há um bug famoso que já derrubou até bibliotecas reais. Muita gente calcula o meio somando início mais fim e dividindo por dois. Só que em vetores gigantes, somar dois inteiros perto de dois bilhões estoura o limite de trinta e dois bits — o que em C é comportamento indefinido e pode gerar um índice inválido!",
+          "durationSeconds": 22,
           "avatarLive": true,
           "card": {
             "titulo": "A armadilha do overflow",
             "itens": [
               "Evite (inicio + fim) / 2",
               "Soma pode passar de 2³¹ - 1",
-              "Índice negativo → crash"
+              "Undefined behavior → índice inválido"
             ]
           },
           "beats": [
@@ -865,7 +870,7 @@
           "words": "audio/s09-c2.words.json"
         }
       ],
-      "durationSeconds": 41
+      "durationSeconds": 43
     },
     {
       "id": "s10",
@@ -881,31 +886,31 @@
       },
       "clips": [
         {
-          "speech": "Um cuidado prático importante: e se a chave procurada aparecer repetida várias vezes no vetor ordenado? Leia a afirmação na tela e decida se ela é mito ou realidade. Lembre-se: a busca binária padrão para imediatamente no primeiro meio que bater com x — para achar as bordas, usamos lower bound e upper bound.",
-          "durationSeconds": 20,
+          "speech": "Um cuidado prático importante: e se a chave procurada aparecer repetida várias vezes no vetor ordenado? Leia a afirmação na tela, pause um instante e decida se ela é mito ou realidade!",
+          "durationSeconds": 12,
           "avatarLive": true,
           "card": {
             "titulo": "Chaves duplicadas",
             "itens": [
-              "Padrão para assim que V[meio] == x",
-              "Lower bound: 1º índice com V[i] ≥ x",
-              "Upper bound: 1º índice com V[i] > x"
+              "E se x aparecer várias vezes?",
+              "Pense no teste V[meio] == x",
+              "Marque mito ou realidade na tela"
             ]
           },
           "beats": [
             {
               "t": 0,
               "pose": "think",
-              "text": "Mito ou realidade?",
-              "nota": "Responda na tela antes de continuar",
+              "text": "E se houver chaves repetidas?",
+              "nota": "Pense no comportamento da busca padrão",
               "item": 0
             },
             {
-              "t": 10.96,
+              "t": 6.5,
               "pose": "point",
-              "text": "Lower bound e upper bound",
-              "nota": "Encontram o início e o fim do bloco",
-              "item": 1
+              "text": "Mito ou realidade?",
+              "nota": "Responda na tela antes de continuar",
+              "item": 2
             }
           ],
           "audio": "audio/s10-c1.mp3",
@@ -950,7 +955,7 @@
           "words": "audio/s10-c2.words.json"
         }
       ],
-      "durationSeconds": 34,
+      "durationSeconds": 26,
       "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
