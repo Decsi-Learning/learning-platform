@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+<svg data-tema="auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
   <title id="t">Árvore Patricia com as chaves B, C, H, J, Q e W</title>
   <desc id="d">Cada chave tem 5 bits. A raiz testa o bit 1. À esquerda, um nó testa o bit 2: seu filho esquerdo testa o bit 5 e separa B (00010) de C (00011); seu filho direito testa o bit 4 e separa H (01000) de J (01010). À direita da raiz, um nó testa o bit 3 e separa Q (10001) de W (10111). Os bits 3 e 4 são pulados no caminho até B e C, e o bit 2 é pulado no caminho até Q e W.</desc>
-  <rect width="760" height="500" fill="#ffffff"/>
+  <rect width="760" height="500" style="fill:var(--svg-fundo,#ffffff)"/>
 
-  <text x="20" y="30" font-size="16" font-weight="bold" fill="#1e3a8a">Árvore Patricia com as chaves B, C, H, J, Q e W (5 bits cada)</text>
+  <text x="20" y="30" font-size="16" font-weight="bold" style="fill:var(--svg-titulo,#1e3a8a)">Árvore Patricia com as chaves B, C, H, J, Q e W (5 bits cada)</text>
 
   <!-- Arestas -->
-  <g stroke="#4e575d" stroke-width="2.5" fill="none">
+  <g style="stroke:var(--svg-linha,#4e575d)" stroke-width="2.5" fill="none">
     <line x1="380" y1="85" x2="220" y2="185"/>
     <line x1="380" y1="85" x2="580" y2="185"/>
     <line x1="220" y1="185" x2="130" y2="290"/>
@@ -20,7 +20,7 @@
   </g>
 
   <!-- Bits nas arestas -->
-  <g font-family="Courier New, monospace" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a" stroke="#ffffff" stroke-width="5" paint-order="stroke">
+  <g font-family="Courier New, monospace" font-size="17" font-weight="bold" text-anchor="middle" style="fill:var(--svg-azul,#1e3a8a);stroke:var(--svg-fundo,#ffffff)" stroke-width="5" paint-order="stroke">
     <text x="290" y="128">0</text>
     <text x="490" y="128">1</text>
     <text x="164" y="235">0</text>
@@ -34,7 +34,7 @@
   </g>
 
   <!-- Bits pulados -->
-  <g font-size="12" font-weight="bold" fill="#1e3a8a">
+  <g font-size="12" font-weight="bold" style="fill:var(--svg-azul,#1e3a8a)">
     <text x="18" y="232">pula os bits 3 e 4</text>
     <text x="604" y="135">pula o bit 2</text>
   </g>
@@ -91,11 +91,11 @@
   </g>
 
   <!-- Legenda -->
-  <g font-size="13" fill="#292d30">
+  <g font-size="13" style="fill:var(--svg-texto,#292d30)">
     <circle cx="470" cy="400" r="11" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
     <text x="490" y="405">nó interno: qual bit testar</text>
     <rect x="459" y="428" width="22" height="18" rx="5" fill="#f5eaed" stroke="#9b123b" stroke-width="2"/>
     <text x="490" y="442">folha: guarda a chave inteira</text>
-    <text x="459" y="474" font-size="12" fill="#687178">bit 0 → esquerda · bit 1 → direita</text>
+    <text x="459" y="474" font-size="12" style="fill:var(--svg-suave,#687178)">bit 0 → esquerda · bit 1 → direita</text>
   </g>
 </svg>

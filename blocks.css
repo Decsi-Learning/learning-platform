@@ -1103,3 +1103,17 @@ html[data-theme="dark"] .markdown .codigo-code code, html[data-theme="dark"] .ma
 .markdown .rg-info { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 14px; }
 .markdown .rg-info dt { font-weight: 800; }
 .markdown .rg-info dd { margin: 0; }
+
+/* Figuras SVG com data-tema="auto" (colocadas direto na página): cores que acompanham o tema claro/escuro.
+   No modo claro valem as cores de reserva escritas no próprio SVG. */
+.markdown svg.svg-tema { display: block; height: auto; overflow: hidden; }
+html[data-theme="dark"] .markdown {
+  --svg-fundo: #232629;
+  --svg-titulo: #9cc0ff;
+  --svg-texto: #e4e6e8;
+  --svg-suave: #a3a9ac;
+  --svg-linha: #9aa0a6;
+  --svg-grade: #3c4145;
+  --svg-destaque: #e8a0b4;
+  --svg-azul: #93c5fd;
+}
