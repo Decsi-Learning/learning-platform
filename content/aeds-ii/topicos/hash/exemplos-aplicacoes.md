@@ -23,7 +23,7 @@ Os três tópicos anteriores construíram a teoria de **Tabelas Hash**. Aqui ela
 |:---|:---|:---|
 | [Função de dispersão](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=funcao-dispersao), [Tratamento de colisões](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=tratamento-colisoes) e [Eficiência](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=eficiencia) | AEDS II · Hash | Aparecem juntos nos laboratórios: escolha da função, sondagem com marcador de remoção, fator de carga $\alpha$ e rehashing |
 | [LZW](../../../../topico.html?trilha=aeds-ii&id=compressao-dados&pagina=lzw) | AEDS II | Usa tabela hash para consultar o dicionário de subsequências em tempo médio $O(1)$ durante a compressão |
-| [Árvore Trie](../../../../topico.html?trilha=aeds-ii&id=arvore-trie) e [Árvore Patricia](../../../../topico.html?trilha=aeds-ii&id=arvore-patricia) | AEDS II | Complementam tabelas hash na busca de textos: hash busca igualdade exata; Tries preservam prefixos e ordem |
+| [Árvore Trie](../../../../topico.html?trilha=aeds-ii&id=arvores-avancadas&pagina=arvore-trie) e [Árvore Patricia](../../../../topico.html?trilha=aeds-ii&id=arvores-avancadas&pagina=arvore-patricia) | AEDS II | Complementam tabelas hash na busca de textos: hash busca igualdade exata; Tries preservam prefixos e ordem |
 | [Árvores Binárias](../../../../topico.html?trilha=aeds-i&id=estruturas-dados-hierarquicas&pagina=arvores-binarias) e [Árvores Vermelho e Preto](../../../../topico.html?trilha=aeds-i&id=estruturas-dados-hierarquicas&pagina=arvores-vermelho-preto) | AEDS I | Contraste com buscas em $O(\log n)$ e uso em buckets longos de bibliotecas como o `HashMap` do Java |
 
 ---

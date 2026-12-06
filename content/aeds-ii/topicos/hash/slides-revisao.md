@@ -23,7 +23,7 @@ Esta página encerra a unidade de **Tabelas Hash** em AEDS II, reunindo a aula n
 | [Função de dispersão](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=funcao-dispersao) e [Tratamento de colisões](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=tratamento-colisoes) | AEDS II · Hash | Base conceitual e arquitetural sintetizada nos módulos 1 a 4 da aula narrada |
 | [Eficiência de tabelas hash](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=eficiencia) e [Exemplos e aplicações](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=exemplos-aplicacoes) | AEDS II · Hash | Análise de $\alpha$, rehashing, simulador e casos reais revisados nos módulos 5 e 6 |
 | [Exercícios](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=exercicios) | AEDS II · Hash | Retorne às 10 questões sempre que identificar algum ponto para reforçar na revisão |
-| [Árvore Trie](../../../../topico.html?trilha=aeds-ii&id=arvore-trie) e [Árvores Vermelho e Preto](../../../../topico.html?trilha=aeds-i&id=estruturas-dados-hierarquicas&pagina=arvores-vermelho-preto) | AEDS I e II | Alternativas complementares quando o problema exige ordem, prefixos ou busca por intervalo |
+| [Árvore Trie](../../../../topico.html?trilha=aeds-ii&id=arvores-avancadas&pagina=arvore-trie) e [Árvores Vermelho e Preto](../../../../topico.html?trilha=aeds-i&id=estruturas-dados-hierarquicas&pagina=arvores-vermelho-preto) | AEDS I e II | Alternativas complementares quando o problema exige ordem, prefixos ou busca por intervalo |
 
 ---
 

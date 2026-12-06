@@ -166,7 +166,39 @@
         summarizeButton.disabled = false;
       }
     });
-    const topicId = new URLSearchParams(window.location.search).get("id");
+        const topicParams = new URLSearchParams(window.location.search);
+
+// Compatibilidade com os antigos tópicos de árvores avançadas.
+const legacyAdvancedTrees = new Set([
+  "arvore-trie",
+  "arvore-radix",
+  "arvore-patricia",
+  "segment-tree",
+  "quadtree-octree"
+]);
+
+  const requestedTopicId = topicParams.get("id");
+
+  if (trackId === "aeds-ii" && legacyAdvancedTrees.has(requestedTopicId)) {
+    const requestedPageId = topicParams.get("pagina");
+
+    topicParams.set("id", "arvores-avancadas");
+
+    if (!requestedPageId || requestedPageId === "aula-narrada") {
+      topicParams.set("pagina", requestedTopicId);
+    }
+
+      const updatedUrl = new URL(window.location.href);
+      updatedUrl.search = topicParams.toString();
+
+        window.history.replaceState(
+        window.history.state,
+        "",
+        updatedUrl.href
+      );
+    }
+
+    const topicId = topicParams.get("id");
     let quizGate = null;
     let currentPageRef = null;
     let currentPageMarkedCompleted = false;
