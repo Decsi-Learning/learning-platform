@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-labelledby="t d">
+  <title id="t">Como o KMP usa a maior borda para escorregar o padrão sem voltar no texto</title>
+  <desc id="d">A parte superior ilustra a borda AB no prefixo ABAB (falha[3] = 2). A parte inferior mostra uma falha em T[4]=D contra P[4]=C: em vez de retroceder i no texto, o KMP alinha o prefixo AB sobre o sufixo AB já casado e retoma a comparação em P[2] com o mesmo i=4.</desc>
+  <style>
+    .bg{fill:#f9ecf1}
+    .card{fill:#fff;stroke:#e0cdd5;stroke-width:1.5}
+    .box{fill:#fff;stroke:#d9c3cd;stroke-width:1.5}
+    .soft{fill:#a5003d;fill-opacity:.13;stroke:#a5003d;stroke-width:2}
+    .v{fill:#a5003d;stroke:#76102f;stroke-width:1.5}
+    .err{fill:#4a3a42;stroke:#a5003d;stroke-width:2.2}
+    .col-fix{fill:#a5003d;fill-opacity:.07;stroke:#a5003d;stroke-width:1.5;stroke-dasharray:5 4}
+    .ln{stroke:#a5003d;fill:none;stroke-width:2.2}
+    .a{fill:#a5003d}
+    .title{fill:#241f22;font:700 15px system-ui,"Segoe UI",sans-serif}
+    .t{fill:#241f22;font:600 13.5px system-ui,"Segoe UI",sans-serif}
+    .m{fill:#6a5f64;font:12.5px system-ui,"Segoe UI",sans-serif}
+    .acc{fill:#a5003d;font:700 12.5px system-ui,"Segoe UI",sans-serif}
+    .ch{fill:#241f22;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ch-acc{fill:#76102f;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .w{fill:#fff;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ew{fill:#fff;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-weight:700}
+    @media(prefers-color-scheme:dark){
+      .bg{fill:#2c1f26}
+      .card{fill:#23191f;stroke:#4a3a42}
+      .box{fill:#1e181c;stroke:#4a3a42}
+      .soft{fill:#ff7aa5;fill-opacity:.17;stroke:#ff7aa5}
+      .v{fill:#ff7aa5;stroke:#ff7aa5}
+      .err{fill:#4a3a42;stroke:#ff7aa5}
+      .col-fix{fill:#ff7aa5;fill-opacity:.1;stroke:#ff7aa5}
+      .ln{stroke:#ff7aa5}
+      .a{fill:#ff7aa5}
+      .title,.t{fill:#f3ecef}
+      .m{fill:#b9adb3}
+      .acc,.ch-acc{fill:#ff7aa5}
+      .ch{fill:#f3ecef}
+      .w{fill:#1a0610}
+      .ew{fill:#f3ecef}
+    }
+  </style>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0L10,5L0,10z" class="a"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="760" height="390" rx="16"/>
+
+  <!-- Seção 1: Conceito de borda -->
+  <rect class="card" x="20" y="16" width="720" height="114" rx="12"/>
+  <text class="title" x="36" y="42">1. Borda de P[0..3] = ABAB → falha[3] = 2</text>
+
+  <g text-anchor="middle">
+    <rect class="v" x="36" y="56" width="46" height="38" rx="8"/><text class="w" x="59" y="82">A</text>
+    <rect class="v" x="86" y="56" width="46" height="38" rx="8"/><text class="w" x="109" y="82">B</text>
+    <rect class="soft" x="136" y="56" width="46" height="38" rx="8"/><text class="ch-acc" x="159" y="82">A</text>
+    <rect class="soft" x="186" y="56" width="46" height="38" rx="8"/><text class="ch-acc" x="209" y="82">B</text>
+  </g>
+  <text class="acc" x="84" y="114" text-anchor="middle">prefixo "AB"</text>
+  <text class="m" x="184" y="114" text-anchor="middle" style="font-weight:700">sufixo "AB"</text>
+  <path class="ln" d="M84,52 Q134,34 180,52" marker-end="url(#seta)"/>
+
+  <text class="t" x="266" y="72" style="font-weight:400">O trecho <tspan class="mono acc">AB</tspan> é o maior prefixo próprio de <tspan class="mono">ABAB</tspan></text>
+  <text class="t" x="266" y="93" style="font-weight:400">que também aparece como sufixo.</text>
+  <text class="acc" x="266" y="114">Se P[4] falhar, os 2 últimos caracteres casados formam "AB".</text>
+
+  <!-- Seção 2: Deslizamento sem voltar i -->
+  <text class="title" x="24" y="158">2. Falha em i = 4: o padrão escorrega e o índice i nunca volta</text>
+
+  <!-- Faixa vertical marcando i = 4 fixo -->
+  <rect class="col-fix" x="336" y="170" width="54" height="196" rx="8"/>
+  <text class="acc" x="363" y="382" text-anchor="middle">i = 4 (fixo!)</text>
+
+  <!-- Texto T -->
+  <text class="t" x="24" y="206">Texto T:</text>
+  <g text-anchor="middle">
+    <rect class="box" x="132" y="180" width="46" height="38" rx="8"/><text class="ch" x="155" y="206">A</text>
+    <rect class="box" x="184" y="180" width="46" height="38" rx="8"/><text class="ch" x="207" y="206">B</text>
+    <rect class="soft" x="236" y="180" width="46" height="38" rx="8"/><text class="ch-acc" x="259" y="206">A</text>
+    <rect class="soft" x="288" y="180" width="46" height="38" rx="8"/><text class="ch-acc" x="311" y="206">B</text>
+    <rect class="err" x="340" y="180" width="46" height="38" rx="8"/><text class="ew" x="363" y="206">D</text>
+    <rect class="box" x="392" y="180" width="46" height="38" rx="8"/><text class="ch" x="415" y="206">A</text>
+    <rect class="box" x="444" y="180" width="46" height="38" rx="8"/><text class="ch" x="467" y="206">B</text>
+    <rect class="box" x="496" y="180" width="46" height="38" rx="8"/><text class="ch" x="519" y="206">A</text>
+  </g>
+
+  <!-- Padrão antes -->
+  <text class="m" x="24" y="264" style="font-weight:700">Antes (q=4):</text>
+  <g text-anchor="middle">
+    <rect class="box" x="132" y="238" width="46" height="38" rx="8"/><text class="ch" x="155" y="264">A</text>
+    <rect class="box" x="184" y="238" width="46" height="38" rx="8"/><text class="ch" x="207" y="264">B</text>
+    <rect class="soft" x="236" y="238" width="46" height="38" rx="8"/><text class="ch-acc" x="259" y="264">A</text>
+    <rect class="soft" x="288" y="238" width="46" height="38" rx="8"/><text class="ch-acc" x="311" y="264">B</text>
+    <rect class="err" x="340" y="238" width="46" height="38" rx="8"/><text class="ew" x="363" y="264">C</text>
+  </g>
+  <text class="acc" x="404" y="262">P[4] = C ≠ T[4] = D → consulta falha[3] = 2</text>
+
+  <!-- Seta do escorregamento -->
+  <path class="ln" d="M180,282 C180,304 284,290 284,312" marker-end="url(#seta)"/>
+  <text class="acc" x="172" y="308" text-anchor="end">escorrega 2</text>
+
+  <!-- Padrão depois -->
+  <text class="acc" x="24" y="344">Depois (q=2):</text>
+  <g text-anchor="middle">
+    <rect class="v" x="236" y="318" width="46" height="38" rx="8"/><text class="w" x="259" y="344">A</text>
+    <rect class="v" x="288" y="318" width="46" height="38" rx="8"/><text class="w" x="311" y="344">B</text>
+    <rect class="soft" x="340" y="318" width="46" height="38" rx="8"/><text class="ch-acc" x="363" y="344">A</text>
+    <rect class="box" x="392" y="318" width="46" height="38" rx="8"/><text class="ch" x="415" y="344">B</text>
+    <rect class="box" x="444" y="318" width="46" height="38" rx="8"/><text class="ch" x="467" y="344">C</text>
+  </g>
+  <text class="acc" x="504" y="335">"AB" já está casado!</text>
+  <text class="m" x="504" y="352">Retoma comparando P[2] com T[4]</text>
+</svg>

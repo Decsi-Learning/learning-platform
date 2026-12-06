@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 375" role="img" aria-labelledby="t d">
+  <title id="t">Saltos sublineares no Boyer-Moore-Horspool (BMH)</title>
+  <desc id="d">Diagrama do BMH procurando ABRA em CABDACABRA. Comparando da direita para a esquerda, a janela s=0 falha em D e salta 4 posições direto para s=4, ignorando caracteres intermediários. Em s=4 falha em B e salta 2 para s=6, onde encontra ABRA com apenas 3 janelas e 6 comparações.</desc>
+  <style>
+    .bg{fill:#f9ecf1}
+    .card{fill:#fff;stroke:#e0cdd5;stroke-width:1.5}
+    .badge{fill:#a5003d;fill-opacity:.1;stroke:#d9c3cd;stroke-width:1.5}
+    .box{fill:#fff;stroke:#d9c3cd;stroke-width:1.5}
+    .skip{fill:#f3e4ea;stroke:#d9c3cd;stroke-width:1.5;stroke-dasharray:4 3}
+    .soft{fill:#a5003d;fill-opacity:.13;stroke:#a5003d;stroke-width:2}
+    .v{fill:#a5003d;stroke:#76102f;stroke-width:1.5}
+    .err{fill:#4a3a42;stroke:#a5003d;stroke-width:2.2}
+    .ln{stroke:#a5003d;fill:none;stroke-width:2.2}
+    .a{fill:#a5003d}
+    .title{fill:#241f22;font:700 16px system-ui,"Segoe UI",sans-serif}
+    .t{fill:#241f22;font:600 13.5px system-ui,"Segoe UI",sans-serif}
+    .m{fill:#6a5f64;font:12.5px system-ui,"Segoe UI",sans-serif}
+    .acc{fill:#a5003d;font:700 13px system-ui,"Segoe UI",sans-serif}
+    .tab{fill:#241f22;font:700 14px ui-monospace,Consolas,"Courier New",monospace}
+    .tab-acc{fill:#a5003d;font:700 14px ui-monospace,Consolas,"Courier New",monospace}
+    .idx{fill:#6a5f64;font:600 12.5px ui-monospace,Consolas,"Courier New",monospace}
+    .ch-m{fill:#8d7e85;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ch-acc{fill:#76102f;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .w{fill:#fff;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ew{fill:#fff;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    @media(prefers-color-scheme:dark){
+      .bg{fill:#2c1f26}
+      .card{fill:#23191f;stroke:#4a3a42}
+      .badge{fill:#ff7aa5;fill-opacity:.12;stroke:#4a3a42}
+      .box{fill:#1e181c;stroke:#4a3a42}
+      .skip{fill:#251b21;stroke:#4a3a42}
+      .soft{fill:#ff7aa5;fill-opacity:.17;stroke:#ff7aa5}
+      .v{fill:#ff7aa5;stroke:#ff7aa5}
+      .err{fill:#4a3a42;stroke:#ff7aa5}
+      .ln{stroke:#ff7aa5}
+      .a{fill:#ff7aa5}
+      .title,.t,.tab{fill:#f3ecef}
+      .m,.idx{fill:#b9adb3}
+      .acc,.tab-acc,.ch-acc{fill:#ff7aa5}
+      .ch-m{fill:#8d7e85}
+      .w{fill:#1a0610}
+      .ew{fill:#f3ecef}
+    }
+  </style>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0L10,5L0,10z" class="a"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="760" height="375" rx="16"/>
+
+  <text class="title" x="24" y="32">BMH: comparação da direita para a esquerda e saltos na tabela d</text>
+
+  <!-- Caixa da tabela d -->
+  <rect class="card" x="24" y="44" width="712" height="38" rx="10"/>
+  <text class="acc" x="40" y="68">Tabela d para P = ABRA (olhando ABR):</text>
+  <text class="tab" x="336" y="68">d[A] = 3</text>
+  <text class="tab" x="434" y="68">d[B] = 2</text>
+  <text class="tab" x="532" y="68">d[R] = 1</text>
+  <text class="tab-acc" x="630" y="68">outros = 4</text>
+
+  <!-- Índices e Texto CABDACABRA -->
+  <g class="idx" text-anchor="middle">
+    <text x="155" y="106">0</text><text x="210" y="106">1</text><text x="265" y="106">2</text>
+    <text x="320" y="106">3</text><text x="375" y="106">4</text><text x="430" y="106">5</text>
+    <text x="485" y="106">6</text><text x="540" y="106">7</text><text x="595" y="106">8</text>
+    <text x="650" y="106">9</text>
+  </g>
+  <text class="t" x="24" y="140">Texto T:</text>
+  <g text-anchor="middle">
+    <rect class="skip" x="132" y="114" width="46" height="38" rx="8"/><text class="ch-m" x="155" y="140">C</text>
+    <rect class="skip" x="187" y="114" width="46" height="38" rx="8"/><text class="ch-m" x="210" y="140">A</text>
+    <rect class="skip" x="242" y="114" width="46" height="38" rx="8"/><text class="ch-m" x="265" y="140">B</text>
+    <rect class="err" x="297" y="114" width="46" height="38" rx="8"/><text class="ew" x="320" y="140">D</text>
+    <rect class="skip" x="352" y="114" width="46" height="38" rx="8"/><text class="ch-m" x="375" y="140">A</text>
+    <rect class="skip" x="407" y="114" width="46" height="38" rx="8"/><text class="ch-m" x="430" y="140">C</text>
+    <rect class="v" x="462" y="114" width="46" height="38" rx="8"/><text class="w" x="485" y="140">A</text>
+    <rect class="v" x="517" y="114" width="46" height="38" rx="8"/><text class="w" x="540" y="140">B</text>
+    <rect class="v" x="572" y="114" width="46" height="38" rx="8"/><text class="w" x="595" y="140">R</text>
+    <rect class="v" x="627" y="114" width="46" height="38" rx="8"/><text class="w" x="650" y="140">A</text>
+  </g>
+
+  <!-- Tentativa 1: s = 0 -->
+  <text class="t" x="24" y="200">1) s = 0:</text>
+  <g text-anchor="middle">
+    <rect class="skip" x="134" y="176" width="42" height="34" rx="7"/><text class="ch-m" x="155" y="200">A</text>
+    <rect class="skip" x="189" y="176" width="42" height="34" rx="7"/><text class="ch-m" x="210" y="200">B</text>
+    <rect class="skip" x="244" y="176" width="42" height="34" rx="7"/><text class="ch-m" x="265" y="200">R</text>
+    <rect class="err" x="299" y="176" width="42" height="34" rx="7"/><text class="ew" x="320" y="200">A</text>
+  </g>
+  <path class="ln" d="M348,193 Q452,188 452,226" marker-end="url(#seta)"/>
+  <text class="acc" x="415" y="182">D não está em P → salta d[D] = 4!</text>
+
+  <!-- Tentativa 2: s = 4 -->
+  <text class="t" x="24" y="260">2) s = 4:</text>
+  <g text-anchor="middle">
+    <rect class="skip" x="354" y="236" width="42" height="34" rx="7"/><text class="ch-m" x="375" y="260">A</text>
+    <rect class="skip" x="409" y="236" width="42" height="34" rx="7"/><text class="ch-m" x="430" y="260">B</text>
+    <rect class="skip" x="464" y="236" width="42" height="34" rx="7"/><text class="ch-m" x="485" y="260">R</text>
+    <rect class="err" x="519" y="236" width="42" height="34" rx="7"/><text class="ew" x="540" y="260">A</text>
+  </g>
+  <path class="ln" d="M566,253 Q610,255 610,286" marker-end="url(#seta)"/>
+  <text class="acc" x="582" y="246">T[7] = B → d[B] = 2</text>
+
+  <!-- Tentativa 3: s = 6 (casou!) -->
+  <text class="acc" x="24" y="318">3) s = 6:</text>
+  <g text-anchor="middle">
+    <rect class="soft" x="464" y="294" width="42" height="34" rx="7"/><text class="ch-acc" x="485" y="318">A</text>
+    <rect class="soft" x="519" y="294" width="42" height="34" rx="7"/><text class="ch-acc" x="540" y="318">B</text>
+    <rect class="soft" x="574" y="294" width="42" height="34" rx="7"/><text class="ch-acc" x="595" y="318">R</text>
+    <rect class="soft" x="629" y="294" width="42" height="34" rx="7"/><text class="ch-acc" x="650" y="318">A</text>
+  </g>
+  <line class="ln" x1="658" y1="338" x2="476" y2="338" marker-end="url(#seta)"/>
+  <text class="acc" x="568" y="356" text-anchor="middle" style="font-size:12px">compara da direita para a esquerda</text>
+
+  <rect class="badge" x="132" y="294" width="312" height="36" rx="10"/>
+  <text class="acc" x="288" y="317" text-anchor="middle">5 caracteres do texto nem foram lidos!</text>
+</svg>
