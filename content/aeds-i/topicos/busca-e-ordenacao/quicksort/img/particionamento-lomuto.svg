@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="Particionamento de Lomuto no Quicksort sobre [28, 12, 45, 19, 33, 24] com pivô 24">
+  <rect width="880" height="420" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#0f172a">Particionamento de Lomuto: fixando o pivô na posição definitiva</text>
+  <text x="440" y="55" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">Vetor [28, 12, 45, 19, 33, 24] · pivô = V[5] = 24 · i marca a fronteira dos elementos ≤ 24</text>
+
+  <!-- Etapa 1 -->
+  <text x="56" y="92" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#334155">1. Início · fronteira i = -1 · pivô = 24 no fim (índice 5)</text>
+  <g transform="translate(56, 102)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="118" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="59" y="16" font-family="monospace" font-size="10.5" fill="#475569">[0]</text><text x="59" y="37" font-size="15" font-weight="700" fill="#0f172a">28</text>
+    <rect x="130" y="0" width="118" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="189" y="16" font-family="monospace" font-size="10.5" fill="#475569">[1]</text><text x="189" y="37" font-size="15" font-weight="700" fill="#0f172a">12</text>
+    <rect x="260" y="0" width="118" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="319" y="16" font-family="monospace" font-size="10.5" fill="#475569">[2]</text><text x="319" y="37" font-size="15" font-weight="700" fill="#0f172a">45</text>
+    <rect x="390" y="0" width="118" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="449" y="16" font-family="monospace" font-size="10.5" fill="#475569">[3]</text><text x="449" y="37" font-size="15" font-weight="700" fill="#0f172a">19</text>
+    <rect x="520" y="0" width="118" height="48" rx="7" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="579" y="16" font-family="monospace" font-size="10.5" fill="#475569">[4]</text><text x="579" y="37" font-size="15" font-weight="700" fill="#0f172a">33</text>
+    <rect x="650" y="0" width="118" height="48" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><text x="709" y="16" font-family="monospace" font-size="10.5" font-weight="700" fill="#b45309">pivô [5]</text><text x="709" y="37" font-size="15" font-weight="800" fill="#92400e">24</text>
+  </g>
+
+  <!-- Etapa 2 -->
+  <text x="56" y="186" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e40af">2. Fim da varredura (j = 0..4) · i = 1 separa [≤ 24] em azul e [&gt; 24] em cinza</text>
+  <g transform="translate(56, 196)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="118" height="48" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="59" y="16" font-family="monospace" font-size="10.5" fill="#1e40af">[0] ≤ 24</text><text x="59" y="37" font-size="15" font-weight="700" fill="#0f172a">12</text>
+    <rect x="130" y="0" width="118" height="48" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="189" y="16" font-family="monospace" font-size="10.5" font-weight="700" fill="#1e40af">i = [1] ≤ 24</text><text x="189" y="37" font-size="15" font-weight="700" fill="#0f172a">19</text>
+    <rect x="260" y="0" width="118" height="48" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3"/><text x="319" y="16" font-family="monospace" font-size="10.5" fill="#475569">i+1 = [2]</text><text x="319" y="37" font-size="15" font-weight="700" fill="#334155">45</text>
+    <rect x="390" y="0" width="118" height="48" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><text x="449" y="16" font-family="monospace" font-size="10.5" fill="#475569">[3] &gt; 24</text><text x="449" y="37" font-size="15" font-weight="700" fill="#334155">28</text>
+    <rect x="520" y="0" width="118" height="48" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><text x="579" y="16" font-family="monospace" font-size="10.5" fill="#475569">[4] &gt; 24</text><text x="579" y="37" font-size="15" font-weight="700" fill="#334155">33</text>
+    <rect x="650" y="0" width="118" height="48" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/><text x="709" y="16" font-family="monospace" font-size="10.5" font-weight="700" fill="#b45309">pivô [5]</text><text x="709" y="37" font-size="15" font-weight="800" fill="#92400e">24</text>
+  </g>
+
+  <!-- Etapa 3 -->
+  <text x="56" y="280" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#047857">3. Troca final V[i + 1] ↔ V[fim] (45 ↔ 24) · pivô 24 fixado no índice 2 para sempre!</text>
+  <g transform="translate(56, 290)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="118" height="48" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="59" y="16" font-family="monospace" font-size="10.5" fill="#1e40af">esq [0]</text><text x="59" y="37" font-size="15" font-weight="700" fill="#0f172a">12</text>
+    <rect x="130" y="0" width="118" height="48" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="189" y="16" font-family="monospace" font-size="10.5" fill="#1e40af">esq [1]</text><text x="189" y="37" font-size="15" font-weight="700" fill="#0f172a">19</text>
+    <rect x="260" y="0" width="118" height="48" rx="7" fill="#10b981" stroke="#047857" stroke-width="2.5"/><text x="319" y="16" font-family="monospace" font-size="10.5" font-weight="700" fill="#ffffff">FIXO [2]</text><text x="319" y="37" font-size="16" font-weight="800" fill="#ffffff">24</text>
+    <rect x="390" y="0" width="118" height="48" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/><text x="449" y="16" font-family="monospace" font-size="10.5" fill="#6d28d9">dir [3]</text><text x="449" y="37" font-size="15" font-weight="700" fill="#0f172a">28</text>
+    <rect x="520" y="0" width="118" height="48" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/><text x="579" y="16" font-family="monospace" font-size="10.5" fill="#6d28d9">dir [4]</text><text x="579" y="37" font-size="15" font-weight="700" fill="#0f172a">33</text>
+    <rect x="650" y="0" width="118" height="48" rx="7" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/><text x="709" y="16" font-family="monospace" font-size="10.5" fill="#6d28d9">dir [5]</text><text x="709" y="37" font-size="15" font-weight="700" fill="#0f172a">45</text>
+  </g>
+
+  <!-- Rodapé -->
+  <rect x="56" y="356" width="768" height="44" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="440" y="383" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Chamadas recursivas independentes: quicksort(0, 1) à esquerda e quicksort(3, 5) à direita — sem tocar no índice 2!</text>
+</svg>

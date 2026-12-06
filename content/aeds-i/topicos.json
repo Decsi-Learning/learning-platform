@@ -323,7 +323,8 @@
           "title": "Eficiência e Estabilidade na Ordenação",
           "summary": "Critérios de avaliação: número de comparações, movimentações, uso de memória e estabilidade.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/eficiencia-estabilidade.md"
+          "file": "busca-e-ordenacao/eficiencia-estabilidade.md",
+          "narratedLesson": "busca-e-ordenacao/eficiencia-estabilidade/aula-narrada.md"
         },
         {
           "id": "bubble-sort",
@@ -354,28 +355,32 @@
           "title": "Shellsort",
           "summary": "Ordenação por incrementos decrescentes (h-ordenação) como evolução do Insertion Sort.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/shellsort.md"
+          "file": "busca-e-ordenacao/shellsort.md",
+          "narratedLesson": "busca-e-ordenacao/shellsort/aula-narrada.md"
         },
         {
           "id": "quicksort",
           "title": "Quicksort",
           "summary": "Algoritmo de divisão e conquista baseado em particionamento e escolha de pivô.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/quicksort.md"
+          "file": "busca-e-ordenacao/quicksort.md",
+          "narratedLesson": "busca-e-ordenacao/quicksort/aula-narrada.md"
         },
         {
           "id": "mergesort",
           "title": "Mergesort",
           "summary": "Ordenação estável por intercalação recursiva de subvetores ordenados.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/mergesort.md"
+          "file": "busca-e-ordenacao/mergesort.md",
+          "narratedLesson": "busca-e-ordenacao/mergesort/aula-narrada.md"
         },
         {
           "id": "heapsort",
           "title": "Heapsort",
           "summary": "Ordenação in-place O(n log n) utilizando Max-Heap e quadro comparativo dos métodos.",
           "requiresQuizAnswers": true,
-          "file": "busca-e-ordenacao/heapsort.md"
+          "file": "busca-e-ordenacao/heapsort.md",
+          "narratedLesson": "busca-e-ordenacao/heapsort/aula-narrada.md"
         },
          {
           "id": "exercicios-avaliativos-ordenacao",

@@ -112,10 +112,49 @@
             }
           ],
           "audio": "audio/s01-c2.mp3",
-          "words": "audio/s01-c2.words.json"
+          "words": "audio/s01-c2.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Isso mesmo! A cada comparação com o vizinho, o maior valor restante avança para a direita e termina na última posição livre da parte ainda desordenada.",
+          "durationSeconds": 10,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Garantia da passada",
+            "itens": [
+              "Trocas empurram o maior para a direita",
+              "Maior restante chega ao fim livre",
+              "Parte final cresce 1 posição por passada"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Maior restante vai para o fim",
+              "nota": "Trocas locais levam o maior até a borda",
+              "item": 0
+            },
+            {
+              "t": 5.5,
+              "pose": "wave",
+              "text": "Posição final garantida!",
+              "nota": "A parte ordenada cresce uma casa por vez",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s01-c3.mp3",
+          "words": "audio/s01-c3.words.json"
         }
       ],
-      "durationSeconds": 34
+      "durationSeconds": 44,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s02",
@@ -903,10 +942,49 @@
             }
           ],
           "audio": "audio/s09-c1.mp3",
-          "words": "audio/s09-c1.words.json"
+          "words": "audio/s09-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "É mito! Como cada troca envolve apenas posições vizinhas, um valor pequeno lá no fim anda no máximo uma casa para a esquerda por passada — por isso é chamado de tartaruga.",
+          "durationSeconds": 12,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "É mito!",
+            "itens": [
+              "Só troca elementos vizinhos",
+              "Valor pequeno anda 1 casa por passada",
+              "Por isso é chamado de tartaruga"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Mito! Avança só 1 casa por passada",
+              "nota": "Trocas adjacentes limitam o retorno",
+              "item": 0
+            },
+            {
+              "t": 6,
+              "pose": "think",
+              "text": "O efeito tartaruga",
+              "nota": "Elementos pequenos demoram para voltar",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s09-c2.mp3",
+          "words": "audio/s09-c2.words.json"
         }
       ],
-      "durationSeconds": 15
+      "durationSeconds": 27,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s10",
@@ -972,10 +1050,49 @@
             }
           ],
           "audio": "audio/s10-c1.mp3",
-          "words": "audio/s10-c1.words.json"
+          "words": "audio/s10-c1.words.json",
+          "pausa": true,
+          "focus": {
+            "mostrar": "pergunta e opções"
+          }
+        },
+        {
+          "speech": "Correto: dois, um, três, quatro e cinco! O quatro troca com o um e depois com o três, enquanto os demais pares já estão em ordem.",
+          "durationSeconds": 10,
+          "avatarLive": true,
+          "focus": {
+            "mostrar": "opção correta"
+          },
+          "card": {
+            "titulo": "Resultado da 1ª passada",
+            "itens": [
+              "(2, 4) mantém; (4, 1) troca",
+              "(4, 3) troca; (4, 5) mantém",
+              "Saída: [2, 1, 3, 4, 5]"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Saída: [2, 1, 3, 4, 5]",
+              "nota": "O 4 troca com 1 e depois com 3",
+              "item": 0
+            },
+            {
+              "t": 5,
+              "pose": "wave",
+              "text": "Maior valor (5) já no fim",
+              "nota": "Seguimos para a próxima passada",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s10-c2.mp3",
+          "words": "audio/s10-c2.words.json"
         }
       ],
-      "durationSeconds": 18
+      "durationSeconds": 28,
+      "motivoClipeExtra": "Atividade interativa: clipe anterior pausa esperando a resposta e o clipe final comenta a opção correta."
     },
     {
       "id": "s11",
