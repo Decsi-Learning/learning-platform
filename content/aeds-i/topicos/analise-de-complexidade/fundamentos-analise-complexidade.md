@@ -56,6 +56,12 @@ Na busca sequencial:
 - Pior caso: valor na última posição ou ausente — até `n` comparações.
 - Caso médio: se o valor estiver no vetor e todas as posições forem igualmente prováveis, aproximadamente `(n + 1) / 2` comparações.
 
+## Experimente: Busca sequencial e binária
+
+```simulador
+complexidade-fundamentos
+```
+
 ## 5. Por que estudar complexidade?
 
 A análise ajuda a comparar algoritmos, prever o comportamento para entradas maiores, identificar gargalos, escolher estruturas de dados e avaliar a viabilidade de uma solução.

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-label="Comparação entre ordenação estável e instável em registros de alunos ordenados por nota decrescente">
+  <defs>
+    <marker id="arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="420" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="36" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#0f172a">Estabilidade na Ordenação: preservando empates</text>
+  <text x="440" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">Entrada já ordenada por Nome → reordenando por Nota (decrescente)</text>
+
+  <!-- Coluna Esquerda: Entrada -->
+  <rect x="28" y="80" width="248" height="260" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="28" y="80" width="248" height="40" rx="14" fill="#2563eb"/>
+  <rect x="28" y="106" width="248" height="14" fill="#2563eb"/>
+  <text x="152" y="106" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">Entrada (por Nome)</text>
+
+  <rect x="44" y="136" width="216" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="58" y="161" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#92400e">0: Ana</text>
+  <text x="246" y="161" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#92400e">nota 8.5</text>
+
+  <rect x="44" y="186" width="216" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="58" y="211" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">1: Bruno</text>
+  <text x="246" y="211" text-anchor="end" font-family="monospace" font-size="13" fill="#334155">nota 9.0</text>
+
+  <rect x="44" y="236" width="216" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="58" y="261" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#92400e">2: Carlos</text>
+  <text x="246" y="261" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#92400e">nota 8.5</text>
+
+  <rect x="44" y="286" width="216" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="58" y="311" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">3: Diana</text>
+  <text x="246" y="311" text-anchor="end" font-family="monospace" font-size="13" fill="#334155">nota 7.0</text>
+
+  <!-- Setas -->
+  <line x1="278" y1="185" x2="312" y2="185" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow-ok)"/>
+  <line x1="572" y1="185" x2="598" y2="185" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- Coluna Centro: ESTÁVEL -->
+  <rect x="318" y="80" width="250" height="260" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <rect x="318" y="80" width="250" height="40" rx="14" fill="#0f766e"/>
+  <rect x="318" y="106" width="250" height="14" fill="#0f766e"/>
+  <text x="443" y="106" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">Ordenação ESTÁVEL</text>
+
+  <rect x="334" y="136" width="218" height="40" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="348" y="161" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">0: Bruno</text>
+  <text x="538" y="161" text-anchor="end" font-family="monospace" font-size="13" fill="#334155">nota 9.0</text>
+
+  <rect x="334" y="186" width="218" height="40" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="348" y="211" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f766e">1: Ana ✓</text>
+  <text x="538" y="211" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#0f766e">nota 8.5</text>
+
+  <rect x="334" y="236" width="218" height="40" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="348" y="261" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#0f766e">2: Carlos ✓</text>
+  <text x="538" y="261" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#0f766e">nota 8.5</text>
+
+  <rect x="334" y="286" width="218" height="40" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="348" y="311" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">3: Diana</text>
+  <text x="538" y="311" text-anchor="end" font-family="monospace" font-size="13" fill="#334155">nota 7.0</text>
+
+  <!-- Coluna Direita: INSTÁVEL -->
+  <rect x="602" y="80" width="250" height="260" rx="14" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="602" y="80" width="250" height="40" rx="14" fill="#dc2626"/>
+  <rect x="602" y="106" width="250" height="14" fill="#dc2626"/>
+  <text x="727" y="106" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">Ordenação INSTÁVEL</text>
+
+  <rect x="618" y="136" width="218" height="40" rx="8" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="632" y="161" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">0: Bruno</text>
+  <text x="822" y="161" text-anchor="end" font-family="monospace" font-size="13" fill="#334155">nota 9.0</text>
+
+  <rect x="618" y="186" width="218" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="632" y="211" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#b91c1c">1: Carlos ✗</text>
+  <text x="822" y="211" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#b91c1c">nota 8.5</text>
+
+  <rect x="618" y="236" width="218" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="632" y="261" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#b91c1c">2: Ana ✗</text>
+  <text x="822" y="261" text-anchor="end" font-family="monospace" font-size="13" font-weight="700" fill="#b91c1c">nota 8.5</text>
+
+  <rect x="618" y="286" width="218" height="40" rx="8" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="632" y="311" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">3: Diana</text>
+  <text x="822" y="311" text-anchor="end" font-family="monospace" font-size="13" fill="#334155">nota 7.0</text>
+
+  <!-- Rodapé explicativo -->
+  <rect x="28" y="356" width="824" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="384" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#334155">Na ordenação estável, Ana continua antes de Carlos. Trocas de longa distância podem saltar sobre empates e inverter essa ordem.</text>
+</svg>

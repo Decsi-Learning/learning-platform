@@ -461,15 +461,15 @@
       "fase": "conceito",
       "title": "Mapa completo da trilha de AEDS I",
       "layout": "diagrama",
-      "body": "Módulo 4 · Visão geral dos sete blocos da disciplina",
+      "body": "Módulo 4 · Visão geral dos 9 tópicos da trilha de AEDS I",
       "visual": {
         "figura": "img/roteiro-aeds-i.svg",
         "legenda": "Progressão dos módulos de AEDS I na organização, busca e ordenação em memória principal."
       },
       "clips": [
         {
-          "speech": "Observe no mapa como a trilha avança em sequência. Primeiro vêm recursão, complexidade e TADs; depois, estruturas lineares, árvores e ordenação.",
-          "durationSeconds": 11,
+          "speech": "Observe no mapa como a trilha completa de nove tópicos avança em sequência. Depois desta introdução, vêm recursão, complexidade e TADs; em seguida, listas, pilhas, filas, árvores e ordenação.",
+          "durationSeconds": 15,
           "direction": "glances briefly to the side as if looking at the slide",
           "avatarLive": true,
           "card": {
@@ -484,7 +484,7 @@
             {
               "t": 0,
               "pose": "point",
-              "text": "Progressão em sete módulos",
+              "text": "Trilha completa com 9 tópicos",
               "nota": "Dados na memória principal",
               "item": 0
             },
@@ -499,7 +499,7 @@
               "t": 6.79,
               "pose": "point",
               "text": "Estruturas e algoritmos",
-              "nota": "Listas, pilhas, árvores e ordem",
+              "nota": "Listas, pilhas, filas, árvores e ordem",
               "item": 2
             }
           ],
@@ -507,7 +507,7 @@
           "words": "audio/s08-c1.words.json"
         }
       ],
-      "durationSeconds": 11
+      "durationSeconds": 15
     },
     {
       "id": "s09",
@@ -522,12 +522,12 @@
             "detalhe": "Simples, dupla e circular com inserção, remoção e busca"
           },
           {
-            "titulo": "Pilhas",
-            "detalhe": "Acesso restrito ao topo com vetor ou lista encadeada"
+            "titulo": "Pilhas e Filas",
+            "detalhe": "Acesso restrito ao topo (LIFO) e às extremidades (FIFO) com vetor ou encadeamento"
           },
           {
             "titulo": "Estruturas hierárquicas",
-            "detalhe": "Árvores Binárias, Vermelho e Preto e Heaps"
+            "detalhe": "Árvores Binárias, AVL, Vermelho e Preto e Heaps"
           },
           {
             "titulo": "Busca e ordenação",
@@ -537,14 +537,14 @@
       },
       "clips": [
         {
-          "speech": "Na segunda metade, você constrói listas e pilhas, passa para árvores e heaps em níveis e fecha comparando busca binária e métodos clássicos de ordenação.",
-          "durationSeconds": 10,
+          "speech": "Na segunda metade, você constrói listas, pilhas e filas, passa para árvores binárias, AVL, vermelho e preto e heaps, e fecha comparando busca binária e métodos clássicos de ordenação.",
+          "durationSeconds": 13,
           "direction": "calm and explanatory, small natural head movements",
           "avatarLive": true,
           "card": {
             "titulo": "Módulo 5 · Estruturas",
             "itens": [
-              "Listas e Pilhas",
+              "Listas, Pilhas e Filas",
               "Árvores e Heaps",
               "Busca e Ordem"
             ]
@@ -554,14 +554,14 @@
               "t": 0,
               "pose": "point",
               "text": "Estruturas lineares dinâmicas",
-              "nota": "Listas e acesso no topo em Pilhas",
+              "nota": "Listas, Pilhas (topo) e Filas (FIFO)",
               "item": 0
             },
             {
               "t": 3.59,
               "pose": "point",
               "text": "Ramificação não linear",
-              "nota": "Binárias, Vermelho e Preto, Heaps",
+              "nota": "Binárias, AVL, Vermelho e Preto, Heaps",
               "item": 1
             },
             {
@@ -576,7 +576,7 @@
           "words": "audio/s09-c1.words.json"
         }
       ],
-      "durationSeconds": 10
+      "durationSeconds": 13
     },
     {
       "id": "s10",

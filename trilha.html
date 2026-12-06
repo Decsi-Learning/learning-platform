@@ -26,8 +26,7 @@
   <div class="layout">
     <aside class="sidebar" aria-label="Navegação principal">
       <a class="brand" href="index.html" aria-label="DECSI Learning, início"><img class="brand-mark" src="logo-d-lampada.svg" alt="" /><span class="brand-text">DECSI <small>learning</small></span></a>
-      <div><p class="nav-label">Menu</p><nav class="nav"><a href="index.html"><span class="icon" data-lucide="house"></span><span class="label">Início</span></a><a href="dashboard.html"><span class="icon" data-lucide="layout-dashboard"></span><span class="label">Dashboard</span></a><a class="active" href="index.html#trilhas"><span class="icon" data-lucide="book-open"></span><span class="label">Minhas trilhas</span></a><a href="forum.html"><span class="icon" data-lucide="message-square"></span><span class="label">Fórum</span></a><a href="admin-users.html" hidden style="display:none"><span class="icon" data-lucide="users-round"></span><span class="label">Usuários</span></a></nav></div>
-      <div class="sidebar-bottom"><div class="help-card"><strong>Precisa de ajuda?</strong><p>Estamos aqui para apoiar sua jornada de aprendizagem.</p><a href="index.html#ajuda">Acessar central de ajuda <span data-lucide="arrow-right"></span></a></div></div>
+      <div><p class="nav-label">Menu</p><nav class="nav"><a href="index.html"><span class="icon" data-lucide="house"></span><span class="label">Início</span></a><a href="dashboard.html"><span class="icon" data-lucide="layout-dashboard"></span><span class="label">Dashboard</span></a><a class="active" href="index.html#trilhas"><span class="icon" data-lucide="book-open"></span><span class="label">Minhas trilhas</span></a><a href="laboratorio/laboratorio.html"><span class="icon" data-lucide="flask-conical"></span><span class="label">Laboratório de AEDS</span></a><a href="forum.html"><span class="icon" data-lucide="message-square"></span><span class="label">Fórum</span></a><a href="admin-users.html" hidden style="display:none"><span class="icon" data-lucide="users-round"></span><span class="label">Usuários</span></a></nav></div>
     </aside>
     <main>
       <header class="topbar">
@@ -42,7 +41,7 @@
       </article>
     </main>
   </div>
-  <script src="progress.js"></script><script src="auth.js" defer></script><script src="assistant.js" defer></script><script src="search.js" defer></script><script src="theme.js" defer></script><script src="forum-notifications.js" defer></script>
+  <script src="progress.js"></script><script src="js/track-topics.js"></script><script src="auth.js" defer></script><script src="assistant.js" defer></script><script src="search.js" defer></script><script src="theme.js" defer></script><script src="forum-notifications.js" defer></script>
   <script>
     (() => {
       const params = new URLSearchParams(location.search);
@@ -76,7 +75,7 @@
         document.getElementById("progress-bar").value = percent;
         document.getElementById("progress-count").textContent = `${completed} de ${topics.length} tópicos concluídos`;
         document.getElementById("track-progress").hidden = false;
-        list.replaceChildren(...topics.map((topic) => {
+        list.replaceChildren(...topics.map((topic, index) => {
           const item = document.createElement("li");
           item.className = "topic-item";
           const link = document.createElement("a");
@@ -84,6 +83,16 @@
           link.textContent = topic.title || topic.id;
           item.append(link);
           if (topic.summary) item.append(Object.assign(document.createElement("p"), {textContent:topic.summary}));
+          if (window.decsiTrackTopics) {
+            window.decsiTrackTopics.enhanceTopicItem({
+              listItem: item,
+              trackId,
+              topic,
+              progressState: progress,
+              topicProgress: { status: status.get(topic.id) || "not_started" },
+              index,
+            });
+          }
           return item;
         }));
       }).catch((error) => list.replaceChildren(Object.assign(document.createElement("li"), {className:"empty-message", textContent:error.message})));

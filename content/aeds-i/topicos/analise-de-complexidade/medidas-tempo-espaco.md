@@ -11,7 +11,7 @@ Não precisamos contar cada instrução de máquina. O objetivo é identificar o
 ```c
 void imprimir(int n) {
     for (int i = 0; i < n; i++) {
-        printf("%d\\n", i);
+        printf("%d\n", i);
     }
 }
 ```
@@ -96,6 +96,12 @@ A função aloca um vetor com `n` posições. O espaço auxiliar cresce proporci
 ## 7. Tempo e espaço: compromisso
 
 Uma solução pode utilizar memória adicional para reduzir o tempo. Uma tabela pode armazenar resultados já calculados e evitar repetir operações. Portanto, é necessário considerar os recursos relevantes para cada problema.
+
+## Experimente: Tempo e espaço
+
+```simulador
+complexidade-tempo-espaco
+```
 
 ## 8. Tabela de referência
 

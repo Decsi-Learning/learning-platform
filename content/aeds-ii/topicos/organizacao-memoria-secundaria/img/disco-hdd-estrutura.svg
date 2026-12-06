@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" role="img" aria-label="Estrutura física de um disco rígido HDD: pratos, eixo, trilhas, setor, cilindro e braço atuador">
+  <rect width="840" height="420" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="420" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#0f172a">Estrutura Física do Disco Rígido (HDD)</text>
+  <text x="420" y="56" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#475569">Visão de topo (trilha e setor) e visão lateral em pilha (pratos, cabeças e cilindro)</text>
+
+  <!-- Painel Esquerdo: Visão de topo do prato -->
+  <rect x="24" y="74" width="385" height="320" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="216" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e293b">1. Superfície de um Prato (Topo)</text>
+
+  <!-- Prato e trilhas concêntricas -->
+  <circle cx="205" cy="232" r="112" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+  <circle cx="205" cy="232" r="90" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="205" cy="232" r="66" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <circle cx="205" cy="232" r="42" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+  <!-- Setor destacado na trilha azul (arco entre -35 e +5 graus) -->
+  <path d="M 259 194 A 66 66 0 0 1 271 238 L 295 240 A 90 90 0 0 0 279 180 Z" fill="#f59e0b" fill-opacity="0.75" stroke="#b45309" stroke-width="2"/>
+  <!-- Linhas radiais dos setores -->
+  <line x1="205" y1="232" x2="317" y2="232" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="205" y1="232" x2="297" y2="168" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="205" y1="232" x2="205" y2="120" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="205" y1="232" x2="113" y2="168" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="205" y1="232" x2="93" y2="232" stroke="#94a3b8" stroke-width="1"/>
+
+  <!-- Eixo central -->
+  <circle cx="205" cy="232" r="18" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+  <text x="205" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#ffffff">Eixo</text>
+
+  <!-- Braço atuador e cabeça -->
+  <circle cx="348" cy="338" r="16" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+  <path d="M 343 326 L 266 238 L 274 231 L 354 328 Z" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="258" y="226" width="14" height="10" rx="2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+
+  <!-- Rótulos painel esquerdo -->
+  <text x="115" y="136" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Trilha (anel)</text>
+  <line x1="158" y1="140" x2="173" y2="173" stroke="#1d4ed8" stroke-width="1.5"/>
+
+  <rect x="292" y="142" width="106" height="34" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="345" y="157" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#92400e">Setor</text>
+  <text x="345" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#92400e">512 B ou 4 KB</text>
+  <line x1="292" y1="164" x2="274" y2="198" stroke="#d97706" stroke-width="1.5"/>
+
+  <text x="320" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#334155">Braço atuador + Cabeça</text>
+  <text x="122" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Bloco lógico = grupo de setores</text>
+
+  <!-- Painel Direito: Pilha de pratos e cilindro -->
+  <rect x="428" y="74" width="388" height="320" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="622" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1e293b">2. Pilha de Pratos e Cilindro (Lateral)</text>
+
+  <!-- Eixo vertical -->
+  <rect x="526" y="132" width="22" height="202" rx="4" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="537" y="352" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#334155">Eixo giratório</text>
+
+  <!-- Pratos empilhados -->
+  <rect x="454" y="160" width="168" height="12" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <rect x="454" y="214" width="168" height="12" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <rect x="454" y="268" width="168" height="12" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+
+  <!-- Cilindro destacado (mesmo raio nos 3 pratos) -->
+  <rect x="582" y="134" width="16" height="176" rx="4" fill="#2563eb" fill-opacity="0.18" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="590" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">Cilindro</text>
+
+  <!-- Braço e cabeças de leitura/escrita -->
+  <rect x="692" y="136" width="18" height="178" rx="4" fill="#334155"/>
+  <line x1="692" y1="152" x2="592" y2="152" stroke="#64748b" stroke-width="4"/>
+  <line x1="692" y1="180" x2="592" y2="180" stroke="#64748b" stroke-width="4"/>
+  <line x1="692" y1="206" x2="592" y2="206" stroke="#64748b" stroke-width="4"/>
+  <line x1="692" y1="234" x2="592" y2="234" stroke="#64748b" stroke-width="4"/>
+  <line x1="692" y1="260" x2="592" y2="260" stroke="#64748b" stroke-width="4"/>
+  <line x1="692" y1="288" x2="592" y2="288" stroke="#64748b" stroke-width="4"/>
+
+  <!-- Cabeças vermelhas -->
+  <circle cx="590" cy="154" r="4.5" fill="#dc2626"/>
+  <circle cx="590" cy="178" r="4.5" fill="#dc2626"/>
+  <circle cx="590" cy="208" r="4.5" fill="#dc2626"/>
+  <circle cx="590" cy="232" r="4.5" fill="#dc2626"/>
+  <circle cx="590" cy="262" r="4.5" fill="#dc2626"/>
+  <circle cx="590" cy="286" r="4.5" fill="#dc2626"/>
+
+  <!-- Anotações painel direito -->
+  <text x="720" y="210" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Braço</text>
+  <text x="720" y="224" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">móvel</text>
+  <text x="720" y="242" font-family="system-ui, sans-serif" font-size="10" fill="#b91c1c">(seek)</text>
+
+  <rect x="444" y="362" width="356" height="22" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="622" y="377" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1e40af">Mesmo cilindro = troca de superfície sem mover o braço</text>
+</svg>

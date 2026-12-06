@@ -1,570 +1,2106 @@
 ```aula-narrada
 {
-  "tema": "Arquivos: Organização, Representação e Operações",
-  "objetivos": {
-    "O1": "Distinguir visão lógica e visão física mediadas pelo Sistema de Arquivos",
-    "O2": "Analisar arquivos de texto vs. binários em espaço, CPU e acesso direto",
-    "O3": "Comparar alocação contígua, encadeada e indexada e seus custos",
-    "O4": "Projetar cabeçalhos (File Headers) e metadados em O(1)",
-    "O5": "Classificar e aplicar operações de controle, CRUD, buffer e manutenção"
+  "tema": "Arquivos: visão lógica e física, formatos, alocação e operações",
+  "config": {
+    "personagem": "Professor AEDS 2",
+    "arquitetura": "avatarLive",
+    "maxSlides": 30,
+    "charsPorSegundo": 14.5,
+    "glossarioPronuncia": {
+      "AEDS 2": "AEDS dois",
+      "bytes": "baites",
+      "buffer": "bâfer",
+      "NULL": "nul",
+      "fwrite": "éfe ráite",
+      "fread": "éfe ríd",
+      "fclose": "éfe clôuz",
+      "fseek": "éfe síque",
+      "\"wb\"": "dáblio bê",
+      "UTF-8": "u tê éfe oito",
+      "PDF": "pê dê éfe",
+      "PNG": "pê ene gê"
+    }
   },
   "slides": [
     {
       "id": "s01",
       "fase": "gancho",
-      "objetivo": "O1",
-      "title": "Do programa em execução ao armazenamento em disco",
+      "title": "Seu arquivo é mesmo contínuo?",
       "layout": "gancho",
-      "body": "Em AEDS I, as estruturas residem integralmente na memória principal (RAM). Ao persistir dados em memória secundária, surge uma camada intermediária entre o seu código e o hardware.",
+      "body": "Módulo 1 · Do Tópico 1 para dentro do arquivo",
       "visual": {
-        "cenario": "Seu programa em C solicita ao sistema operacional a leitura dos próximos 100 bytes de um arquivo de alunos. Na sua lógica, o arquivo parece uma fita contínua.",
+        "cenario": "Seu programa em C pede: “leia os próximos 100 bytes do arquivo de alunos”. Para o código, o arquivo parece uma fita contínua de bytes.",
         "palpite": {
-          "pergunta": "No disco rígido (HDD) ou SSD, esses 100 bytes estão necessariamente gravados em sequência física contínua?",
+          "pergunta": "No HD ou no SSD, esses 100 bytes estão necessariamente gravados em sequência física contínua?",
           "opcoes": [
             {
-              "texto": "Sim, o arquivo é sempre gravado em uma única faixa contínua",
-              "feedback": "Essa continuidade existe apenas na abstração lógica oferecida ao programador. Fisicamente, o espaço livre do disco costuma estar fragmentado."
+              "texto": "Sim, o arquivo sempre ocupa uma faixa contínua do disco",
+              "feedback": "A continuidade existe na visão do programador. No disco, o arquivo é guardado em blocos."
             },
             {
               "texto": "Não, o arquivo é fatiado em blocos que podem estar espalhados",
               "correta": true,
-              "feedback": "Correto. O sistema operacional divide o arquivo em blocos físicos de tamanho fixo (como 4 KB) e mantém o mapeamento entre a ordem lógica e os blocos reais."
+              "feedback": "Isso mesmo. O sistema operacional guarda o arquivo em blocos e traduz a posição lógica para a física."
             }
           ],
-          "dica": "Diferencie a abstração que a linguagem de programação oferece da organização física do dispositivo."
-        },
-        "objetivos": [
-          "Distinguir visão lógica e visão física mediadas pelo Sistema de Arquivos",
-          "Analisar arquivos de texto vs. binários em espaço, CPU e acesso direto",
-          "Comparar alocação contígua, encadeada e indexada e seus custos assintóticos",
-          "Projetar cabeçalhos (File Headers) e operações de controle, CRUD e manutenção"
-        ]
+          "dica": "Separe o que o programa enxerga do que o disco realmente guarda."
+        }
       },
-      "speech": "Contextualização do problema: o código enxerga uma sequência contínua de bytes, mas o hardware organiza os dados em blocos físicos."
+      "clips": [
+        {
+          "speech": "No tópico anterior, você viu por que precisamos da memória secundária. Agora vamos abrir a caixa-preta do arquivo. Para o seu programa, ele parece uma fita contínua de baites. Mas será que ele está gravado assim no disco? Dê o seu palpite na tela.",
+          "durationSeconds": 18,
+          "pausa": true,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 1 · Contexto",
+            "itens": [
+              "Tópico 1",
+              "Fita de bytes",
+              "Seu palpite"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "wave",
+              "text": "Abrindo a caixa-preta",
+              "nota": "Do Tópico 1 ao arquivo por dentro",
+              "item": 0
+            },
+            {
+              "t": 8.08,
+              "pose": "point",
+              "text": "Para o código: fita contínua",
+              "nota": "“Leia os próximos 100 bytes”",
+              "item": 1
+            },
+            {
+              "t": 15.6,
+              "pose": "think",
+              "text": "Qual é o seu palpite?",
+              "nota": "Responda para continuar",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s01-c1.mp3",
+          "words": "audio/s01-c1.words.json"
+        },
+        {
+          "speech": "Na prática, quase nunca. O sistema operacional fatia o arquivo em blocos, e esses blocos podem ficar espalhados pelo disco. Entender essa diferença é o ponto de partida de toda esta aula.",
+          "durationSeconds": 13,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 1 · Resposta",
+            "itens": [
+              "Blocos",
+              "Espalhados",
+              "Ponto de partida"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Quase nunca é contínuo",
+              "nota": "O arquivo vira blocos",
+              "item": 0
+            },
+            {
+              "t": 5.6,
+              "pose": "think",
+              "text": "Blocos espalhados pelo disco",
+              "nota": "HD ou chips de memória flash",
+              "item": 1
+            },
+            {
+              "t": 8.8,
+              "pose": "rest",
+              "text": "Base de toda a aula",
+              "nota": "Lógico × físico",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s01-c2.mp3",
+          "words": "audio/s01-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "Atividade interativa: o clipe 1 pausa no palpite e o clipe 2 comenta a resposta.",
+      "durationSeconds": 31
     },
     {
       "id": "s02",
-      "fase": "conceito",
-      "objetivo": "O1",
-      "title": "Conceituação: Visão Lógica versus Visão Física",
-      "layout": "definicao",
-      "body": "A separação entre visão lógica e física é o princípio fundamental que desacopla algoritmos de persistência das particularidades eletromecânicas ou eletrônicas do hardware.",
+      "fase": "previo",
+      "title": "O que você vai dominar hoje",
+      "layout": "abertura",
+      "body": "Módulo 1 · Objetivos e conexão com o Tópico 1",
       "visual": {
-        "termo": "Visão Lógica vs. Visão Física",
-        "definicao": "Na Visão Lógica (programador), o arquivo é uma sequência linear e contínua de bytes indexados de 0 até EOF (End of File). Na Visão Física (hardware), o arquivo é particionado em blocos de tamanho fixo (ex.: 4 KB), frequentemente não contíguos no disco ou SSD.",
-        "exemplo": "O programa pede os bytes 500 a 599; o sistema traduz esse intervalo para o Bloco Físico #8421 e transfere o bloco inteiro para a RAM.",
-        "contraexemplo": "Supor que o código em C endereça diretamente cilindros, trilhas, setores magnéticos ou páginas NAND flash."
+        "topicos": [
+          "Distinguir a visão lógica da visão física do arquivo",
+          "Comparar arquivos de texto e arquivos binários",
+          "Explicar a alocação de blocos e o cabeçalho",
+          "Aplicar as operações sobre arquivos em C"
+        ]
       },
-      "speech": "Definição formal de Visão Lógica e Visão Física.",
-      "glossario": {
-        "EOF (End of File)": "Condição/marcador lógico que sinaliza o término do fluxo de bytes do arquivo.",
-        "Bloco (ou Página)": "Menor unidade física de transferência entre a memória secundária e a memória principal (comumente 4096 bytes)."
+      "conexao": {
+        "texto": "Tópico 1: memória secundária e a hierarquia Campo → Registro → Bloco."
       },
-      "erroComum": "Assumir que bytes logicamente adjacentes ocupam endereços físicos contíguos no dispositivo."
+      "clips": [
+        {
+          "speech": "No Tópico um, você conheceu campo, registro e bloco. Hoje vamos separar a visão lógica da visão física do arquivo e comparar texto com binário. Depois, veremos como os blocos são alocados no disco, para que serve o cabeçalho e como operar arquivos em C.",
+          "durationSeconds": 18,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 1 · Objetivos",
+            "itens": [
+              "Lógico × físico",
+              "Texto × binário",
+              "Blocos e cabeçalho",
+              "Operações em C"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Base: campo, registro e bloco",
+              "nota": "Revisão do Tópico 1",
+              "item": 0
+            },
+            {
+              "t": 7.92,
+              "pose": "point",
+              "text": "Texto ou binário?",
+              "nota": "Formato define espaço e velocidade",
+              "item": 1
+            },
+            {
+              "t": 10.24,
+              "pose": "think",
+              "text": "Alocação e cabeçalho",
+              "nota": "Como o disco organiza blocos",
+              "item": 2
+            },
+            {
+              "t": 15.44,
+              "pose": "point",
+              "text": "Mãos no código em C",
+              "nota": "fopen, fwrite, fread e fclose",
+              "item": 3
+            }
+          ],
+          "audio": "audio/s02-c1.mp3",
+          "words": "audio/s02-c1.words.json"
+        }
+      ],
+      "durationSeconds": 18
     },
     {
       "id": "s03",
       "fase": "conceito",
-      "objetivo": "O1",
-      "title": "O papel tradutor do Sistema de Arquivos",
-      "layout": "processo",
-      "body": "Quem converte endereços lógicos em endereços físicos é o Sistema Operacional, por meio do Sistema de Arquivos (como NTFS, ext4, FAT32 ou APFS). Toda operação de leitura passa por quatro etapas.",
+      "title": "Visão lógica versus visão física",
+      "layout": "definicao",
+      "body": "Módulo 2 · Duas maneiras de enxergar o mesmo arquivo",
       "visual": {
-        "etapas": [
-          {
-            "titulo": "1. Requisição lógica",
-            "detalhe": "O programa solicita o Registro #5 (bytes 500 a 599) via chamada de biblioteca."
-          },
-          {
-            "titulo": "2. Tradução de endereço",
-            "detalhe": "O Sistema de Arquivos consulta suas tabelas e mapeia o intervalo lógico para o Bloco Físico #8421."
-          },
-          {
-            "titulo": "3. Transferência física (E/S)",
-            "detalhe": "O controlador do disco/SSD lê o Bloco #8421 inteiro (ex.: 4 KB) e o copia para um buffer na RAM."
-          },
-          {
-            "titulo": "4. Entrega ao processo",
-            "detalhe": "A biblioteca extrai apenas os 100 bytes solicitados do buffer e os copia para a variável do programa."
-          }
-        ]
+        "termo": "Visão lógica × visão física",
+        "definicao": "Lógica (programador): uma sequência contínua e linear de bytes, do byte 0 até o EOF. Física (hardware): o arquivo é fatiado em blocos, por exemplo de 4 KB, que podem estar espalhados pelo HD ou pelos chips de memória flash do SSD.",
+        "exemplo": "O programa pede “os próximos 100 bytes” sem saber em qual trilha ou setor eles estão.",
+        "contraexemplo": "Supor que bytes vizinhos na visão lógica ocupam posições vizinhas no disco."
       },
-      "speech": "Fluxo completo de tradução lógica para física entre programa, sistema operacional e hardware.",
-      "aprofundamento": "Como a unidade mínima de E/S é o bloco, ler 1 byte ou 100 bytes dentro do mesmo bloco tem o mesmo custo de acesso ao disco."
+      "glossario": {
+        "EOF (End of File)": "Fim do arquivo: a posição logo após o último byte.",
+        "Bloco": "Fatia de tamanho fixo (por exemplo, 4 KB) em que o arquivo é guardado e transferido entre disco e RAM."
+      },
+      "clips": [
+        {
+          "speech": "Pense em duas lentes para o mesmo arquivo. Na visão lógica, ele começa no baite zero e segue em linha reta até o fim. Você só pede os próximos cem baites. Na visão física, esse mesmo arquivo foi fatiado em blocos, que podem estar em qualquer parte do disco.",
+          "durationSeconds": 18,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Duas visões",
+            "itens": [
+              "Visão lógica",
+              "Visão física",
+              "Blocos espalhados"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "rest",
+              "text": "Duas lentes, um só arquivo",
+              "nota": "Programador × hardware",
+              "item": 0
+            },
+            {
+              "t": 3.04,
+              "pose": "point",
+              "text": "Lógica: do byte 0 ao EOF",
+              "nota": "Peça só os próximos 100 bytes",
+              "item": 0
+            },
+            {
+              "t": 11.36,
+              "pose": "point",
+              "text": "Física: arquivo em blocos",
+              "nota": "Blocos de 4 KB, por exemplo",
+              "item": 1
+            },
+            {
+              "t": 15.36,
+              "pose": "think",
+              "text": "Blocos podem estar espalhados",
+              "nota": "Vizinho lógico ≠ vizinho físico",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s03-c1.mp3",
+          "words": "audio/s03-c1.words.json"
+        }
+      ],
+      "durationSeconds": 18
     },
     {
       "id": "s04",
       "fase": "conceito",
-      "objetivo": "O2",
-      "title": "Codificação interna: Arquivos de Texto vs. Binários",
-      "layout": "definicao",
-      "body": "Fisicamente, todo arquivo armazena sequências de bits. A distinção entre arquivo de texto e arquivo binário reside exclusivamente na convenção de codificação adotada na camada de software.",
+      "title": "O sistema de arquivos faz a tradução",
+      "layout": "processo",
+      "body": "Módulo 2 · NTFS, ext4, FAT32 e APFS traduzem o lógico em físico",
       "visual": {
-        "termo": "Texto (.txt, .csv, .json) vs. Binário (.bin, .dat, .db)",
-        "definicao": "Arquivos de texto codificam todos os dados como sequências de caracteres legíveis (ASCII ou UTF-8). Arquivos binários gravam a representação exata dos bytes da memória RAM, sem conversão textual.",
-        "exemplo": "Uma struct Aluno de 64 bytes gravada via fwrite ocupa exatamente 64 bytes no arquivo binário.",
-        "contraexemplo": "Achar que arquivos binários são 'comprimidos' por padrão; na verdade, apenas preservam a representação nativa dos tipos."
+        "etapas": [
+          {
+            "titulo": "1. Pedido lógico",
+            "detalhe": "O programa quer o Registro #5: bytes 500 a 599."
+          },
+          {
+            "titulo": "2. Tradução",
+            "detalhe": "O sistema de arquivos descobre que esses bytes estão no Bloco físico #8421."
+          },
+          {
+            "titulo": "3. Transferência",
+            "detalhe": "O disco transfere o Bloco #8421 inteiro para a memória RAM."
+          },
+          {
+            "titulo": "4. Entrega",
+            "detalhe": "O programa recebe os bytes pedidos sem precisar conhecer o bloco."
+          }
+        ]
       },
-      "speech": "Diferença estrutural entre codificação textual e representação binária direta."
+      "clips": [
+        {
+          "speech": "Quem faz essa tradução é o sistema operacional, por meio do sistema de arquivos. Você pede o registro cinco, dos baites quinhentos a quinhentos e noventa e nove. O sistema descobre que eles estão no bloco oito mil quatrocentos e vinte e um, e o disco transfere esse bloco inteiro para a memória RAM.",
+          "durationSeconds": 19,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Tradução",
+            "itens": [
+              "Pedido lógico",
+              "Tradução",
+              "Bloco inteiro"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "rest",
+              "text": "O SO faz a mágica",
+              "nota": "Via sistema de arquivos",
+              "item": 0
+            },
+            {
+              "t": 5.44,
+              "pose": "point",
+              "text": "Pedido: bytes 500 a 599",
+              "nota": "Registro #5 na visão lógica",
+              "item": 0
+            },
+            {
+              "t": 11.04,
+              "pose": "point",
+              "text": "Tradução para o Bloco #8421",
+              "nota": "Endereço físico real",
+              "item": 1
+            },
+            {
+              "t": 15.44,
+              "pose": "think",
+              "text": "O bloco inteiro vai para a RAM",
+              "nota": "A unidade de transferência é o bloco",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s04-c1.mp3",
+          "words": "audio/s04-c1.words.json"
+        }
+      ],
+      "durationSeconds": 19
     },
     {
       "id": "s05",
-      "fase": "exemplo",
-      "objetivo": "O2",
-      "title": "Exemplo introdutório: armazenando o inteiro 123456789",
-      "layout": "exemplo-resolvido",
-      "body": "Considere uma variável int x = 123456789; em C (arquitetura padrão com int de 4 bytes em complemento de dois). Analise o consumo de espaço ao gravar x em disco.",
+      "fase": "conceito",
+      "title": "Texto e binário: outra forma de codificar",
+      "layout": "definicao",
+      "body": "Módulo 2 · No disco tudo é binário; muda a codificação dos bits",
       "visual": {
-        "problema": "Comparar o espaço ocupado por x = 123456789 em arquivo de texto (ASCII) e em arquivo binário.",
-        "passos": [
-          {
-            "titulo": "No arquivo de texto",
-            "detalhe": "O valor numérico é convertido em 9 caracteres ('1' a '9'). Cada caractere ASCII ocupa 1 byte.",
-            "resultado": "9 bytes (e varia conforme a quantidade de dígitos; ex.: 1 ocupa 1 byte)."
-          },
-          {
-            "titulo": "No arquivo binário",
-            "detalhe": "Os 4 bytes da variável x na RAM (0x075BCD15) são copiados diretamente para o arquivo, sem conversão.",
-            "resultado": "4 bytes fixos, quer o valor seja 1 ou 123456789."
-          },
-          {
-            "titulo": "Escala para 1.000.000 de inteiros",
-            "detalhe": "Multiplicando o custo unitário por 10^6 registros de 9 dígitos.",
-            "resultado": "9.000.000 bytes (~8,58 MB) em texto contra 4.000.000 bytes (~3,81 MB) em binário."
-          }
-        ],
-        "resultado": "Economia de 55,6% em espaço neste caso, além de tamanho constante por registro, viabilizando cálculo direto de posição."
+        "termo": "Arquivo de texto × arquivo binário",
+        "definicao": "Texto (.txt, .csv, .json, .c): os dados viram códigos de caracteres legíveis, como ASCII ou UTF-8. Binário (.bin, .dat, .db, .jpg): os dados são gravados exatamente como estão na RAM, byte a byte, sem conversão.",
+        "exemplo": "Um .csv abre normalmente no Bloco de Notas; um .dat mostra símbolos estranhos no mesmo editor.",
+        "contraexemplo": "Achar que só o arquivo binário é gravado em 0s e 1s: no disco, todo arquivo é binário."
       },
-      "speech": "Exemplo numérico comparando o custo espacial de um inteiro de 4 bytes em formato texto e binário."
+      "clips": [
+        {
+          "speech": "No computador, absolutamente tudo vira zeros e uns. O que muda é a forma de codificar esses bits. No arquivo de texto, cada dado é convertido em caracteres legíveis, usando tabelas como ASCII ou u tê éfe oito. No binário, os baites saem da RAM e vão para o disco exatamente como estão.",
+          "durationSeconds": 21,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Codificação",
+            "itens": [
+              "Tudo é binário",
+              "Texto legível",
+              "Cópia da RAM"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Tudo vira 0s e 1s",
+              "nota": "Muda só a codificação",
+              "item": 0
+            },
+            {
+              "t": 7.76,
+              "pose": "point",
+              "text": "Texto: caracteres legíveis",
+              "nota": "Tabelas ASCII ou UTF-8",
+              "item": 1
+            },
+            {
+              "t": 15.2,
+              "pose": "point",
+              "text": "Binário: cópia fiel da RAM",
+              "nota": "Byte a byte, sem conversão",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s05-c1.mp3",
+          "words": "audio/s05-c1.words.json"
+        }
+      ],
+      "durationSeconds": 21
     },
     {
       "id": "s06",
+      "fase": "exemplo",
+      "title": "Gravando o inteiro 123456789",
+      "layout": "exemplo-resolvido",
+      "body": "Módulo 2 · Exemplo: int x = 123456789; em C, com int de 4 bytes",
+      "visual": {
+        "problema": "Quantos bytes x ocupa em um arquivo de texto e em um arquivo binário?",
+        "passos": [
+          {
+            "titulo": "Arquivo de texto",
+            "detalhe": "O número vira 9 caracteres: '1', '2', …, '9'. Cada caractere ASCII ocupa 1 byte.",
+            "resultado": "9 bytes, e o tamanho muda conforme a quantidade de dígitos."
+          },
+          {
+            "titulo": "Arquivo binário",
+            "detalhe": "Os 4 bytes da variável x são copiados da RAM para o disco, sem conversão.",
+            "resultado": "4 bytes, seja o valor 1 ou 123456789."
+          },
+          {
+            "titulo": "Em escala: 1.000.000 de inteiros de 9 dígitos",
+            "detalhe": "Multiplique o custo de cada número por um milhão.",
+            "resultado": "9.000.000 bytes em texto contra 4.000.000 bytes em binário."
+          }
+        ],
+        "resultado": "O binário ocupa menos espaço e mantém o mesmo tamanho para qualquer valor do tipo."
+      },
+      "clips": [
+        {
+          "speech": "Vamos medir com um exemplo. A variável xis guarda cento e vinte e três milhões, quatrocentos e cinquenta e seis mil, setecentos e oitenta e nove. Em texto, esse número vira nove caracteres, ou seja, nove baites. Em binário, o programa copia os quatro baites do inteiro, seja qual for o valor.",
+          "durationSeconds": 22,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Exemplo",
+            "itens": [
+              "Texto: 9 bytes",
+              "Binário: 4 bytes"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "int x = 123456789",
+              "nota": "Um int ocupa 4 bytes na RAM",
+              "item": 0
+            },
+            {
+              "t": 10,
+              "pose": "point",
+              "text": "Texto: 9 caracteres = 9 bytes",
+              "nota": "Um byte por dígito ASCII",
+              "item": 0
+            },
+            {
+              "t": 15.6,
+              "pose": "point",
+              "text": "Binário: sempre 4 bytes",
+              "nota": "Cópia direta da variável",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s06-c1.mp3",
+          "words": "audio/s06-c1.words.json"
+        },
+        {
+          "speech": "Agora pense em um milhão de números de nove dígitos. Em texto, são nove milhões de baites. Em binário, quatro milhões. E, além de ocupar menos, cada valor binário tem sempre o mesmo tamanho.",
+          "durationSeconds": 16,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Em escala",
+            "itens": [
+              "1 milhão de valores",
+              "9 MB × 4 MB",
+              "Tamanho fixo"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "think",
+              "text": "E com um milhão de números?",
+              "nota": "Multiplique o custo unitário",
+              "item": 0
+            },
+            {
+              "t": 3.84,
+              "pose": "point",
+              "text": "9.000.000 × 4.000.000 bytes",
+              "nota": "Texto × binário",
+              "item": 1
+            },
+            {
+              "t": 10.08,
+              "pose": "point",
+              "text": "Tamanho fixo por valor",
+              "nota": "Base do acesso direto",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s06-c2.mp3",
+          "words": "audio/s06-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "O clipe 2 leva o exemplo unitário para a escala de um milhão de valores.",
+      "durationSeconds": 38
+    },
+    {
+      "id": "s07",
       "fase": "conceito",
-      "objetivo": "O2",
-      "title": "Por que arquivos binários são o padrão em AEDS II?",
+      "title": "Texto versus binário na prática",
       "layout": "comparativo",
-      "body": "Em estruturas de dados em memória secundária, a previsibilidade de tamanho e a eliminação de conversões de CPU são determinantes para o desempenho.",
+      "body": "Módulo 2 · Leitura humana, espaço, velocidade e acesso direto",
       "visual": {
         "colunas": [
-          "Critério Técnico",
-          "Arquivo de Texto",
-          "Arquivo Binário"
+          "Característica",
+          "Arquivo de texto",
+          "Arquivo binário"
         ],
         "linhas": [
           [
             "Leitura humana",
-            "Direta em editores comuns",
-            "Ilegível (requer parser do formato)"
+            "Fácil: abre no Bloco de Notas",
+            "Ilegível em editores comuns"
           ],
           [
-            "Espaço e Fator de Bloco",
-            "Maior e irregular; menos registros/bloco",
-            "Menor e uniforme; maior fator de bloco"
+            "Espaço ocupado",
+            "Maior; varia com os dígitos",
+            "Menor e padronizado"
           ],
           [
-            "Custo de CPU (conversão)",
-            "Alto: fprintf/fscanf convertem string <-> int",
-            "Zero conversão: cópia direta RAM <-> disco"
+            "Velocidade (I/O)",
+            "Mais lenta: converte texto ↔ número",
+            "Muito rápida: cópia direta"
           ],
           [
-            "Acesso direto (offset)",
-            "Difícil: exige varredura O(N) por delimitadores",
-            "Direto em O(1): offset = indice * sizeof(T)"
+            "Acesso direto",
+            "Difícil: tamanhos irregulares",
+            "Excelente: posição calculável"
           ]
         ]
       },
-      "speech": "Comparativo técnico entre arquivos de texto e binários.",
-      "erroComum": "Ignorar a portabilidade de endianness (little-endian vs. big-endian) e padding de structs ao trocar arquivos binários entre arquiteturas distintas."
+      "clips": [
+        {
+          "speech": "Repare que o texto só vence em uma linha: a leitura humana. Em espaço e em velocidade, o binário ganha, porque não há conversão entre texto e número. E, como cada valor tem tamanho fixo, dá para calcular onde um registro começa, em vez de procurar por ele.",
+          "durationSeconds": 18,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Comparativo",
+            "itens": [
+              "Leitura humana",
+              "Espaço e velocidade",
+              "Acesso direto"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Texto vence só na leitura",
+              "nota": "Abre em qualquer editor",
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
+            },
+            {
+              "t": 4.32,
+              "pose": "point",
+              "text": "Binário: menor e mais rápido",
+              "nota": "Sem conversão texto ↔ número",
+              "item": 1,
+              "linhas": [
+                2,
+                3
+              ]
+            },
+            {
+              "t": 10.4,
+              "pose": "think",
+              "text": "Posição calculável",
+              "nota": "Tamanho fixo permite saltar",
+              "item": 2,
+              "linhas": [
+                4,
+                4
+              ]
+            }
+          ],
+          "audio": "audio/s07-c1.mp3",
+          "words": "audio/s07-c1.words.json"
+        }
+      ],
+      "durationSeconds": 18
     },
     {
-      "id": "s07",
+      "id": "s08",
+      "fase": "conceito",
+      "title": "Por que AEDS 2 usa binários",
+      "layout": "conceito",
+      "body": "Módulo 2 · Desempenho e controle sobre o disco",
+      "visual": {
+        "pontos": [
+          "Economia de espaço: mais registros por bloco (maior fator de bloco)",
+          "Zero conversão: fwrite e fread copiam memória; fprintf e fscanf convertem",
+          "Tamanho previsível: struct de 64 bytes na RAM = 64 bytes no arquivo",
+          "Consequência: saltar direto para qualquer registro"
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Em AEDS dois, queremos desempenho e controle sobre o disco. Registros menores significam mais registros em cada bloco. As funções binárias copiam memória sem gastar processamento com conversões. E uma estrutura de sessenta e quatro baites ocupa exatamente sessenta e quatro baites no arquivo, o que permite saltar direto para qualquer registro.",
+          "durationSeconds": 23,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 2 · Padrão AEDS 2",
+            "itens": [
+              "Fator de bloco",
+              "Sem conversão",
+              "Tamanho previsível"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "rest",
+              "text": "Desempenho e controle",
+              "nota": "Por que o binário é o padrão",
+              "item": 0
+            },
+            {
+              "t": 4.8,
+              "pose": "point",
+              "text": "Mais registros por bloco",
+              "nota": "Maior fator de bloco",
+              "item": 0
+            },
+            {
+              "t": 8.96,
+              "pose": "point",
+              "text": "fwrite e fread: cópia direta",
+              "nota": "fprintf e fscanf convertem",
+              "item": 1
+            },
+            {
+              "t": 14.16,
+              "pose": "think",
+              "text": "64 bytes na RAM = 64 no disco",
+              "nota": "Salto direto ao registro",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s08-c1.mp3",
+          "words": "audio/s08-c1.words.json"
+        }
+      ],
+      "durationSeconds": 23
+    },
+    {
+      "id": "s09",
+      "fase": "conceito",
+      "title": "Alocação contígua: blocos lado a lado",
+      "layout": "diagrama",
+      "body": "Módulo 3 · Rápida para ler, difícil para crescer",
+      "visual": {
+        "figura": "img/alocacao-contigua.png",
+        "legenda": "Alocação contígua: cada arquivo ocupa blocos vizinhos; ao apagar B, sobram os blocos 3 a 5, e C não pode crescer porque D está logo à frente."
+      },
+      "glossario": {
+        "Seek": "Movimento da cabeça de leitura até a posição do dado no disco.",
+        "Fragmentação externa": "Sobras de espaço livre espalhadas, pequenas demais para novos arquivos."
+      },
+      "clips": [
+        {
+          "speech": "Quando o arquivo precisa de vários blocos, a primeira estratégia é guardá-los lado a lado. A leitura fica muito rápida, porque a cabeça do disco quase não se move. Agora veja a parte de baixo: o arquivo B foi apagado e deixou os blocos três a cinco livres. Essa sobra isolada é a fragmentação externa. E o arquivo C não consegue crescer, porque o D está logo à frente.",
+          "durationSeconds": 26,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 3 · Contígua",
+            "itens": [
+              "Lado a lado",
+              "Pouco seek",
+              "Fragmentação externa",
+              "Difícil crescer"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Blocos em sequência física",
+              "nota": "Arquivos A a E lado a lado",
+              "item": 0
+            },
+            {
+              "t": 5.36,
+              "pose": "point",
+              "text": "Leitura rápida",
+              "nota": "Baixo tempo de seek",
+              "item": 1
+            },
+            {
+              "t": 10.72,
+              "pose": "point",
+              "text": "B apagado: blocos 3 a 5 livres",
+              "nota": "Sobra pequena e isolada",
+              "item": 2
+            },
+            {
+              "t": 20.72,
+              "pose": "think",
+              "text": "C não cresce: D está à frente",
+              "nota": "Mesmo havendo espaço livre",
+              "item": 3
+            }
+          ],
+          "audio": "audio/s09-c1.mp3",
+          "words": "audio/s09-c1.words.json"
+        }
+      ],
+      "durationSeconds": 26
+    },
+    {
+      "id": "s10",
+      "fase": "conceito",
+      "title": "Alocação encadeada: uma lista no disco",
+      "layout": "diagrama",
+      "body": "Módulo 3 · Cresce livremente, mas o acesso direto sofre",
+      "visual": {
+        "figura": "img/alocacao-encadeada.png",
+        "legenda": "Alocação encadeada: o Arquivo A ocupa os blocos 2 → 8 → 15 → 18; cada bloco guarda o endereço do próximo, e o último aponta para o fim (-1)."
+      },
+      "clips": [
+        {
+          "speech": "A segunda estratégia funciona como uma lista encadeada. Os blocos podem ficar em qualquer lugar, e o final de cada um guarda o endereço do próximo. No diagrama, o arquivo A vai do bloco dois para o oito, depois para o quinze e termina no dezoito. Não há fragmentação externa, e o arquivo cresce à vontade. Mas, para chegar ao quinquagésimo bloco, o disco precisa ler os quarenta e nove anteriores.",
+          "durationSeconds": 27,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 3 · Encadeada",
+            "itens": [
+              "Ponteiro no bloco",
+              "2 → 8 → 15 → 18",
+              "Cresce livre",
+              "Acesso lento"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Uma lista encadeada no disco",
+              "nota": "Blocos em qualquer lugar",
+              "item": 0
+            },
+            {
+              "t": 9.84,
+              "pose": "point",
+              "text": "Siga o Arquivo A",
+              "nota": "Blocos 2 → 8 → 15 → 18",
+              "item": 1
+            },
+            {
+              "t": 16.4,
+              "pose": "rest",
+              "text": "Sem fragmentação externa",
+              "nota": "O arquivo cresce à vontade",
+              "item": 2
+            },
+            {
+              "t": 20.88,
+              "pose": "think",
+              "text": "Bloco 50? Leia os 49 antes",
+              "nota": "Péssimo para acesso direto",
+              "item": 3
+            }
+          ],
+          "audio": "audio/s10-c1.mp3",
+          "words": "audio/s10-c1.words.json"
+        }
+      ],
+      "durationSeconds": 27
+    },
+    {
+      "id": "s11",
+      "fase": "conceito",
+      "title": "Alocação indexada: um sumário de blocos",
+      "layout": "diagrama",
+      "body": "Módulo 3 · Acesso direto sem fragmentação externa",
+      "visual": {
+        "figura": "img/alocacao-indexada.png",
+        "legenda": "Alocação indexada: o bloco de índice 12 guarda os endereços 2, 8, 15 e 18 dos blocos de dados do Arquivo A."
+      },
+      "conexao": {
+        "texto": "A alocação indexada é a base dos sistemas de arquivos modernos e das Árvores B, que você verá em AEDS 2."
+      },
+      "clips": [
+        {
+          "speech": "A terceira estratégia cria um bloco especial de índice. Ele funciona como um sumário: um vetor com os endereços de todos os blocos do arquivo. Aqui, o bloco doze guarda os endereços dois, oito, quinze e dezoito. Os dados continuam espalhados, mas basta consultar o índice para saltar direto ao bloco desejado. O custo é reservar um bloco inteiro para o índice, mesmo em arquivos pequenos.",
+          "durationSeconds": 27,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 3 · Indexada",
+            "itens": [
+              "Bloco de índice",
+              "Acesso direto",
+              "Custo do índice"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Um bloco de índice",
+              "nota": "Funciona como um sumário",
+              "item": 0
+            },
+            {
+              "t": 9.68,
+              "pose": "point",
+              "text": "Índice 12: 2, 8, 15 e 18",
+              "nota": "Vetor de ponteiros",
+              "item": 0
+            },
+            {
+              "t": 15.12,
+              "pose": "point",
+              "text": "Salto direto ao bloco",
+              "nota": "Sem fragmentação externa",
+              "item": 1
+            },
+            {
+              "t": 21.6,
+              "pose": "think",
+              "text": "Custo: um bloco só de índice",
+              "nota": "Pesa mais em arquivos pequenos",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s11-c1.mp3",
+          "words": "audio/s11-c1.words.json"
+        }
+      ],
+      "durationSeconds": 27
+    },
+    {
+      "id": "s12",
+      "fase": "conceito",
+      "title": "Três estratégias, três compromissos",
+      "layout": "comparativo",
+      "body": "Módulo 3 · Compare antes de escolher",
+      "visual": {
+        "colunas": [
+          "Estratégia",
+          "Acesso direto",
+          "Fragmentação externa",
+          "Crescimento"
+        ],
+        "linhas": [
+          [
+            "Contígua",
+            "Muito rápido",
+            "Sim",
+            "Difícil"
+          ],
+          [
+            "Encadeada",
+            "Péssimo: segue ponteiros",
+            "Não",
+            "Livre"
+          ],
+          [
+            "Indexada",
+            "Rápido, via índice",
+            "Não",
+            "Flexível"
+          ]
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Compare as três lado a lado. A contígua é rápida, mas fragmenta o disco e cresce mal. A encadeada resolve o espaço, mas destrói o acesso direto. A indexada combina acesso direto e blocos espalhados, pagando o preço de um bloco de índice.",
+          "durationSeconds": 18,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 3 · Comparação",
+            "itens": [
+              "Contígua",
+              "Encadeada",
+              "Indexada"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Contígua: rápida e rígida",
+              "nota": "Fragmenta e cresce mal",
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
+            },
+            {
+              "t": 6.8,
+              "pose": "point",
+              "text": "Encadeada: flexível e lenta",
+              "nota": "Acesso direto ruim",
+              "item": 1,
+              "linhas": [
+                2,
+                2
+              ]
+            },
+            {
+              "t": 11.44,
+              "pose": "think",
+              "text": "Indexada: o melhor dos dois",
+              "nota": "Custo: o bloco de índice",
+              "item": 2,
+              "linhas": [
+                3,
+                3
+              ]
+            }
+          ],
+          "audio": "audio/s12-c1.mp3",
+          "words": "audio/s12-c1.words.json"
+        }
+      ],
+      "durationSeconds": 18
+    },
+    {
+      "id": "s13",
+      "fase": "conceito",
+      "title": "O cabeçalho guarda os metadados",
+      "layout": "definicao",
+      "body": "Módulo 3 · Os primeiros bytes descrevem o próprio arquivo",
+      "visual": {
+        "termo": "Cabeçalho (File Header)",
+        "definicao": "Estrutura reservada nos primeiros bytes do arquivo. Guarda metadados (dados sobre os próprios dados) que permitem gerenciar o arquivo sem lê-lo inteiro.",
+        "exemplo": "[Assinatura: \"AEDS2\"] [Versão: 1] [Total de registros: 500] [TopoLixo: -1] [Consistente: 1], e os registros começam logo depois, no byte 24 (com padding de alinhamento).",
+        "contraexemplo": "Gravar o primeiro registro no byte 0 e contar os registros varrendo o arquivo inteiro."
+      },
+      "glossario": {
+        "Total de registros ativos": "Tamanho lógico do arquivo, conhecido sem varrer os dados.",
+        "Topo da lista de removidos": "Endereço do primeiro espaço vazio disponível para reaproveitamento.",
+        "Assinatura (magic number) e versão": "Bytes iniciais que identificam o formato do arquivo.",
+        "Status de consistência": "Flag que indica se o arquivo foi fechado corretamente na última vez."
+      },
+      "clips": [
+        {
+          "speech": "Um arquivo de dados profissional não começa direto pelos registros. Os primeiros baites formam o cabeçalho, com dados sobre os próprios dados. Ali ficam a quantidade de registros ativos, o endereço do primeiro espaço removido, uma assinatura com a versão do formato e uma flag de consistência.",
+          "durationSeconds": 20,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 3 · Cabeçalho",
+            "itens": [
+              "Total de registros",
+              "Topo dos removidos",
+              "Assinatura",
+              "Consistência"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Antes dos dados, o cabeçalho",
+              "nota": "Metadados no início do arquivo",
+              "item": 0
+            },
+            {
+              "t": 9.84,
+              "pose": "point",
+              "text": "Registros ativos",
+              "nota": "Tamanho lógico sem varrer tudo",
+              "item": 0
+            },
+            {
+              "t": 12.96,
+              "pose": "point",
+              "text": "Primeiro espaço removido",
+              "nota": "Para reaproveitar depois",
+              "item": 1
+            },
+            {
+              "t": 15.28,
+              "pose": "point",
+              "text": "Assinatura e versão",
+              "nota": "Identidade do formato",
+              "item": 2
+            },
+            {
+              "t": 17.28,
+              "pose": "think",
+              "text": "Flag de consistência",
+              "nota": "Detecta escrita interrompida",
+              "item": 3
+            }
+          ],
+          "audio": "audio/s13-c1.mp3",
+          "words": "audio/s13-c1.words.json"
+        },
+        {
+          "speech": "A assinatura permite ao sistema reconhecer um pê dê éfe ou um pê ene gê, mesmo que alguém troque o nome do arquivo. E a flag de consistência revela se o programa travou no meio de uma escrita.",
+          "durationSeconds": 12,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 3 · Por que importa",
+            "itens": [
+              "Magic number",
+              "Travou?"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "think",
+              "text": "Assinatura: o magic number",
+              "nota": "Formato real, além da extensão",
+              "item": 0
+            },
+            {
+              "t": 7.44,
+              "pose": "think",
+              "text": "Flag: fechou corretamente?",
+              "nota": "Detecta escrita interrompida",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s13-c2.mp3",
+          "words": "audio/s13-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "O clipe 1 apresenta os campos; o clipe 2 explica por que assinatura e flag importam.",
+      "durationSeconds": 32
+    },
+    {
+      "id": "s14",
+      "fase": "conceito",
+      "title": "Três famílias de operações",
+      "layout": "tabela",
+      "body": "Módulo 4 · Controle, conteúdo e manutenção",
+      "visual": {
+        "colunas": [
+          "Família",
+          "Operações",
+          "Para quê"
+        ],
+        "linhas": [
+          [
+            "Controle e gerenciamento",
+            "create, open, close/flush, delete",
+            "Ligar programa e SO"
+          ],
+          [
+            "Manipulação (CRUD)",
+            "read, write/append, update, remove",
+            "Lidar com registros"
+          ],
+          [
+            "Navegação e manutenção",
+            "seek, compactação, ordenação externa",
+            "Manter o acesso rápido"
+          ]
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Para construir estruturas em disco, combinamos três famílias de operações. As de controle preparam a conversa entre o seu programa e o sistema operacional. As de manipulação lidam com os registros dentro do arquivo. E as de navegação e manutenção mantêm o acesso rápido e organizado ao longo do tempo.",
+          "durationSeconds": 21,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 4 · Operações",
+            "itens": [
+              "Controle",
+              "CRUD",
+              "Manutenção"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "rest",
+              "text": "Três famílias de operações",
+              "nota": "Base das estruturas em disco",
+              "item": 0
+            },
+            {
+              "t": 5.36,
+              "pose": "point",
+              "text": "Controle: programa ↔ SO",
+              "nota": "create, open, close, delete",
+              "item": 0,
+              "linhas": [
+                1,
+                1
+              ]
+            },
+            {
+              "t": 10.4,
+              "pose": "point",
+              "text": "CRUD: os registros",
+              "nota": "read, write, update, remove",
+              "item": 1,
+              "linhas": [
+                2,
+                2
+              ]
+            },
+            {
+              "t": 14.48,
+              "pose": "point",
+              "text": "Navegação e manutenção",
+              "nota": "seek, compactação, ordenação",
+              "item": 2,
+              "linhas": [
+                3,
+                3
+              ]
+            }
+          ],
+          "audio": "audio/s14-c1.mp3",
+          "words": "audio/s14-c1.words.json"
+        }
+      ],
+      "durationSeconds": 21
+    },
+    {
+      "id": "s15",
+      "fase": "conceito",
+      "title": "Ciclo de vida de um arquivo",
+      "layout": "processo",
+      "body": "Módulo 4 · Do create ao close, passando pelo buffer",
+      "visual": {
+        "etapas": [
+          {
+            "titulo": "Criar (create)",
+            "detalhe": "Pede ao SO espaço no diretório e grava o cabeçalho inicial."
+          },
+          {
+            "titulo": "Abrir (open)",
+            "detalhe": "Abre um canal de comunicação (stream) e aloca um buffer na RAM."
+          },
+          {
+            "titulo": "Ler e escrever (read/write)",
+            "detalhe": "Os dados passam pelo buffer; o update reescreve no lugar se o tamanho se mantém."
+          },
+          {
+            "titulo": "Fechar (close)",
+            "detalhe": "Descarrega (flush) o buffer para o disco e libera o arquivo."
+          }
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Veja a sequência típica. Criar o arquivo já grava o cabeçalho inicial. Ao abrir, o sistema cria um canal de comunicação e reserva um bâfer na RAM. Leituras e escritas passam por esse bâfer, para economizar viagens ao disco. Por fim, fechar descarrega tudo o que ficou pendente e libera o arquivo.",
+          "durationSeconds": 21,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 4 · Ciclo de vida",
+            "itens": [
+              "create",
+              "open",
+              "read/write",
+              "close"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Criar já grava o cabeçalho",
+              "nota": "create inicializa o arquivo",
+              "item": 0
+            },
+            {
+              "t": 5.68,
+              "pose": "point",
+              "text": "Abrir: stream e buffer",
+              "nota": "Buffer reservado na RAM",
+              "item": 1
+            },
+            {
+              "t": 10.88,
+              "pose": "point",
+              "text": "Tudo passa pelo buffer",
+              "nota": "Menos viagens ao disco",
+              "item": 2
+            },
+            {
+              "t": 16.32,
+              "pose": "think",
+              "text": "Fechar: flush do buffer",
+              "nota": "Só então os dados estão no disco",
+              "item": 3
+            }
+          ],
+          "audio": "audio/s15-c1.mp3",
+          "words": "audio/s15-c1.words.json"
+        }
+      ],
+      "durationSeconds": 21
+    },
+    {
+      "id": "s16",
+      "fase": "conceito",
+      "title": "O close() é mesmo opcional?",
+      "layout": "mito-realidade",
+      "body": "Módulo 4 · Caso especial: dados retidos no buffer",
+      "visual": {
+        "afirmacao": "Toda chamada de escrita grava os bytes imediatamente no disco; por isso, o close() é só uma formalidade.",
+        "mito": true,
+        "explicacao": "Mito. As escritas ficam temporariamente em um buffer na RAM para economizar viagens ao disco. Se o programa travar antes do close(), os dados ainda no buffer podem ser perdidos.",
+        "dica": "Gravar byte por byte direto no disco seria muito lento. Onde os dados esperam?"
+      },
+      "erroComum": "Esquecer o close(), inclusive quando o programa termina por causa de um erro.",
+      "clips": [
+        {
+          "speech": "Agora, um caso especial que derruba muita implementação. Leia a afirmação na tela e decida: mito ou realidade? Pense no que aconteceria se o programa travasse logo depois de escrever.",
+          "durationSeconds": 13,
+          "pausa": true,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 4 · Desafio",
+            "itens": [
+              "Mito?",
+              "Realidade?"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Mito ou realidade?",
+              "nota": "Leia a afirmação na tela",
+              "item": 0
+            },
+            {
+              "t": 8.48,
+              "pose": "think",
+              "text": "E se o programa travar?",
+              "nota": "Responda para continuar",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s16-c1.mp3",
+          "words": "audio/s16-c1.words.json"
+        },
+        {
+          "speech": "É mito. Para economizar viagens ao disco, as escritas ficam um tempo no bâfer da RAM. O fechamento força a descarga desse bâfer. Se o programa travar antes, os registros mais recentes podem nunca chegar ao disco.",
+          "durationSeconds": 16,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 4 · Correção",
+            "itens": [
+              "Buffer na RAM",
+              "close() = flush",
+              "Risco de perda"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "É mito!",
+              "nota": "Escritas esperam no buffer",
+              "item": 0
+            },
+            {
+              "t": 6.88,
+              "pose": "point",
+              "text": "close() descarrega o buffer",
+              "nota": "Faz o flush para o disco",
+              "item": 1
+            },
+            {
+              "t": 10.24,
+              "pose": "think",
+              "text": "Travou antes? Dados perdidos",
+              "nota": "Os registros recentes somem",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s16-c2.mp3",
+          "words": "audio/s16-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "Atividade interativa: o clipe 1 pausa no desafio e o clipe 2 comenta a resposta.",
+      "durationSeconds": 29
+    },
+    {
+      "id": "s17",
+      "fase": "conceito",
+      "title": "Remoções deixam buracos no arquivo",
+      "layout": "conceito",
+      "body": "Módulo 4 · Remoção lógica, compactação e ordenação externa",
+      "visual": {
+        "pontos": [
+          "Remoção lógica: marca o espaço como livre, sem reescrever o arquivo",
+          "Reorganização (compactação): cópia limpa só com os registros ativos",
+          "Ordenação externa: o MergeSort Externo ordena 100 GB com poucos MB de RAM",
+          "Posicionamento (seek): a base do acesso randômico, no Tópico 3"
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Remover um registro reescrevendo o arquivo inteiro seria caro demais. Por isso, a remoção costuma ser lógica: o espaço só é marcado como livre. Com o tempo, esses buracos se acumulam, e a reorganização cria uma cópia limpa, só com os registros ativos.",
+          "durationSeconds": 18,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 4 · Manutenção",
+            "itens": [
+              "Remoção lógica",
+              "Buracos",
+              "Compactação"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "think",
+              "text": "Reescrever tudo? Caro demais",
+              "nota": "Remover sem mover o arquivo",
+              "item": 0
+            },
+            {
+              "t": 4.72,
+              "pose": "point",
+              "text": "Remoção lógica",
+              "nota": "Marca o espaço como livre",
+              "item": 0
+            },
+            {
+              "t": 10.4,
+              "pose": "point",
+              "text": "Buracos se acumulam",
+              "nota": "Espaços vazios no arquivo",
+              "item": 1
+            },
+            {
+              "t": 13.2,
+              "pose": "point",
+              "text": "Compactação faz cópia limpa",
+              "nota": "Mantém só registros ativos",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s17-c1.mp3",
+          "words": "audio/s17-c1.words.json"
+        },
+        {
+          "speech": "Para arquivos enormes, a ordenação externa consegue ordenar cem gigabaites usando poucos megabaites de RAM. E o posicionamento, que leva o cursor direto a um baite do arquivo, será o tema do Tópico três.",
+          "durationSeconds": 14,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 4 · Navegação",
+            "itens": [
+              "Ordenação externa",
+              "seek"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Ordenação externa",
+              "nota": "100 GB com poucos MB de RAM",
+              "item": 0
+            },
+            {
+              "t": 7.04,
+              "pose": "point",
+              "text": "seek: cursor direto ao byte",
+              "nota": "Tema do Tópico 3",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s17-c2.mp3",
+          "words": "audio/s17-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "O clipe 1 trata remoção e compactação; o clipe 2, ordenação externa e seek.",
+      "durationSeconds": 32
+    },
+    {
+      "id": "s18",
       "fase": "exemplo",
-      "objetivo": "O2",
-      "title": "Simulador: impacto no volume de dados e blocos",
+      "title": "Gravando uma struct em binário",
+      "layout": "codigo",
+      "body": "Módulo 5 · fopen em modo \"wb\", fwrite e fclose",
+      "visual": {
+        "linguagem": "c",
+        "trecho": "typedef struct {\n    int   matricula;\n    char  nome[56];\n    float cr;\n} Aluno;             /* 4 + 56 + 4 = 64 bytes */\n\nFILE *fp = fopen(\"alunos.bin\", \"wb\");\nif (fp == NULL) return 1;\nAluno a = { 202601, \"Ana Silva\", 8.75f };\nfwrite(&a, sizeof(Aluno), 1, fp);\nfclose(fp);         /* descarrega o buffer */",
+        "explicacao": "Com int e float de 4 bytes, a struct ocupa 64 bytes e é copiada para o arquivo sem nenhuma conversão para texto."
+      },
+      "clips": [
+        {
+          "speech": "Vamos para o código. A estrutura Aluno ocupa sessenta e quatro baites. Abrimos o arquivo no modo dáblio bê, de escrita binária, e sempre testamos se o ponteiro voltou nul. A função éfe ráite copia os sessenta e quatro baites da RAM para o bâfer, sem conversão. E o éfe clôuz garante que eles cheguem ao disco.",
+          "durationSeconds": 22,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 5 · Gravação",
+            "itens": [
+              "struct Aluno",
+              "fopen \"wb\"",
+              "fwrite",
+              "fclose"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "A struct Aluno: 64 bytes",
+              "nota": "4 + 56 + 4 bytes",
+              "item": 0,
+              "linhas": [
+                1,
+                5
+              ]
+            },
+            {
+              "t": 5.52,
+              "pose": "point",
+              "text": "Modo \"wb\" e teste de NULL",
+              "nota": "Escrita binária segura",
+              "item": 1,
+              "linhas": [
+                7,
+                8
+              ]
+            },
+            {
+              "t": 12.32,
+              "pose": "point",
+              "text": "fwrite copia os 64 bytes",
+              "nota": "Da RAM para o buffer",
+              "item": 2,
+              "linhas": [
+                9,
+                10
+              ]
+            },
+            {
+              "t": 18.08,
+              "pose": "think",
+              "text": "fclose leva os dados ao disco",
+              "nota": "Flush do buffer",
+              "item": 3,
+              "linhas": [
+                11,
+                11
+              ]
+            }
+          ],
+          "audio": "audio/s18-c1.mp3",
+          "words": "audio/s18-c1.words.json"
+        }
+      ],
+      "durationSeconds": 22
+    },
+    {
+      "id": "s19",
+      "fase": "exemplo",
+      "title": "O cabeçalho vira uma struct",
+      "layout": "codigo",
+      "body": "Módulo 5 · Gravado no byte 0, antes de qualquer registro",
+      "visual": {
+        "linguagem": "c",
+        "trecho": "typedef struct {\n    char assinatura[6]; /* \"AEDS2\" */\n    int  versao;\n    int  totalRegistros;\n    int  topoLixo;      /* -1: nenhum removido */\n    int  consistente;   /* 1: fechado corretamente */\n} Cabecalho;\n\nCabecalho cab = { \"AEDS2\", 1, 0, -1, 0 };\nfseek(fp, 0, SEEK_SET);\nfwrite(&cab, sizeof(Cabecalho), 1, fp);\n/* registros começam em sizeof(Cabecalho) = 24 bytes (com padding) */",
+        "explicacao": "O sizeof(Cabecalho) é 24 bytes (6 de assinatura + 2 de padding + 4 ints de 4 bytes). O campo consistente fica em 0 enquanto o arquivo está aberto e só passa a 1 quando o arquivo é fechado corretamente."
+      },
+      "clips": [
+        {
+          "speech": "O cabeçalho também vira uma estrutura em C, com assinatura, versão, total de registros, topo da lista de removidos e a flag de consistência. A função éfe síque leva o cursor ao baite zero, e o cabeçalho é gravado ali. A flag começa em zero: ela só vira um quando o arquivo é fechado corretamente.",
+          "durationSeconds": 21,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 5 · Cabeçalho em C",
+            "itens": [
+              "Campos",
+              "fseek ao byte 0",
+              "Flag de consistência"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Metadados viram campos",
+              "nota": "Assinatura, versão, total, topo",
+              "item": 0,
+              "linhas": [
+                1,
+                7
+              ]
+            },
+            {
+              "t": 9.84,
+              "pose": "point",
+              "text": "fseek ao byte 0",
+              "nota": "Cabeçalho antes dos registros",
+              "item": 1,
+              "linhas": [
+                9,
+                12
+              ]
+            },
+            {
+              "t": 15.44,
+              "pose": "think",
+              "text": "consistente = 0 até fechar",
+              "nota": "Vira 1 no fechamento correto",
+              "item": 2,
+              "linhas": [
+                6,
+                6
+              ]
+            }
+          ],
+          "audio": "audio/s19-c1.mp3",
+          "words": "audio/s19-c1.words.json"
+        }
+      ],
+      "durationSeconds": 21
+    },
+    {
+      "id": "s20",
+      "fase": "exemplo",
+      "title": "Lendo com verificações defensivas",
+      "layout": "codigo",
+      "body": "Módulo 5 · Validar abertura, cabeçalho e fim de arquivo",
+      "visual": {
+        "linguagem": "c",
+        "trecho": "FILE *fp = fopen(\"alunos.bin\", \"rb\");\nif (fp == NULL) { perror(\"fopen\"); return 1; }\n\nCabecalho cab;\nif (fread(&cab, sizeof cab, 1, fp) != 1 ||\n    memcmp(cab.assinatura, \"AEDS2\", 6) != 0) {\n    fclose(fp);\n    return 2;                 /* formato inválido */\n}\nif (!cab.consistente)\n    puts(\"Aviso: fechamento incompleto.\");\nAluno a;\nwhile (fread(&a, sizeof(Aluno), 1, fp) == 1) { /* ... */ }\nfclose(fp);"
+      },
+      "erroComum": "Ignorar o retorno de fopen e fread: um ponteiro NULL ou uma leitura parcial compromete todo o processamento.",
+      "clips": [
+        {
+          "speech": "Na leitura, o cuidado é ainda maior. Primeiro, conferimos se a abertura deu certo. Depois, lemos o cabeçalho e validamos a assinatura: se ela não bate, aquele arquivo não está no nosso formato. E se a flag de consistência estiver em zero, o último programa travou no meio de uma escrita.",
+          "durationSeconds": 20,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 5 · Validação",
+            "itens": [
+              "fopen",
+              "Assinatura",
+              "Consistência"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Abertura deu certo?",
+              "nota": "fopen pode devolver NULL",
+              "item": 0,
+              "linhas": [
+                1,
+                2
+              ]
+            },
+            {
+              "t": 6.88,
+              "pose": "point",
+              "text": "Ler e validar o cabeçalho",
+              "nota": "Assinatura \"AEDS2\"",
+              "item": 1,
+              "linhas": [
+                4,
+                9
+              ]
+            },
+            {
+              "t": 14.32,
+              "pose": "think",
+              "text": "Flag em 0: escrita interrompida",
+              "nota": "Avise antes de confiar",
+              "item": 2,
+              "linhas": [
+                10,
+                11
+              ]
+            }
+          ],
+          "audio": "audio/s20-c1.mp3",
+          "words": "audio/s20-c1.words.json"
+        },
+        {
+          "speech": "Só então lemos os alunos, um por vez. O laço para quando éfe ríd não devolve um registro completo, o que indica o fim do arquivo. E, no final, fechamos o arquivo.",
+          "durationSeconds": 13,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 5 · Leitura",
+            "itens": [
+              "fread em laço",
+              "Fim do arquivo",
+              "fclose"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Um aluno por vez",
+              "nota": "fread lê 64 bytes por chamada",
+              "item": 0,
+              "linhas": [
+                12,
+                13
+              ]
+            },
+            {
+              "t": 3.44,
+              "pose": "think",
+              "text": "Retorno ≠ 1: fim do arquivo",
+              "nota": "Ou leitura incompleta",
+              "item": 1,
+              "linhas": [
+                13,
+                13
+              ]
+            },
+            {
+              "t": 9.44,
+              "pose": "rest",
+              "text": "Sempre fechar",
+              "nota": "fclose libera o arquivo",
+              "item": 2,
+              "linhas": [
+                14,
+                14
+              ]
+            }
+          ],
+          "audio": "audio/s20-c2.mp3",
+          "words": "audio/s20-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "O clipe 1 trata as validações; o clipe 2, o laço de leitura e o fechamento.",
+      "durationSeconds": 33
+    },
+    {
+      "id": "s21",
+      "fase": "exemplo",
+      "title": "Cabeçalho, registros e blocos em números",
+      "layout": "exemplo-resolvido",
+      "body": "Módulo 6 · Cabeçalho de 24 bytes, registros de 64 bytes e blocos de 4 KB",
+      "visual": {
+        "problema": "Um arquivo binário tem cabeçalho de 24 bytes e 10.000 registros de 64 bytes, em blocos de 4.096 bytes. Quantos registros cabem em um bloco e onde começa o registro 500?",
+        "passos": [
+          {
+            "titulo": "Fator de bloco",
+            "detalhe": "4.096 ÷ 64",
+            "resultado": "64 registros por bloco"
+          },
+          {
+            "titulo": "Espaço dos registros",
+            "detalhe": "10.000 × 64 bytes",
+            "resultado": "640.000 bytes"
+          },
+          {
+            "titulo": "Início do registro 500 (contando do 0)",
+            "detalhe": "24 + 500 × 64",
+            "resultado": "byte 32.024"
+          }
+        ],
+        "resultado": "Com registros de tamanho fixo, a posição de qualquer registro é uma conta direta, base do acesso randômico do Tópico 3."
+      },
+      "clips": [
+        {
+          "speech": "Vamos juntar tudo em números. Com blocos de quatro mil e noventa e seis baites e registros de sessenta e quatro, cabem sessenta e quatro registros em cada bloco. E os dez mil registros ocupam seiscentos e quarenta mil baites.",
+          "durationSeconds": 15,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Em números",
+            "itens": [
+              "Fator de bloco",
+              "Espaço total"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Juntando tudo em números",
+              "nota": "Cabeçalho, registros e blocos",
+              "item": 0
+            },
+            {
+              "t": 6.88,
+              "pose": "point",
+              "text": "4.096 ÷ 64 = 64 por bloco",
+              "nota": "Fator de bloco",
+              "item": 0
+            },
+            {
+              "t": 10.24,
+              "pose": "point",
+              "text": "10.000 × 64 = 640.000 bytes",
+              "nota": "Espaço dos registros",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s21-c1.mp3",
+          "words": "audio/s21-c1.words.json"
+        },
+        {
+          "speech": "E onde começa o registro quinhentos? Pulamos os vinte e quatro baites do cabeçalho e mais quinhentos registros de sessenta e quatro baites: chegamos ao baite trinta e dois mil e vinte e quatro. Essa conta direta é a base do acesso randômico, no Tópico três.",
+          "durationSeconds": 17,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Posição",
+            "itens": [
+              "Pular cabeçalho",
+              "Byte 32.024",
+              "Tópico 3"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "think",
+              "text": "Onde começa o registro 500?",
+              "nota": "Contando a partir do 0",
+              "item": 0
+            },
+            {
+              "t": 3.04,
+              "pose": "point",
+              "text": "24 + 500 × 64",
+              "nota": "Cabeçalho + registros anteriores",
+              "item": 0
+            },
+            {
+              "t": 8.8,
+              "pose": "point",
+              "text": "Byte 32.024",
+              "nota": "Sem varrer o arquivo",
+              "item": 1
+            },
+            {
+              "t": 12.08,
+              "pose": "wave",
+              "text": "Base do acesso randômico",
+              "nota": "Próximo: Tópico 3",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s21-c2.mp3",
+          "words": "audio/s21-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "O clipe 1 calcula fator de bloco e espaço; o clipe 2, a posição do registro.",
+      "durationSeconds": 32
+    },
+    {
+      "id": "s22",
+      "fase": "exemplo",
+      "title": "Simule: texto ou binário em blocos",
       "layout": "simulador",
-      "body": "Ajuste a quantidade de registros inteiros (de 9 dígitos) e observe a diferença no total de bytes e na quantidade de blocos de 4 KB (4096 bytes) necessários para armazená-los.",
+      "body": "Módulo 6 · Inteiros de 9 dígitos em blocos de 4.096 bytes",
       "visual": {
         "parametros": [
           {
             "id": "n",
-            "rotulo": "Registros inteiros (n)",
-            "min": 500,
-            "max": 100000,
-            "passo": 500,
+            "rotulo": "Quantidade de inteiros (n)",
+            "min": 1000,
+            "max": 1000000,
+            "passo": 1000,
             "valor": 10000,
             "escala": "log"
           }
         ],
         "saidas": [
           {
-            "rotulo": "Tamanho em texto (9 bytes/reg)",
+            "rotulo": "Texto (9 bytes por inteiro)",
             "formula": "n * 9",
             "unidade": "bytes"
           },
           {
-            "rotulo": "Tamanho em binário (4 bytes/reg)",
+            "rotulo": "Binário (4 bytes por inteiro)",
             "formula": "n * 4",
             "unidade": "bytes"
           },
           {
             "rotulo": "Blocos de 4 KB (texto)",
-            "formula": "ceil((n * 9) / 4096)",
+            "formula": "ceil(n * 9 / 4096)",
             "unidade": "blocos"
           },
           {
             "rotulo": "Blocos de 4 KB (binário)",
-            "formula": "ceil((n * 4) / 4096)",
+            "formula": "ceil(n * 4 / 4096)",
             "unidade": "blocos"
           }
         ],
-        "pergunta": "Por que reduzir o número de blocos ocupados melhora diretamente o tempo de busca sequencial?"
+        "pergunta": "Por que ocupar menos blocos acelera a leitura do arquivo inteiro?"
       },
-      "speech": "Simulação do consumo de bytes e blocos de 4 KB em arquivos texto e binário.",
-      "aprofundamento": "Cada bloco economizado representa uma operação física de leitura (E/S) a menos em varreduras completas."
-    },
-    {
-      "id": "s08",
-      "fase": "exemplo",
-      "objetivo": "O2",
-      "title": "Desenvolvimento técnico: escrita e leitura binária em C",
-      "layout": "codigo",
-      "body": "Na biblioteca padrão stdio.h, abrimos arquivos binários com os modos \"wb\" ou \"rb\" e transferimos blocos de memória diretamente usando fwrite e fread.",
-      "visual": {
-        "linguagem": "c",
-        "origem": "Desenvolvimento técnico — Tópico 2",
-        "trecho": "typedef struct {\n    int matricula;\n    char nome[56];\n    float cr;\n} Aluno; /* 64 bytes */\n\nFILE *fp = fopen(\"alunos.bin\", \"wb\");\nif (!fp) return 1;\nAluno a = { 202601, \"Ana Silva\", 8.75f };\nsize_t gravados = fwrite(&a, sizeof(Aluno), 1, fp);\nfclose(fp);",
-        "explicacao": "A struct Aluno totaliza 64 bytes (4 + 56 + 4). fwrite(&a, sizeof(Aluno), 1, fp) copia esses 64 bytes contíguos da RAM para o buffer do fluxo fp sem conversão textual. O retorno gravados indica quantos elementos completos (1, se bem-sucedido) foram aceitos pelo stream. fclose(fp) garante o descarregamento (flush) do buffer para o disco."
-      },
-      "speech": "Implementação em C de gravação binária de uma struct de 64 bytes com fwrite e fclose.",
-      "glossario": {
-        "sizeof(Aluno)": "Operador em tempo de compilação que retorna o tamanho exato da struct em bytes (incluindo eventual padding).",
-        "Stream (FILE *)": "Estrutura de controle em RAM mantida pela stdio.h com descritor do SO, cursor e buffer."
-      }
-    },
-    {
-      "id": "s09",
-      "fase": "conceito",
-      "objetivo": "O3",
-      "title": "Alocação Contígua de blocos no disco",
-      "layout": "diagrama",
-      "body": "Quando um arquivo cresce além de um bloco, o Sistema de Arquivos precisa decidir como distribuir seus blocos no espaço livre do dispositivo. A primeira estratégia é a Alocação Contígua.",
-      "visual": {
-        "figura": "../img-Top1-3/img_alocacaocontigua.png",
-        "legenda": "Alocação Contígua: todos os blocos do arquivo ocupam posições físicas adjacentes no disco."
-      },
-      "speech": "Alocação Contígua: blocos adjacentes minimizam seek e permitem acesso direto em O(1), mas sofrem com fragmentação externa.",
-      "aprofundamento": "Desempenho: para ler o k-ésimo bloco, calcula-se (bloco_inicial + k) em O(1), com mínimo movimento da cabeça de leitura (baixo seek). Limitação: gera fragmentação externa (lacunas livres pequenas demais para novos arquivos) e dificulta a expansão caso o bloco seguinte já esteja ocupado."
-    },
-    {
-      "id": "s10",
-      "fase": "conceito",
-      "objetivo": "O3",
-      "title": "Alocação Encadeada de blocos no disco",
-      "layout": "diagrama",
-      "body": "Para superar a fragmentação externa e permitir crescimento dinâmico sem realocações, a Alocação Encadeada organiza os blocos do arquivo como uma lista simplesmente encadeada.",
-      "visual": {
-        "figura": "../img-Top1-3/alocacaoencadeada.png",
-        "legenda": "Alocação Encadeada: cada bloco armazena no final um ponteiro para o endereço físico do próximo bloco."
-      },
-      "speech": "Alocação Encadeada: elimina a fragmentação externa, mas torna o acesso direto linear no número de blocos.",
-      "aprofundamento": "Desempenho: o acesso sequencial é natural, porém o acesso direto ao k-ésimo bloco exige ler os k-1 blocos anteriores para seguir os ponteiros — complexidade O(k) leituras de disco, com alto tempo de seek entre blocos dispersos."
-    },
-    {
-      "id": "s11",
-      "fase": "conceito",
-      "objetivo": "O3",
-      "title": "Alocação Indexada de blocos no disco",
-      "layout": "diagrama",
-      "body": "A Alocação Indexada combina a flexibilidade espacial da encadeada com o acesso direto rápido, reunindo todos os endereços de blocos em um Bloco de Índice dedicado.",
-      "visual": {
-        "figura": "../img-Top1-3/alocacaoindexada.png",
-        "legenda": "Alocação Indexada: um bloco de índice atua como vetor de ponteiros para os blocos de dados espalhados."
-      },
-      "speech": "Alocação Indexada: elimina fragmentação externa e viabiliza acesso direto em O(1) via bloco de índice.",
-      "aprofundamento": "Desempenho: para arquivos cujo índice cabe em 1 bloco, o acesso ao k-ésimo bloco exige no máximo 2 leituras de disco — O(1) — sem fragmentação externa. Para arquivos muito grandes, usam-se índices multiníveis (como em inodes do Unix e Árvores B)."
-    },
-    {
-      "id": "s12",
-      "fase": "pratica",
-      "objetivo": "O3",
-      "title": "Análise comparativa das estratégias de alocação",
-      "layout": "associar",
-      "body": "Relacione cada estratégia de alocação de blocos à sua propriedade determinante de desempenho e espaço.",
-      "visual": {
-        "pergunta": "Ligue cada estratégia de alocação ao seu comportamento técnico:",
-        "pares": [
-          [
-            "Alocação Contígua",
-            "Acesso direto O(1) e baixo seek, mas sofre fragmentação externa",
-            "Na contígua, os blocos ficam lado a lado no disco, o que acelera o acesso direto mas deixa buracos entre arquivos."
+      "clips": [
+        {
+          "speech": "Agora é com você. Arraste o controle e veja como a diferença de nove para quatro baites por número se transforma em blocos. Cada bloco a menos é uma transferência de disco a menos quando o arquivo é lido inteiro.",
+          "durationSeconds": 14,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Simulador",
+            "itens": [
+              "Bytes",
+              "Blocos",
+              "Transferências"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Arraste o controle",
+              "nota": "Teste valores de n",
+              "item": 0
+            },
+            {
+              "t": 6.56,
+              "pose": "point",
+              "text": "9 × 4 bytes vira blocos",
+              "nota": "Compare as barras",
+              "item": 1
+            },
+            {
+              "t": 8.4,
+              "pose": "think",
+              "text": "Menos blocos, menos I/O",
+              "nota": "Leitura completa mais rápida",
+              "item": 2
+            }
           ],
-          [
-            "Alocação Encadeada",
-            "Cresce livremente sem fragmentação externa, mas acesso ao bloco k é O(k)",
-            "Na encadeada, cada bloco aponta para o próximo: não há fragmentação externa, mas chegar ao bloco k exige percorrer os anteriores."
-          ],
-          [
-            "Alocação Indexada",
-            "Sem fragmentação externa; acesso direto O(1) via vetor de ponteiros",
-            "Na indexada, um bloco de índice guarda todos os endereços dos blocos de dados, permitindo salto direto sem contiguidade."
-          ]
-        ]
-      },
-      "speech": "Exercício de associação comparando as três estratégias de alocação de blocos."
-    },
-    {
-      "id": "s13",
-      "fase": "conceito",
-      "objetivo": "O4",
-      "title": "Cabeçalho de Arquivo (File Header)",
-      "layout": "definicao",
-      "body": "Um arquivo de dados bem projetado não inicia a gravação de registros no byte 0. Os primeiros bytes são reservados para o Cabeçalho (File Header), que armazena metadados estruturais.",
-      "visual": {
-        "termo": "Cabeçalho de Arquivo (File Header)",
-        "definicao": "Bloco inicial de tamanho fixo (ex.: 16 bytes) contendo metadados que descrevem o formato, a quantidade de registros ativos, o topo da lista de espaços removidos e o estado de consistência do arquivo.",
-        "exemplo": "[Assinatura: \"AEDS2\" (5B)] [Versão: 1 (4B)] [TotalRegistros: 500 (4B)] [TopoLixo: -1 (4B)]",
-        "contraexemplo": "Gravar o Registro 0 no byte 0 e contar registros varrendo o arquivo inteiro em O(N) a cada abertura."
-      },
-      "speech": "Definição e campos essenciais do Cabeçalho de Arquivo.",
-      "glossario": {
-        "Magic Number": "Sequência fixa de bytes iniciais que identifica o formato real do arquivo (ex.: %PDF, PNG), independente da extensão.",
-        "Status de Consistência": "Flag atualizada na abertura (sujo) e no fechamento (limpo) para detectar quedas durante escritas."
-      }
-    },
-    {
-      "id": "s14",
-      "fase": "exemplo",
-      "objetivo": "O4",
-      "title": "Desenvolvimento técnico: manipulando o cabeçalho em C",
-      "layout": "codigo",
-      "body": "Definimos uma struct para o cabeçalho e a mantemos sincronizada no início do arquivo (byte 0). Os registros de dados começam imediatamente após sizeof(Cabecalho).",
-      "visual": {
-        "linguagem": "c",
-        "origem": "Desenvolvimento técnico — Cabeçalho",
-        "trecho": "typedef struct {\n    char assinatura[6]; /* \"AEDS2\" */\n    int versao;\n    int totalRegistros;\n    long topoLixo;      /* -1 se vazio */\n} Cabecalho;\n\nCabecalho cab = { \"AEDS2\", 1, 0, -1 };\nfseek(fp, 0, SEEK_SET);\nfwrite(&cab, sizeof(Cabecalho), 1, fp);",
-        "explicacao": "fseek(fp, 0, SEEK_SET) posiciona o cursor no byte 0 do arquivo. Em seguida, fwrite grava a struct Cabecalho. Ao abrir o arquivo novamente no futuro, basta 1 leitura de sizeof(Cabecalho) bytes no byte 0 — custo O(1) — para validar a assinatura e conhecer totalRegistros sem percorrer os dados."
-      },
-      "speech": "Implementação em C de uma struct de cabeçalho e sua gravação no byte 0."
-    },
-    {
-      "id": "s15",
-      "fase": "conceito",
-      "objetivo": "O5",
-      "title": "Taxonomia das operações sobre arquivos",
-      "layout": "aplicacao",
-      "body": "Para construir estruturas de dados em disco, combinamos três famílias complementares de operações, atuando do nível do sistema operacional até a manutenção de longo prazo.",
-      "visual": {
-        "itens": [
-          {
-            "nome": "Controle e Gerenciamento",
-            "detalhe": "create (inicializa cabeçalho), open (abre stream e aloca buffer), close/flush (descarrega buffer) e delete/unlink."
-          },
-          {
-            "nome": "Manipulação de Conteúdo (CRUD)",
-            "detalhe": "read (disco -> RAM), write/append (fim ou espaço livre), update (in-place se tamanho fixo) e remove (marcação lógica)."
-          },
-          {
-            "nome": "Navegação e Manutenção",
-            "detalhe": "seek (posiciona cursor para acesso randômico), reorganização/compactação (elimina buracos) e ordenação externa (MergeSort Externo)."
-          }
-        ]
-      },
-      "speech": "Classificação das operações em arquivos: controle, CRUD e navegação/manutenção."
-    },
-    {
-      "id": "s16",
-      "fase": "conceito",
-      "objetivo": "O5",
-      "title": "Funcionamento interno: Buffer na RAM e o papel do close()",
-      "layout": "mito-realidade",
-      "body": "Como acessos físicos ao disco são ordens de grandeza mais lentos que operações na RAM, o sistema operacional e a biblioteca C utilizam bufferização intermediária.",
-      "visual": {
-        "afirmacao": "Toda chamada a fwrite() grava os bytes imediatamente no disco físico, tornando o close() apenas uma formalidade opcional.",
-        "mito": true,
-        "explicacao": "Mito. As escritas são acumuladas em um buffer na RAM para agrupar transferências em blocos inteiros. Se o processo travar antes de close() ou fflush(), os dados retidos no buffer não chegam ao disco e são perdidos.",
-        "dica": "Considere a diferença de velocidade entre RAM (nanossegundos) e disco (milissegundos)."
-      },
-      "speech": "Explicação do buffer de escrita na RAM e da criticidade do close() / flush().",
-      "erroComum": "Esquecer de fechar o arquivo ou de verificar erros de escrita antes do encerramento do programa."
-    },
-    {
-      "id": "s17",
-      "fase": "exemplo",
-      "objetivo": "O5",
-      "title": "Exemplo avançado: endereço de registro, fator de bloco e compactação",
-      "layout": "exemplo-resolvido",
-      "body": "Considere um arquivo binário com Cabeçalho de 16 bytes, seguido por 10.000 registros de 64 bytes cada, armazenado em um sistema com blocos de 4.096 bytes (4 KB).",
-      "visual": {
-        "problema": "Calcular (a) o fator de bloco aproximado, (b) o deslocamento em bytes do registro de índice i = 500 e (c) o custo de uma compactação após 2.000 remoções lógicas.",
-        "passos": [
-          {
-            "titulo": "Fator de bloco (registros por bloco)",
-            "detalhe": "Dividimos o tamanho do bloco pelo tamanho do registro: floor(4096 / 64).",
-            "resultado": "64 registros por bloco (64 * 64 = 4096 bytes, aproveitamento máximo neste tamanho)."
-          },
-          {
-            "titulo": "Deslocamento do registro i = 500",
-            "detalhe": "offset(i) = sizeof(Cabecalho) + i * sizeof(Registro) = 16 + 500 * 64.",
-            "resultado": "Byte 32.016 (acesso direto em O(1) após posicionar com fseek)."
-          },
-          {
-            "titulo": "Custo da compactação",
-            "detalhe": "Dos 10.000 registros, 8.000 estão ativos. A compactação lê todos os 10.000 registros (157 blocos) e grava 8.000 registros (125 blocos) em um novo arquivo limpo.",
-            "resultado": "Complexidade Θ(N) em registros e Θ(N / B) em acessos a blocos de disco."
-          }
-        ],
-        "resultado": "O acesso direto custa O(1) leituras, enquanto a reorganização periódica custa Θ(N / B) acessos a disco para eliminar a fragmentação interna dos registros removidos."
-      },
-      "speech": "Exemplo numérico avançado integrando cabeçalho, fator de bloco, cálculo de offset e complexidade da compactação."
-    },
-    {
-      "id": "s18",
-      "fase": "pratica",
-      "objetivo": "O5",
-      "title": "Rastreamento: sequência segura de escrita e atualização",
-      "layout": "ordenar",
-      "body": "Ordene as operações para atualizar um registro e encerrar o arquivo mantendo consistência entre dados, cabeçalho e disco físico.",
-      "visual": {
-        "pergunta": "Coloque as etapas na ordem correta de execução:",
-        "itens": [
-          "Abrir o arquivo em modo binário (open) alocando o buffer",
-          "Posicionar o cursor com seek e gravar o registro no buffer",
-          "Atualizar os metadados do cabeçalho no byte 0",
-          "Executar close() para forçar o flush do buffer para o disco"
-        ]
-      },
-      "speech": "Exercício de ordenação do ciclo seguro de gravação em arquivo."
-    },
-    {
-      "id": "s19",
-      "fase": "pratica",
-      "objetivo": "O3",
-      "title": "Exercício de análise de desempenho: acesso ao 50º bloco",
-      "layout": "quiz",
-      "body": "Avalie o custo de entrada e saída (E/S) ao localizar um bloco distante em duas estratégias distintas de alocação.",
-      "visual": {
-        "pergunta": "Um arquivo possui 100 blocos de dados. Para ler diretamente o 50º bloco, qual é a diferença de custo entre Alocação Encadeada e Alocação Indexada (com índice de 1 bloco)?",
-        "opcoes": [
-          {
-            "texto": "Ambas realizam exatamente 1 leitura de bloco, pois o SO calcula o endereço",
-            "feedback": "Na alocação encadeada, o endereço do 50º bloco não é conhecido a priori: cada endereço está dentro do bloco anterior."
-          },
-          {
-            "texto": "A Encadeada lê 50 blocos em sequência; a Indexada lê o bloco de índice e depois o 50º bloco (2 leituras)",
-            "correta": true,
-            "feedback": "Correto. Na encadeada, o acesso é O(k) leituras seguindo ponteiros; na indexada, consulta-se o índice e salta-se direto para o bloco desejado em O(1)."
-          },
-          {
-            "texto": "A Encadeada lê 2 blocos e a Indexada precisa varrer todos os 100 blocos",
-            "feedback": "Inverteu as propriedades: o bloco de índice funciona justamente como um sumário para evitar varredura."
-          }
-        ],
-        "dica": "Trace quantos ponteiros precisam ser lidos do disco antes de descobrir o endereço do 50º bloco.",
-        "tentativas": 2
-      },
-      "speech": "Questão de análise comparativa de custo de E/S entre alocação encadeada e indexada."
-    },
-    {
-      "id": "s20",
-      "fase": "pratica",
-      "objetivo": "O5",
-      "title": "Exercício de resolução de problema: manutenção após remoções",
-      "layout": "quiz",
-      "body": "Um sistema acadêmico realiza centenas de remoções lógicas diárias em um arquivo binário de alunos. Com o tempo, o arquivo cresce e as buscas sequenciais ficam mais lentas.",
-      "visual": {
-        "pergunta": "Qual operação de manutenção elimina os espaços inutilizados acumulados pelas remoções lógicas?",
-        "opcoes": [
-          {
-            "texto": "Executar close() e reabrir o arquivo em modo \"rb\"",
-            "feedback": "Abrir e fechar apenas libera e realoca o stream/buffer; a disposição física dos registros no arquivo permanece intacta."
-          },
-          {
-            "texto": "Converter o arquivo binário para formato .csv",
-            "feedback": "A conversão para texto aumentaria o tamanho dos registros numéricos e não resolve a gestão de espaços livres."
-          },
-          {
-            "texto": "Reorganização (compactação), copiando apenas os registros ativos para um arquivo limpo",
-            "correta": true,
-            "feedback": "Correto. A compactação remove os buracos deixados pelas remoções lógicas, reduzindo o número de blocos do arquivo e acelerando futuras varreduras."
-          }
-        ],
-        "dica": "Relembre a família de operações de manutenção responsável por limpar a fragmentação interna do arquivo.",
-        "tentativas": 2
-      },
-      "speech": "Questão aplicada sobre reorganização e compactação de arquivos."
-    },
-    {
-      "id": "s21",
-      "fase": "sintese",
-      "objetivo": "O1",
-      "title": "Autoavaliação: domínio do Tópico 2",
-      "layout": "checkpoint",
-      "body": "Avalie seu nível de segurança em cada competência antes de avançar para o Tópico 3 (Acesso Sequencial e Randômico).",
-      "visual": {
-        "itens": [
-          "Explico a tradução entre Visão Lógica (bytes contínuos) e Visão Física (blocos no disco)",
-          "Calculo a diferença de espaço e fator de bloco entre arquivo de texto e binário",
-          "Comparo Alocação Contígua, Encadeada e Indexada em fragmentação e custo O(1) vs. O(k)",
-          "Projeto um Cabeçalho de Arquivo e explico por que o close()/flush() é crítico"
-        ]
-      },
-      "speech": "Checkpoint de autoavaliação dos objetivos de aprendizagem."
-    },
-    {
-      "id": "s22",
-      "fase": "sintese",
-      "objetivo": "O1",
-      "title": "Síntese conceitual do Tópico 2",
-      "layout": "recap",
-      "body": "Toque nos cartões para revisar as três conclusões centrais sobre arquivos em memória secundária.",
-      "visual": {
-        "cartoes": [
-          {
-            "frente": "Visão Lógica vs. Visão Física",
-            "verso": "O código manipula uma sequência linear de bytes; o Sistema de Arquivos traduz para blocos físicos espalhados no disco."
-          },
-          {
-            "frente": "Por que arquivos binários em AEDS II?",
-            "verso": "Eliminam conversões de CPU, reduzem espaço, aumentam o fator de bloco e permitem acesso direto por deslocamento."
-          },
-          {
-            "frente": "Cabeçalho, Buffer e Manutenção",
-            "verso": "O cabeçalho centraliza metadados em O(1); close() garante flush do buffer; compactação remove buracos de remoções."
-          }
-        ]
-      },
-      "speech": "Síntese em flashcards dos conceitos principais.",
-      "conexao": {
-        "texto": "Próximo tópico: Acesso Sequencial e Acesso Randômico — uso sistemático de fseek e RRN (Relative Record Number)."
-      }
+          "audio": "audio/s22-c1.mp3",
+          "words": "audio/s22-c1.words.json"
+        }
+      ],
+      "durationSeconds": 14
     },
     {
       "id": "s23",
-      "fase": "sintese",
-      "objetivo": "O1",
-      "title": "Referências bibliográficas",
-      "layout": "referencias",
-      "body": "Fontes acadêmicas recomendadas para aprofundamento em estruturas de arquivos e sistemas operacionais.",
+      "fase": "pratica",
+      "title": "Associe cada alocação ao seu perfil",
+      "layout": "associar",
+      "body": "Módulo 6 · Demonstração interativa",
       "visual": {
+        "pergunta": "Ligue cada estratégia de alocação ao comportamento que a define:",
+        "pares": [
+          [
+            "Alocação contígua",
+            "Acesso rápido, mas sofre fragmentação externa",
+            "Blocos lado a lado aceleram o acesso, mas deixam sobras pequenas entre arquivos."
+          ],
+          [
+            "Alocação encadeada",
+            "Cresce livremente, mas o acesso direto é péssimo",
+            "Para chegar a um bloco, é preciso seguir os ponteiros de todos os anteriores."
+          ],
+          [
+            "Alocação indexada",
+            "Acesso direto rápido sem fragmentação externa",
+            "O bloco de índice funciona como um sumário com os endereços dos blocos."
+          ]
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Hora de praticar. Ligue cada estratégia de alocação ao comportamento que a define. Vou pausar a narração enquanto você associa os pares.",
+          "durationSeconds": 10,
+          "pausa": true,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Desafio",
+            "itens": [
+              "Ligue os pares",
+              "Pausa para responder"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Sua vez de associar",
+              "nota": "Ligue estratégia e perfil",
+              "item": 0
+            },
+            {
+              "t": 5.92,
+              "pose": "think",
+              "text": "Pausa para responder",
+              "nota": "Aguardo suas associações",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s23-c1.mp3",
+          "words": "audio/s23-c1.words.json"
+        },
+        {
+          "speech": "Vamos conferir. A contígua é rápida, mas fragmenta. A encadeada cresce livremente, mas exige seguir ponteiros bloco a bloco. E a indexada, com o seu sumário de endereços, oferece acesso direto sem fragmentação externa.",
+          "durationSeconds": 17,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Correção",
+            "itens": [
+              "Contígua",
+              "Encadeada",
+              "Indexada"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Contígua: rápida, fragmenta",
+              "nota": "Blocos lado a lado",
+              "item": 0
+            },
+            {
+              "t": 4.88,
+              "pose": "point",
+              "text": "Encadeada: segue ponteiros",
+              "nota": "Cresce sem fragmentar",
+              "item": 1
+            },
+            {
+              "t": 10.16,
+              "pose": "wave",
+              "text": "Indexada: sumário de blocos",
+              "nota": "Acesso direto e flexível",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s23-c2.mp3",
+          "words": "audio/s23-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "Atividade interativa: o clipe 1 pausa no desafio e o clipe 2 comenta a resposta.",
+      "durationSeconds": 27
+    },
+    {
+      "id": "s24",
+      "fase": "pratica",
+      "title": "Ordene uma gravação segura",
+      "layout": "ordenar",
+      "body": "Módulo 6 · Do open ao close",
+      "visual": {
+        "pergunta": "Coloque as etapas na ordem correta para gravar um novo registro:",
         "itens": [
+          "Abrir o arquivo binário (o buffer é alocado)",
+          "Ler e validar o cabeçalho",
+          "Gravar o novo registro",
+          "Atualizar o cabeçalho e fechar com close()"
+        ]
+      },
+      "clips": [
+        {
+          "speech": "Último desafio. Organize as etapas para gravar um novo registro sem colocar o arquivo em risco. Responda na tela, e eu comento em seguida.",
+          "durationSeconds": 11,
+          "pausa": true,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Desafio",
+            "itens": [
+              "Ordem segura",
+              "Pausa para responder"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Ordene a gravação segura",
+              "nota": "Toque nos itens em ordem",
+              "item": 0
+            },
+            {
+              "t": 7.2,
+              "pose": "think",
+              "text": "Pausa para responder",
+              "nota": "Aguardo a sua ordem",
+              "item": 1
+            }
+          ],
+          "audio": "audio/s24-c1.mp3",
+          "words": "audio/s24-c1.words.json"
+        },
+        {
+          "speech": "A ordem segura é: abrir o arquivo, validar o cabeçalho, gravar o registro e, por fim, atualizar o cabeçalho e fechar. O fechamento vem por último, porque é ele que descarrega o bâfer para o disco.",
+          "durationSeconds": 14,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Módulo 6 · Correção",
+            "itens": [
+              "1. Abrir e validar",
+              "2. Gravar e atualizar",
+              "3. Fechar (flush)"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "point",
+              "text": "Abrir e validar primeiro",
+              "nota": "Cabeçalho confere o formato",
+              "item": 0
+            },
+            {
+              "t": 4.24,
+              "pose": "point",
+              "text": "Gravar e atualizar",
+              "nota": "Total de registros em dia",
+              "item": 1
+            },
+            {
+              "t": 8.8,
+              "pose": "think",
+              "text": "close() por último",
+              "nota": "Descarrega o buffer no disco",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s24-c2.mp3",
+          "words": "audio/s24-c2.words.json"
+        }
+      ],
+      "motivoClipeExtra": "Atividade interativa: o clipe 1 pausa no desafio e o clipe 2 comenta a resposta.",
+      "durationSeconds": 25
+    },
+    {
+      "id": "s25",
+      "fase": "sintese",
+      "title": "Três ideias para levar",
+      "layout": "recap",
+      "body": "Síntese · Toque nos cartões para revisar",
+      "visual": {
+        "cartoes": [
           {
-            "autor": "FOLK, M. J.; ZOELLICK, B.; RICCARDI, G.",
-            "titulo": "File Structures: An Object-Oriented Approach with C++",
-            "detalhe": "3ª ed. Addison-Wesley, 1998. (Capítulos sobre organização de arquivos, cabeçalhos e operações básicas)"
+            "frente": "Visão lógica ≠ visão física",
+            "verso": "Você programa pensando em uma fita contínua de bytes; o SO guarda tudo em blocos espalhados pelo disco."
           },
           {
-            "autor": "SILBERSCHATZ, A.; GALVIN, P. B.; GAGNE, G.",
-            "titulo": "Fundamentos de Sistemas Operacionais",
-            "detalhe": "9ª ed. LTC, 2015. (Capítulo de Implementação de Sistemas de Arquivos: alocação contígua, encadeada e indexada)"
+            "frente": "Por que binários em AEDS 2?",
+            "verso": "Não gastam tempo com conversão, economizam espaço e mantêm o tamanho das estruturas da RAM."
           },
           {
-            "autor": "ZIVIANI, N.",
-            "titulo": "Projeto de Algoritmos: com implementações em Pascal e C",
-            "detalhe": "3ª ed. Cengage Learning, 2011. (Seções sobre manipulação de arquivos e memória secundária em C)"
+            "frente": "Cabeçalho e close()",
+            "verso": "O cabeçalho organiza os metadados; o close() garante que o buffer seja descarregado no disco."
           }
         ]
       },
-      "speech": "Referências bibliográficas da disciplina."
+      "conexao": {
+        "texto": "Próximo: Tópico 3, Acesso sequencial e randômico, com seek e cálculo de posição."
+      },
+      "clips": [
+        {
+          "speech": "Para fechar, guarde três ideias. Você programa pensando em uma fita contínua, mas o sistema guarda blocos espalhados. Em AEDS dois, usamos arquivos binários pela economia, pela velocidade e pelo tamanho previsível. E nunca esqueça o cabeçalho e o fechamento. No Tópico três, vamos usar o posicionamento para acessar registros diretamente.",
+          "durationSeconds": 26,
+          "avatarLive": true,
+          "card": {
+            "titulo": "Síntese · Tópico 2",
+            "itens": [
+              "Lógico × físico",
+              "Binários",
+              "Cabeçalho e close()"
+            ]
+          },
+          "beats": [
+            {
+              "t": 0,
+              "pose": "rest",
+              "text": "Três ideias para levar",
+              "nota": "Revise nos cartões",
+              "item": 0
+            },
+            {
+              "t": 3.2,
+              "pose": "point",
+              "text": "Fita lógica, blocos físicos",
+              "nota": "O SO faz a tradução",
+              "item": 0
+            },
+            {
+              "t": 9.04,
+              "pose": "point",
+              "text": "Binário: o padrão de AEDS 2",
+              "nota": "Economia, velocidade, previsão",
+              "item": 1
+            },
+            {
+              "t": 16.4,
+              "pose": "think",
+              "text": "Cabeçalho e close()",
+              "nota": "Metadados e flush do buffer",
+              "item": 2
+            },
+            {
+              "t": 19.68,
+              "pose": "wave",
+              "text": "Próximo: acesso randômico",
+              "nota": "Tópico 3 · seek",
+              "item": 2
+            }
+          ],
+          "audio": "audio/s25-c1.mp3",
+          "words": "audio/s25-c1.words.json"
+        }
+      ],
+      "durationSeconds": 26
     }
   ]
 }
