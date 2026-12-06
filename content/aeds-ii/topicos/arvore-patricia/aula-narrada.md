@@ -1332,15 +1332,15 @@
           ],
           [
             "Espaço",
-            "O(n)",
-            "n folhas e n − 1 internos"
+            "O(n) nós",
+            "n folhas e n − 1 internos; as folhas guardam as chaves"
           ]
         ]
       },
       "clips": [
         {
-          "speech": "Pesquisa, inserção e remoção custam ó de bê, porque os índices crescem e a descida tem no máximo bê níveis. Na prática, com chaves bem distribuídas, a altura fica perto de log na base dois de ene. E o espaço é ó de ene, qualquer que seja o tamanho da chave.",
-          "durationSeconds": 19,
+          "speech": "Pesquisa, inserção e remoção custam ó de bê, porque os índices crescem e a descida tem no máximo bê níveis. Na prática, com chaves bem distribuídas, a altura costuma ficar perto de log na base dois de ene, mas isso não é garantido. A árvore tem ó de ene nós, qualquer que seja o tamanho da chave. Mas as folhas guardam as chaves inteiras, então a memória total também cresce com o tamanho delas.",
+          "durationSeconds": 27,
           "direction": "calm and explanatory, small natural head movements",
           "avatarLive": true,
           "card": {
@@ -1348,7 +1348,7 @@
             "itens": [
               "Tempo O(b)",
               "Altura real",
-              "Espaço O(n)"
+              "O(n) nós"
             ]
           },
           "beats": [
@@ -1364,10 +1364,10 @@
               ]
             },
             {
-              "t": 7.34,
+              "t": 7.44,
               "pose": "think",
               "text": "Altura perto de log₂ n",
-              "nota": "Com chaves bem distribuídas",
+              "nota": "Esperado, não garantido",
               "item": 1,
               "linhas": [
                 1,
@@ -1375,10 +1375,10 @@
               ]
             },
             {
-              "t": 13.82,
+              "t": 16,
               "pose": "point",
-              "text": "Espaço O(n)",
-              "nota": "Não depende do tamanho b",
+              "text": "O(n) nós",
+              "nota": "Folhas guardam as chaves inteiras",
               "item": 2,
               "linhas": [
                 4,
@@ -1390,7 +1390,7 @@
           "words": "audio/s19-c1.words.json"
         }
       ],
-      "durationSeconds": 19
+      "durationSeconds": 27
     },
     {
       "id": "s20",
