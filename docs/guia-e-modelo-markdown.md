@@ -182,7 +182,7 @@ Crie cada questão com um bloco cercado por três crases seguido de `quiz`. O co
 ```
 ````
 
-Uma página pode conter várias questões. O sistema mostra o feedback após a resposta e permite tentar novamente. Para exigir que o estudante marque uma opção em cada questão antes de avançar ou finalizar, inclua `"requiresQuizAnswers": true` no objeto da página no catálogo:
+Uma página pode conter várias questões. O sistema mostra o feedback após a resposta e permite tentar novamente. Para exigir que o estudante responda a cada questão de múltipla escolha e conclua cada exercício interativo (`desafio` ou `pratica`) antes de avançar ou finalizar, inclua `"requiresQuizAnswers": true` no objeto da página no catálogo:
 
 ```json
 {
@@ -194,7 +194,7 @@ Uma página pode conter várias questões. O sistema mostra o feedback após a r
 }
 ```
 
-Essa opção exige uma resposta selecionada em cada pergunta; ela não exige que a resposta esteja correta. Só use o bloqueio em páginas que contenham ao menos um bloco `quiz`.
+Essa opção exige uma resposta selecionada em cada pergunta de múltipla escolha, sem exigir que esteja correta, e a conclusão correta de cada exercício interativo. Use o bloqueio em páginas que contenham pelo menos uma questão ou exercício interativo.
 
 ### Blocos extras: slides, demonstração, vídeo e exercício
 

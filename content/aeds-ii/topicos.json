@@ -75,31 +75,34 @@
       "id": "organizacao-dados-arquivos",
       "title": "Organização de dados em arquivos",
       "summary": "Métodos de disposição e organização de dados em arquivos.",
-      "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
       "pages": [
         {
           "id": "campos-registros-e-chaves",
           "title": "Campos, registros e chaves",
           "summary": "Estrutura dos arquivos, organização dos campos, chaves e cabeçalho.",
-          "file": "organizacao-dados-arquivos/campos-registros-e-chaves.md"
+          "file": "organizacao-dados-arquivos/campos-registros-e-chaves.md",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada-campos-registros-e-chaves.md"
         },
         {
           "id": "disco-buffers-e-blocagem",
           "title": "Disco, buffers e blocagem",
           "summary": "Como o disco transfere blocos, uso de buffers e cálculo da blocagem.",
-          "file": "organizacao-dados-arquivos/disco-buffers-e-blocagem.md"
+          "file": "organizacao-dados-arquivos/disco-buffers-e-blocagem.md",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada-disco-buffers-e-blocagem.md"
         },
         {
           "id": "acesso-sequencial-e-direto",
           "title": "Acesso sequencial e direto",
           "summary": "Busca sequencial, acesso direto e formas de organizar arquivos.",
-          "file": "organizacao-dados-arquivos/acesso-sequencial-e-direto.md"
+          "file": "organizacao-dados-arquivos/acesso-sequencial-e-direto.md",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada-acesso-sequencial-e-direto.md"
         },
         {
           "id": "complemento-capitulo-17",
           "title": "Complemento: armazenamento e alocação",
           "summary": "Hierarquia de armazenamento, buffering duplo e alocação de blocos.",
-          "file": "organizacao-dados-arquivos/complemento-capitulo-17.md"
+          "file": "organizacao-dados-arquivos/complemento-capitulo-17.md",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada-complemento-capitulo-17.md"
         },
         {
           "id": "exercicios-avaliativos-organizacao-dados-arquivos",
@@ -107,13 +110,6 @@
           "summary": "Questões sobre os conteúdos de organização de dados em arquivos.",
           "requiresQuizAnswers": true,
           "file": "organizacao-dados-arquivos/exercicios-avaliativos-organizacao-dados-arquivos.md"
-        },
-        {
-          "id": "slides-organizacao-dados-arquivos",
-          "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico e vídeo explicativo.",
-          "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
-          "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
         }
       ]
     },
@@ -121,38 +117,34 @@
       "id": "registros-tamanho-fixo",
       "title": "Registros de tamanho fixo",
       "summary": "Representação e armazenamento de registros com tamanho constante.",
-      "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
       "pages": [
         {
           "id": "campos-e-registros-fixos",
           "title": "Campos e registros fixos",
           "summary": "O que é um registro de tamanho fixo, struct em C, alinhamento e gravação em arquivo binário.",
-          "file": "registros-tamanho-fixo/campos-e-registros-fixos.md"
+          "file": "registros-tamanho-fixo/campos-e-registros-fixos.md",
+          "narratedLesson": "registros-tamanho-fixo/aula-narrada-campos-e-registros-fixos.md"
         },
         {
           "id": "rrn-e-acesso-direto",
           "title": "RRN e acesso direto",
           "summary": "Cabeçalho, número relativo do registro, cálculo do offset e atualização no lugar.",
-          "file": "registros-tamanho-fixo/rrn-e-acesso-direto.md"
+          "file": "registros-tamanho-fixo/rrn-e-acesso-direto.md",
+          "narratedLesson": "registros-tamanho-fixo/aula-narrada-rrn-e-acesso-direto.md"
         },
         {
           "id": "blocos-e-fragmentacao",
           "title": "Blocos, fragmentação e limites",
           "summary": "Fator de bloco, organização espalhada e não espalhada, fragmentação interna e quando usar tamanho fixo.",
-          "file": "registros-tamanho-fixo/blocos-e-fragmentacao.md"
+          "file": "registros-tamanho-fixo/blocos-e-fragmentacao.md",
+          "narratedLesson": "registros-tamanho-fixo/aula-narrada-blocos-e-fragmentacao.md"
         },
         {
           "id": "exercicios-avaliativos-registros-tamanho-fixo",
           "title": "Exercícios avaliativos",
           "summary": "Exercícios interativos com resolução ao acertar, sobre todo o tópico.",
+          "requiresQuizAnswers": true,
           "file": "registros-tamanho-fixo/exercicios-avaliativos-registros-tamanho-fixo.md"
-        },
-        {
-          "id": "slides-registros-tamanho-fixo",
-          "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
-          "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
-          "file": "registros-tamanho-fixo/slides-registros-tamanho-fixo.md"
         }
       ]
     },
@@ -165,19 +157,22 @@
           "id": "delimitando-campos-e-registros",
           "title": "Delimitando campos e registros",
           "summary": "Por que variar o tamanho, técnicas de campo, métodos de registro e o problema do separador.",
-          "file": "registros-tamanho-variavel/delimitando-campos-e-registros.md"
+          "file": "registros-tamanho-variavel/delimitando-campos-e-registros.md",
+          "narratedLesson": "registros-tamanho-variavel/aula-narrada-delimitando-campos-e-registros.md"
         },
         {
           "id": "lendo-e-localizando-registros",
           "title": "Lendo e localizando registros",
           "summary": "Leitura com prefixo ou delimitador, byte offset e atualização de registros variáveis.",
-          "file": "registros-tamanho-variavel/lendo-e-localizando-registros.md"
+          "file": "registros-tamanho-variavel/lendo-e-localizando-registros.md",
+          "narratedLesson": "registros-tamanho-variavel/aula-narrada-lendo-e-localizando-registros.md"
         },
         {
           "id": "arquivo-misto-blob-e-comparacao",
           "title": "Arquivo misto, BLOB e comparação",
           "summary": "Registros de tipos diferentes, campos grandes, blocos e comparação com o tamanho fixo.",
-          "file": "registros-tamanho-variavel/arquivo-misto-blob-e-comparacao.md"
+          "file": "registros-tamanho-variavel/arquivo-misto-blob-e-comparacao.md",
+          "narratedLesson": "registros-tamanho-variavel/aula-narrada-arquivo-misto-blob-e-comparacao.md"
         },
         {
           "id": "exercicios-avaliativos-registros-tamanho-variavel",
@@ -185,13 +180,6 @@
           "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "registros-tamanho-variavel/exercicios-avaliativos-registros-tamanho-variavel.md"
-        },
-        {
-          "id": "slides-registros-tamanho-variavel",
-          "title": "Slides e vídeo",
-          "summary": "Aula narrada do tópico com slides e avatar, conteúdos abordados e referências.",
-          "narratedLesson": "registros-tamanho-variavel/aula-narrada.md",
-          "file": "registros-tamanho-variavel/slides-registros-tamanho-variavel.md"
         }
       ]
     },
@@ -204,19 +192,22 @@
           "id": "intercalacao-e-mergesort-externo",
           "title": "Intercalação e mergesort externo",
           "summary": "Juntar listas em ordem, as duas fases do mergesort externo, k+1 buffers e o código em C com animação.",
-          "file": "ordenacao-em-disco/intercalacao-e-mergesort-externo.md"
+          "file": "ordenacao-em-disco/intercalacao-e-mergesort-externo.md",
+          "narratedLesson": "ordenacao-em-disco/aula-narrada-intercalacao-e-mergesort-externo.md"
         },
         {
           "id": "passadas-balanceada-e-polifasica",
           "title": "Passadas, balanceada e polifásica",
           "summary": "Seleção por substituição, número de passadas, intercalação balanceada e polifásica (com animação em C).",
-          "file": "ordenacao-em-disco/passadas-balanceada-e-polifasica.md"
+          "file": "ordenacao-em-disco/passadas-balanceada-e-polifasica.md",
+          "narratedLesson": "ordenacao-em-disco/aula-narrada-passadas-balanceada-e-polifasica.md"
         },
         {
           "id": "reutilizacao-de-espaco-e-fragmentacao",
           "title": "Reutilização de espaço e fragmentação",
           "summary": "Lista de vagas, first-fit, best-fit, worst-fit (com animação em C), fragmentação interna e externa e compactação.",
-          "file": "ordenacao-em-disco/reutilizacao-de-espaco-e-fragmentacao.md"
+          "file": "ordenacao-em-disco/reutilizacao-de-espaco-e-fragmentacao.md",
+          "narratedLesson": "ordenacao-em-disco/aula-narrada-reutilizacao-de-espaco-e-fragmentacao.md"
         },
         {
           "id": "exercicios-avaliativos-ordenacao-em-disco",
@@ -224,13 +215,6 @@
           "summary": "Resolva a lista de exercícios para avançar para a próxima etapa.",
           "requiresQuizAnswers": true,
           "file": "ordenacao-em-disco/exercicios-avaliativos-ordenacao-em-disco.md"
-        },
-        {
-          "id": "slides-ordenacao-em-disco",
-          "title": "Slides e vídeo",
-          "summary": "Aula narrada do tópico com slides e avatar, conteúdos abordados e referências.",
-          "narratedLesson": "ordenacao-em-disco/aula-narrada.md",
-          "file": "ordenacao-em-disco/slides-ordenacao-em-disco.md"
         }
       ]
     },

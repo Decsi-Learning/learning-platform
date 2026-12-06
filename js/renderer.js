@@ -7006,6 +7006,7 @@ const src = new URL(simulator.path, siteRoot).href;
 
   function dsAcerto(el, cfg, texto) {
     el.__rg.feito = true;
+    el.dataset.feito = "true";
     el.classList.add("rg-resolvido");
     const res = el.querySelector(".rg-app > .rg-res");
     res.replaceChildren(mk("strong", "rg-res-tit", "Resolução"));
@@ -7017,6 +7018,7 @@ const src = new URL(simulator.path, siteRoot).href;
     res.hidden = false;
     dsMsg(el, texto || "✅ Correto! Veja a resolução abaixo.", true);
     el.querySelectorAll(".rg-acoes button").forEach((b) => { b.disabled = true; });
+    el.dispatchEvent(new CustomEvent("desafio-feito", { bubbles: true }));
   }
 
   function iniciarDesafio(el, cfg) {
