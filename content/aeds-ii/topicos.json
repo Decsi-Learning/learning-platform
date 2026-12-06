@@ -467,6 +467,7 @@
       "id": "quadtree-octree",
       "title": "QuadTree e Octree",
       "summary": "Árvores espaciais: o plano dividido em quadrantes (e o espaço em octantes), inserção com divisão de folhas, busca e consulta de região.",
+      "narratedLesson": "quadtree-octree/aula-narrada.md",
       "pages": [
         {
           "id": "quadtree-octree",
