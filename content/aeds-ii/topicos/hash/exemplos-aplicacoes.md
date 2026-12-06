@@ -17,6 +17,7 @@ Os três tópicos anteriores construíram a teoria de **Tabelas Hash**. Aqui ela
 3. [Eficiência de tabelas hash](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=eficiencia)
 4. **Exemplos e aplicações** *(você está aqui)*
 5. [Exercícios](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=exercicios)
+6. [Slides e revisão](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=slides-revisao)
 
 | Conteúdo relacionado | Trilha | Como se conecta a esta página |
 |:---|:---|:---|

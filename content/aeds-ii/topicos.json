@@ -75,6 +75,7 @@
       "id": "organizacao-dados-arquivos",
       "title": "Organização de dados em arquivos",
       "summary": "Métodos de disposição e organização de dados em arquivos.",
+      "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
       "pages": [
         {
           "id": "campos-registros-e-chaves",
@@ -111,6 +112,7 @@
           "id": "slides-organizacao-dados-arquivos",
           "title": "Slides e vídeo",
           "summary": "Apresentação do tópico e vídeo explicativo.",
+          "narratedLesson": "organizacao-dados-arquivos/aula-narrada.md",
           "file": "organizacao-dados-arquivos/slides-organizacao-dados-arquivos.md"
         }
       ]
@@ -119,6 +121,7 @@
       "id": "registros-tamanho-fixo",
       "title": "Registros de tamanho fixo",
       "summary": "Representação e armazenamento de registros com tamanho constante.",
+      "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
       "pages": [
         {
           "id": "campos-e-registros-fixos",
@@ -148,6 +151,7 @@
           "id": "slides-registros-tamanho-fixo",
           "title": "Slides e vídeo",
           "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "narratedLesson": "registros-tamanho-fixo/aula-narrada.md",
           "file": "registros-tamanho-fixo/slides-registros-tamanho-fixo.md"
         }
       ]
@@ -185,7 +189,8 @@
         {
           "id": "slides-registros-tamanho-variavel",
           "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "summary": "Aula narrada do tópico com slides e avatar, conteúdos abordados e referências.",
+          "narratedLesson": "registros-tamanho-variavel/aula-narrada.md",
           "file": "registros-tamanho-variavel/slides-registros-tamanho-variavel.md"
         }
       ]
@@ -223,7 +228,8 @@
         {
           "id": "slides-ordenacao-em-disco",
           "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico, vídeo explicativo e referências.",
+          "summary": "Aula narrada do tópico com slides e avatar, conteúdos abordados e referências.",
+          "narratedLesson": "ordenacao-em-disco/aula-narrada.md",
           "file": "ordenacao-em-disco/slides-ordenacao-em-disco.md"
         }
       ]
@@ -237,19 +243,22 @@
           "id": "arvore-b",
           "title": "Árvore B",
           "summary": "Estrutura, propriedades, busca, inserção, remoção e balanceamento.",
-          "file": "indexação-de-dados-em-disco/arvore-b.md"
+          "file": "indexação-de-dados-em-disco/arvore-b.md",
+          "narratedLesson": "indexação-de-dados-em-disco/arvore-b/aula-narrada.md"
         },
         {
           "id": "arvore-b-plus",
           "title": "Árvore B+",
           "summary": "Folhas interligadas, indexação e consultas por intervalos.",
-          "file": "indexação-de-dados-em-disco/arvore-b-plus.md"
+          "file": "indexação-de-dados-em-disco/arvore-b-plus.md",
+          "narratedLesson": "indexação-de-dados-em-disco/arvore-b-plus/aula-narrada.md"
         },
         {
           "id": "arvore-b-star",
           "title": "Árvore B*",
           "summary": "Ocupação dos nós, redistribuição de chaves e divisão de dois nós em três.",
-          "file": "indexação-de-dados-em-disco/arvore-b-star.md"
+          "file": "indexação-de-dados-em-disco/arvore-b-star.md",
+          "narratedLesson": "indexação-de-dados-em-disco/arvore-b-star/aula-narrada.md"
         },
         {
           "id": "exercicios-arvores-b",
@@ -269,19 +278,22 @@
       "id": "rle",
       "title": "Run-Length Encoding (RLE)",
       "summary": "Substitui corridas de símbolos iguais por pares (contagem, símbolo).",
-      "file": "compressao/rle.md"
+      "file": "compressao/rle.md",
+      "narratedLesson": "compressao/aula-narrada.md"
     },
     {
       "id": "huffman",
       "title": "Código de Huffman",
       "summary": "Códigos de prefixo de tamanho variável construídos com um Min-Heap.",
-      "file": "compressao/huffman.md"
+      "file": "compressao/huffman.md",
+      "narratedLesson": "compressao/aula-narrada-huffman.md"
     },
     {
       "id": "lzw",
       "title": "LZW",
       "summary": "Compressão baseada em dicionário aprendido durante a leitura.",
-      "file": "compressao/lzw.md"
+      "file": "compressao/lzw.md",
+      "narratedLesson": "compressao/aula-narrada-lzw.md"
     },
     {
       "id": "Exercicios-avaliativos-Compressão",
@@ -296,6 +308,7 @@
       "id": "hash",
       "title": "Hash",
       "summary": "Funções de dispersão, tratamento de colisões e eficiência de tabelas Hash.",
+      "narratedLesson": "hash/aula-narrada.md",
       "pages": [
         {
           "id": "funcao-dispersao",
@@ -325,7 +338,15 @@
           "id": "exercicios",
           "title": "Exercícios",
           "summary": "Dez questões que revisam toda a trilha de Tabelas Hash com dicas e verificação de acertos.",
+          "requiresQuizAnswers": true,
           "file": "hash/exercicios.md"
+        },
+        {
+          "id": "slides-revisao",
+          "title": "Slides e revisão",
+          "summary": "Aula narrada interativa, slides simplificados de revisão e referências de toda a unidade de Tabelas Hash.",
+          "narratedLesson": "hash/aula-narrada.md",
+          "file": "hash/slides-revisao.md"
         }
       ]
     },
@@ -360,9 +381,9 @@
         },
         {
           "id": "slides-casamento-padroes-texto",
-          "title": "Slides e vídeo",
-          "summary": "Apresentação do tópico e vídeo explicativo (em preparação).",
-          "file": null
+          "title": "Slides e aula narrada",
+          "summary": "Apresentação interativa V3 com slides, áudio narrado e avatar 2D ao vivo.",
+          "file": "casamento-padroes-texto/aula-narrada.md"
         }
       ]
     },

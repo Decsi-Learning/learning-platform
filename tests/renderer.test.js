@@ -581,6 +581,18 @@ test("fase, erro comum e aprofundamento aparecem no slide", () => {
   assert.match(html, /Quero ir além/);
 });
 
+test("listas visuais da aula narrada expõem linhas para sincronizar os beats", () => {
+  const html = narrated({ layout: "conceito", visual: { pontos: ["Campo", "Registro"] } });
+  assert.match(html, /<li data-line="1">Campo<\/li><li data-line="2">Registro<\/li>/);
+});
+
+test("etapas do exemplo resolvido expõem linhas para sincronizar os beats", () => {
+  const html = narrated({ layout: "exemplo-resolvido", visual: { problema: "P", passos: [{ titulo: "A" }], resultado: "R" } });
+  assert.match(html, /lesson-problem" data-passo="0" data-line="1"/);
+  assert.match(html, /<li data-passo="1" data-line="2"/);
+  assert.match(html, /lesson-answer-box" data-passo="2" data-line="3"/);
+});
+
 // ---- blocos interativos de "Registros de tamanho fixo" ----
 const { renderBlock: renderBlockRg, calc } = require("../js/renderer.js");
 
@@ -623,6 +635,254 @@ test("calcOffset and calcBlocos match the lesson numbers", () => {
   assert.strictEqual(sim.blocos.length, 2);
   assert.strictEqual(sim.divididos, 1);
   assert.strictEqual(calc.calcBlocos(100, 150, 5, false).cabe, false);
+});
+
+test("delimitacao block validates its config", () => {
+  const ok = { campos: [{ nome: "nome", valor: "Ana" }, { nome: "curso", valor: "SI" }] };
+  assert.match(renderBlockRg("delimitacao", JSON.stringify(ok)), /rg rg-delimitacao/);
+  assert.match(renderBlockRg("delimitacao", JSON.stringify({ campos: [{ nome: "x" }] })), /quiz-error/);
+  assert.match(renderBlockRg("delimitacao", JSON.stringify({ campos: [{ nome: "a=b" }, { nome: "c" }] })), /quiz-error/);
+  assert.match(renderBlockRg("delimitacao", JSON.stringify({ ...ok, tamanhos: [30] })), /quiz-error/);
+  assert.match(renderBlockRg("delimitacao", JSON.stringify({ ...ok, forma: "nada" })), /quiz-error/);
+});
+
+test("calcDelimitacao counts the bytes of the same record in each form", () => {
+  const v = ["Ana Souza", "Sistemas", "Mariana"];
+  const nomes = ["nome", "curso", "cidade"];
+  const tam = [30, 20, 20];
+  const total = (f) => calc.calcDelimitacao(f, v, nomes, tam).total;
+  assert.strictEqual(total("fixo"), 70);
+  assert.strictEqual(total("sep"), 27);
+  assert.strictEqual(total("pregistro"), 28);
+  assert.strictEqual(total("pcampo"), 27);
+  assert.strictEqual(total("kv"), 45);
+  assert.strictEqual(calc.calcDelimitacao("sep", v, nomes, tam).dados, 24);
+  assert.ok(calc.calcDelimitacao("sep", v, nomes, tam).leitura.ok);
+});
+
+test("calcDelimitacao shows that a separator inside the data breaks separator forms but not the length prefix", () => {
+  const v = ["Ana;Souza", "Sistemas"];
+  const nomes = ["nome", "curso"];
+  assert.strictEqual(calc.calcDelimitacao("sep", v, nomes, [30, 20]).leitura.ok, false);
+  assert.strictEqual(calc.calcDelimitacao("sep", v, nomes, [30, 20]).leitura.campos.length, 3);
+  assert.strictEqual(calc.calcDelimitacao("pregistro", v, nomes, [30, 20]).leitura.ok, false);
+  assert.strictEqual(calc.calcDelimitacao("pcampo", v, nomes, [30, 20]).leitura, null);
+  assert.strictEqual(calc.calcDelimitacao("fixo", ["x".repeat(35), "y"], nomes, [30, 20]).avisos.length, 1);
+});
+
+test("leituraprefixo block validates its config", () => {
+  const ok = { registros: ["Ana;SI", "Bruno;EC"] };
+  assert.match(renderBlockRg("leituraprefixo", JSON.stringify(ok)), /rg rg-leituraprefixo/);
+  assert.match(renderBlockRg("leituraprefixo", JSON.stringify({ registros: ["so um"] })), /quiz-error/);
+  assert.match(renderBlockRg("leituraprefixo", JSON.stringify({ ...ok, alvo: 5 })), /quiz-error/);
+  assert.match(renderBlockRg("leituraprefixo", JSON.stringify({ ...ok, modo: "x" })), /quiz-error/);
+});
+
+test("calcArquivoPrefixo puts a 2-byte prefix before each record and calcLeitura counts the reading work", () => {
+  const t = ["Ana Souza;Sistemas;Mariana", "Bruno Lima;Civil;Ouro Preto", "Carla;Minas;Itabirito"];
+  const a = calc.calcArquivoPrefixo(t);
+  assert.deepStrictEqual(a.regs.map((r) => r.ini), [0, 28, 57]);
+  assert.strictEqual(a.total, 80);
+  const sem = calc.calcLeitura(t, 2, "sem");
+  const fimSem = sem[sem.length - 1];
+  assert.strictEqual(fimSem.cab, 80);
+  assert.strictEqual(fimSem.prefixos, 3);
+  assert.strictEqual(fimSem.saltos, 2);
+  assert.strictEqual(fimSem.pulados, 26 + 27);
+  const ind = calc.calcLeitura(t, 2, "indice");
+  assert.strictEqual(ind[ind.length - 1].saltos, 1);
+  assert.strictEqual(ind[ind.length - 1].prefixos, 1);
+  assert.strictEqual(ind[1].cab, 57);
+});
+
+test("calcDelimitacao flags a separator byte inside the data as a conflict only where it can mislead the reader", () => {
+  const v = ["Ana;Souza", "Sistemas"];
+  const nomes = ["nome", "curso"];
+  const marcados = (f) => calc.calcDelimitacao(f, v, nomes, [30, 20]).cels.filter((x) => x.conflito).length;
+  assert.strictEqual(marcados("sep"), 1);
+  assert.strictEqual(marcados("kv"), 1);
+  assert.strictEqual(marcados("pregistro"), 1);
+  assert.strictEqual(marcados("pcampo"), 0);
+  assert.strictEqual(marcados("fixo"), 0);
+  assert.strictEqual(calc.calcDelimitacao("pregistro", ["a#b", "c"], nomes, [30, 20]).cels.filter((x) => x.conflito).length, 0);
+});
+
+test("arquivomisto and fixovariavel blocks validate their config", () => {
+  assert.match(renderBlockRg("arquivomisto", JSON.stringify({ linhas: ["A Ana;SI", "D BD;45"] })), /rg rg-arquivomisto/);
+  assert.match(renderBlockRg("arquivomisto", JSON.stringify({ linhas: [] })), /quiz-error/);
+  assert.match(renderBlockRg("arquivomisto", JSON.stringify({ linhas: ["A x"], tipos: [{ codigo: "A", nome: "a", campos: ["x"] }, { codigo: "A", nome: "b", campos: ["y"] }] })), /quiz-error/);
+  const fv = { campos: ["nome", "curso"], registros: ["Ana;SI", "Bruno;EC", "Carla;EM"] };
+  assert.match(renderBlockRg("fixovariavel", JSON.stringify(fv)), /rg rg-fixovariavel/);
+  assert.match(renderBlockRg("fixovariavel", JSON.stringify({ ...fv, registros: ["so", "dois"] })), /quiz-error/);
+  assert.match(renderBlockRg("fixovariavel", JSON.stringify({ ...fv, tamanhos: [30] })), /quiz-error/);
+});
+
+test("calcMisto reads each line by its type code and shows what goes wrong without it", () => {
+  const tipos = [{ codigo: "A", nome: "aluno", campos: ["nome", "curso"] }, { codigo: "D", nome: "disciplina", campos: ["nome", "carga"] }];
+  const linhas = ["A Ana;SI", "D AEDS2;60", "X ???", "A Bruno"];
+  const com = calc.calcMisto(linhas, tipos, "com");
+  assert.deepStrictEqual(com.map((r) => r.status), ["ok", "ok", "desconhecido", "campos"]);
+  assert.strictEqual(com[1].usado.nome, "disciplina");
+  const sem = calc.calcMisto(linhas, tipos, "sem");
+  assert.deepStrictEqual(sem.map((r) => r.status), ["ok", "errado", "errado", "campos"]);
+  assert.strictEqual(sem[1].usado.nome, "aluno");
+});
+
+test("calcFixoVariavel compares space, lookup and hole reuse", () => {
+  const regs = ["Ana Souza;Sistemas;Mariana", "Bruno Lima;Civil;Ouro Preto", "Carla;Minas;Itabirito"];
+  const r = calc.calcFixoVariavel(regs, [30, 20, 20], 0, 2, 1, "Davi;SI;BH");
+  assert.strictEqual(r.T, 70);
+  assert.strictEqual(r.fixoTotal, 210);
+  assert.deepStrictEqual(r.itens.map((i) => i.var), [28, 29, 23]);
+  assert.strictEqual(r.varTotal, 80);
+  assert.strictEqual(r.dadosFixo, 24 + 25 + 19);
+  assert.strictEqual(r.achar.fixo, 140);
+  assert.strictEqual(r.achar.varSem, 57);
+  assert.strictEqual(r.achar.saltos, 2);
+  assert.strictEqual(r.buraco.fixo, 70);
+  assert.strictEqual(r.buraco.var, 29);
+  assert.strictEqual(r.buraco.preciso, 2 + 10);
+  assert.ok(r.buraco.cabe);
+  assert.strictEqual(calc.calcFixoVariavel(regs, [30, 20, 20], 0, 0, 2, "x".repeat(40)).buraco.cabe, false);
+});
+
+test("blob and blocosvariavel blocks validate their config", () => {
+  assert.match(renderBlockRg("blob", JSON.stringify({})), /rg rg-blob/);
+  assert.match(renderBlockRg("blob", JSON.stringify({ fotos: [10] })), /quiz-error/);
+  assert.match(renderBlockRg("blob", JSON.stringify({ bloco: 10 })), /quiz-error/);
+  assert.match(renderBlockRg("blocosvariavel", JSON.stringify({})), /rg rg-blocosvariavel/);
+  assert.match(renderBlockRg("blocosvariavel", JSON.stringify({ tamanhos: [10, 20] })), /quiz-error/);
+  assert.match(renderBlockRg("blocosvariavel", JSON.stringify({ bloco: 5 })), /quiz-error/);
+});
+
+test("calcBlob compares a separate BLOB (pointer) with a BLOB inside the record", () => {
+  const r = calc.calcBlob("Ana Souza", "Sistemas", 500000, 1000, 4096);
+  assert.strictEqual(r.dados, 18);
+  assert.strictEqual(r.recSep, 28);
+  assert.strictEqual(r.blocosFoto, 123);
+  assert.strictEqual(r.sobraFoto, 3808);
+  assert.strictEqual(r.sep.blocos, 7);
+  assert.strictEqual(r.recDentro, 500022);
+  assert.strictEqual(r.dentro.blocos, 122076);
+  assert.strictEqual(r.verFoto.sep, r.verFoto.dentro + 1);
+  assert.ok(r.prefixoGrande);
+  assert.ok(!calc.calcBlob("Ana", "SI", 10240, 100, 4096).prefixoGrande);
+});
+
+test("calcBlocosVar places variable-size records in blocks, spanned and unspanned", () => {
+  const nao = calc.calcBlocosVar([30, 45, 28, 60], 100, false);
+  assert.deepStrictEqual([nao.usados, nao.sobra, nao.divididos], [2, 25, 0]);
+  const sim = calc.calcBlocosVar([30, 45, 28, 60], 100, true);
+  assert.deepStrictEqual([sim.usados, sim.sobra, sim.divididos], [2, 0, 1]);
+  assert.deepStrictEqual(calc.calcBlocosVar([30, 150], 100, false).naoCabe, [1]);
+  assert.strictEqual(calc.calcBlocosVar([50, 50], 100, true).usados, 1);
+});
+
+test("mergeexterno block validates its config", () => {
+  assert.match(renderBlockRg("mergeexterno", JSON.stringify({})), /rg rg-mergeexterno/);
+  assert.match(renderBlockRg("mergeexterno", JSON.stringify({ n: 2 })), /quiz-error/);
+  assert.match(renderBlockRg("mergeexterno", JSON.stringify({ T: 99 })), /quiz-error/);
+  assert.match(renderBlockRg("mergeexterno", JSON.stringify({ dados: [1, 2, 3] })), /quiz-error/);
+  assert.match(renderBlockRg("mergeexterno", JSON.stringify({ dados: [1, 1, 2, 3, 4, 5, 6, 7] })), /quiz-error/);
+});
+
+test("calcMergeExterno builds k sorted runs and merges them with k+1 buffers", () => {
+  const r = calc.calcMergeExterno([5, 3, 8, 1, 7, 2, 6, 4], 4);
+  assert.deepStrictEqual([r.k, r.b], [2, 1]);
+  const ultimo = r.passos[r.passos.length - 1];
+  assert.deepStrictEqual(ultimo.final, [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepStrictEqual(ultimo.temps, [[1, 3, 5, 8], [2, 4, 6, 7]]);
+  assert.deepStrictEqual([ultimo.lidos, ultimo.gravados], [16, 16]);
+  const g = calc.calcMergeExterno([17, 5, 23, 9, 14, 2, 21, 8, 19, 11, 3, 24, 7, 16, 1, 13, 22, 6, 18, 12, 4, 20, 10, 15], 8);
+  assert.deepStrictEqual([g.k, g.b], [3, 2]);
+  const fim = g.passos[g.passos.length - 1];
+  assert.deepStrictEqual(fim.final, Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.strictEqual(fim.lidos, 48);
+});
+
+test("intercalacao block validates its config and calcIntercalacao merges two runs with one comparison per step", () => {
+  assert.match(renderBlockRg("intercalacao", JSON.stringify({})), /rg rg-intercalacao/);
+  assert.match(renderBlockRg("intercalacao", JSON.stringify({ a: [5, 2] })), /quiz-error/);
+  assert.match(renderBlockRg("intercalacao", JSON.stringify({ b: [] })), /quiz-error/);
+  const passos = calc.calcIntercalacao([2, 5, 9, 14], [3, 4, 10, 11]);
+  const fim = passos[passos.length - 1];
+  assert.deepStrictEqual(fim.out, [2, 3, 4, 5, 9, 10, 11, 14]);
+  assert.strictEqual(fim.comps, 7);
+  assert.ok(fim.fim);
+  assert.strictEqual(calc.calcIntercalacao([1], [2]).slice(-1)[0].comps, 1);
+});
+
+test("polifasica block validates its config and calcPolifasica reproduces the 21 + 13 example", () => {
+  assert.match(renderBlockRg("polifasica", JSON.stringify({})), /rg rg-polifasica/);
+  assert.match(renderBlockRg("polifasica", JSON.stringify({ a: 0 })), /quiz-error/);
+  assert.match(renderBlockRg("polifasica", JSON.stringify({ b: 56 })), /quiz-error/);
+  const r = calc.calcPolifasica(21, 13);
+  assert.strictEqual(r.ok, true);
+  assert.strictEqual(r.fases, 7);
+  assert.strictEqual(r.unidades, 180);
+  assert.strictEqual(r.balanceada, 204);
+  assert.deepStrictEqual(r.passos.map((p) => p.arq.map((x) => x.length)), [[21, 13, 0], [8, 0, 13], [0, 8, 5], [5, 3, 0], [2, 0, 3], [0, 2, 1], [1, 1, 0], [0, 0, 1]]);
+  const t = calc.calcPolifasica(2, 2);
+  assert.strictEqual(t.ok, false);
+  assert.strictEqual(t.travou, true);
+});
+
+test("listalivres block validates its config and calcListaLivres applies first/best/worst-fit", () => {
+  assert.match(renderBlockRg("listalivres", JSON.stringify({})), /rg rg-listalivres/);
+  assert.match(renderBlockRg("listalivres", JSON.stringify({ estrategia: "random" })), /quiz-error/);
+  assert.match(renderBlockRg("listalivres", JSON.stringify({ arquivo: [{ nome: "A", tamanho: 5 }] })), /quiz-error/);
+  assert.match(renderBlockRg("listalivres", JSON.stringify({ arquivo: [{ vaga: true, tamanho: 5 }, { vaga: true, tamanho: 6 }] })), /quiz-error/);
+  assert.match(renderBlockRg("listalivres", JSON.stringify({ arquivo: [{ nome: "A", tamanho: 5 }, { nome: "A", tamanho: 6 }] })), /quiz-error/);
+  assert.match(renderBlockRg("listalivres", JSON.stringify({ arquivo: [{ nome: "A", tamanho: 5 }, { vaga: true, tamanho: 6 }] })), /rg-listalivres/);
+  const v = [{ off: 120, tam: 100 }, { off: 300, tam: 40 }, { off: 540, tam: 70 }, { off: 700, tam: 30 }];
+  const f = calc.calcListaLivres(v, 35, "first", 8);
+  assert.strictEqual(f.visao[f.escolhida].tam, 100);
+  assert.strictEqual(f.sobra, 65);
+  assert.strictEqual(f.divide, true);
+  assert.deepStrictEqual(f.depois[0], { off: 155, tam: 65 });
+  const b = calc.calcListaLivres(v, 35, "best", 8);
+  assert.strictEqual(b.visao[b.escolhida].tam, 40);
+  assert.strictEqual(b.sobra, 5);
+  assert.strictEqual(b.divide, false);
+  assert.strictEqual(b.perdido, 5);
+  assert.strictEqual(b.depois.length, 3);
+  assert.deepStrictEqual(b.visao.map((x) => x.tam), [30, 40, 70, 100]);
+  const w = calc.calcListaLivres(v, 35, "worst", 8);
+  assert.strictEqual(w.visao[w.escolhida].tam, 100);
+  assert.deepStrictEqual(w.visitadas, [0]);
+  const n = calc.calcListaLivres(v, 120, "first", 8);
+  assert.strictEqual(n.escolhida, -1);
+  assert.strictEqual(n.total, 240);
+});
+
+test("selecao block validates its config and calcSelecao builds runs with replacement selection", () => {
+  assert.match(renderBlockRg("selecao", JSON.stringify({})), /rg rg-selecao/);
+  assert.match(renderBlockRg("selecao", JSON.stringify({ n: 1 })), /quiz-error/);
+  assert.match(renderBlockRg("selecao", JSON.stringify({ dados: [1, 2, 3], n: 2 })), /quiz-error/);
+  const r = calc.calcSelecao([9, 8, 7, 6, 5, 4, 3, 2, 1], 3);
+  assert.deepStrictEqual(r.runs, [[7, 8, 9], [4, 5, 6], [1, 2, 3]]);
+  const o = calc.calcSelecao([1, 2, 3, 4, 5, 6, 7, 8], 3);
+  assert.deepStrictEqual(o.runs, [[1, 2, 3, 4, 5, 6, 7, 8]]);
+  const d = [29, 14, 36, 8, 41, 22, 17, 50, 3, 33, 26, 45, 11, 38, 20, 31];
+  const x = calc.calcSelecao(d, 3);
+  assert.deepStrictEqual(x.runs.flat().slice().sort((a, b) => a - b), d.slice().sort((a, b) => a - b));
+  assert.ok(x.runs.every((run) => run.every((v, i) => i === 0 || run[i - 1] <= v)));
+  assert.ok(x.runs.length <= Math.ceil(d.length / 3));
+  assert.ok(x.passos[x.passos.length - 1].fim);
+});
+
+test("balanceada block validates its config and calcBalanceada matches ceil(log_p k) passes", () => {
+  assert.match(renderBlockRg("balanceada", JSON.stringify({})), /rg rg-balanceada/);
+  assert.match(renderBlockRg("balanceada", JSON.stringify({ p: 5 })), /quiz-error/);
+  assert.match(renderBlockRg("balanceada", JSON.stringify({ runs: 1 })), /quiz-error/);
+  const r = calc.calcBalanceada(34, 2);
+  assert.strictEqual(r.passadas, 6);
+  assert.strictEqual(r.unidades, 204);
+  assert.deepStrictEqual(r.passos[0].arq.map((a) => a.length), [17, 17, 0, 0]);
+  assert.deepStrictEqual(r.passos[r.passos.length - 1].arq.flat(), [34]);
+  assert.strictEqual(calc.calcBalanceada(8, 2).passadas, 3);
+  assert.strictEqual(calc.calcBalanceada(9, 3).passadas, 2);
+  assert.strictEqual(calc.calcBalanceada(100, 4).passadas, 4);
 });
 
 test("lerNumero aceita espaço e ponto como separador de milhar", () => {
@@ -668,4 +928,84 @@ test("renderMarkdown renderiza o bloco desafio e rejeita configuração inválid
   assert.match(renderMarkdown("```desafio\n" + metaImpossivel + "\n```"), /meta/);
   const ordem = JSON.stringify({ tipo: "ordem", passos: ["a", "b", "c"], resolucao: "ok" });
   assert.match(renderMarkdown("```desafio\n" + ordem + "\n```"), /perm/);
+});
+
+// ---- blocos interativos de "Organização de dados em arquivos" ----
+test("busca-chave: chave primária para no primeiro achado; secundária lê tudo; forma canônica evita falha", () => {
+  const regs = [{ matricula: "1001", nome: "ANA" }, { matricula: "1002", nome: "BETO" }, { matricula: "1003", nome: "ANA" }];
+  const prim = calc.calcBusca(regs, "matricula", "1002", true);
+  assert.deepStrictEqual([prim.lidos, prim.achados], [2, [1]]);
+  assert.strictEqual(calc.calcBusca(regs, "matricula", "9", true).lidos, 3);
+  const sec = calc.calcBusca(regs, "nome", "ana", true);
+  assert.deepStrictEqual([sec.lidos, sec.achados, sec.chave], [3, [0, 2], "ANA"]);
+  const sem = calc.calcBusca(regs, "nome", "ana", false);
+  assert.deepStrictEqual([sem.achados.length, sem.quase], [0, true]);
+  assert.strictEqual(calc.calcBusca(regs, "nome", "  ", true).vazio, true);
+});
+
+test("tecnicas-campos: bytes de cada técnica e detecção do delimitador dentro do dado", () => {
+  const campos = [{ nome: "nome", bytes: 14 }, { nome: "curso", bytes: 10 }];
+  const v = ["Ana Souza", "Sistemas"];
+  assert.strictEqual(calc.calcTecnica(campos, v, "estrutura").total, 24);
+  assert.strictEqual(calc.calcTecnica(campos, v, "estrutura").extra, 7);
+  assert.strictEqual(calc.calcTecnica(campos, v, "comprimento").total, 9 + 8 + 4);
+  assert.strictEqual(calc.calcTecnica(campos, v, "delimitador").total, 9 + 8 + 2);
+  assert.strictEqual(calc.calcTecnica(campos, v, "keyword").total, 5 + 9 + 1 + 6 + 8 + 1);
+  assert.strictEqual(calc.calcTecnica(campos, ["Ana|Souza", "Sistemas"], "delimitador").lidos, 3);
+  assert.strictEqual(calc.calcTecnica(campos, ["Ana|Souza", "Sistemas"], "comprimento").lidos, 2);
+  assert.strictEqual(calc.calcTecnica(campos, ["Computação da UFOP", "x"], "estrutura").cortes.length, 1);
+});
+
+test("disco: seek, latência e transferência; sequencial x espalhado", () => {
+  const cfg = { setores: 8, seekTrilha: 2, rotacao: 8 };
+  const longe = calc.calcAcessoDisco(cfg, { t: 0, s: 0 }, { t: 3, s: 5 });
+  assert.deepStrictEqual([longe.seek, longe.rot, longe.transf, longe.total], [6, 5, 1, 12]);
+  const vizinho = calc.calcAcessoDisco(cfg, { t: 3, s: 6 }, { t: 3, s: 6 });
+  assert.strictEqual(vizinho.total, 1);
+  assert.strictEqual(calc.calcAcessoDisco(cfg, { t: 0, s: 6 }, { t: 0, s: 1 }).espera, 3);
+  const m = calc.calcMuitos(10, 9, 4, 0.1);
+  assert.ok(Math.abs(m.seq - 14) < 1e-9 && Math.abs(m.esp - 131) < 1e-9);
+});
+
+test("corrida: acessos de cada organização e altura do índice", () => {
+  const r = calc.calcCorrida(24, 17);
+  assert.strictEqual(r.seq, 18);
+  assert.strictEqual(r.bin[r.bin.length - 1], 17);
+  assert.ok(r.bin.length <= 5);
+  assert.deepStrictEqual([r.indice, r.hash], [2, 1]);
+  assert.strictEqual(calc.alturaIndice(1000000), 3);
+  assert.strictEqual(calc.alturaIndice(100), 1);
+  assert.strictEqual(calc.alturaIndice(101), 2);
+  assert.strictEqual(calc.calcCorrida(1000000, 700000).bin.length <= 20, true);
+  assert.strictEqual(calc.fmtTempo(540), "540 ms");
+  assert.strictEqual(calc.fmtTempo(2500), "2,5 s");
+});
+
+test("buffering: simples soma tudo; duplo reproduz o exemplo da aula (11 contra 15)", () => {
+  const r = calc.calcBuffering(5, 2, 1);
+  assert.deepStrictEqual([r.simples.total, r.duplo.total], [15, 11]);
+  assert.strictEqual(calc.calcBuffering(5, 1, 3).duplo.total, 1 + 5 * 3);
+  assert.ok(calc.calcBuffering(4, 3, 3).duplo.total < calc.calcBuffering(4, 3, 3).simples.total);
+});
+
+test("novos blocos renderizam a casca e rejeitam configuração inválida", () => {
+  const ok = (lang, cfg) => assert.match(renderBlockRg(lang, JSON.stringify(cfg)), new RegExp('data-kind="' + lang + '"'));
+  const ruim = (lang, cfg) => assert.match(renderBlockRg(lang, JSON.stringify(cfg)), /quiz-error/);
+  const regs = [1, 2, 3].map((n) => ({ matricula: 1000 + n, nome: "A" + n }));
+  ok("busca-chave", { registros: regs });
+  ruim("busca-chave", { registros: regs.slice(0, 2) });
+  ruim("busca-chave", { registros: [{ matricula: 1, nome: "" }, ...regs] });
+  const campos = [{ nome: "nome", bytes: 14, valor: "x" }, { nome: "curso", bytes: 10 }];
+  ok("tecnicas-campos", { campos });
+  ruim("tecnicas-campos", { campos: [campos[0]] });
+  ruim("tecnicas-campos", { campos, tecnica: "xyz" });
+  ruim("tecnicas-campos", { campos: [{ nome: "a b", bytes: 14 }, campos[1]] });
+  ok("disco", {});
+  ruim("disco", { trilhas: 99 });
+  ok("corrida", { blocos: 24, alvo: 5 });
+  ruim("corrida", { blocos: 24, alvo: 24 });
+  ok("buffering", {});
+  ruim("buffering", { cpu: 9 });
+  ok("alocacao", {});
+  assert.match(renderBlockRg("alocacao", "{nope"), /quiz-error/);
 });

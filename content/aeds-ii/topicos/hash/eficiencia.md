@@ -16,6 +16,7 @@ Esta página fecha a base teórica de **Tabelas Hash**, usando a análise assint
 3. **Eficiência de tabelas hash** *(você está aqui)*
 4. [Exemplos e aplicações](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=exemplos-aplicacoes)
 5. [Exercícios](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=exercicios)
+6. [Slides e revisão](../../../../topico.html?trilha=aeds-ii&id=hash&pagina=slides-revisao)
 
 | Conteúdo relacionado | Trilha | Como se conecta a esta página |
 |:---|:---|:---|

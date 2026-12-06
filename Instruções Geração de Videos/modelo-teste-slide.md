@@ -31,7 +31,7 @@ O slide e a narração têm papéis complementares — **a fala explica o conte�
 
 Para atender aulas completas de graduação (~18 a 30 slides) com **custo baixo**, **fundo transparente adaptável ao tema claro/escuro** e **sincronia dinâmica**, o padrão do Modelo Teste Slide é a **Arquitetura A (`avatarLive: true`)**:
 
-- **Saída por clipe:** `audio/sNN-cN.mp3` (`64 kbps` mono `48 kHz`) + `audio/sNN-cN.words.json` (timestamps por palavra reconhecidos pelo **Parakeet**) + avatar 2D em SVG animado no navegador, com caixa inferior dinâmica (`card` + `beats[]`).
+- **Saída por clipe:** `audio/sNN-cN.mp3` (`64 kbps` mono `48 kHz`) + `audio/sNN-cN.words.json` (timestamps por palavra reconhecidos pelo **Parakeet**) + avatar 2D em SVG animado no navegador, com caixa inferior dinâmica (`card` + `beats[]`). Se duas apresentações ficarem na mesma pasta do tópico, use `config.audioSubdir` (por exemplo, `"huffman"`) para manter os áudios em uma subpasta própria de `audio/`.
 - **Duração:** escreva uma fala natural e completa; não force um tempo fixo por slide. Use como referência os clipes de 9–21 segundos da aula V3 [Introdução a AEDS I](../content/aeds-i/topicos/introducao-aeds-i/aula-narrada.md). Divida falas longas por ideia e confira a duração do áudio gerado.
 - **Quando usar 2 clipes no mesmo slide:** principalmente em uma atividade interativa com `"pausa": true` (Clipe 1 apresenta o desafio e pausa; Clipe 2 comenta a resposta após a interação). Use clipes adicionais apenas quando a fala tiver duas partes didáticas claramente distintas.
 - **Política de voz para escala e automação:**

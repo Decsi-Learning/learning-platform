@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 362" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+  <title id="t">Arquivo com três registros de tamanho variável e o índice de byte offsets</title>
+  <desc id="d">Cada registro começa com um prefixo de 2 bytes com o tamanho dos dados: 26, 27 e 21. Os registros começam nos bytes 0, 28 e 57, e o arquivo termina no byte 80. O índice guarda esses três números e permite um salto direto a qualquer registro.</desc>
+  <defs><marker id="seta" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#dc2626"/></marker></defs>
+  <rect width="740" height="362" fill="#ffffff"/>
+  <text x="50" y="30" font-size="18" font-weight="bold" fill="#1e3a8a">Arquivo com prefixos de tamanho e índice de offsets</text>
+    <rect x="50" y="150" width="16" height="40" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/><text x="58.0" y="174.2" font-size="12" text-anchor="middle" fill="#1f2937" font-weight="bold">26</text>
+  <rect x="66" y="150" width="208" height="40" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="170.0" y="174.2" font-size="12" text-anchor="middle" fill="#1f2937">Ana Souza;Sistemas;Mariana</text>
+  <text x="162.0" y="210" font-size="14" text-anchor="middle" fill="#4b5563">registro 0 · 28 bytes</text>
+  <rect x="274" y="150" width="16" height="40" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/><text x="282.0" y="174.2" font-size="12" text-anchor="middle" fill="#1f2937" font-weight="bold">27</text>
+  <rect x="290" y="150" width="216" height="40" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/><text x="398.0" y="174.2" font-size="12" text-anchor="middle" fill="#1f2937">Bruno Lima;Civil;Ouro Preto</text>
+  <text x="390.0" y="210" font-size="14" text-anchor="middle" fill="#4b5563">registro 1 · 29 bytes</text>
+  <rect x="506" y="150" width="16" height="40" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/><text x="514.0" y="174.2" font-size="12" text-anchor="middle" fill="#1f2937" font-weight="bold">21</text>
+  <rect x="522" y="150" width="168" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/><text x="606.0" y="174.2" font-size="12" text-anchor="middle" fill="#1f2937">Carla;Minas;Itabirito</text>
+  <text x="598.0" y="210" font-size="14" text-anchor="middle" fill="#4b5563">registro 2 · 23 bytes</text>
+  <line x1="50" y1="120" x2="50" y2="150" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="50" y="114" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">0</text>
+  <line x1="274" y1="120" x2="274" y2="150" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="274" y="114" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">28</text>
+  <line x1="506" y1="120" x2="506" y2="150" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="506" y="114" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">57</text>
+  <line x1="690" y1="120" x2="690" y2="150" stroke="#4b5563" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="690" y="114" font-size="15" text-anchor="middle" fill="#4b5563">80 (fim)</text>
+  <text x="50" y="88" font-size="15" fill="#1f2937">Byte offset onde cada registro começa:</text>
+  <text x="50" y="262" font-size="15" font-weight="bold" fill="#1f2937">Índice em memória</text>
+  <rect x="50" y="272" width="64" height="30" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="82" y="292" font-size="15" text-anchor="middle" fill="#1f2937">0</text>
+  <text x="82" y="316" font-size="13" text-anchor="middle" fill="#4b5563">indice[0]</text>
+  <rect x="120" y="272" width="64" height="30" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="152" y="292" font-size="15" text-anchor="middle" fill="#1f2937">28</text>
+  <text x="152" y="316" font-size="13" text-anchor="middle" fill="#4b5563">indice[1]</text>
+  <rect x="190" y="272" width="64" height="30" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+  <text x="222" y="292" font-size="15" text-anchor="middle" fill="#1f2937">57</text>
+  <text x="222" y="316" font-size="13" text-anchor="middle" fill="#4b5563">indice[2]</text>
+  <path d="M 222 272 C 222 250, 514 270, 514 194" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#seta)"/>
+  <text x="332" y="294" font-size="14" fill="#b91c1c">fseek(f, indice[2], SEEK_SET)</text>
+  <text x="332" y="312" font-size="14" fill="#b91c1c">um salto direto ao registro 2</text>
+  <rect x="50" y="331" width="14" height="14" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="70" y="342" font-size="12" fill="#1f2937">prefixo (2 bytes)</text>
+  <rect x="240" y="331" width="14" height="14" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="260" y="342" font-size="12" fill="#1f2937">dados do registro</text>
+</svg>

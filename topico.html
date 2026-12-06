@@ -73,7 +73,6 @@
         <a href="forum.html"><span class="nav-icon" data-lucide="message-square"></span><span class="label">Fórum</span></a>
         <a href="admin-users.html" hidden style="display:none"><span class="nav-icon" data-lucide="users-round"></span><span class="label">Usuários</span></a>
       </nav></div>
-      <div class="sidebar-bottom"><div class="help-card"><strong>Precisa de ajuda?</strong><p>Estamos aqui para apoiar sua jornada de aprendizagem.</p><a href="index.html#ajuda">Acessar central de ajuda <span data-lucide="arrow-right"></span></a></div></div>
     </aside>
   <main>
     <header class="topbar">
@@ -171,6 +170,8 @@
     let quizGate = null;
     let currentPageRef = null;
     let currentPageMarkedCompleted = false;
+    let mountNarratedLessonInVideo = false;
+    let narratedPageSettled = false;
     let markdownUrl = new URL(".", window.location.href);
     function escapeHtml(value) {
       return value.replace(/[&<>"']/g, (character) => ({
@@ -496,10 +497,10 @@
       renderMarkdownInto(markdown, lessonContainer, sourceUrl, true);
     }
 
-    function renderMarkdownInto(markdown, target, sourceUrl = markdownUrl, includeQuizzes = false) {
+    function renderMarkdownInto(markdown, target, sourceUrl = markdownUrl, includeQuizzes = false, attachInteractions = true) {
       if (!window.marked?.parse || !window.DOMPurify?.sanitize) {
         target.innerHTML = renderBasicMarkdown(markdown, sourceUrl, includeQuizzes);
-        activateLessonBlocks(target);
+        activateLessonBlocks(target, attachInteractions);
         return;
       }
       const protectedMath = protectMath(markdown);
@@ -526,16 +527,41 @@
       restoreMath(template.content, protectedMath.formulas);
       enhanceMarkdownContent(template.content, sourceUrl);
       target.replaceChildren(template.content);
-      activateLessonBlocks(target);
+      activateLessonBlocks(target, attachInteractions);
       typesetMarkdownMath(target);
     }
 
     // Depois de inserir o conteúdo: cria os iframes de vídeo (o DOMPurify os remove) e liga os botões dos slides.
-    function activateLessonBlocks(target) {
+    // Figuras SVG marcadas com data-tema="auto" entram direto na página (em vez de <img>),
+    // para que o fundo, os títulos e as linhas sigam o tema claro/escuro do site.
+    // As outras imagens continuam como estão.
+    function inlineThemedSvgs(target) {
+      if (!window.DOMPurify?.sanitize) return;
+      for (const image of target.querySelectorAll('img.markdown-image[src$=".svg"]')) {
+        fetch(image.src).then(response => (response.ok ? response.text() : "")).then(source => {
+          if (!source.includes('data-tema="auto"') || !image.isConnected) return;
+          const clean = window.DOMPurify.sanitize(source, { USE_PROFILES: { svg: true } });
+          const holder = document.createElement("template");
+          holder.innerHTML = clean;
+          const svg = holder.content.querySelector("svg");
+          if (!svg) return;
+          svg.removeAttribute("aria-labelledby");
+          for (const node of svg.querySelectorAll("[id]")) node.removeAttribute("id");
+          svg.setAttribute("role", "img");
+          svg.setAttribute("aria-label", image.alt || "");
+          svg.setAttribute("class", image.className + " svg-tema");
+          if (image.style.width) svg.style.width = image.style.width;
+          image.replaceWith(svg);
+        }).catch(() => {});
+      }
+    }
+
+    function activateLessonBlocks(target, attachInteractions = true) {
+      inlineThemedSvgs(target);
       if (!window.LessonRenderer) return;
       window.LessonRenderer.hydrateVideoEmbeds(target);
       window.LessonRenderer.hydrateSimulatorEmbeds(target);
-      window.LessonRenderer.attachInteractions(target);
+      if (attachInteractions) window.LessonRenderer.attachInteractions(target);
     }
 
     function restoreQuizAnswers() {
@@ -752,6 +778,13 @@
         const pageIndex = pageId && !opensMainLesson ? pages.findIndex((page) => page.id === pageId) : 0;
         if (pageIndex < 0) throw new Error("Esta página não existe dentro do tópico.");
         const page = pages[pageIndex];
+        mountNarratedLessonInVideo = Boolean(page.narratedLesson);
+        const hasPageNarratedLesson = pages.some(entry => typeof entry.narratedLesson === "string" && entry.narratedLesson);
+        const narratedLessonPath = typeof page.narratedLesson === "string" && page.narratedLesson
+          ? page.narratedLesson
+          : opensMainLesson || (!hasPageNarratedLesson && pageIndex === 0)
+            ? topic.narratedLesson
+            : null;
         currentPageRef = {
           trackId,
           topicId: topic.id,
@@ -839,19 +872,25 @@
 
         const contentDirectory = track.contentDirectory || `content/${trackId}/topicos/`;
         const contentUrl = file => new URL(`${contentDirectory.replace(/\/?$/, "/")}${file.split("/").map(encodeURIComponent).join("/")}`, window.location.href);
-        const narratedLesson = page.narratedLesson || (pageIndex === 0 ? topic.narratedLesson : null);
-        if (narratedLesson) {
+        if (narratedLessonPath) {
           const target = document.getElementById("topic-narrated-lesson");
-          const url = contentUrl(narratedLesson);
+          const url = contentUrl(narratedLessonPath);
           target.hidden = false;
           target.textContent = "Carregando aula narrada…";
           fetch(url).then(response => {
             if (!response.ok) throw new Error("Aula indisponível");
             return response.text();
-          }).then(source => renderMarkdownInto(source, target, url))
-            .catch(() => { target.textContent = "Não foi possível carregar a aula narrada."; });
+          }).then(source => {
+            renderMarkdownInto(source, target, url, false, !mountNarratedLessonInVideo);
+            // Se a página já terminou de renderizar e a aula não foi movida para um espaço de vídeo,
+            // ela fica onde está e precisa dos próprios cliques.
+            if (mountNarratedLessonInVideo && narratedPageSettled && !lessonContainer.contains(target)) {
+              activateLessonBlocks(target, true);
+            }
+          }).catch(() => { target.textContent = "Não foi possível carregar a aula narrada."; });
         }
         if (!page.file) {
+          narratedPageSettled = true;
           currentPageRef = null;
           lessonContainer.innerHTML = '<p class="load-error">O assunto já está no plano da disciplina. O texto deste tópico será adicionado depois.</p>';
           return null;
@@ -870,6 +909,17 @@
           summarizeButton.disabled = !markdown.trim();
           summaryActions.hidden = !markdown.trim();
           renderMarkdown(markdown, markdownUrl);
+          if (mountNarratedLessonInVideo) {
+            const videoPlaceholder = lessonContainer.querySelector(".video-frame");
+            const narratedLesson = document.getElementById("topic-narrated-lesson");
+            if (videoPlaceholder) {
+              videoPlaceholder.replaceWith(narratedLesson);
+            } else {
+              // Sem o bloco de vídeo no texto da página, mantém a aula narrada no lugar, com os cliques ativos.
+              activateLessonBlocks(narratedLesson, true);
+            }
+          }
+          narratedPageSettled = true;
           restoreQuizAnswers();
         }
         updateQuizGate();

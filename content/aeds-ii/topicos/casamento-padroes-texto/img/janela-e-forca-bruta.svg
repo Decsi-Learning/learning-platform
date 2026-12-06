@@ -1,86 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 355" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 355" role="img" aria-labelledby="t d">
   <title id="t">Anatomia do casamento de padrões e busca por força bruta</title>
   <desc id="d">Diagrama mostrando o texto ABRACADABRA de tamanho 11 e o padrão ABRA de tamanho 4 testado nas janelas s=0 (ocorrência), s=3 (falha no segundo caractere, avançando apenas 1 posição) e s=7 (segunda ocorrência).</desc>
-  <defs>
-    <marker id="seta" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
-      <path d="M0,0 L9,4.5 L0,9 z" fill="#475569"/>
-    </marker>
-  </defs>
-  <rect width="760" height="355" fill="#ffffff"/>
+  <style>
+    .bg{fill:#f9ecf1}
+    .box{fill:#fff;stroke:#d9c3cd;stroke-width:1.5}
+    .skip{fill:#f3e4ea;stroke:#d9c3cd;stroke-width:1.5;stroke-dasharray:4 3}
+    .soft{fill:#a5003d;fill-opacity:.13;stroke:#a5003d;stroke-width:2}
+    .v{fill:#a5003d;stroke:#76102f;stroke-width:1.5}
+    .err{fill:#4a3a42;stroke:#a5003d;stroke-width:2.2}
+    .frame{fill:none;stroke:#a5003d;stroke-width:2;stroke-dasharray:5 4}
+    .frame-err{fill:none;stroke:#6a5f64;stroke-width:2;stroke-dasharray:5 4}
+    .t{fill:#241f22;font:600 14px system-ui,"Segoe UI",sans-serif}
+    .title{fill:#241f22;font:700 16px system-ui,"Segoe UI",sans-serif}
+    .m{fill:#6a5f64;font:12.5px system-ui,"Segoe UI",sans-serif}
+    .acc{fill:#a5003d;font:700 13px system-ui,"Segoe UI",sans-serif}
+    .ch{fill:#241f22;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ch-m{fill:#8d7e85;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ch-acc{fill:#76102f;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .w{fill:#fff;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .ew{fill:#fff;font:700 20px ui-monospace,Consolas,"Courier New",monospace}
+    .idx{fill:#6a5f64;font:600 12.5px ui-monospace,Consolas,"Courier New",monospace}
+    @media(prefers-color-scheme:dark){
+      .bg{fill:#2c1f26}
+      .box{fill:#1e181c;stroke:#4a3a42}
+      .skip{fill:#251b21;stroke:#4a3a42}
+      .soft{fill:#ff7aa5;fill-opacity:.16;stroke:#ff7aa5}
+      .v{fill:#ff7aa5;stroke:#ff7aa5}
+      .err{fill:#4a3a42;stroke:#ff7aa5}
+      .frame{stroke:#ff7aa5}
+      .frame-err{stroke:#b9adb3}
+      .t,.title{fill:#f3ecef}
+      .m,.idx{fill:#b9adb3}
+      .acc{fill:#ff7aa5}
+      .ch{fill:#f3ecef}
+      .ch-m{fill:#8d7e85}
+      .ch-acc{fill:#ff7aa5}
+      .w{fill:#1a0610}
+      .ew{fill:#f3ecef}
+    }
+  </style>
+  <rect class="bg" width="760" height="355" rx="16"/>
 
-  <text x="24" y="30" font-size="16" font-weight="bold" fill="#1e293b">Anatomia da busca: Texto T (n = 11), Padrão P = ABRA (m = 4) e janelas</text>
+  <text class="title" x="24" y="32">Anatomia da busca: Texto T (n = 11), Padrão P = ABRA (m = 4) e janelas</text>
 
   <!-- Índices do texto -->
-  <g font-family="Courier New, monospace" font-size="13" fill="#64748b" text-anchor="middle">
+  <g class="idx" text-anchor="middle">
     <text x="155" y="58">0</text><text x="205" y="58">1</text><text x="255" y="58">2</text>
     <text x="305" y="58">3</text><text x="355" y="58">4</text><text x="405" y="58">5</text>
     <text x="455" y="58">6</text><text x="505" y="58">7</text><text x="555" y="58">8</text>
     <text x="605" y="58">9</text><text x="655" y="58">10</text>
   </g>
 
-  <!-- Rótulo Texto -->
-  <text x="24" y="92" font-size="14" font-weight="bold" fill="#1e293b">Texto T:</text>
+  <text class="t" x="24" y="92">Texto T:</text>
 
   <!-- Células do Texto ABRACADABRA -->
-  <g font-family="Courier New, monospace" font-size="22" font-weight="bold" text-anchor="middle">
-    <!-- 0..3 ocorrência -->
-    <rect x="132" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="155" y="94" fill="#14532d">A</text>
-    <rect x="182" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="205" y="94" fill="#14532d">B</text>
-    <rect x="232" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="255" y="94" fill="#14532d">R</text>
-    <rect x="282" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="305" y="94" fill="#14532d">A</text>
-    <!-- 4..6 meio -->
-    <rect x="332" y="66" width="46" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="355" y="94" fill="#334155">C</text>
-    <rect x="382" y="66" width="46" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="405" y="94" fill="#334155">A</text>
-    <rect x="432" y="66" width="46" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="455" y="94" fill="#334155">D</text>
-    <!-- 7..10 ocorrência -->
-    <rect x="482" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="505" y="94" fill="#14532d">A</text>
-    <rect x="532" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="555" y="94" fill="#14532d">B</text>
-    <rect x="582" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="605" y="94" fill="#14532d">R</text>
-    <rect x="632" y="66" width="46" height="40" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="655" y="94" fill="#14532d">A</text>
+  <g text-anchor="middle">
+    <rect class="v" x="132" y="66" width="46" height="40" rx="8"/><text class="w" x="155" y="93">A</text>
+    <rect class="v" x="182" y="66" width="46" height="40" rx="8"/><text class="w" x="205" y="93">B</text>
+    <rect class="v" x="232" y="66" width="46" height="40" rx="8"/><text class="w" x="255" y="93">R</text>
+    <rect class="v" x="282" y="66" width="46" height="40" rx="8"/><text class="w" x="305" y="93">A</text>
+
+    <rect class="box" x="332" y="66" width="46" height="40" rx="8"/><text class="ch" x="355" y="93">C</text>
+    <rect class="box" x="382" y="66" width="46" height="40" rx="8"/><text class="ch" x="405" y="93">A</text>
+    <rect class="box" x="432" y="66" width="46" height="40" rx="8"/><text class="ch" x="455" y="93">D</text>
+
+    <rect class="v" x="482" y="66" width="46" height="40" rx="8"/><text class="w" x="505" y="93">A</text>
+    <rect class="v" x="532" y="66" width="46" height="40" rx="8"/><text class="w" x="555" y="93">B</text>
+    <rect class="v" x="582" y="66" width="46" height="40" rx="8"/><text class="w" x="605" y="93">R</text>
+    <rect class="v" x="632" y="66" width="46" height="40" rx="8"/><text class="w" x="655" y="93">A</text>
   </g>
 
   <!-- Janela s = 0 -->
-  <text x="24" y="156" font-size="13" font-weight="bold" fill="#15803d">Janela s = 0</text>
-  <rect x="128" y="128" width="204" height="46" rx="8" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
-  <g font-family="Courier New, monospace" font-size="20" font-weight="bold" text-anchor="middle">
-    <rect x="134" y="133" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="155" y="158" fill="#14532d">A</text>
-    <rect x="184" y="133" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="205" y="158" fill="#14532d">B</text>
-    <rect x="234" y="133" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="255" y="158" fill="#14532d">R</text>
-    <rect x="284" y="133" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="305" y="158" fill="#14532d">A</text>
+  <text class="acc" x="24" y="156">Janela s = 0</text>
+  <rect class="frame" x="128" y="128" width="204" height="46" rx="10"/>
+  <g text-anchor="middle">
+    <rect class="soft" x="134" y="133" width="42" height="36" rx="7"/><text class="ch-acc" x="155" y="158">A</text>
+    <rect class="soft" x="184" y="133" width="42" height="36" rx="7"/><text class="ch-acc" x="205" y="158">B</text>
+    <rect class="soft" x="234" y="133" width="42" height="36" rx="7"/><text class="ch-acc" x="255" y="158">R</text>
+    <rect class="soft" x="284" y="133" width="42" height="36" rx="7"/><text class="ch-acc" x="305" y="158">A</text>
   </g>
-  <text x="346" y="156" font-size="13" font-weight="bold" fill="#15803d">4 iguais → Ocorrência em s = 0</text>
+  <text class="acc" x="346" y="156">4 iguais → Ocorrência em s = 0</text>
 
   <!-- Janela s = 3 (falha) -->
-  <text x="24" y="220" font-size="13" font-weight="bold" fill="#b91c1c">Janela s = 3</text>
-  <rect x="278" y="192" width="204" height="46" rx="8" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
-  <g font-family="Courier New, monospace" font-size="20" font-weight="bold" text-anchor="middle">
-    <rect x="284" y="197" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="305" y="222" fill="#14532d">A</text>
-    <rect x="334" y="197" width="42" height="36" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="355" y="222" fill="#991b1b">B</text>
-    <rect x="384" y="197" width="42" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="405" y="222" fill="#94a3b8">R</text>
-    <rect x="434" y="197" width="42" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><text x="455" y="222" fill="#94a3b8">A</text>
+  <text class="t" x="24" y="220">Janela s = 3</text>
+  <rect class="frame-err" x="278" y="192" width="204" height="46" rx="10"/>
+  <g text-anchor="middle">
+    <rect class="soft" x="284" y="197" width="42" height="36" rx="7"/><text class="ch-acc" x="305" y="222">A</text>
+    <rect class="err" x="334" y="197" width="42" height="36" rx="7"/><text class="ew" x="355" y="222">B</text>
+    <rect class="skip" x="384" y="197" width="42" height="36" rx="7"/><text class="ch-m" x="405" y="222">R</text>
+    <rect class="skip" x="434" y="197" width="42" height="36" rx="7"/><text class="ch-m" x="455" y="222">A</text>
   </g>
-  <text x="496" y="212" font-size="13" font-weight="bold" fill="#b91c1c">T[4] = C ≠ P[1] = B</text>
-  <text x="496" y="230" font-size="12" fill="#475569">Descarta a janela e avança só +1</text>
+  <text class="t" x="496" y="212">T[4] = C ≠ P[1] = B</text>
+  <text class="m" x="496" y="230">Descarta a janela e avança só +1</text>
 
   <!-- Janela s = 7 (2ª ocorrência) -->
-  <text x="24" y="284" font-size="13" font-weight="bold" fill="#15803d">Janela s = 7</text>
-  <rect x="478" y="256" width="204" height="46" rx="8" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
-  <g font-family="Courier New, monospace" font-size="20" font-weight="bold" text-anchor="middle">
-    <rect x="484" y="261" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="505" y="286" fill="#14532d">A</text>
-    <rect x="534" y="261" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="555" y="286" fill="#14532d">B</text>
-    <rect x="584" y="261" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="605" y="286" fill="#14532d">R</text>
-    <rect x="634" y="261" width="42" height="36" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/><text x="655" y="286" fill="#14532d">A</text>
+  <text class="acc" x="24" y="284">Janela s = 7</text>
+  <rect class="frame" x="478" y="256" width="204" height="46" rx="10"/>
+  <g text-anchor="middle">
+    <rect class="soft" x="484" y="261" width="42" height="36" rx="7"/><text class="ch-acc" x="505" y="286">A</text>
+    <rect class="soft" x="534" y="261" width="42" height="36" rx="7"/><text class="ch-acc" x="555" y="286">B</text>
+    <rect class="soft" x="584" y="261" width="42" height="36" rx="7"/><text class="ch-acc" x="605" y="286">R</text>
+    <rect class="soft" x="634" y="261" width="42" height="36" rx="7"/><text class="ch-acc" x="655" y="286">A</text>
   </g>
-  <text x="466" y="276" font-size="12.5" text-anchor="end" fill="#475569">Última janela possível (s = n − m = 7)</text>
-  <text x="466" y="295" font-size="13" font-weight="bold" text-anchor="end" fill="#15803d">4 iguais → 2ª ocorrência em s = 7</text>
+  <text class="m" x="466" y="276" text-anchor="end">Última janela possível (s = n − m = 7)</text>
+  <text class="acc" x="466" y="295" text-anchor="end">4 iguais → 2ª ocorrência em s = 7</text>
 
-  <!-- Rodapé / Legenda -->
-  <g font-size="12.5" fill="#334155">
-    <rect x="24" y="324" width="14" height="14" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-    <text x="45" y="336">caractere igual</text>
-    <rect x="165" y="324" width="14" height="14" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
-    <text x="186" y="336">primeira diferença (para a janela)</text>
-    <rect x="405" y="324" width="14" height="14" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-    <text x="426" y="336">não comparado</text>
+  <!-- Legenda -->
+  <g>
+    <rect class="v" x="24" y="324" width="14" height="14" rx="4"/>
+    <text class="m" x="45" y="336">ocorrência encontrada</text>
+    <rect class="err" x="195" y="324" width="14" height="14" rx="4"/>
+    <text class="m" x="216" y="336">primeira diferença (para a janela)</text>
+    <rect class="skip" x="430" y="324" width="14" height="14" rx="4"/>
+    <text class="m" x="451" y="336">não comparado</text>
   </g>
 </svg>

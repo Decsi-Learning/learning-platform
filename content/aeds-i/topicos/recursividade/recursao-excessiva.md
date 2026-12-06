@@ -22,6 +22,7 @@ A versão simples de Fibonacci tem tempo exponencial (frequentemente limitado po
 
 ## Simulador interativo
 
+Experimente inicialmente `fib(4)` e observe como algumas chamadas recursivas são repetidas, realizando cálculos que já foram feitos anteriormente.
 Avance pelos passos para acompanhar a execução.
 
 ```simulador

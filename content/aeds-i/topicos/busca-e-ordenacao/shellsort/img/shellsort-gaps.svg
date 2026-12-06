@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" role="img" aria-label="Evolução do vetor no Shellsort com incrementos h = 4, h = 2 e h = 1">
+  <rect width="880" height="430" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="34" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#0f172a">Shellsort: eliminando inversões distantes com saltos decrescentes</text>
+  <text x="440" y="55" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">Vetor inicial (n = 8): [35, 12, 48, 19, 22, 8, 41, 15] · saltos h = 4 → 2 → 1</text>
+
+  <!-- Linha 1: Entrada -->
+  <text x="40" y="88" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#334155">Inicial · pares a distância h = 4: (0,4), (1,5), (2,6), (3,7)</text>
+  <g transform="translate(40, 96)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="90" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="45" y="15" font-family="monospace" font-size="10.5" fill="#1e40af">[0]</text><text x="45" y="34" font-size="14" font-weight="700" fill="#0f172a">35</text>
+    <rect x="100" y="0" width="90" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><text x="145" y="15" font-family="monospace" font-size="10.5" fill="#b45309">[1]</text><text x="145" y="34" font-size="14" font-weight="700" fill="#0f172a">12</text>
+    <rect x="200" y="0" width="90" height="44" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/><text x="245" y="15" font-family="monospace" font-size="10.5" fill="#6d28d9">[2]</text><text x="245" y="34" font-size="14" font-weight="700" fill="#0f172a">48</text>
+    <rect x="300" y="0" width="90" height="44" rx="6" fill="#fce7f3" stroke="#db2777" stroke-width="1.8"/><text x="345" y="15" font-family="monospace" font-size="10.5" fill="#be185d">[3]</text><text x="345" y="34" font-size="14" font-weight="700" fill="#0f172a">19</text>
+    <rect x="400" y="0" width="90" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="445" y="15" font-family="monospace" font-size="10.5" fill="#1e40af">[4]</text><text x="445" y="34" font-size="14" font-weight="700" fill="#0f172a">22</text>
+    <rect x="500" y="0" width="90" height="44" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><text x="545" y="15" font-family="monospace" font-size="10.5" fill="#b45309">[5]</text><text x="545" y="34" font-size="14" font-weight="700" fill="#0f172a">8</text>
+    <rect x="600" y="0" width="90" height="44" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/><text x="645" y="15" font-family="monospace" font-size="10.5" fill="#6d28d9">[6]</text><text x="645" y="34" font-size="14" font-weight="700" fill="#0f172a">41</text>
+    <rect x="700" y="0" width="90" height="44" rx="6" fill="#fce7f3" stroke="#db2777" stroke-width="1.8"/><text x="745" y="15" font-family="monospace" font-size="10.5" fill="#be185d">[7]</text><text x="745" y="34" font-size="14" font-weight="700" fill="#0f172a">15</text>
+  </g>
+
+  <!-- Linha 2: Após h = 4 -->
+  <text x="40" y="172" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e40af">Após h = 4 (4-ordenado) · agora h = 2 separa índices pares (azul) e ímpares (verde)</text>
+  <g transform="translate(40, 180)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="90" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="45" y="15" font-family="monospace" font-size="10.5" fill="#1e40af">[0] par</text><text x="45" y="34" font-size="14" font-weight="700" fill="#0f172a">22</text>
+    <rect x="100" y="0" width="90" height="44" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/><text x="145" y="15" font-family="monospace" font-size="10.5" fill="#0f766e">[1] ímp</text><text x="145" y="34" font-size="14" font-weight="700" fill="#0f172a">8</text>
+    <rect x="200" y="0" width="90" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="245" y="15" font-family="monospace" font-size="10.5" fill="#1e40af">[2] par</text><text x="245" y="34" font-size="14" font-weight="700" fill="#0f172a">41</text>
+    <rect x="300" y="0" width="90" height="44" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/><text x="345" y="15" font-family="monospace" font-size="10.5" fill="#0f766e">[3] ímp</text><text x="345" y="34" font-size="14" font-weight="700" fill="#0f172a">15</text>
+    <rect x="400" y="0" width="90" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="445" y="15" font-family="monospace" font-size="10.5" fill="#1e40af">[4] par</text><text x="445" y="34" font-size="14" font-weight="700" fill="#0f172a">35</text>
+    <rect x="500" y="0" width="90" height="44" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/><text x="545" y="15" font-family="monospace" font-size="10.5" fill="#0f766e">[5] ímp</text><text x="545" y="34" font-size="14" font-weight="700" fill="#0f172a">12</text>
+    <rect x="600" y="0" width="90" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><text x="645" y="15" font-family="monospace" font-size="10.5" fill="#1e40af">[6] par</text><text x="645" y="34" font-size="14" font-weight="700" fill="#0f172a">48</text>
+    <rect x="700" y="0" width="90" height="44" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8"/><text x="745" y="15" font-family="monospace" font-size="10.5" fill="#0f766e">[7] ímp</text><text x="745" y="34" font-size="14" font-weight="700" fill="#0f172a">19</text>
+  </g>
+
+  <!-- Linha 3: Após h = 2 -->
+  <text x="40" y="256" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f766e">Após h = 2 (2-ordenado) · pares [22, 35, 41, 48] e ímpares [8, 12, 15, 19] já ordenados!</text>
+  <g transform="translate(40, 264)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="90" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="45" y="15" font-family="monospace" font-size="10.5" fill="#475569">[0]</text><text x="45" y="34" font-size="14" font-weight="700" fill="#0f172a">22</text>
+    <rect x="100" y="0" width="90" height="44" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/><text x="145" y="15" font-family="monospace" font-size="10.5" fill="#475569">[1]</text><text x="145" y="34" font-size="14" font-weight="700" fill="#0f172a">8</text>
+    <rect x="200" y="0" width="90" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="245" y="15" font-family="monospace" font-size="10.5" fill="#475569">[2]</text><text x="245" y="34" font-size="14" font-weight="700" fill="#0f172a">35</text>
+    <rect x="300" y="0" width="90" height="44" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/><text x="345" y="15" font-family="monospace" font-size="10.5" fill="#475569">[3]</text><text x="345" y="34" font-size="14" font-weight="700" fill="#0f172a">12</text>
+    <rect x="400" y="0" width="90" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="445" y="15" font-family="monospace" font-size="10.5" fill="#475569">[4]</text><text x="445" y="34" font-size="14" font-weight="700" fill="#0f172a">41</text>
+    <rect x="500" y="0" width="90" height="44" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/><text x="545" y="15" font-family="monospace" font-size="10.5" fill="#475569">[5]</text><text x="545" y="34" font-size="14" font-weight="700" fill="#0f172a">15</text>
+    <rect x="600" y="0" width="90" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/><text x="645" y="15" font-family="monospace" font-size="10.5" fill="#475569">[6]</text><text x="645" y="34" font-size="14" font-weight="700" fill="#0f172a">48</text>
+    <rect x="700" y="0" width="90" height="44" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/><text x="745" y="15" font-family="monospace" font-size="10.5" fill="#475569">[7]</text><text x="745" y="34" font-size="14" font-weight="700" fill="#0f172a">19</text>
+  </g>
+
+  <!-- Linha 4: Após h = 1 -->
+  <text x="40" y="340" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#047857">Após h = 1 (passo final obrigatório) · ajuste fino entre vizinhos conclui a ordenação!</text>
+  <g transform="translate(40, 348)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="0" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="45" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[0]</text><text x="45" y="34" font-size="14" font-weight="800" fill="#064e3b">8</text>
+    <rect x="100" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="145" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[1]</text><text x="145" y="34" font-size="14" font-weight="800" fill="#064e3b">12</text>
+    <rect x="200" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="245" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[2]</text><text x="245" y="34" font-size="14" font-weight="800" fill="#064e3b">15</text>
+    <rect x="300" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="345" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[3]</text><text x="345" y="34" font-size="14" font-weight="800" fill="#064e3b">19</text>
+    <rect x="400" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="445" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[4]</text><text x="445" y="34" font-size="14" font-weight="800" fill="#064e3b">22</text>
+    <rect x="500" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="545" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[5]</text><text x="545" y="34" font-size="14" font-weight="800" fill="#064e3b">35</text>
+    <rect x="600" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="645" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[6]</text><text x="645" y="34" font-size="14" font-weight="800" fill="#064e3b">41</text>
+    <rect x="700" y="0" width="90" height="44" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="745" y="15" font-family="monospace" font-size="10.5" fill="#065f46">[7]</text><text x="745" y="34" font-size="14" font-weight="800" fill="#064e3b">48</text>
+  </g>
+</svg>

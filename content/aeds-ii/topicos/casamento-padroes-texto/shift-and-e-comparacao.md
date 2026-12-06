@@ -39,7 +39,9 @@ Considere texto de tamanho $n$, padrão de tamanho $m$, alfabeto de tamanho $c$ 
 | **KMP** | $O(m)$ | $O(n)$ | $O(n)$ | $O(m)$ | Pior caso linear garantido, fluxos e alfabeto pequeno |
 | **Boyer-Moore** | $O(m + c)$ | $O(n / m)$ | $O(n \cdot m)$ | $O(m + c)$ | Padrões longos com repetições internas |
 | **BMH** | $O(m + c)$ | $O(n / m)$ | $O(n \cdot m)$ | $O(c)$ | Busca exata rápida em textos comuns, código curto |
-| **Shift-And** | $O(m + c)$ | $O(n \cdot \lceil m / w \rceil)$ | $O(n \cdot \lceil m / w \rceil)$ | $O(c)$ | Padrões curtos com coringas, classes ou busca aproximada |
+| **Shift-And** | $O(m + c \cdot \lceil m / w \rceil)$ | $O(n \cdot \lceil m / w \rceil)$ | $O(n \cdot \lceil m / w \rceil)$ | $O(c \cdot \lceil m / w \rceil)$ | Padrões curtos com coringas, classes ou busca aproximada |
+
+> Quando $m \le w$ (uma única palavra da máquina, como 64 bits), $\lceil m / w \rceil = 1$: o Shift-And faz pré-processamento em $O(m + c)$, busca em $O(n)$ e usa memória $O(c)$.
 
 Se o mesmo texto grande receber milhares de consultas, vale pré-processar o **texto** com estruturas como **Árvore Trie** e **Árvore Patricia**, vistos nos próximos tópicos.
 
