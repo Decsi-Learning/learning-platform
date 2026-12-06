@@ -1,0 +1,76 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulador de fatorial</title><style>:root {
+  color-scheme: light;
+  --bg: #f5f5f4;
+  --panel: #ffffff;
+  --panel2: #f3f3f2;
+  --line: #dfe1e2;
+  --text: #292d30;
+  --muted: #737b80;
+  --text-soft: #555d62;
+  --accent: #9b123b;
+  --action: #8b1739;
+  --input: #ffffff;
+  --code: #eceef0;
+  --surface-soft: #f1f2f3;
+  --text-secondary: #555d62;
+  --input-bg: #ffffff;
+  --button-bg: #f1f2f3;
+  --button-border: #d5d8da;
+  --tree-bg: #f8f8f8;
+  --status-bg: #f1f2f3;
+  --yellow: #d6a400;
+  --green: #2f855a;
+  --red: #b4233c;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191b1d;
+  --panel: #232629;
+  --panel2: #2a2e31;
+  --line: #3c4145;
+  --text: #ececed;
+  --muted: #a3a9ac;
+  --text-soft: #c3c7c9;
+  --accent: #c05a76;
+  --action: #9e3b57;
+  --input: #202326;
+  --code: #303538;
+  --surface-soft: #2a2e31;
+  --text-secondary: #c3c7c9;
+  --input-bg: #202326;
+  --button-bg: #2a2e31;
+  --button-border: #3c4145;
+  --tree-bg: #202326;
+  --status-bg: #202326;
+  --yellow: #ffd43b;
+  --green: #7ee787;
+  --red: #ff7b72;
+}
+.sp{--w:58px;position:relative;flex:none;width:calc(var(--w)*.74);height:calc(var(--w)*.66);margin:0 calc(var(--w)*.07) calc(var(--w)*.1);background:var(--c);border-radius:36% 36% 20% 20%;box-shadow:inset 0 calc(var(--w)*-.09) 0 rgba(0,0,0,.2),inset 0 calc(var(--w)*.06) 0 rgba(255,255,255,.35)}.sp::before{content:"";position:absolute;left:24%;top:34%;width:15%;height:20%;background:#1b1b2f;box-shadow:calc(var(--w)*.27) 0 0 #1b1b2f}.sp::after{content:"";position:absolute;left:36%;top:66%;width:28%;height:10%;background:#1b1b2f}.sp.f1::after{height:18%;width:18%;left:41%;top:62%;border-radius:50%}.sp.f2::after{width:22%;left:39%;top:68%}.sp.f3::after{width:34%;left:33%;top:64%;height:14%;background:transparent;border:0 solid #1b1b2f;border-bottom-width:3px;border-radius:0 0 50% 50%}.sp b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font:800 max(11px,calc(var(--w)*.36))/1 ui-monospace,Consolas,monospace;color:var(--text);text-shadow:none;white-space:nowrap}.sp.c0{--c:#c9a27a}.sp.c1{--c:#ff6b6b}.sp.c2{--c:#ff9d5c}.sp.c3{--c:#ffd166}.sp.c4{--c:#6fd36f}.sp.c5{--c:#4fd1c5}.sp.c6{--c:#5b9dff}.sp.c7{--c:#a078ff}.sp.c8{--c:#d86fe8}.sp.c9{--c:#ff8fb8}.sp.c10{--c:#b6e04a}.sp.c11{--c:#7fd6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}.app{padding:12px;max-width:1100px;margin:auto}h2,h3{margin:0 0 10px}h2{font-size:21px}h3{font-size:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}button,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--input-bg);color:var(--text)}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:var(--action);color:white}input{width:65px}.line{display:block;white-space:pre-wrap;padding:5px;border-radius:5px;font:13px/1.5 monospace}.line.active{background:var(--surface-soft);border-left:4px solid var(--accent)}.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:70px}.frame{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel2)}.frame.current{border:2px solid var(--accent);animation:appear .25s ease}.frame .sp{--w:48px;margin:0;flex-shrink:0}.frame small{display:block;color:var(--muted)}.status{margin-top:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.returned{color:var(--green);font-weight:700}.credit{text-align:right;font-size:10px;color:var(--muted);margin-top:10px}@keyframes appear{from{opacity:.4;transform:translateY(-5px)}to{opacity:1;transform:none}}@media(max-width:620px){.layout{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main class="app"><h2>Fatorial: uma tarefa para cada bonequinho</h2><div class="controls"><label for="n">Valor de n</label><input id="n" type="number" min="0" max="8" value="4"><button id="start">Iniciar / reiniciar</button><button id="prev">Voltar</button><button id="next" class="primary">Avançar</button><button id="play">Executar</button></div><div class="layout"><section class="panel"><h3>Código em C</h3><div class="line">int fatorial(int n) {</div><div class="line" id="base">  if (n &lt;= 1) return 1;</div><div class="line" id="rec">  return n * fatorial(n - 1);</div><div class="line">}</div><p id="result" class="returned"></p></section><section class="panel"><h3>Pilha de chamadas (topo acima)</h3><div id="stack" class="stack"></div></section></div><div class="status" role="status" aria-live="polite"><strong id="progress"></strong><div id="message"></div></div><div class="credit">Desenvolvido por Gerson Pardim Bernardino<br>Sob supervisão do Prof. Rafael Frederico Alexandre.</div></main><script>
+const $=id=>document.getElementById(id);let steps=[],index=0,timer=null;
+function build(n){const states=[],stack=[];let result=null;function save(line,message){states.push({stack:stack.map(x=>({...x})),line,message,result})}function fat(k){stack.push({n:k,state:'Executando'});save('base',`O bonequinho de fatorial(${k}) verifica o caso base.`);let v;if(k<=1){v=1;stack.at(-1).state='Caso base: retorna 1';save('base',`Caso base encontrado! fatorial(${k}) retorna 1.`)}else{stack.at(-1).state=`Aguardando ${k} × fatorial(${k-1})`;save('rec',`Preciso da ajuda de fatorial(${k-1})!`);const child=fat(k-1);v=k*child;stack.at(-1).state=`Retorna ${k} × ${child} = ${v}`;save('rec',`Recebi ${child}. Agora calculo ${k} × ${child} = ${v}.`)}stack.pop();if(!stack.length)result=v;save('',`fatorial(${k}) devolve ${v} e sai da pilha.`);return v}fat(n);return states}
+function render(){const s=steps[index];$('stack').replaceChildren();for(const [i,f] of s.stack.entries()){const row=document.createElement('div');row.className='frame'+(i===s.stack.length-1?' current':'');const sp=document.createElement('div');sp.className='sp c'+(f.n%12)+' '+(f.state.startsWith('Aguardando')?'f1':f.state.includes('retorna')||f.state.startsWith('Retorna')?'f3':'f2');const info=document.createElement('div');const title=document.createElement('strong');title.textContent=`fatorial(${f.n})`;const small=document.createElement('small');small.textContent=f.state;info.append(title,small);row.append(sp,info);$('stack').append(row)}if(!s.stack.length)$('stack').textContent='Pilha vazia';for(const id of ['base','rec'])$(id).classList.toggle('active',s.line===id);$('result').textContent=s.result===null?'':`Resultado final: ${s.result}`;$('progress').textContent=`Passo ${index+1} de ${steps.length}`;$('message').textContent=s.message;$('prev').disabled=index===0;$('next').disabled=index===steps.length-1;if(index===steps.length-1)stop()}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Executar'}function start(){stop();const raw=$('n').value,n=Number(raw);if(!raw||!Number.isInteger(n)||n<0||n>8){$('message').textContent='Informe um inteiro entre 0 e 8.';return}steps=build(n);index=0;render()}$('start').onclick=start;$('prev').onclick=()=>{stop();if(index>0)index--;render()};$('next').onclick=()=>{stop();if(index<steps.length-1)index++;render()};$('play').onclick=()=>{if(timer){stop();return}if(index===steps.length-1)index=0;render();$('play').textContent='Pausar';timer=setInterval(()=>{if(index<steps.length-1){index++;render()}else stop()},850)};$('n').addEventListener('keydown',e=>{if(e.key==='Enter')start()});start();
+(function autoFitFatorial(){
+  const app=document.querySelector('.app');
+  let frame;
+  try { frame=window.frameElement; } catch (_) { return; }
+  if(!frame || !app) return;
+  const container = frame.closest(".simulator-frame");
+  if(container) container.style.minHeight = "0px";
+  let pending=0;
+  function fit(){
+    cancelAnimationFrame(pending);
+    pending=requestAnimationFrame(()=>{
+      const height=Math.ceil(app.getBoundingClientRect().height+8);
+      if(frame.style.height!==height+'px') frame.style.height=height+'px';
+      if(container) container.style.minHeight = '0px';
+    });
+  }
+  if(typeof ResizeObserver!=='undefined') new ResizeObserver(fit).observe(app);
+  window.addEventListener('load',fit);
+  fit();
+})();
+</script></body></html>

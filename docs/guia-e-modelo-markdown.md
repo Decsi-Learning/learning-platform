@@ -256,6 +256,39 @@ Além do `quiz`, a página entende estes blocos. Todos usam três crases seguida
 - Cada passo tem `line` (linha destacada), `caption`, `vars` (opcional) e `rows` (opcional): uma lista de linhas, cada uma com grupos. Um grupo é `{ "i": [itens], "s": coluna, "n": largura, "l": rótulo, "a": 1 }`; `s` e `n` posicionam o grupo numa grade (sem eles, os grupos ficam lado a lado e centralizados); `a: 1` destaca o grupo ativo. Cada item é um número ou `[número, marca]`, com marca `"c"` (comparando) ou `"p"` (sendo copiado). A cor do bonequinho depende do número.
 - **Não escreva os passos à mão.** Eles são gerados a partir de uma execução real do programa: veja `tools/animacoes/` (`mergesort.c` + `gerar-mergesort.js`). O código `.c` mostrado é o mesmo que foi executado; as linhas `T(...)` do rastreador não aparecem na aula. Rode `node tools/animacoes/gerar-mergesort.js` (precisa de `gcc`) e cole o conteúdo de `saida/mergesort.json` no bloco. O mesmo vale para o merge sort externo (`mergesort-externo.c` + `gerar-externo.js`, que trabalha com arquivos de verdade na pasta `tools/animacoes/tmp`). No `.c`, as linhas `T("nome", ...)` marcam um passo (apontam para a próxima linha visível), as linhas `H(...)` e o trecho entre `//---OCULTO---` e `//---FIM-OCULTO---` só existem para o rastreador e somem da aula. Se a animação tiver mais de 8 colunas, ela aparece em cima do código (em vez de ao lado) para os bonequinhos não ficarem pequenos.
 
+**Blocos interativos de registros de tamanho fixo.** Quatro blocos em que o estudante mexe e vê o resultado na hora (código em `js/renderer.js`, visual em `blocks.css`). Todos aceitam `title` e `dica` (uma frase curta acima do bloco).
+
+````markdown
+```registro
+{ "campos": [ { "nome": "nome", "bytes": 30, "valor": "Ana Souza" } ] }
+```
+````
+
+- `registro`: 1 a 5 campos (`nome`, `bytes` de 2 a 64, `valor` inicial). O estudante digita, muda o tamanho e vê bytes usados, desperdício e dado cortado. `"milhao": false` esconde a conta de 1 milhão de registros.
+- `alinhamento`: 2 a 6 campos `{ "decl": "int codigo", "bytes": 4, "align": 4 }` (`align` é 1, 2, 4 ou 8). O estudante reordena os campos e vê o preenchimento e o `sizeof`.
+- `rrn`: `{ "cab": 8, "tam": 70, "n": 8, "rrn": 3 }`. Mostra a conta do offset e compara acesso sequencial e direto.
+- `blocos`: `{ "bloco": 200, "registro": 70, "registros": 5, "espalhada": false }`. O estudante muda os tamanhos e alterna entre organização espalhada e não espalhada.
+- `busca-chave`: `{ "registros": [ { "matricula": 1001, "nome": "ANA" } ], "campo": "nome", "busca": "ana" }` (3 a 8 registros). O estudante pesquisa por matrícula (chave primária, para no primeiro achado) ou por nome (chave secundária, lê tudo) e liga ou desliga a forma canônica.
+- `tecnicas-campos`: `{ "campos": [ { "nome": "nome", "bytes": 14, "valor": "Ana Souza" } ], "tecnica": "delimitador" }` (2 a 4 campos; `nome` sem espaços, `|` ou `=`; `bytes` de 4 a 40; `tecnica` é `estrutura`, `comprimento`, `delimitador` ou `keyword`). O estudante digita os valores e compara os bytes de cada técnica. Digitar `|` mostra o problema do delimitador.
+- `disco`: todos os campos são opcionais: `trilhas` (3 a 6), `setores` (6 a 12), `pratos` (2 a 4), `seekTrilha` (ms por trilha), `rotacao` (ms por volta), `seekMedio` e `transfBloco` (ms, usados na comparação sequencial x espalhado). O estudante clica nos setores e vê seek, latência e transferência; a vista lateral mostra o cilindro.
+- `corrida`: `{ "blocos": 24, "alvo": 17, "msAcesso": 10 }` (`blocos` de 8 a 48). O estudante escolhe o bloco do registro e compara os acessos de busca sequencial, binária, por índice e por hash. Um botão troca o arquivo por 1 milhão de blocos.
+- `buffering`: `{ "blocos": 5, "leitura": 2, "cpu": 1 }` (`blocos` de 3 a 8; `leitura` e `cpu` de 1 a 5). Mostra a linha do tempo de disco e CPU com 1 buffer e com 2 buffers; o estudante muda os tempos nos controles.
+- `alocacao`: sem configuração (só `title` e `dica`). O estudante alterna entre alocação contígua, ligada, combinada e indexada, e tenta crescer o arquivo.
+
+**Exercícios interativos (bloco `desafio`).** O estudante responde na própria página, clica em **Verificar** e, se acertar, a `resolucao` aparece na hora; se errar, só vê uma dica e tenta de novo. Aceita `title`, `dica` e `enunciado` (texto curto, aceita `código` e **negrito**). `resolucao` é um texto ou uma lista de textos. O campo `tipo` escolhe o formato:
+
+- `calculo`: de 1 a 5 campos `{ "rotulo", "resposta", "unidade", "dicas": [ { "valor": 350, "texto": "Faltou o cabeçalho." } ], "dica" }`. O estudante digita números (aceita `14 008` e `1.950.000`). `dicas` responde a erros comuns; `dica` é a mensagem para qualquer outro erro. Opcional: `figura` do tipo `rrn` (`cab`, `tam`, `n`, `rrn`), `blocos` (`bloco`, `registro`, `registros`, `espalhada`) ou `struct` (`campos` como no bloco `alinhamento`). A figura de `rrn` aparece desde o início; as de `blocos` e `struct` só depois do acerto.
+- `struct`: `campos` como no `alinhamento` e `meta` (o `sizeof` que o estudante precisa alcançar reordenando). A meta tem de ser possível; senão o bloco mostra erro.
+- `campos`: `campos` com `nome`, `valores` (1 a 4 exemplos) e `bytes` inicial; `folga` (padrão 2). O estudante ajusta os tamanhos até nada ser cortado e sobrar no máximo `folga` bytes no maior valor.
+- `ordem`: `passos` (3 a 8), escritos **na ordem certa**; o site os embaralha de forma fixa. O estudante clica nos passos na ordem em que acontecem.
+- `classificar`: `opcoes` (2 ou 3) e `itens` com `texto`, `resposta` (posição da opção certa) e `dica` opcional.
+
+```desafio
+{ "tipo": "calculo", "enunciado": "Cabeçalho de 8 bytes e registros de 70 bytes.",
+  "campos": [ { "rotulo": "Byte do RRN 5", "resposta": 358, "unidade": "byte" } ],
+  "resolucao": "8 + 5 × 70 = 358." }
+```
+
 **Testes automáticos.** Com o Node 18 ou mais novo, rode na raiz do projeto `node --test "tests/*.test.js"`. Eles conferem o renderizador dos blocos acima e a estrutura de cada tópico publicado de AEDS II (seções, quizzes, exercícios com gabarito e vídeo reservado).
 
 ## Modelo copiável de aula

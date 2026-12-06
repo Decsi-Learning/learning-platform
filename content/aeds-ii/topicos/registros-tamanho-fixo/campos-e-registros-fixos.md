@@ -1,164 +1,116 @@
 ## Objetivos de aprendizagem
 
-Ao final desta página, você vai conseguir:
+- Entender o que é um registro de tamanho fixo.
+- Declarar a `struct` e medir com `sizeof`.
+- Descobrir por que o `sizeof` pode passar da soma dos campos.
 
-- Explicar o que é um registro de tamanho fixo e como seus campos são organizados.
-- Declarar um registro em C com `struct` e descobrir seu tamanho com `sizeof`.
-- Explicar o alinhamento de memória e por que o `sizeof` pode ser maior que a soma dos campos.
-- Gravar e ler registros fixos em um arquivo binário com `fwrite` e `fread`.
+## Conceitos
 
-### O que é um registro de tamanho fixo?
+- **Campo**: a menor informação com nome (`nome`, `curso`).
+- **Registro**: o conjunto de campos de uma mesma entidade, como um aluno.
+- **Arquivo**: uma sequência de registros gravados em disco.
 
-No tópico anterior vimos que um arquivo guarda **registros**, e que cada registro é formado por **campos**. Em um arquivo de **registros de tamanho fixo**, todos os registros ocupam **exatamente o mesmo número de bytes**, e isso vale para cada campo: o campo `nome` tem sempre 30 bytes, o campo `curso` tem sempre 20, e assim por diante.
+## O que é?
 
-Esse tamanho é decidido **antes** de gravar o primeiro registro. Depois disso, o arquivo é só uma fila de blocos de bytes do mesmo tamanho, lado a lado.
+> Todo registro tem **o mesmo número de bytes**. Todo campo também.
 
-Quando o dado é menor que o campo, o resto do campo fica **sem uso**. Um nome como `Ana Souza` ocupa 9 bytes em um campo de 30, e os outros 21 bytes ficam vazios. Esse espaço reservado e não usado é a **fragmentação interna**, que vamos medir na terceira página.
+O tamanho de cada campo é decidido **antes de gravar**. Isso gera dois casos:
 
-### Os campos de um registro
+- **Sobrou espaço**: o dado é menor que o campo e o resto fica reservado sem uso. É a **fragmentação interna**.
+- **Faltou espaço**: o dado é maior que o campo e o excedente é **cortado** (truncado).
 
-Vamos usar o mesmo registro da página anterior, o de um aluno com nome, curso e cidade:
+Atenção: o campo é medido em **bytes**, não em letras. Em UTF-8, uma letra acentuada (`ã`, `é`) ocupa 2 bytes.
 
-| Campo | Tipo em C | Bytes | Exemplo |
-|:---|:---|---:|:---|
-| `nome` | `char[30]` | 30 | `Ana Souza` |
-| `curso` | `char[20]` | 20 | `Sistemas` |
-| `cidade` | `char[20]` | 20 | `Mariana` |
-| **Registro inteiro** | `Aluno` | **70** | |
+| Campo | Tipo em C | Bytes |
+|:---|:---|---:|
+| `nome` | `char[30]` | 30 |
+| `curso` | `char[20]` | 20 |
+| `cidade` | `char[20]` | 20 |
+| **Registro** | `Aluno` | **70** |
 
-O registro tem 70 bytes. Como o tamanho é conhecido, a organização dos bytes é sempre a mesma: os 30 primeiros pertencem ao nome, os 20 seguintes ao curso e os últimos 20 à cidade.
+## Teste você mesmo
 
-> Campos numéricos também têm tamanho fixo. Um `int` ocupa 4 bytes, seja o valor `1` ou `123456789`. O desperdício aparece principalmente nos campos de texto.
+Digite nos campos e mexa nos tamanhos. O que sobra é **fragmentação interna**.
 
-### Registro em C: a struct
-
-Em C, o jeito natural de representar um registro de tamanho fixo é uma `struct`. O compilador já sabe quantos bytes ela ocupa, e o operador `sizeof` informa esse número.
-
-```c
-typedef struct {
-    char nome[30];
-    char curso[20];
-    char cidade[20];
-} Aluno;
-```
-
-Dois cuidados importantes na hora de montar o registro:
-
-- Use **vetores de `char`**, nunca ponteiros (`char *nome`). Um ponteiro guarda só um endereço da memória, e esse endereço não faz sentido depois que o programa termina. Os caracteres precisam estar dentro do registro.
-- Antes de preencher, **zere o registro** com `memset`. Assim os bytes que sobram no fim de cada campo ficam em zero, e não com lixo de memória que iria parar no arquivo.
-
-### Alinhamento: quando o `sizeof` surpreende
-
-O compilador pode inserir bytes de **preenchimento** (*padding*) entre os campos, para que cada um comece em um endereço que o processador acessa com facilidade. Um `int`, por exemplo, costuma começar em um endereço múltiplo de 4.
-
-Por isso o `sizeof` de uma `struct` **pode ser maior que a soma dos campos**. Observe duas structs com os mesmos campos em ordens diferentes:
-
-```c
-#include <stdio.h>
-
-struct Sem {
-    char tipo;
-    int codigo;
-    char sigla[3];
-};
-
-struct Arrumada {
-    int codigo;
-    char tipo;
-    char sigla[3];
-};
-
-int main(void) {
-    printf("soma dos campos: %d bytes\n", 1 + 4 + 3);
-    printf("sizeof(struct Sem): %zu bytes\n", sizeof(struct Sem));
-    printf("sizeof(struct Arrumada): %zu bytes\n", sizeof(struct Arrumada));
-    return 0;
-}
-```
-
-A saída do programa é:
-
-```text
-soma dos campos: 8 bytes
-sizeof(struct Sem): 12 bytes
-sizeof(struct Arrumada): 8 bytes
-```
-
-Na primeira struct, o compilador coloca 3 bytes de preenchimento depois de `tipo`, para o `int` começar em um múltiplo de 4, e mais 1 byte no fim. Na segunda, com o `int` na frente, não sobra nenhum.
-
-A regra prática é: **nunca faça a conta do tamanho de cabeça**. Use sempre `sizeof(Aluno)`, tanto para gravar quanto para calcular posições. Esse preenchimento depende do compilador e da máquina, então um arquivo gravado em um computador pode não ser lido corretamente em outro. Para as nossas aulas, o importante é usar o mesmo programa para gravar e ler.
-
-## Estrutura
-
-Os 70 bytes de um registro `Aluno`. Avance pelos passos para ver em quais bytes cada campo fica dentro do registro e como calcular onde ele começa:
-
-```demo
+```registro
 {
-  "title": "Os 70 bytes de um registro Aluno",
-  "steps": [
-    {
-      "caption": "Um registro Aluno ocupa 70 bytes, divididos em três campos de tamanho fixo: nome (30), curso (20) e cidade (20).",
-      "state": "byte:  0                       30              50             70\n       +-----------------------+---------------+---------------+\n       | nome (30 bytes)       | curso (20)    | cidade (20)   |\n       +-----------------------+---------------+---------------+"
-    },
-    {
-      "caption": "O campo nome vem primeiro. Ele ocupa os bytes de 0 a 29, ou seja, 30 bytes.",
-      "state": "nome:    começa no byte 0\n         tem 30 bytes\n         termina no byte 29    (0 + 30 - 1)"
-    },
-    {
-      "caption": "O campo curso começa onde o nome termina, no byte 30, e ocupa os bytes de 30 a 49.",
-      "state": "curso:   começa no byte 30     (tamanho do nome)\n         tem 20 bytes\n         termina no byte 49    (30 + 20 - 1)"
-    },
-    {
-      "caption": "O campo cidade começa no byte 50 e ocupa os bytes de 50 a 69, o fim do registro.",
-      "state": "cidade:  começa no byte 50     (30 + 20)\n         tem 20 bytes\n         termina no byte 69    (50 + 20 - 1)"
-    },
-    {
-      "caption": "Regra geral: cada campo começa na soma dos tamanhos dos campos que vêm antes dele. A soma de todos dá o tamanho do registro.",
-      "state": "início do campo = soma dos tamanhos dos campos anteriores\n\nnome   -> byte 0\ncurso  -> byte 30\ncidade -> byte 50\n\ntotal  -> 30 + 20 + 20 = 70 bytes"
-    },
-    {
-      "caption": "Com os dados de Ana Souza, só 24 dos 70 bytes são usados. O resto de cada campo fica sem uso: é a fragmentação interna.",
-      "state": "nome:    \"Ana Souza\"   9 de 30 bytes usados, 21 sem uso\ncurso:   \"Sistemas\"    8 de 20 bytes usados, 12 sem uso\ncidade:  \"Mariana\"     7 de 20 bytes usados, 13 sem uso\n\nusados:  9 + 8 + 7    = 24 bytes\nsem uso: 21 + 12 + 13 = 46 bytes"
-    }
+  "title": "Monte o registro de um aluno",
+  "dica": "Escreva um nome bem longo, ou use acentos (`ã` ocupa 2 bytes). Depois diminua o campo no controle de tamanho.",
+  "campos": [
+    { "nome": "nome", "bytes": 30, "valor": "Ana Souza" },
+    { "nome": "curso", "bytes": 20, "valor": "Sistemas" },
+    { "nome": "cidade", "bytes": 20, "valor": "Mariana" }
   ]
 }
 ```
 
+- Campo **pequeno** demais: o dado é cortado.
+- Campo **grande** demais: o espaço é desperdiçado.
+
+### Como usar
+
+- **Caixa de texto**: digite o valor do campo.
+- **Controle "tamanho"**: muda quantos bytes o campo reserva. O texto ao lado mostra em que bytes do registro ele fica.
+- **Quadradinhos**: cada um é 1 byte. Os coloridos guardam dado; os vazios são fragmentação interna.
+- **Aviso ⚠**: aparece quando o texto não cabe e mostra o trecho que foi cortado.
+- **Resumo no fim**: bytes com dado, bytes reservados, a porcentagem de desperdício e quanto isso daria com 1 milhão de registros.
+
+## A struct em C
+
+Passe o mouse (ou toque) em cada linha para ver o que ela faz.
+
+```explicado c
+typedef struct { @@ Define um novo tipo: um **registro** que agrupa vários campos.
+    char nome[30]; @@ Campo de texto com **30 bytes** reservados, qualquer que seja o nome.
+    char curso[20]; @@ Campo de texto com **20 bytes** reservados.
+    char cidade[20]; @@ Campo de texto com **20 bytes** reservados.
+} Aluno; @@ O tipo se chama `Aluno`. Total: 30 + 20 + 20 = **70 bytes** por registro.
+```
+
+- Use `char nome[30]`, nunca `char *nome`: o ponteiro guarda só um endereço, não o texto.
+- Use `memset` para zerar o registro antes de preencher.
+
+## Alinhamento
+
+O processador lê a memória com mais eficiência quando um dado começa em um endereço **múltiplo do seu tamanho**: um `int` de 4 bytes começa no byte 0, 4, 8... Por isso o compilador segue duas regras:
+
+1. Cada campo começa em um múltiplo do **seu alinhamento**. Se não der, ele insere bytes de **preenchimento** (*padding*) antes do campo.
+2. O tamanho total da struct é múltiplo do **maior alinhamento** entre os campos. Se não for, o preenchimento vem no final.
+
+Por isso o `sizeof` pode ser maior que a soma dos campos, e a **ordem** dos campos muda quanto preenchimento aparece.
+
+```alinhamento
+{
+  "title": "Arrume a struct",
+  "dica": "Use as setas para mudar a ordem dos campos. Desafio: ache uma ordem **sem** preenchimento.",
+  "campos": [
+    { "decl": "char tipo", "bytes": 1, "align": 1 },
+    { "decl": "int codigo", "bytes": 4, "align": 4 },
+    { "decl": "char sigla[3]", "bytes": 3, "align": 1 }
+  ]
+}
+```
+
+### Como usar
+
+- **Lista de campos**: use ↑ e ↓ para trocar a ordem em que eles são declarados na struct.
+- **Faixa de memória**: cada quadrado é 1 byte, colorido pelo campo a que pertence. Os vermelhos (`pad`) são preenchimento. A régua embaixo numera os bytes.
+- **Resumo**: compara a soma dos campos com o `sizeof` e mostra quantos bytes são preenchimento.
+- **Mostrar uma boa ordem**: aplica uma ordem sem desperdício. **Reiniciar** volta à ordem original.
+
+> Nunca some os campos de cabeça. Use sempre `sizeof(Aluno)`.
+
 ## Código em C
 
-O programa abaixo cria um registro, mostra o tamanho dele e grava duas cópias em um arquivo binário. Depois ele vai até o fim do arquivo e pergunta quantos bytes o arquivo tem. Rode no seu computador e confira o resultado.
+Grava dois registros e pergunta ao arquivo quantos bytes ele tem. Clique em **Executar** e acompanhe a linha amarela.
 
-```c
-#include <stdio.h>
-#include <string.h>
+- **▶ Executar** roda os passos sozinho. **Próximo ›** e **‹ Anterior** andam um passo por vez.
+- A **linha amarela** marca o ponto do código em que o programa está. A legenda abaixo do desenho explica o que ela faz.
+- Em cima está o registro `a` na memória, campo por campo. O bonequinho **colorido** é o dado; o **apagado** é espaço reservado e sem uso (fragmentação interna).
+- Embaixo está o arquivo: cada **R** é um registro de 70 bytes e o número abaixo dele é o byte onde ele começa.
 
-typedef struct {
-    char nome[30];
-    char curso[20];
-    char cidade[20];
-} Aluno;
-
-int main(void) {
-    Aluno a;
-    memset(&a, 0, sizeof(a));          /* zera tudo: sem lixo no arquivo */
-    strcpy(a.nome, "Ana Souza");
-    strcpy(a.curso, "Sistemas");
-    strcpy(a.cidade, "Mariana");
-
-    printf("tamanho do registro: %zu bytes\n", sizeof(Aluno));
-    printf("bytes usados pelos dados: %zu\n", strlen(a.nome) + strlen(a.curso) + strlen(a.cidade));
-
-    FILE *f = fopen("alunos.dat", "wb");
-    fwrite(&a, sizeof(Aluno), 1, f);
-    fwrite(&a, sizeof(Aluno), 1, f);
-    fclose(f);
-
-    f = fopen("alunos.dat", "rb");
-    fseek(f, 0, SEEK_END);
-    printf("tamanho do arquivo com 2 registros: %ld bytes\n", ftell(f));
-    fclose(f);
-    return 0;
-}
+```codigo
+{"title":"Gravando registros de tamanho fixo passo a passo","code":"#include <stdio.h>\n#include <string.h>\n\ntypedef struct {\n    char nome[30];\n    char curso[20];\n    char cidade[20];\n} Aluno;\n\nint main(void) {\n    Aluno a;\n    memset(&a, 0, sizeof(a));          /* zera tudo: sem lixo no arquivo */\n    strcpy(a.nome, \"Ana Souza\");\n    strcpy(a.curso, \"Sistemas\");\n    strcpy(a.cidade, \"Mariana\");\n\n    printf(\"tamanho do registro: %zu bytes\\n\", sizeof(Aluno));\n    printf(\"bytes usados pelos dados: %zu\\n\", strlen(a.nome) + strlen(a.curso) + strlen(a.cidade));\n\n    FILE *f = fopen(\"alunos.dat\", \"wb\");\n    fwrite(&a, sizeof(Aluno), 1, f);\n    fwrite(&a, sizeof(Aluno), 1, f);\n    fclose(f);\n\n    f = fopen(\"alunos.dat\", \"rb\");\n    fseek(f, 0, SEEK_END);\n    printf(\"tamanho do arquivo com 2 registros: %ld bytes\\n\", ftell(f));\n    fclose(f);\n    return 0;\n}","steps":[{"line":11,"caption":"`Aluno a;` reserva 70 bytes na memória (30 + 20 + 20), um campo depois do outro. Ainda não escrevemos nada, então esses bytes têm **lixo**: o que estava ali antes.","vars":{},"rows":[[{"s":0,"n":3.2,"i":[["lixo","",0]],"l":"nome: 30 bytes"},{"s":3.2,"n":2.4,"i":[["lixo","",0]],"l":"curso: 20 bytes"},{"s":5.6,"n":2.4,"i":[["lixo","",0]],"l":"cidade: 20 bytes"}]],"stack":"main"},{"line":12,"caption":"`memset` preenche os 70 bytes com zero. Agora todos os campos estão **vazios**. Isso evita gravar lixo no arquivo.","vars":{"bytes zerados":70},"rows":[[{"s":0,"n":3.2,"i":[["vazio","g",0]],"l":"nome: 30 bytes"},{"s":3.2,"n":2.4,"i":[["vazio","g",0]],"l":"curso: 20 bytes"},{"s":5.6,"n":2.4,"i":[["vazio","g",0]],"l":"cidade: 20 bytes"}]],"stack":"main"},{"line":13,"caption":"`strcpy` copia as 9 letras de \"Ana Souza\" para o campo `nome`, que reservou 30 bytes. Os outros 21 bytes continuam zerados: é a **fragmentação interna**.","vars":{},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","p",6]],"l":"nome: 9 de 30"},{"s":3.2,"n":2.4,"i":[["vazio","g",0]],"l":"curso: 20 bytes"},{"s":5.6,"n":2.4,"i":[["vazio","g",0]],"l":"cidade: 20 bytes"}]],"stack":"main"},{"line":14,"caption":"Mesma coisa no `curso`: 8 letras em um campo de 20 bytes. Sobram 12.","vars":{},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","",6]],"l":"nome: 9 de 30"},{"s":3.2,"n":2.4,"i":[["Sistemas","p",4]],"l":"curso: 8 de 20"},{"s":5.6,"n":2.4,"i":[["vazio","g",0]],"l":"cidade: 20 bytes"}]],"stack":"main"},{"line":15,"caption":"E na `cidade`: 7 letras em 20 bytes. Sobram 13. O registro está preenchido.","vars":{},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","",6]],"l":"nome: 9 de 30"},{"s":3.2,"n":2.4,"i":[["Sistemas","",4]],"l":"curso: 8 de 20"},{"s":5.6,"n":2.4,"i":[["Mariana","p",2]],"l":"cidade: 7 de 20"}]],"stack":"main"},{"line":17,"caption":"`sizeof(Aluno)` = 30 + 20 + 20 = **70** bytes. É o tamanho dos **campos**, não do texto: seria 70 mesmo com o registro vazio. (Só há `char`, então o compilador não precisa de preenchimento.)","vars":{"sizeof(Aluno)":70},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","",6]],"l":"nome: 9 de 30","a":1},{"s":3.2,"n":2.4,"i":[["Sistemas","",4]],"l":"curso: 8 de 20","a":1},{"s":5.6,"n":2.4,"i":[["Mariana","",2]],"l":"cidade: 7 de 20","a":1}]],"stack":"main"},{"line":18,"caption":"`strlen` conta só as letras: 9 + 8 + 7 = **24** bytes de dado. Os outros 70 − 24 = **46** bytes (os apagados) são fragmentação interna.","vars":{"bytes de dado":24,"bytes sem uso":46},"rows":[[{"s":0,"n":3.2,"i":[["9","p",6],["21","g",0]],"l":"nome: 9 + 21"},{"s":3.2,"n":2.4,"i":[["8","p",4],["12","g",0]],"l":"curso: 8 + 12"},{"s":5.6,"n":2.4,"i":[["7","p",2],["13","g",0]],"l":"cidade: 7 + 13"}]],"stack":"main"},{"line":20,"caption":"`fopen` com `\"wb\"` cria o arquivo `alunos.dat` vazio, em modo binário. A cabeça de gravação está no byte 0.","vars":{"cabeça (byte)":0},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","",6]],"l":"nome: 9 de 30"},{"s":3.2,"n":2.4,"i":[["Sistemas","",4]],"l":"curso: 8 de 20"},{"s":5.6,"n":2.4,"i":[["Mariana","",2]],"l":"cidade: 7 de 20"}],[{"s":0,"n":8,"i":[["·","g",0]],"l":"alunos.dat (vazio)"}]],"stack":"main"},{"line":21,"caption":"`fwrite` copia **70 bytes** (`sizeof(Aluno)` × 1 registro) de `a` para o arquivo, inclusive os bytes vazios. O registro R0 fica nos bytes 0 a 69.","vars":{"cabeça (byte)":70},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","",6]],"l":"nome: 9 de 30","a":1},{"s":3.2,"n":2.4,"i":[["Sistemas","",4]],"l":"curso: 8 de 20","a":1},{"s":5.6,"n":2.4,"i":[["Mariana","",2]],"l":"cidade: 7 de 20","a":1}],[{"s":0,"n":8,"i":[["R0","p",6],["·","g",0]],"l":"alunos.dat"}],[{"s":0,"n":8,"i":[["0","",6],["70","",0]],"l":"byte onde começa cada registro"}]],"stack":"main"},{"line":22,"caption":"Gravamos o mesmo registro de novo. Ele vai logo depois do primeiro: R1 ocupa os bytes 70 a 139. Cada registro tem exatamente 70 bytes, sem separador entre eles.","vars":{"cabeça (byte)":140},"rows":[[{"s":0,"n":3.2,"i":[["Ana Souza","",6]],"l":"nome: 9 de 30","a":1},{"s":3.2,"n":2.4,"i":[["Sistemas","",4]],"l":"curso: 8 de 20","a":1},{"s":5.6,"n":2.4,"i":[["Mariana","",2]],"l":"cidade: 7 de 20","a":1}],[{"s":0,"n":8,"i":[["R0","",6],["R1","p",7],["·","g",0]],"l":"alunos.dat"}],[{"s":0,"n":8,"i":[["0","",6],["70","",7],["140","",0]],"l":"byte onde começa cada registro"}]],"stack":"main"},{"line":26,"caption":"Depois de `fclose`, o arquivo é aberto de novo, só para leitura. `fseek(f, 0, SEEK_END)` leva a cabeça de leitura até o **fim** do arquivo, sem ler nada.","vars":{"cabeça (byte)":140},"rows":[[{"s":0,"n":8,"i":[["R0","",6],["R1","",7],["fim","c",0]],"l":"alunos.dat"}],[{"s":0,"n":8,"i":[["0","",6],["70","",7],["140","c",0]],"l":"byte onde começa cada registro"}]],"stack":"main"},{"line":27,"caption":"`ftell` diz em que byte a cabeça está: **140**. Como ela está no fim, esse número é o tamanho do arquivo: 2 registros × 70 bytes. Com tamanho fixo, dá para prever o tamanho do arquivo só com uma conta.","vars":{"cabeça (byte)":140,"2 × 70":140},"rows":[[{"s":0,"n":8,"i":[["R0","",6],["R1","",7],["fim","c",0]],"l":"alunos.dat"}],[{"s":0,"n":8,"i":[["0","",6],["70","",7],["140","c",0]],"l":"byte onde começa cada registro"}]],"stack":"main"}]}
 ```
 
 A saída do programa é:
@@ -169,7 +121,7 @@ bytes usados pelos dados: 24
 tamanho do arquivo com 2 registros: 140 bytes
 ```
 
-O registro ocupa 70 bytes, mas os dados de verdade têm só 24. O arquivo com dois registros tem exatamente 2 × 70 = 140 bytes. Na próxima página você vai usar essa regularidade para ir direto a qualquer registro.
+> 2 registros × 70 bytes = **140 bytes**. Essa regularidade é a chave da próxima página.
 
 ## Teste rápido
 

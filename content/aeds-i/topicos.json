@@ -53,7 +53,8 @@
       "id": "exercicios-avaliativos-recursividade",
       "title": "Exercícios Avaliativos",
       "summary": "Questões sobre todos os conteúdos de recursividade.",
-      "file": "recursividade/exercicios-avaliativos-recursividade.md"
+      "file": "recursividade/exercicios-avaliativos-recursividade.md",
+      "requiresQuizAnswers": true
     },
     {
       "id": "slides-recursividade",
@@ -96,7 +97,8 @@
       "id": "exercicios-avaliativos-complexidade",
       "title": "Exercícios Avaliativos",
       "summary": "Exercícios para praticar os conceitos de análise de complexidade.",
-      "file": "analise-de-complexidade/exercicios-avaliativos-complexidade.md"
+      "file": "analise-de-complexidade/exercicios-avaliativos-complexidade.md",
+      "requiresQuizAnswers": true
     }
   ]
 },
@@ -133,7 +135,8 @@
       "id": "exercicios-avaliativos-tads",
       "title": "Exercícios Avaliativos",
       "summary": "Questões interativas para revisar e consolidar os conceitos estudados.",
-      "file": "tipos-abstratos-de-dados/exercicios-avaliativos-tads.md"
+      "file": "tipos-abstratos-de-dados/exercicios-avaliativos-tads.md",
+      "requiresQuizAnswers": true
     }
   ]
 },
@@ -153,25 +156,29 @@
           "id": "lista-por-vetor",
           "title": "Lista por vetor",
           "summary": "Posições contíguas, deslocamentos na inserção e remoção e o custo de cada operação.",
-          "file": "lista-por-vetor.md"
+          "file": "lista-por-vetor.md",
+          "narratedLesson": "lista-por-vetor/aula-narrada.md"
         },
         {
           "id": "listas-simplesmente-encadeadas",
           "title": "Lista simplesmente encadeada",
           "summary": "Nós ligados em uma direção, com referência para o próximo elemento.",
-          "file": "listas-simplesmente-encadeadas.md"
+          "file": "listas-simplesmente-encadeadas.md",
+          "narratedLesson": "listas-simplesmente-encadeadas/aula-narrada.md"
         },
         {
           "id": "listas-duplamente-encadeadas",
           "title": "Lista duplamente encadeada",
           "summary": "Nós com referências para o elemento anterior e para o próximo.",
-          "file": "listas-duplamente-encadeadas.md"
+          "file": "listas-duplamente-encadeadas.md",
+          "narratedLesson": "listas-duplamente-encadeadas/aula-narrada.md"
         },
         {
           "id": "listas-circulares",
           "title": "Lista circular",
           "summary": "A referência do último nó retorna ao primeiro e fecha o ciclo.",
-          "file": "listas-circulares.md"
+          "file": "listas-circulares.md",
+          "narratedLesson": "listas-circulares/aula-narrada.md"
         },
         {
           "id": "lista-exercicios",
@@ -185,27 +192,93 @@
     {
       "id": "estruturas-dados-lineares-pilha",
       "title": "Estruturas de Dados lineares - Pilha",
-      "summary": "Pilha - conceito, operações de inserção, remoção e busca; implementação com vetor e lista encadeada.",
+      "summary": "Pilha - conceito LIFO e TAD, implementação com vetor e com nós encadeados, aplicações (parênteses, desfazer, pilha de chamadas) e exercícios.",
       "pages": [
         {
           "id": "pilha-conceito",
-          "title": "Pilha - Conceito",
-          "summary": "Entendimento do conceito de Pilha e sua aplicação prática.",
-          "file": "pilha.md"
+          "title": "Pilha - Conceito e TAD",
+          "summary": "Regra LIFO, operações do TAD Pilha, overflow e underflow.",
+          "file": "pilha.md",
+          "narratedLesson": "pilha-conceito/aula-narrada.md"
+        },
+        {
+          "id": "pilha-por-vetor",
+          "title": "Pilha por vetor",
+          "summary": "Representação com vetor e índice topo, código em C e complexidade.",
+          "file": "pilha-por-vetor.md",
+          "narratedLesson": "pilha-por-vetor/aula-narrada.md"
+        },
+        {
+          "id": "pilha-encadeada",
+          "title": "Pilha encadeada",
+          "summary": "Representação com nós alocados dinamicamente e comparação com o vetor.",
+          "file": "pilha-encadeada.md",
+          "narratedLesson": "pilha-encadeada/aula-narrada.md"
+        },
+        {
+          "id": "pilha-aplicacoes",
+          "title": "Pilha - Aplicações",
+          "summary": "Balanceamento de parênteses, desfazer, pilha de chamadas e expressões pós-fixas.",
+          "file": "pilha-aplicacoes.md",
+          "narratedLesson": "pilha-aplicacoes/aula-narrada.md"
         },
         {
           "id": "pilha-exercicios",
           "title": "Pilha - Exercícios",
           "summary": "Exercícios práticos para fixação do conteúdo de Pilha.",
           "requiresQuizAnswers": true,
-          "file": "pilha-exercicios.md"
+          "file": "pilha-exercicios.md",
+          "narratedLesson": "pilha-exercicios/aula-narrada.md"
+        }
+      ]
+    },
+    {
+      "id": "estruturas-dados-lineares-fila",
+      "title": "Estruturas de Dados lineares - Fila",
+      "summary": "Fila - conceito FIFO e TAD, implementação circular com vetor e com nós encadeados, aplicações (busca em largura, impressão, escalonamento) e exercícios.",
+      "pages": [
+        {
+          "id": "fila-conceito",
+          "title": "Fila - Conceito e TAD",
+          "summary": "Regra FIFO, operações do TAD Fila, overflow e underflow.",
+          "file": "fila-conceito.md",
+          "narratedLesson": "fila-conceito/aula-narrada.md"
+        },
+        {
+          "id": "fila-por-vetor",
+          "title": "Fila por vetor",
+          "summary": "Fila circular com índice inicio e contador n, código em C e complexidade.",
+          "file": "fila-por-vetor.md",
+          "narratedLesson": "fila-por-vetor/aula-narrada.md"
+        },
+        {
+          "id": "fila-encadeada",
+          "title": "Fila encadeada",
+          "summary": "Representação com nós, ponteiros inicio e fim e comparação com o vetor.",
+          "file": "fila-encadeada.md",
+          "narratedLesson": "fila-encadeada/aula-narrada.md"
+        },
+        {
+          "id": "fila-aplicacoes",
+          "title": "Fila - Aplicações",
+          "summary": "Busca em largura, impressão, buffers e escalonamento round-robin.",
+          "file": "fila-aplicacoes.md",
+          "narratedLesson": "fila-aplicacoes/aula-narrada.md"
+        },
+        {
+          "id": "fila-exercicios",
+          "title": "Fila - Exercícios",
+          "summary": "Exercícios práticos para fixação do conteúdo de Fila.",
+          "requiresQuizAnswers": true,
+          "file": "fila-exercicios.md",
+          "narratedLesson": "fila-exercicios/aula-narrada.md"
         }
       ]
     },
     {
       "id": "estruturas-dados-hierarquicas",
       "title": "Estruturas de Dados hierárquicas",
-      "summary": "Árvores Binárias, Árvores Vermelho e Preto e Heaps.",
+      "summary": "Árvores Binárias, Árvores AVL, Árvores Vermelho e Preto e Heaps.",
       "pages": [
         {
           "id": "arvores-binarias",
@@ -214,24 +287,107 @@
           "file": "arvores-binarias.md"
         },
         {
+          "id": "arvores-avl",
+          "title": "Árvores AVL",
+          "summary": "Balanceamento automático, fator de balanceamento, rotações simples e duplas e operações fundamentais.",
+          "file": "arvore-avl/arvores-avl.md"
+},
+        {
           "id": "arvores-vermelho-preto",
           "title": "Árvores Vermelho e Preto",
           "summary": "Balanceamento automático, invariantes de cores, rotações e recoloração.",
-          "file": "arvores-vermelho-preto.md"
+          "file": "arvores-vermelho-preto.md",
+          "narratedLesson": "arvores-vermelho-preto/aula-narrada.md"
         },
         {
           "id": "heaps",
           "title": "Heaps (Árvores de Prioridade)",
           "summary": "Min-Heap, Max-Heap, representação em vetor e operações Heapify.",
-          "file": "heaps.md"
+          "file": "heaps.md",
+          "narratedLesson": "heaps/aula-narrada.md"
         }
       ]
     },
     {
       "id": "busca-ordenacao",
       "title": "Algoritmos e técnicas de busca e ordenação",
-      "summary": "Busca sequencial e binária; eficiência e estabilidade; Bubble, Selection, Insertion, Shellsort, Quicksort, Mergesort e Heapsort.",
-      "file": null
+      "summary": "Busca sequencial e binária; eficiência e estabilidade; Bubble Sort, Selection Sort, Insertion Sort, Shellsort, Quicksort, Mergesort e Heapsort.",
+      "pages": [
+        {
+          "id": "busca-sequencial-binaria",
+          "title": "Busca Sequencial e Busca Binária",
+          "summary": "Estratégias de pesquisa linear e por divisão de intervalo em vetores, com análise de custo.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/busca-sequencial-binaria.md",
+          "narratedLesson": "busca-e-ordenacao/busca-sequencial-binaria/aula-narrada.md"
+        },
+        {
+          "id": "eficiencia-estabilidade",
+          "title": "Eficiência e Estabilidade na Ordenação",
+          "summary": "Critérios de avaliação: número de comparações, movimentações, uso de memória e estabilidade.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/eficiencia-estabilidade.md"
+        },
+        {
+          "id": "bubble-sort",
+          "title": "Bubble Sort",
+          "summary": "Troca de vizinhos fora de ordem, passada a passada, até o vetor ficar ordenado.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/bubble-sort.md",
+          "narratedLesson": "busca-e-ordenacao/bubble-sort/aula-narrada.md"
+        },
+        {
+          "id": "selection-sort",
+          "title": "Selection Sort",
+          "summary": "Escolhe o menor elemento restante e o coloca na sua posição definitiva a cada iteração.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/selection-sort.md",
+          "narratedLesson": "busca-e-ordenacao/selection-sort/aula-narrada.md"
+        },
+        {
+         "id": "insertion-sort",
+         "title": "Insertion Sort",
+         "summary": "Insere cada elemento na posição correta dentro do prefixo já ordenado.",
+         "requiresQuizAnswers": true,
+         "file": "busca-e-ordenacao/insertion-sort.md",
+         "narratedLesson": "busca-e-ordenacao/insertion-sort/aula-narrada.md"
+        },
+        {
+          "id": "shellsort",
+          "title": "Shellsort",
+          "summary": "Ordenação por incrementos decrescentes (h-ordenação) como evolução do Insertion Sort.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/shellsort.md"
+        },
+        {
+          "id": "quicksort",
+          "title": "Quicksort",
+          "summary": "Algoritmo de divisão e conquista baseado em particionamento e escolha de pivô.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/quicksort.md"
+        },
+        {
+          "id": "mergesort",
+          "title": "Mergesort",
+          "summary": "Ordenação estável por intercalação recursiva de subvetores ordenados.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/mergesort.md"
+        },
+        {
+          "id": "heapsort",
+          "title": "Heapsort",
+          "summary": "Ordenação in-place O(n log n) utilizando Max-Heap e quadro comparativo dos métodos.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/heapsort.md"
+        },
+         {
+          "id": "exercicios-avaliativos-ordenacao",
+          "title": "Exercícios avaliativos",
+          "summary": "Exercícios com gabarito sobre todo o tópico.",
+          "requiresQuizAnswers": true,
+          "file": "busca-e-ordenacao/exercicios-avaliativos-ordenacao.md"
+        }
+      ]
     }
   ]
 }

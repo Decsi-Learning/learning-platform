@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" role="img" aria-label="Redução do intervalo de busca pela metade na Busca Binária procurando x = 61 em 11 elementos">
+  <rect width="880" height="410" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="440" y="36" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" fill="#0f172a">Busca Binária: descartando metade dos candidatos a cada teste</text>
+  <text x="440" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#475569">Vetor ordenado (n = 11) · procurando a chave x = 61</text>
+
+  <!-- Passo 1 -->
+  <text x="36" y="96" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#1e40af">Passo 1 · intervalo [0..10] → meio = 5 (V[5] = 38 &lt; 61)</text>
+  <g transform="translate(36, 108)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <!-- 0..4 -->
+    <rect x="0" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="34" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[0]</text><text x="34" y="37" font-size="14" font-weight="700" fill="#0f172a">5</text>
+    <rect x="74" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="108" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[1]</text><text x="108" y="37" font-size="14" font-weight="700" fill="#0f172a">12</text>
+    <rect x="148" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="182" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[2]</text><text x="182" y="37" font-size="14" font-weight="700" fill="#0f172a">19</text>
+    <rect x="222" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="256" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[3]</text><text x="256" y="37" font-size="14" font-weight="700" fill="#0f172a">24</text>
+    <rect x="296" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="330" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[4]</text><text x="330" y="37" font-size="14" font-weight="700" fill="#0f172a">31</text>
+    <!-- 5 (meio) -->
+    <rect x="370" y="0" width="68" height="48" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><text x="404" y="17" font-family="monospace" font-size="10.5" font-weight="700" fill="#b45309">meio [5]</text><text x="404" y="37" font-size="14" font-weight="800" fill="#0f172a">38</text>
+    <!-- 6..10 -->
+    <rect x="444" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="478" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[6]</text><text x="478" y="37" font-size="14" font-weight="700" fill="#0f172a">44</text>
+    <rect x="518" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="552" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[7]</text><text x="552" y="37" font-size="14" font-weight="700" fill="#0f172a">52</text>
+    <rect x="592" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="626" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[8]</text><text x="626" y="37" font-size="14" font-weight="700" fill="#0f172a">61</text>
+    <rect x="666" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="700" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[9]</text><text x="700" y="37" font-size="14" font-weight="700" fill="#0f172a">73</text>
+    <rect x="740" y="0" width="68" height="48" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><text x="774" y="17" font-family="monospace" font-size="10.5" fill="#1e40af">[10]</text><text x="774" y="37" font-size="14" font-weight="700" fill="#0f172a">89</text>
+  </g>
+
+  <!-- Passo 2 -->
+  <text x="36" y="192" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f766e">Passo 2 · metade esquerda [0..5] descartada → novo intervalo [6..10], meio = 8 (V[8] == 61!)</text>
+  <g transform="translate(36, 204)" font-family="system-ui, sans-serif" text-anchor="middle">
+    <!-- descartados 0..5 -->
+    <rect x="0" y="0" width="68" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="34" y="17" font-family="monospace" font-size="10.5" fill="#94a3b8">[0]</text><text x="34" y="37" font-size="14" fill="#94a3b8">5</text>
+    <rect x="74" y="0" width="68" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="108" y="17" font-family="monospace" font-size="10.5" fill="#94a3b8">[1]</text><text x="108" y="37" font-size="14" fill="#94a3b8">12</text>
+    <rect x="148" y="0" width="68" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="182" y="17" font-family="monospace" font-size="10.5" fill="#94a3b8">[2]</text><text x="182" y="37" font-size="14" fill="#94a3b8">19</text>
+    <rect x="222" y="0" width="68" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="256" y="17" font-family="monospace" font-size="10.5" fill="#94a3b8">[3]</text><text x="256" y="37" font-size="14" fill="#94a3b8">24</text>
+    <rect x="296" y="0" width="68" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="330" y="17" font-family="monospace" font-size="10.5" fill="#94a3b8">[4]</text><text x="330" y="37" font-size="14" fill="#94a3b8">31</text>
+    <rect x="370" y="0" width="68" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4 3"/><text x="404" y="17" font-family="monospace" font-size="10.5" fill="#94a3b8">[5]</text><text x="404" y="37" font-size="14" fill="#94a3b8">38</text>
+    <!-- ativos 6..10 -->
+    <rect x="444" y="0" width="68" height="48" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="478" y="17" font-family="monospace" font-size="10.5" fill="#0f766e">[6]</text><text x="478" y="37" font-size="14" font-weight="700" fill="#0f172a">44</text>
+    <rect x="518" y="0" width="68" height="48" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="552" y="17" font-family="monospace" font-size="10.5" fill="#0f766e">[7]</text><text x="552" y="37" font-size="14" font-weight="700" fill="#0f172a">52</text>
+    <rect x="592" y="0" width="68" height="48" rx="6" fill="#10b981" stroke="#047857" stroke-width="2.5"/><text x="626" y="17" font-family="monospace" font-size="10.5" font-weight="700" fill="#ffffff">achou [8]</text><text x="626" y="37" font-size="15" font-weight="800" fill="#ffffff">61</text>
+    <rect x="666" y="0" width="68" height="48" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="700" y="17" font-family="monospace" font-size="10.5" fill="#0f766e">[9]</text><text x="700" y="37" font-size="14" font-weight="700" fill="#0f172a">73</text>
+    <rect x="740" y="0" width="68" height="48" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><text x="774" y="17" font-family="monospace" font-size="10.5" fill="#0f766e">[10]</text><text x="774" y="37" font-size="14" font-weight="700" fill="#0f172a">89</text>
+  </g>
+
+  <!-- Caixa inferior: Intuição do log2 -->
+  <rect x="36" y="280" width="808" height="104" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="440" y="306" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14.5" font-weight="800" fill="#0f766e">Por que o limite é ⌊log₂ n⌋ + 1 comparações?</text>
+  <text x="440" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" fill="#1e293b">O espaço de busca encolhe por divisões sucessivas por 2:   n  →  n/2  →  n/4  →  n/8  →  ...  →  1</text>
+  <text x="440" y="356" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#334155">Para n = 1.000.000:   Busca Sequencial até 1.000.000 testes   |   Busca Binária no máximo 20 testes!</text>
+  <text x="440" y="375" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#64748b">Pré-condição obrigatória: V[0] ≤ V[1] ≤ ... ≤ V[n - 1]</text>
+</svg>

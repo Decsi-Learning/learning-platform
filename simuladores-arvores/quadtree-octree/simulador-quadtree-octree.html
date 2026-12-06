@@ -1,0 +1,573 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuadTree e Octree</title><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><style>*{box-sizing:border-box} :root{color-scheme:light;--bg:#f5f5f4;--panel:#fff;--soft:#f3f3f2;--line:#dfe1e2;--text:#292d30;--muted:#737b80;--accent:#9b123b;--action:#8b1739;--grid:#a4a9ad;--green:#16845b;--red:#bd3548;--warn:#946300}html[data-theme=dark]{color-scheme:dark;--bg:#191b1d;--panel:#232629;--soft:#2a2e31;--line:#3c4145;--text:#ececed;--muted:#a3a9ac;--accent:#c05a76;--action:#9e3b57;--grid:#727b83;--green:#42b889;--red:#ed7180;--warn:#e8bd66}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}.app{padding:12px;max-width:1180px;margin:auto}h1{font-size:23px;margin:0 0 12px}.eyebrow{font-size:11px;color:var(--accent);font-weight:800;text-transform:uppercase;margin:0}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs button[aria-selected=true],.primary{background:var(--action);color:white;border-color:var(--action)}button,input{font:inherit}button{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}button:hover{filter:brightness(.95)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,27%);gap:10px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.toolbar label,.pad label,.hint{font-size:12px;color:var(--muted)}input[type=range]{width:80px;accent-color:var(--accent);vertical-align:middle}.canvas{height:340px;background:var(--soft);display:flex;justify-content:center;align-items:center;overflow:hidden}.canvas svg{width:100%;height:100%;max-width:340px;cursor:crosshair;touch-action:none}.canvas.oct{display:block}.canvas canvas{display:block;cursor:grab}.hint{padding:8px 12px;margin:0}.pad{padding:12px;display:grid;gap:8px}.pad .hint{padding:0}.coords{display:flex;gap:4px}.coords input{min-width:0;width:100%;padding:7px 4px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981}.trace{margin-top:10px}.log{height:95px;overflow:auto;padding:8px 12px;font:12px/1.5 ui-monospace,monospace}.match{color:var(--green)}.error{color:var(--red)}.active{color:var(--accent)}.warn{color:var(--warn)}.muted,.credit{color:var(--muted)}.credit{text-align:right;font-size:10px;margin-top:8px}.pulse-glow{animation:pulse 1.5s infinite}@keyframes pulse{50%{fill-opacity:.3;stroke-opacity:.7}}[hidden]{display:none!important}@media(max-width:540px){.layout{grid-template-columns:1fr}.canvas{height:300px}}</style></head><body><main class="app"><p class="eyebrow">Laboratório de AEDS</p><h1>QuadTree e Octree</h1><div class="tabs" role="tablist"><button id="tab-quad" role="tab" aria-selected="true">QuadTree (2D)</button><button id="tab-oct" role="tab" aria-selected="false">Octree (3D)</button></div><section id="quad" class="mode" ><div class="layout"><div class="panel"><div class="toolbar"><strong>Plano 2D</strong><label>Velocidade <input id="quad-animation-speed" type="range" min="50" max="1500" value="1000" step="50"></label></div><div class="canvas"><svg id="quad-qtree-svg" viewBox="0 0 500 500" aria-label="Plano interativo 2D"></svg></div><div class="hint">Clique no plano para inserir um ponto.</div></div><div class="panel operations"><div class="toolbar"><strong>Operações</strong></div><div class="pad"><label>Coordenadas (0–500)</label><div class="coords"><input id="quad-input-x" type="number" placeholder="X" aria-label="X" min="0" max="500"><input id="quad-input-y" type="number" placeholder="Y" aria-label="Y" min="0" max="500"></div><button class="primary" data-action="insert">Inserir ponto</button><button data-action="reset">Limpar espaço</button><p class="hint">Capacidade: 1 ponto por região, até a profundidade máxima.</p><p class="hint"><span class="dot"></span> Ponto inserido</p></div></div></div></section><script>window.quadInit=(()=>{const panel=document.getElementById('quad');const get=id=>document.getElementById('quad-'+id);
+        // === CLASSES MATEMÁTICAS ===
+        class Point {
+            constructor(x, y) { this.x = x; this.y = y; }
+        }
+
+        class Rectangle {
+            constructor(x, y, w, h) {
+                this.x = x; this.y = y; this.w = w; this.h = h;
+            }
+            contains(point) {
+                return (point.x >= this.x && point.x <= this.x + this.w &&
+                        point.y >= this.y && point.y <= this.y + this.h);
+            }
+        }
+
+        class QuadTree {
+            constructor(boundary, capacity, level = 0) {
+                this.boundary = boundary; 
+                this.capacity = capacity;
+                this.points = [];
+                this.divided = false;
+                this.level = level;
+                this.MAX_DEPTH = 7; 
+            }
+
+            subdivide() {
+                let x = this.boundary.x, y = this.boundary.y;
+                let w = this.boundary.w / 2, h = this.boundary.h / 2;
+
+                this.nw = new QuadTree(new Rectangle(x, y, w, h), this.capacity, this.level + 1);
+                this.ne = new QuadTree(new Rectangle(x + w, y, w, h), this.capacity, this.level + 1);
+                this.sw = new QuadTree(new Rectangle(x, y + h, w, h), this.capacity, this.level + 1);
+                this.se = new QuadTree(new Rectangle(x + w, y + h, w, h), this.capacity, this.level + 1);
+                this.divided = true;
+            }
+
+            getAllBoundaries(arr = []) {
+                arr.push(this.boundary);
+                if (this.divided) {
+                    this.nw.getAllBoundaries(arr);
+                    this.ne.getAllBoundaries(arr);
+                    this.sw.getAllBoundaries(arr);
+                    this.se.getAllBoundaries(arr);
+                }
+                return arr;
+            }
+
+            getAllPoints(arr = []) {
+                for (let i = 0; i < this.points.length; i++) arr.push(this.points[i]);
+                if (this.divided) {
+                    this.nw.getAllPoints(arr);
+                    this.ne.getAllPoints(arr);
+                    this.sw.getAllPoints(arr);
+                    this.se.getAllPoints(arr);
+                }
+                return arr;
+            }
+        }
+
+        // === ESTADO GLOBAL ===
+        let qtree;
+        let isAnimating = false;
+
+        // === UTILIDADES ===
+        function logTrace(msg, type = 'info') {
+            if (type === 'error') alert(msg);
+        }
+
+        function clearTraceLog() { 
+            const log = get('trace-log');
+            if(log) log.innerHTML = ''; 
+        }
+
+        function getSpeed() { 
+            const speedEl = get('animation-speed');
+            return speedEl ? (1550 - parseInt(speedEl.value)) : 1000; 
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))); }
+
+        // === INICIALIZAÇÃO ===
+        function initApp() {
+            try {
+                qtree = new QuadTree(new Rectangle(0, 0, 500, 500), 1);
+                drawQuadTree();
+                clearTraceLog();
+                logTrace("✅ O motor da QuadTree iniciou com sucesso! Pronto para começar.", "match");
+            } catch (err) {
+                logTrace("Erro ao iniciar: " + err.message, "error");
+            }
+        }
+
+        // === RENDERIZAÇÃO ===
+        function drawQuadTree(activeRect = null) {
+            const svg = get('qtree-svg');
+            if(!svg) return;
+            
+            // Limpa o SVG de forma segura
+            while (svg.firstChild) {
+                svg.removeChild(svg.firstChild);
+            }
+
+            const boundaries = qtree.getAllBoundaries();
+            const points = qtree.getAllPoints();
+
+            // Desenha Quadrantes
+            boundaries.forEach(b => {
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', b.x);
+                rect.setAttribute('y', b.y);
+                rect.setAttribute('width', b.w);
+                rect.setAttribute('height', b.h);
+                
+                if (activeRect && activeRect.x === b.x && activeRect.y === b.y && activeRect.w === b.w) {
+                    rect.setAttribute('fill', 'rgba(59, 130, 246, 0.2)');
+                    rect.setAttribute('stroke', 'var(--accent)' );
+                    rect.setAttribute('stroke-width', '2');
+                    rect.classList.add('pulse-glow');
+                } else {
+                    rect.setAttribute('fill', 'transparent');
+                    rect.setAttribute('stroke', 'var(--grid)' );
+                    rect.setAttribute('stroke-width', '1');
+                }
+                svg.appendChild(rect);
+            });
+
+            // Desenha Pontos
+            points.forEach(p => {
+                const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                glow.setAttribute('cx', p.x);
+                glow.setAttribute('cy', p.y);
+                glow.setAttribute('r', '8');
+                glow.setAttribute('fill', 'rgba(16, 185, 129, 0.3)');
+                svg.appendChild(glow);
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', p.x);
+                circle.setAttribute('cy', p.y);
+                circle.setAttribute('r', '4');
+                circle.setAttribute('fill', '#10b981');
+                svg.appendChild(circle);
+            });
+        }
+
+        // === LÓGICA DE INSERÇÃO ===
+        async function insertAnimated(treeNode, point, pathName = "Raiz") {
+            drawQuadTree(treeNode.boundary);
+            await sleep(getSpeed());
+
+            if (!treeNode.boundary.contains(point)) return false;
+
+            logTrace(`Testando região ${pathName}...`, 'active');
+
+            if ((treeNode.points.length < treeNode.capacity || treeNode.level >= treeNode.MAX_DEPTH) && !treeNode.divided) {
+                treeNode.points.push(point);
+                if (treeNode.level >= treeNode.MAX_DEPTH) {
+                    logTrace(`Limite máximo de subdivisão atingido. Ponto inserido em ${pathName}.`, 'warn');
+                } else {
+                    logTrace(`Ponto aceite! Guardado em ${pathName}.`, 'match');
+                }
+                return true;
+            }
+
+            if (!treeNode.divided) {
+                logTrace(`Capacidade excedida. Subdividindo a área...`, 'warn');
+                treeNode.subdivide();
+                
+                let oldPoints = treeNode.points;
+                treeNode.points = [];
+                for(let i = 0; i < oldPoints.length; i++) {
+                    let p = oldPoints[i];
+                    if(treeNode.nw.boundary.contains(p)) treeNode.nw.points.push(p);
+                    else if(treeNode.ne.boundary.contains(p)) treeNode.ne.points.push(p);
+                    else if(treeNode.sw.boundary.contains(p)) treeNode.sw.points.push(p);
+                    else if(treeNode.se.boundary.contains(p)) treeNode.se.points.push(p);
+                }
+                
+                drawQuadTree(treeNode.boundary);
+                await sleep(getSpeed() / 2);
+            }
+
+            if (await insertAnimated(treeNode.nw, point, pathName + " -> NW")) return true;
+            if (await insertAnimated(treeNode.ne, point, pathName + " -> NE")) return true;
+            if (await insertAnimated(treeNode.sw, point, pathName + " -> SW")) return true;
+            if (await insertAnimated(treeNode.se, point, pathName + " -> SE")) return true;
+
+            return false;
+        }
+
+        async function triggerSystemInsert(x, y) {
+            if (isAnimating) {
+                logTrace("Espera que a animação termine para inserir outro ponto.", "warn");
+                return;
+            }
+            if (x < 0 || x > 500 || y < 0 || y > 500) {
+                logTrace(`Ponto (${x}, ${y}) inválido (fora do quadro 500x500).`, "error");
+                return;
+            }
+
+            isAnimating = true;
+            logTrace(`--- Novo Ponto: X=${x}, Y=${y} ---`);
+            
+            try {
+                let p = new Point(x, y);
+                await insertAnimated(qtree, p);
+            } catch (err) {
+                logTrace("Erro na execução: " + err.message, 'error');
+            } finally {
+                isAnimating = false;
+                drawQuadTree(); 
+            }
+        }
+
+        // === EVENTOS MANUAIS ===
+        function startManualInsert() {
+            if (isAnimating) return;
+            const inputX = get('input-x');
+            const inputY = get('input-y');
+            
+            let x = parseInt(inputX.value);
+            let y = parseInt(inputY.value);
+            
+            if (isNaN(x) || isNaN(y)) {
+                logTrace("Erro: Digite números válidos em X e Y.", "error");
+                return;
+            }
+            
+            inputX.value = '';
+            inputY.value = '';
+            triggerSystemInsert(x, y);
+        }
+
+        function svgClicked(e) {
+            if(isAnimating) return;
+            const svg = get('qtree-svg');
+            if(!svg) return;
+            
+            const pt = svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const pos=pt.matrixTransform(svg.getScreenCTM().inverse()); const clickX=pos.x, clickY=pos.y;
+            
+            triggerSystemInsert(Math.round(clickX), Math.round(clickY));
+        }
+
+        function hardResetTree() {
+            if(isAnimating) return;
+            qtree = new QuadTree(new Rectangle(0, 0, 500, 500), 1);
+            drawQuadTree();
+            clearTraceLog();
+            logTrace("Espaço 2D limpo.", "warn");
+        }
+    
+ panel.querySelector('[data-action=insert]').onclick=startManualInsert;panel.querySelector('[data-action=reset]').onclick=hardResetTree;panel.querySelectorAll('input[type=number]').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')startManualInsert()}));get('qtree-svg').addEventListener('pointerdown',svgClicked); return initApp;})();</script><section id="oct" class="mode" hidden><div class="layout"><div class="panel"><div class="toolbar"><strong>Espaço 3D</strong><label>Velocidade <input id="oct-animation-speed" type="range" min="50" max="1500" value="1000" step="50"></label></div><div id="oct-canvas-wrapper" class="canvas oct"></div><div class="hint">Arraste para girar · roda para zoom · botão direito para mover</div></div><div class="panel operations"><div class="toolbar"><strong>Operações</strong></div><div class="pad"><label>Coordenadas (0–200)</label><div class="coords"><input id="oct-input-x" type="number" placeholder="X" aria-label="X" min="0" max="200"><input id="oct-input-y" type="number" placeholder="Y" aria-label="Y" min="0" max="200"><input id="oct-input-z" type="number" placeholder="Z" aria-label="Z" min="0" max="200"></div><button class="primary" data-action="insert">Inserir ponto</button><button data-action="random">Gerar ponto aleatório</button><button data-action="reset">Limpar espaço</button><p class="hint">Capacidade: 1 ponto por região, até a profundidade máxima.</p><p class="hint"><span class="dot"></span> Ponto inserido</p></div></div></div></section><script>window.octInit=(()=>{const panel=document.getElementById('oct');const get=id=>document.getElementById('oct-'+id);
+        
+
+        // --- SISTEMA DE LOGS ---
+        function logTrace(msg, type = 'info') {
+            if (type === 'error') alert(msg);
+        }
+
+        function clearTraceLog() { 
+            const log = get('trace-log');
+            if(log) log.innerHTML = ''; 
+        }
+
+        function getSpeed() { 
+            const speedEl = get('animation-speed');
+            return speedEl ? (1550 - parseInt(speedEl.value)) : 1000; 
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))); }
+
+        // --- ESTRUTURAS MATEMÁTICAS 3D (OCTREE) ---
+        class Point3D {
+            constructor(x, y, z) { this.x = x; this.y = y; this.z = z; }
+        }
+
+        class Box3D {
+            constructor(x, y, z, w, h, d) {
+                this.x = x; this.y = y; this.z = z;
+                this.w = w; this.h = h; this.d = d;
+            }
+            contains(p) {
+                return (p.x >= this.x && p.x <= this.x + this.w &&
+                        p.y >= this.y && p.y <= this.y + this.h &&
+                        p.z >= this.z && p.z <= this.z + this.d);
+            }
+        }
+
+        class Octree {
+            constructor(boundary, capacity, level = 0) {
+                this.boundary = boundary; 
+                this.capacity = capacity;
+                this.points = [];
+                this.divided = false;
+                this.level = level;
+                this.MAX_DEPTH = 6; 
+                this.children = []; // Arrays para os 8 octantes
+            }
+
+            subdivide() {
+                let x = this.boundary.x, y = this.boundary.y, z = this.boundary.z;
+                let w = this.boundary.w / 2, h = this.boundary.h / 2, d = this.boundary.d / 2;
+
+                // 4 Octantes Inferiores (Y constante)
+                this.children.push(new Octree(new Box3D(x, y, z, w, h, d), this.capacity, this.level + 1));           // Inf-Esq-Frente
+                this.children.push(new Octree(new Box3D(x + w, y, z, w, h, d), this.capacity, this.level + 1));       // Inf-Dir-Frente
+                this.children.push(new Octree(new Box3D(x, y, z + d, w, h, d), this.capacity, this.level + 1));       // Inf-Esq-Traz
+                this.children.push(new Octree(new Box3D(x + w, y, z + d, w, h, d), this.capacity, this.level + 1));   // Inf-Dir-Traz
+
+                // 4 Octantes Superiores (Y + h)
+                this.children.push(new Octree(new Box3D(x, y + h, z, w, h, d), this.capacity, this.level + 1));       // Sup-Esq-Frente
+                this.children.push(new Octree(new Box3D(x + w, y + h, z, w, h, d), this.capacity, this.level + 1));   // Sup-Dir-Frente
+                this.children.push(new Octree(new Box3D(x, y + h, z + d, w, h, d), this.capacity, this.level + 1));   // Sup-Esq-Traz
+                this.children.push(new Octree(new Box3D(x + w, y + h, z + d, w, h, d), this.capacity, this.level + 1)); // Sup-Dir-Traz
+                
+                this.divided = true;
+            }
+
+            getAllBoundaries(arr = []) {
+                arr.push(this.boundary);
+                if (this.divided) {
+                    for(let child of this.children) child.getAllBoundaries(arr);
+                }
+                return arr;
+            }
+
+            getAllPoints(arr = []) {
+                for (let p of this.points) arr.push(p);
+                if (this.divided) {
+                    for(let child of this.children) child.getAllPoints(arr);
+                }
+                return arr;
+            }
+        }
+
+        // --- VARIÁVEIS GLOBAIS ---
+        let octree;
+        let isAnimating = false;
+        
+        // Variáveis do Three.js
+        let scene, camera, renderer, controls, treeGroup;
+
+        // --- INICIALIZAÇÃO ---
+        function initApp() {
+            try {
+                octree = new Octree(new Box3D(0, 0, 0, 200, 200, 200), 1);
+                initThreeJS();
+                drawOctreeVisual();
+                logTrace("✅ Motor 3D iniciado. A área de renderização é um cubo de 200x200x200.", "match");
+            } catch (err) {
+                logTrace("Erro ao iniciar: " + err.message, "error");
+            }
+        }
+
+        function initThreeJS() {
+            const container = get('canvas-wrapper');
+            scene = new THREE.Scene();
+            
+            // Câmara
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 2000);
+            camera.position.set(300, 250, 400); // Posição inicial (Olhando diagonalmente)
+            
+            // Renderizador
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+            container.appendChild(renderer.domElement);
+            
+            // Controlos da Câmara (Rato)
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.target.set(100, 100, 100); // Aponta para o centro do cubo 200x200x200
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            
+            // Eixos (Guia visual)
+            const axesHelper = new THREE.AxesHelper(250);
+            scene.add(axesHelper);
+
+            // Luzes para que os pontos 3D não sejam totalmente pretos
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(100, 500, 300);
+            scene.add(dirLight);
+
+            // Grupo onde os cubos da árvore ficarão guardados
+            treeGroup = new THREE.Group();
+            scene.add(treeGroup);
+
+            // Redimensionamento responsivo
+            new ResizeObserver(() => {
+                if(container.clientWidth && container.clientHeight && camera && renderer) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            }).observe(container);
+
+            animateLoop();
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            if (panel.hidden) return;
+            controls.update(); // Necessário para o damping
+            renderer.render(scene, camera);
+        }
+
+        // --- RENDERIZAÇÃO DA OCTREE ---
+        function drawOctreeVisual(activeBox = null) {
+            // Limpa os objetos desenhados na iteração anterior
+            while(treeGroup.children.length > 0){ 
+                const obj=treeGroup.children[0]; treeGroup.remove(obj); obj.geometry?.dispose(); obj.material?.dispose(); 
+            }
+
+            const boundaries = octree.getAllBoundaries();
+            const points = octree.getAllPoints();
+
+            // 1. Desenhar os limites (Wireframes)
+            boundaries.forEach(b => {
+                const geometry = new THREE.BoxGeometry(b.w, b.h, b.d);
+                const edges = new THREE.EdgesGeometry(geometry);
+                
+                let isFocus = (activeBox && activeBox.x === b.x && activeBox.y === b.y && activeBox.z === b.z && activeBox.w === b.w);
+                
+                // Cor da aresta baseada se é o nó ativo
+                const lineMat = new THREE.LineBasicMaterial({ 
+                    color: isFocus ? 0xa855f7 : 0x3b82f6, 
+                    transparent: true, 
+                    opacity: isFocus ? 1.0 : 0.55
+                });
+                
+                const line = new THREE.LineSegments(edges, lineMat);
+                // O BoxGeometry cresce a partir do centro, logo temos de empurrar pela metade da largura
+                line.position.set(b.x + b.w/2, b.y + b.h/2, b.z + b.d/2);
+                treeGroup.add(line);
+
+                // Se for o foco, criar um cubo translúcido ligeiramente colorido
+                if (isFocus) {
+                     const meshMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.15 });
+                     const mesh = new THREE.Mesh(geometry, meshMat);
+                     mesh.position.copy(line.position);
+                     treeGroup.add(mesh);
+                } else geometry.dispose();
+            });
+
+            // 2. Desenhar os Pontos
+            const sphereGeo = new THREE.SphereGeometry(3.5, 16, 16);
+            const sphereMat = new THREE.MeshLambertMaterial({ color: 0x10b981 });
+            
+            points.forEach(p => {
+                const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+                sphere.position.set(p.x, p.y, p.z);
+                treeGroup.add(sphere);
+            });
+        }
+
+        // --- ALGORITMO DE INSERÇÃO ANIMADA ---
+        async function insertAnimated(treeNode, point, levelName = "Raiz") {
+            drawOctreeVisual(treeNode.boundary);
+            await sleep(getSpeed());
+
+            if (!treeNode.boundary.contains(point)) return false;
+
+            logTrace(`Testando octante no nível ${levelName}...`, 'active');
+
+            // Regra: Se tem espaço, ou bateu no fundo (MAX_DEPTH), guarda o ponto.
+            if ((treeNode.points.length < treeNode.capacity || treeNode.level >= treeNode.MAX_DEPTH) && !treeNode.divided) {
+                treeNode.points.push(point);
+                if (treeNode.level >= treeNode.MAX_DEPTH) {
+                    logTrace(`Profundidade máxima (Nível ${treeNode.MAX_DEPTH}). Ponto fixado.`, 'warn');
+                } else {
+                    logTrace(`Espaço livre encontrado! Ponto 3D guardado.`, 'match');
+                }
+                return true;
+            }
+
+            if (!treeNode.divided) {
+                logTrace(`A subdividir o espaço em 8 novos cubos...`, 'warn');
+                treeNode.subdivide();
+                
+                // Distribuir os pontos antigos pelos 8 filhos
+                let oldPoints = treeNode.points;
+                treeNode.points = [];
+                for(let p of oldPoints) {
+                    for(let child of treeNode.children) {
+                        if(child.boundary.contains(p)) {
+                            child.points.push(p);
+                            break; // Se encontrou onde colocar, salta
+                        }
+                    }
+                }
+                
+                drawOctreeVisual(treeNode.boundary);
+                await sleep(getSpeed() / 2);
+            }
+
+            // Busca recursiva nos filhos
+            for (let i = 0; i < treeNode.children.length; i++) {
+                if (await insertAnimated(treeNode.children[i], point, (treeNode.level + 1).toString())) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        async function triggerSystemInsert(x, y, z) {
+            if (isAnimating) {
+                logTrace("Espera que a subdivisão atual termine.", "warn");
+                return;
+            }
+            if (x < 0 || x > 200 || y < 0 || y > 200 || z < 0 || z > 200) {
+                logTrace(`Erro: Ponto (${x}, ${y}, ${z}) fora dos limites da fronteira raiz (0-200).`, "error");
+                return;
+            }
+
+            isAnimating = true;
+            logTrace(`--- A Inserir Ponto 3D: X=${x}, Y=${y}, Z=${z} ---`);
+            
+            try {
+                let p = new Point3D(x, y, z);
+                await insertAnimated(octree, p);
+            } catch (err) {
+                logTrace("Erro na execução: " + err.message, 'error');
+            } finally {
+                isAnimating = false;
+                drawOctreeVisual(); // Limpa focos no final
+            }
+        }
+
+        // --- EVENTOS MANUAIS ---
+        function startManualInsert() {
+            if (isAnimating) return;
+            const inX = get('input-x');
+            const inY = get('input-y');
+            const inZ = get('input-z');
+            
+            let x = parseInt(inX.value);
+            let y = parseInt(inY.value);
+            let z = parseInt(inZ.value);
+            
+            if (isNaN(x) || isNaN(y) || isNaN(z)) {
+                logTrace("Erro: Digite números válidos em X, Y e Z.", "error");
+                return;
+            }
+            
+            inX.value = ''; inY.value = ''; inZ.value = '';
+            triggerSystemInsert(x, y, z);
+        }
+
+        function insertRandomPoint() {
+            if (isAnimating) return;
+            // Gera um número aleatório entre 0 e 200 para X, Y e Z
+            let x = Math.floor(Math.random() * 201);
+            let y = Math.floor(Math.random() * 201);
+            let z = Math.floor(Math.random() * 201);
+            triggerSystemInsert(x, y, z);
+        }
+
+        function hardResetTree() {
+            if(isAnimating) return;
+            octree = new Octree(new Box3D(0, 0, 0, 200, 200, 200), 1);
+            drawOctreeVisual();
+            clearTraceLog();
+            logTrace("Espaço 3D completamente limpo.", "warn");
+            
+            // Fazer um reset à câmara
+            camera.position.set(300, 250, 400);
+            controls.target.set(100, 100, 100);
+        }
+    
+ panel.querySelector('[data-action=insert]').onclick=startManualInsert;panel.querySelector('[data-action=reset]').onclick=hardResetTree;panel.querySelectorAll('input[type=number]').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')startManualInsert()}));panel.querySelector('[data-action=random]').onclick=insertRandomPoint; return initApp;})();</script><div class="credit">Desenvolvido por Gerson Pardim Bernardino<br>Sob supervisão do Prof. Rafael Frederico Alexandre.</div></main><script>let octStarted=false;quadInit();function switchMode(mode){for(const m of ['quad','oct']){document.getElementById(m).hidden=m!==mode;document.getElementById('tab-'+m).setAttribute('aria-selected',String(m===mode));}if(mode==='oct'&&!octStarted){octStarted=true;octInit();}}document.getElementById('tab-quad').onclick=()=>switchMode('quad');document.getElementById('tab-oct').onclick=()=>switchMode('oct');try{const parentRoot=parent.document.documentElement;const sync=()=>document.documentElement.dataset.theme=parentRoot.dataset.theme==='dark'?'dark':'light';if(parent!==window){sync();new MutationObserver(sync).observe(parentRoot,{attributes:true,attributeFilter:['data-theme']});}const frame=window.frameElement;const app=document.querySelector('.app');if(frame){const fit=()=>{const h=Math.ceil(app.getBoundingClientRect().height+8)+'px';if(frame.style.height!==h)frame.style.height=h;const wrap=frame.closest('.simulator-frame');if(wrap)wrap.style.minHeight='0px';};new ResizeObserver(fit).observe(app);fit();}}catch(e){}</script></body></html>
