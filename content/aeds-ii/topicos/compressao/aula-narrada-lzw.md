@@ -305,15 +305,15 @@
       "visual": {
         "pontos": [
           "A sequência comprimida contém códigos",
-          "O dicionário não é transmitido",
-          "O decodificador conhece o dicionário inicial",
+          "O dicionário aprendido não é transmitido",
+          "Ambos conhecem a base e as regras da variante",
           "As novas entradas são reconstruídas na leitura"
         ]
       },
       "clips": [
         {
-          "speech": "Uma diferença importante em relação a Huffman: o LZW não envia a árvore nem a tabela completa. Codificador e decodificador começam com o mesmo dicionário de bytes e aprendem as novas entradas acompanhando a sequência de códigos.",
-          "durationSeconds": 15,
+          "speech": "O LZW não envia o dicionário que aprendeu. Codificador e decodificador começam com a mesma base e precisam conhecer as regras da variante, como a largura dos códigos e o limite do dicionário.",
+          "durationSeconds": 13,
           "avatarLive": true,
           "audio": "audio/lzw/s06-c1.mp3",
           "words": "audio/lzw/s06-c1.words.json",
@@ -334,14 +334,14 @@
               "item": 0
             },
             {
-              "t": 6,
+              "t": 3.52,
               "pose": "think",
               "text": "Ambos começam da mesma base",
               "nota": "Bytes e códigos iniciais",
               "item": 1
             },
             {
-              "t": 12,
+              "t": 6.96,
               "pose": "wave",
               "text": "Reconstrua durante a leitura",
               "nota": "Dicionário sincronizado",
@@ -350,7 +350,7 @@
           ]
         }
       ],
-      "durationSeconds": 15
+      "durationSeconds": 13
     },
     {
       "id": "s07",
@@ -1194,12 +1194,12 @@
           "Ler B e A: AB e depois ABA são conhecidos",
           "No fim, emitir 258"
         ],
-        "resultado": "Saída: 65 66 256 258. Sete símbolos viraram quatro códigos."
+        "resultado": "Saída: 65 66 256 258. Sete símbolos geraram quatro códigos; isso não mede os bytes do arquivo."
       },
       "clips": [
         {
-          "speech": "Depois de BA, lemos B e encontramos AB, então ampliamos w sem emitir. O A seguinte cria a novidade ABA: emitimos duzentos e cinquenta e seis e registramos ABA como duzentos e cinquenta e oito. No fim, o último código emitido é duzentos e cinquenta e oito.",
-          "durationSeconds": 18,
+          "speech": "Depois de BA, encontramos AB e ampliamos w. Ao ler A, ABA é nova: emitimos duzentos e cinquenta e seis e a inserimos como duzentos e cinquenta e oito. No fim, emitimos esse código. Foram quatro valores para sete símbolos; os bytes dependem da largura e do formato.",
+          "durationSeconds": 20,
           "avatarLive": true,
           "audio": "audio/lzw/s20-c1.mp3",
           "words": "audio/lzw/s20-c1.words.json",
@@ -1208,7 +1208,8 @@
             "itens": [
               "AB existente",
               "ABA nova",
-              "Fim da entrada"
+              "Fim da entrada",
+              "Quantidade não é tamanho"
             ]
           },
           "beats": [
@@ -1220,23 +1221,30 @@
               "item": 0
             },
             {
-              "t": 6,
+              "t": 4.08,
               "pose": "think",
               "text": "ABA recebe o código 258",
               "nota": "A saída emite 256",
               "item": 1
             },
             {
-              "t": 12,
+              "t": 11.76,
               "pose": "wave",
               "text": "Finalize emitindo 258",
               "nota": "Quatro códigos no total",
               "item": 2
+            },
+            {
+              "t": 13.84,
+              "pose": "think",
+              "text": "Código não equivale a bytes",
+              "nota": "Largura depende do formato",
+              "item": 3
             }
           ]
         }
       ],
-      "durationSeconds": 18
+      "durationSeconds": 20
     },
     {
       "id": "s21",
@@ -1474,34 +1482,34 @@
         "colunas": [
           "Algoritmo",
           "Explora",
-          "Metadados",
+          "Informação auxiliar",
           "Limitação"
         ],
         "linhas": [
           [
             "RLE",
             "Corridas iguais",
-            "Não",
-            "Sem repetições, pode dobrar"
+            "Pares definidos pelo formato",
+            "Notação simples pode dobrar"
           ],
           [
             "Huffman",
             "Frequências",
             "Árvore ou tabela",
-            "Uniformes podem não reduzir"
+            "Varia com alfabeto e cabeçalho"
           ],
           [
             "LZW",
             "Sequências repetidas",
-            "Não",
+            "Dicionário não; variante conhecida",
             "Dados aleatórios podem expandir"
           ]
         ]
       },
       "clips": [
         {
-          "speech": "RLE substitui corridas iguais; Huffman favorece símbolos frequentes e precisa da árvore ou das frequências; LZW aprende subsequências e reconstrói o dicionário. Nenhum método garante redução para qualquer entrada.",
-          "durationSeconds": 15,
+          "speech": "RLE representa pares e depende de um formato que delimite seus campos. Huffman precisa da árvore ou tabela. LZW reconstrói o dicionário aprendido, mas codificador e decodificador compartilham as regras da variante. Nenhum garante redução para toda entrada.",
+          "durationSeconds": 19,
           "avatarLive": true,
           "audio": "audio/lzw/s24-c1.mp3",
           "words": "audio/lzw/s24-c1.words.json",
@@ -1510,12 +1518,13 @@
             "itens": [
               "Corridas",
               "Frequências",
-              "Subsequências"
+              "Subsequências",
+              "Sem garantia de redução"
             ]
           },
           "beats": [
             {
-              "t": 0,
+              "t": 0.08,
               "pose": "point",
               "text": "RLE agrupa símbolos iguais",
               "nota": "Corridas",
@@ -1526,7 +1535,7 @@
               ]
             },
             {
-              "t": 6,
+              "t": 4.96,
               "pose": "point",
               "text": "Huffman usa frequências",
               "nota": "Árvore ou tabela auxiliar",
@@ -1537,7 +1546,7 @@
               ]
             },
             {
-              "t": 12,
+              "t": 7.92,
               "pose": "think",
               "text": "LZW aprende sequências",
               "nota": "Dados aleatórios podem expandir",
@@ -1546,11 +1555,22 @@
                 3,
                 3
               ]
+            },
+            {
+              "t": 15.2,
+              "pose": "think",
+              "text": "Nenhum método reduz toda entrada",
+              "nota": "Compare o tamanho final",
+              "item": 3,
+              "linhas": [
+                1,
+                3
+              ]
             }
           ]
         }
       ],
-      "durationSeconds": 15
+      "durationSeconds": 19
     },
     {
       "id": "s25",

@@ -761,7 +761,7 @@
       "visual": {
         "linguagem": "c",
         "trecho": "size_t rle_encode(const unsigned char *in, size_t n,\n                  unsigned char *symbols, size_t *counts) {\n    size_t i = 0, runs = 0;\n    while (i < n) {\n        size_t count = 1;\n        while (i + count < n && in[i + count] == in[i])\n            count++;\n        symbols[runs] = in[i];\n        counts[runs++] = count;\n        i += count;\n    }\n    return runs;\n}",
-        "explicacao": "Requer <stddef.h>; o chamador reserva até n pares e recebe o total de corridas no retorno."
+        "explicacao": "Requer <stddef.h>; usa vetores paralelos como representação lógica dos pares. Não define a serialização do fluxo nem mede bytes comprimidos. O chamador reserva até n pares."
       },
       "clips": [
         {
@@ -1043,7 +1043,7 @@
     {
       "id": "s17",
       "fase": "exemplo",
-      "title": "Uma corrida longa reduz",
+      "title": "Uma corrida reduz a notação",
       "layout": "exemplo-resolvido",
       "body": "Módulo 6 · Melhor caso ilustrativo",
       "visual": {
@@ -1061,16 +1061,16 @@
           },
           {
             "titulo": "Compare os tamanhos",
-            "detalhe": "Na notação textual ilustrativa: dois símbolos para oito.",
-            "resultado": "Taxa = 2/8 = 0,25"
+            "detalhe": "Na notação textual simplificada: dois caracteres para oito.",
+            "resultado": "Taxa ilustrativa = 2/8 = 0,25; não é tamanho de arquivo."
           }
         ],
-        "resultado": "Uma corrida longa é favorável ao RLE nesta representação."
+        "resultado": "A notação simplificada encolhe; o tamanho real depende da serialização."
       },
       "clips": [
         {
-          "speech": "Quando todos os oito símbolos são A, existe uma única corrida. Um par representa o grupo inteiro. Na notação textual deste exemplo, comparamos dois símbolos de saída com oito de entrada, resultando em taxa zero vírgula vinte e cinco.",
-          "durationSeconds": 16,
+          "speech": "Quando os oito símbolos são A, uma única corrida vira um par. Na notação simplificada, são dois caracteres para oito, taxa zero vírgula vinte e cinco. O tamanho real depende de como o formato armazena os campos.",
+          "durationSeconds": 15,
           "avatarLive": true,
           "audio": "audio/s17-c1.mp3",
           "words": "audio/s17-c1.words.json",
@@ -1091,14 +1091,14 @@
               "item": 0
             },
             {
-              "t": 6,
+              "t": 4.4,
               "pose": "point",
               "text": "Vira um par",
               "nota": "(8, A)",
               "item": 1
             },
             {
-              "t": 12,
+              "t": 10.72,
               "pose": "wave",
               "text": "A saída ficou menor",
               "nota": "Taxa ilustrativa: 0,25",
@@ -1107,7 +1107,7 @@
           ]
         }
       ],
-      "durationSeconds": 16
+      "durationSeconds": 15
     },
     {
       "id": "s18",
@@ -1134,11 +1134,11 @@
             "resultado": "Taxa = 8/4 = 2"
           }
         ],
-        "resultado": "Sem repetições consecutivas, o RLE dobra o tamanho nesta representação."
+        "resultado": "Na notação simplificada, a saída dobra; o tamanho real depende da serialização."
       },
       "clips": [
         {
-          "speech": "Agora, cada símbolo de ABCD forma sua própria corrida. Emitimos quatro pares, todos com contagem um. A saída ilustrativa tem oito símbolos para uma entrada de quatro, então a taxa é dois: houve expansão.",
+          "speech": "Agora, cada símbolo de ABCD forma uma corrida e emitimos quatro pares. Na notação simplificada, são oito caracteres para quatro, taxa dois. Para um arquivo real, a taxa depende da serialização dos pares.",
           "durationSeconds": 15,
           "avatarLive": true,
           "audio": "audio/s18-c1.mp3",
@@ -1160,14 +1160,14 @@
               "item": 0
             },
             {
-              "t": 5.5,
+              "t": 5.12,
               "pose": "point",
               "text": "Quatro pares unitários",
               "nota": "Cada contagem vale um",
               "item": 1
             },
             {
-              "t": 11,
+              "t": 10.56,
               "pose": "think",
               "text": "A saída dobrou",
               "nota": "Taxa ilustrativa: 2",

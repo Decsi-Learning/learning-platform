@@ -244,7 +244,7 @@
       "fase": "conceito",
       "title": "Compare os custos em bits",
       "layout": "comparativo",
-      "body": "Módulo 2 · O custo depende do comprimento dos códigos",
+      "body": "Módulo 2 · Bits do payload, sem árvore ou cabeçalho",
       "visual": {
         "colunas": [
           "Representação",
@@ -252,23 +252,23 @@
         ],
         "linhas": [
           [
-            "Huffman do exemplo",
+            "Huffman (payload)",
             "23 bits"
           ],
           [
-            "Código fixo de 3 bits",
+            "Código fixo de 3 bits (payload)",
             "33 bits"
           ],
           [
-            "ASCII de 8 bits",
+            "Representação de 8 bits",
             "88 bits"
           ]
         ]
       },
       "clips": [
         {
-          "speech": "Para cinco símbolos distintos, três bits bastam em um código fixo. Em onze ocorrências, isso custa trinta e três bits. No exemplo de Huffman, são vinte e três; considerando oito bits por símbolo, seriam oitenta e oito.",
-          "durationSeconds": 16,
+          "speech": "Para cinco símbolos, o código fixo de três bits custa trinta e três bits no payload. Huffman usa vinte e três; oito bits por símbolo dão oitenta e oito. Essas contas não incluem árvore nem cabeçalho.",
+          "durationSeconds": 14,
           "avatarLive": true,
           "audio": "audio/huffman/s05-c1.mp3",
           "words": "audio/huffman/s05-c1.words.json",
@@ -277,7 +277,7 @@
             "itens": [
               "Huffman",
               "Fixo",
-              "ASCII"
+              "8 bits/símbolo"
             ]
           },
           "beats": [
@@ -293,7 +293,7 @@
               ]
             },
             {
-              "t": 6,
+              "t": 5.92,
               "pose": "point",
               "text": "Trinta e três bits",
               "nota": "Três bits por símbolo",
@@ -304,7 +304,7 @@
               ]
             },
             {
-              "t": 12,
+              "t": 10.72,
               "pose": "think",
               "text": "Oitenta e oito bits",
               "nota": "Oito bits por símbolo",
@@ -317,7 +317,7 @@
           ]
         }
       ],
-      "durationSeconds": 16
+      "durationSeconds": 14
     },
     {
       "id": "s06",
@@ -1448,8 +1448,8 @@
       },
       "clips": [
         {
-          "speech": "A contagem e a codificação percorrem a entrada, enquanto a construção depende do número de símbolos distintos. Huffman tende a economizar quando as frequências são desiguais; com frequências uniformes, pode não haver ganho.",
-          "durationSeconds": 14,
+          "speech": "Contagem e codificação percorrem a entrada; a construção depende dos símbolos distintos. Frequências desiguais podem reduzir o payload. Com frequências iguais, o resultado depende do alfabeto e do código de referência. Para o arquivo, some também árvore e cabeçalho.",
+          "durationSeconds": 19,
           "avatarLive": true,
           "audio": "audio/huffman/s23-c1.mp3",
           "words": "audio/huffman/s23-c1.words.json",
@@ -1458,12 +1458,13 @@
             "itens": [
               "Entrada",
               "Alfabeto",
-              "Distribuição"
+              "Distribuição",
+              "Dados auxiliares"
             ]
           },
           "beats": [
             {
-              "t": 0,
+              "t": 0.16,
               "pose": "point",
               "text": "Percorrer a entrada custa O(n)",
               "nota": "Contagem e codificação",
@@ -1474,7 +1475,7 @@
               ]
             },
             {
-              "t": 6,
+              "t": 6.16,
               "pose": "point",
               "text": "A construção depende de sigma",
               "nota": "Símbolos distintos",
@@ -1485,11 +1486,22 @@
               ]
             },
             {
-              "t": 12,
+              "t": 9.68,
               "pose": "think",
-              "text": "Uniformes podem não comprimir",
-              "nota": "Avalie o resultado",
+              "text": "Compare frequências iguais",
+              "nota": "Considere o código de referência",
               "item": 2,
+              "linhas": [
+                1,
+                5
+              ]
+            },
+            {
+              "t": 15.28,
+              "pose": "think",
+              "text": "Some árvore e cabeçalho",
+              "nota": "Avalie o arquivo completo",
+              "item": 3,
               "linhas": [
                 1,
                 5
@@ -1498,7 +1510,7 @@
           ]
         }
       ],
-      "durationSeconds": 14
+      "durationSeconds": 19
     },
     {
       "id": "s24",
