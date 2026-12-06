@@ -1,9 +1,6 @@
-# Exercícios Avaliativos — Tipos Abstratos de Dados
+## Orientações para os exercícios avaliativos
 
-Esta página reúne questões de revisão sobre os conceitos de TAD, especificação, interface, implementação e exemplos clássicos.
-
-Procure justificar mentalmente cada alternativa antes de conferir a resposta. As questões foram pensadas para exigir interpretação e aplicação dos conceitos, não apenas memorização.
-
+Esta página reúne dez questões sobre TADs, especificação, interface, implementação e aplicações clássicas. Analise cada situação e justifique sua escolha antes de conferir o feedback.
 
 ## Exercícios interativos
 
@@ -11,27 +8,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Uma equipe precisa criar um tipo para controlar documentos aguardando processamento. O documento mais antigo deve ser processado primeiro. Qual comportamento deve constar na especificação?",
+  "question": "Uma equipe precisa controlar documentos aguardando processamento. O documento mais antigo deve ser processado primeiro, independentemente do seu tamanho. Qual política atende ao requisito?",
   "options": [
     {
-      "text": "LIFO",
+      "text": "LIFO, priorizando o documento mais recente.",
       "correct": false
     },
     {
-      "text": "FIFO",
+      "text": "FIFO, respeitando a ordem de chegada.",
       "correct": true
     },
     {
-      "text": "Acesso apenas pelo meio",
+      "text": "Prioridade pelo menor tamanho do documento.",
       "correct": false
     },
     {
-      "text": "Proibição de remoção",
+      "text": "Prioridade pelo menor tempo estimado de processamento.",
       "correct": false
     }
   ],
-  "correctFeedback": "Correto. O requisito descreve FIFO, comportamento característico de uma fila.",
-  "incorrectFeedback": "O documento mais antigo deve sair primeiro: primeiro a entrar, primeiro a sair."
+  "correctFeedback": "FIFO preserva a ordem de chegada, independentemente do tamanho ou do tempo de processamento.",
+  "incorrectFeedback": "Compare o critério de seleção de cada política com a ordem de chegada exigida."
 }
 ```
 
@@ -39,27 +36,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Um desenvolvedor diz que 'lista encadeada é o TAD e lista é a implementação'. Qual correção é mais adequada?",
+  "question": "Qual afirmação distingue corretamente o TAD lista de uma lista encadeada?",
   "options": [
     {
-      "text": "Lista pode ser o TAD; lista encadeada é uma possível implementação",
+      "text": "O TAD lista determina que cada elemento tenha um ponteiro para o próximo.",
+      "correct": false
+    },
+    {
+      "text": "A lista encadeada define o contrato e o TAD lista define a alocação dos nós.",
+      "correct": false
+    },
+    {
+      "text": "O TAD lista define operações e comportamento; a lista encadeada é uma representação possível.",
       "correct": true
     },
     {
-      "text": "Lista encadeada e lista são sempre conceitos sem relação",
-      "correct": false
-    },
-    {
-      "text": "TAD só existe em linguagens orientadas a objetos",
-      "correct": false
-    },
-    {
-      "text": "A afirmação está correta em qualquer contexto",
+      "text": "O TAD lista exige acesso direto a qualquer posição em tempo constante.",
       "correct": false
     }
   ],
-  "correctFeedback": "Isso mesmo. A lista pode ser especificada como TAD, enquanto a lista encadeada é uma representação possível.",
-  "incorrectFeedback": "Separe o comportamento abstrato da organização concreta dos nós e ligações."
+  "correctFeedback": "O contrato abstrato não fixa a representação interna nem exige acesso constante por posição.",
+  "incorrectFeedback": "Separe as operações observáveis das escolhas de armazenamento e desempenho."
 }
 ```
 
@@ -67,27 +64,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Uma operação `remover(x)` de um conjunto deve manter a propriedade de não haver duplicatas. Qual aspecto do contrato ela precisa esclarecer?",
+  "question": "Uma operação remover(x) de um conjunto deve preservar a ausência de duplicatas. Qual comportamento de fronteira precisa ser definido no contrato?",
   "options": [
     {
-      "text": "O que acontece quando `x` não está presente",
+      "text": "A estratégia de busca utilizada para localizar x.",
+      "correct": false
+    },
+    {
+      "text": "A quantidade de memória reservada para cada elemento.",
+      "correct": false
+    },
+    {
+      "text": "A posição física ocupada por x antes da remoção.",
+      "correct": false
+    },
+    {
+      "text": "O resultado da operação quando x não pertence ao conjunto.",
       "correct": true
-    },
-    {
-      "text": "A cor do nó",
-      "correct": false
-    },
-    {
-      "text": "O endereço do processador",
-      "correct": false
-    },
-    {
-      "text": "O nome do sistema operacional",
-      "correct": false
     }
   ],
-  "correctFeedback": "Correto. Casos como remover um elemento ausente precisam ter comportamento documentado.",
-  "incorrectFeedback": "Uma especificação deve cobrir também entradas e estados-limite relevantes."
+  "correctFeedback": "O contrato deve esclarecer o resultado de uma tentativa de remover um elemento ausente.",
+  "incorrectFeedback": "O comportamento diante de um elemento ausente é observável pelo cliente; os demais itens são decisões internas."
 }
 ```
 
@@ -95,27 +92,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Um módulo cliente usa uma fila apenas por meio de `enfileirar` e `desenfileirar`. A equipe altera a fila de vetor circular para lista encadeada. Qual condição permite manter o módulo cliente sem alterações?",
+  "question": "Um cliente utiliza uma fila somente por sua interface pública. A implementação muda de vetor circular para lista encadeada. Em que condição o código cliente pode permanecer inalterado?",
   "options": [
     {
-      "text": "A nova implementação deve preservar o contrato da fila",
+      "text": "A nova implementação preserva as assinaturas e o comportamento especificado, inclusive o tratamento de erros.",
       "correct": true
     },
     {
-      "text": "A nova implementação deve usar os mesmos índices",
+      "text": "A nova implementação mantém o mesmo custo de memória, mesmo alterando a política de remoção.",
       "correct": false
     },
     {
-      "text": "A nova implementação deve ter o mesmo código fonte",
+      "text": "A nova implementação mantém os mesmos índices internos, mesmo alterando as assinaturas.",
       "correct": false
     },
     {
-      "text": "O cliente deve acessar os nós diretamente",
+      "text": "A nova implementação preserva FIFO, mas exige acesso direto aos nós pelo cliente.",
       "correct": false
     }
   ],
-  "correctFeedback": "Perfeito. Preservando interface e comportamento, o detalhe interno pode mudar sem afetar o cliente.",
-  "incorrectFeedback": "O cliente depende do contrato. Se ele continuar válido, a representação interna pode ser substituída."
+  "correctFeedback": "Preservar a interface e o contrato permite substituir a representação sem alterar o código cliente.",
+  "incorrectFeedback": "Manter apenas FIFO ou os custos não basta se as assinaturas ou outros comportamentos públicos mudarem."
 }
 ```
 
@@ -123,27 +120,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Uma pilha contém [A, B, C], com C no topo. A aplicação chama `topo()` e depois `desempilhar()`. Quais resultados são esperados?",
+  "question": "Uma pilha contém A, B e C, com C no topo. A aplicação chama topo() e depois desempilhar(). Qual é o resultado?",
   "options": [
     {
-      "text": "`topo()` retorna C e `desempilhar()` remove C",
+      "text": "As duas operações retornam C e a pilha permanece com três elementos.",
+      "correct": false
+    },
+    {
+      "text": "topo() retorna C; desempilhar() remove e retorna C; B passa a ser o topo.",
       "correct": true
     },
     {
-      "text": "`topo()` remove C e `desempilhar()` retorna B",
+      "text": "topo() remove C; desempilhar() remove B; A passa a ser o topo.",
       "correct": false
     },
     {
-      "text": "Ambas retornam A",
-      "correct": false
-    },
-    {
-      "text": "A pilha fica inalterada após as duas chamadas",
+      "text": "topo() retorna C; desempilhar() remove A; C permanece no topo.",
       "correct": false
     }
   ],
-  "correctFeedback": "Correto. Consultar retorna C sem removê-lo; em seguida, desempilhar remove C.",
-  "incorrectFeedback": "A primeira operação observa o topo. A segunda efetivamente remove o elemento."
+  "correctFeedback": "A consulta não altera a pilha; a remoção retira C e deixa B no topo.",
+  "incorrectFeedback": "Diferencie consultar de remover e aplique a regra LIFO."
 }
 ```
 
@@ -151,27 +148,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Uma implementação de fila usa lista encadeada e mantém apenas um ponteiro para o primeiro nó. Para inserir no final, qual dificuldade pode surgir?",
+  "question": "Uma fila usa uma lista simplesmente encadeada não circular, sem sentinela, mantendo apenas o ponteiro para o primeiro nó. Qual é o custo de inserir no final no pior caso, considerando n elementos e alocação de custo constante?",
   "options": [
     {
-      "text": "Pode ser necessário percorrer a lista para encontrar o último nó",
+      "text": "O(1), porque o primeiro nó fornece acesso direto ao último.",
+      "correct": false
+    },
+    {
+      "text": "O(log n), porque os ponteiros permitem dividir a busca ao meio.",
+      "correct": false
+    },
+    {
+      "text": "O(n), porque pode ser necessário percorrer todos os nós até o último.",
       "correct": true
     },
     {
-      "text": "A fila passa a ser LIFO",
-      "correct": false
-    },
-    {
-      "text": "Não é possível remover o primeiro",
-      "correct": false
-    },
-    {
-      "text": "A lista não pode armazenar elementos",
+      "text": "O(n²), porque cada ligação precisa ser reconstruída.",
       "correct": false
     }
   ],
-  "correctFeedback": "Isso mesmo. Sem um ponteiro para o último nó, a inserção no final pode exigir uma travessia.",
-  "incorrectFeedback": "Pense em como alcançar o final da lista se apenas o primeiro nó é conhecido."
+  "correctFeedback": "Sem ponteiro para o último nó, localizar o final exige uma travessia linear no pior caso.",
+  "incorrectFeedback": "Ter acesso ao primeiro nó não significa ter acesso direto ao último; conte os nós percorridos."
 }
 ```
 
@@ -179,27 +176,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Qual situação ilustra melhor a diferença entre interface e implementação?",
+  "question": "Em uma fila implementada por vetor circular, qual alternativa separa corretamente interface e implementação?",
   "options": [
     {
-      "text": "`desenfileirar()` é operação pública; usar índices circulares é detalhe interno",
+      "text": "O índice de início pertence à interface; desenfileirar() pertence apenas à implementação.",
+      "correct": false
+    },
+    {
+      "text": "A capacidade física e a posição de cada elemento precisam ser expostas na interface.",
+      "correct": false
+    },
+    {
+      "text": "A fórmula de avanço circular faz parte do contrato FIFO de qualquer fila.",
+      "correct": false
+    },
+    {
+      "text": "desenfileirar() é uma operação pública; atualizar índices circulares é um detalhe interno.",
       "correct": true
-    },
-    {
-      "text": "FIFO é um tipo de ponteiro",
-      "correct": false
-    },
-    {
-      "text": "Vetor é uma regra de atendimento",
-      "correct": false
-    },
-    {
-      "text": "Uma pré-condição é uma linguagem de programação",
-      "correct": false
     }
   ],
-  "correctFeedback": "Correto. A operação faz parte da interface; o mecanismo de índices circulares pertence à implementação.",
-  "incorrectFeedback": "A interface descreve como interagir. O detalhe interno explica como a operação é realizada."
+  "correctFeedback": "O cliente conhece a operação pública, sem precisar conhecer a atualização dos índices.",
+  "incorrectFeedback": "A interface descreve como interagir com o TAD; a fórmula de atualização pertence à representação escolhida."
 }
 ```
 
@@ -207,27 +204,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Uma operação exige que a pilha não esteja vazia antes de consultar o topo. Se essa condição não for satisfeita, o que deve acontecer?",
+  "question": "O contrato de consulta ao topo estabelece que, se a pilha estiver vazia, a função retorna false e não modifica o parâmetro de saída. Qual comportamento respeita esse contrato?",
   "options": [
     {
-      "text": "O comportamento deve seguir a política definida no contrato para esse caso",
+      "text": "Retornar false e preservar o valor anterior do parâmetro de saída.",
       "correct": true
     },
     {
-      "text": "O programa deve inventar um elemento",
+      "text": "Retornar false e escrever zero no parâmetro de saída.",
       "correct": false
     },
     {
-      "text": "A pilha deve se transformar em fila",
+      "text": "Retornar true e preservar o parâmetro de saída.",
       "correct": false
     },
     {
-      "text": "A operação deve sempre retornar o último valor removido",
+      "text": "Retornar true e escrever um valor sentinela no parâmetro de saída.",
       "correct": false
     }
   ],
-  "correctFeedback": "Exatamente. O contrato precisa definir como tratar chamadas em estados inválidos, como exceção ou código de erro.",
-  "incorrectFeedback": "Não existe uma única política obrigatória; é necessário seguir a estratégia documentada."
+  "correctFeedback": "A operação deve indicar falha e preservar o parâmetro de saída, exatamente como especificado.",
+  "incorrectFeedback": "Verifique simultaneamente o valor de retorno e o efeito sobre o parâmetro de saída."
 }
 ```
 
@@ -235,27 +232,27 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Um sistema de desfazer ações precisa recuperar a última ação realizada. Qual escolha de TAD e justificativa são adequadas?",
+  "question": "Um editor registra ações em ordem de execução e precisa desfazer sempre a mais recente ainda não desfeita. Qual TAD é mais diretamente adequado?",
   "options": [
     {
-      "text": "Fila, pois remove a ação mais antiga",
+      "text": "Fila, porque mantém a ordem cronológica das ações.",
       "correct": false
     },
     {
-      "text": "Pilha, pois a última ação registrada é recuperada primeiro",
+      "text": "Conjunto, porque permite consultar ações sem duplicatas.",
+      "correct": false
+    },
+    {
+      "text": "Pilha, porque permite recuperar e remover a ação mais recente pelo topo.",
       "correct": true
     },
     {
-      "text": "Conjunto, pois elimina ações repetidas",
-      "correct": false
-    },
-    {
-      "text": "Lista ordenada, pois sempre remove o menor valor",
+      "text": "Lista ordenada pelo tipo de ação, porque agrupa operações semelhantes.",
       "correct": false
     }
   ],
-  "correctFeedback": "Correto. O comportamento de desfazer normalmente é LIFO, portanto uma pilha é uma abstração natural.",
-  "incorrectFeedback": "A ação mais recente deve ser desfeita antes das anteriores."
+  "correctFeedback": "A pilha implementa naturalmente a política LIFO exigida pelo desfazer.",
+  "incorrectFeedback": "O critério é a ordem inversa de execução, não a ordem de chegada ou o tipo da ação."
 }
 ```
 
@@ -263,26 +260,26 @@ Procure justificar mentalmente cada alternativa antes de conferir a resposta. As
 
 ```quiz
 {
-  "question": "Uma implementação de TAD conjunto usa uma árvore de busca. Outra usa tabela hash. Ambas impedem duplicatas e oferecem as mesmas operações. Qual afirmação é correta?",
+  "question": "Um conjunto é implementado com árvore de busca em uma versão e tabela hash em outra. Ambas oferecem as mesmas operações e preservam o mesmo contrato, sem exigir ordem de iteração. Qual conclusão é válida?",
   "options": [
     {
-      "text": "São implementações possíveis do mesmo TAD, com características de desempenho distintas",
+      "text": "As duas versões precisam apresentar a mesma complexidade para cada operação.",
+      "correct": false
+    },
+    {
+      "text": "As duas versões implementam o mesmo TAD, embora possam apresentar custos diferentes.",
       "correct": true
     },
     {
-      "text": "Uma delas não pode ser chamada de conjunto",
+      "text": "A versão com árvore necessariamente define um TAD diferente por organizar os elementos internamente.",
       "correct": false
     },
     {
-      "text": "O TAD exige obrigatoriamente uma árvore",
-      "correct": false
-    },
-    {
-      "text": "A tabela hash altera a definição de conjunto",
+      "text": "A versão com tabela hash precisa expor os índices internos para preservar o contrato.",
       "correct": false
     }
   ],
-  "correctFeedback": "Isso mesmo. A especificação do conjunto pode ser atendida por diferentes estruturas, que apresentam custos e propriedades diferentes.",
-  "incorrectFeedback": "O comportamento sem duplicatas e as operações definidas caracterizam o TAD; árvore e tabela hash são escolhas de implementação."
+  "correctFeedback": "A equivalência do contrato não exige igualdade de representação ou de desempenho, salvo garantias explicitamente especificadas.",
+  "incorrectFeedback": "Compare o comportamento público, não a organização interna ou os custos que o contrato não exige."
 }
 ```

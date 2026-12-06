@@ -1,4 +1,14 @@
-# Fundamentos dos Tipos Abstratos de Dados (TADs)
+## Fundamentos dos Tipos Abstratos de Dados (TADs)
+
+## Objetivos de aprendizagem
+
+- Distinguir TAD de estrutura de dados.
+- Identificar valores, operações e regras de comportamento.
+- Reconhecer os benefícios da abstração.
+
+## Conexão com a Trilha
+
+A análise de complexidade permite comparar algoritmos; os TADs permitem definir o comportamento que esses algoritmos devem oferecer.
 
 ## 1. O que é um TAD?
 
@@ -64,6 +74,10 @@ A escolha de como armazenar os elementos é uma etapa posterior. Primeiro identi
 Um TAD descreve **o que** um tipo de dado faz, por meio de seus valores, operações e regras. A estrutura de dados escolhida determina **como** esse comportamento será realizado na memória.
 
 
+## Ponte para o Próximo Módulo
+
+No próximo módulo, veremos como transformar um contrato em uma interface e uma implementação em C.
+
 ## Exercícios interativos
 
 ### Questão 1
@@ -73,19 +87,19 @@ Um TAD descreve **o que** um tipo de dado faz, por meio de seus valores, operaç
   "question": "Uma equipe define que uma pilha deve permitir inserir e remover elementos pelo topo, mas ainda não escolheu como armazená-los. O que foi definido até aqui?",
   "options": [
     {
-      "text": "Uma implementação com vetor",
-      "correct": false
-    },
-    {
       "text": "A especificação de um TAD",
       "correct": true
     },
     {
-      "text": "Um algoritmo de ordenação",
+      "text": "Uma representação concreta com vetor",
       "correct": false
     },
     {
-      "text": "Uma lista duplamente encadeada",
+      "text": "A implementação de uma lista encadeada",
+      "correct": false
+    },
+    {
+      "text": "A análise de custo de um algoritmo",
       "correct": false
     }
   ],
@@ -101,7 +115,11 @@ Um TAD descreve **o que** um tipo de dado faz, por meio de seus valores, operaç
   "question": "Qual alternativa expressa melhor a ideia de abstração em um TAD?",
   "options": [
     {
-      "text": "Esconder todos os dados do programa, inclusive suas operações",
+      "text": "Definir o formato de memória antes das operações",
+      "correct": false
+    },
+    {
+      "text": "Expor todos os campos internos para facilitar o acesso",
       "correct": false
     },
     {
@@ -109,11 +127,7 @@ Um TAD descreve **o que** um tipo de dado faz, por meio de seus valores, operaç
       "correct": true
     },
     {
-      "text": "Usar obrigatoriamente classes e herança",
-      "correct": false
-    },
-    {
-      "text": "Armazenar todos os elementos em um vetor",
+      "text": "Descrever somente os valores, sem as regras das operações",
       "correct": false
     }
   ],
@@ -129,20 +143,20 @@ Um TAD descreve **o que** um tipo de dado faz, por meio de seus valores, operaç
   "question": "Duas pilhas possuem as mesmas operações e obedecem às mesmas regras, mas uma usa vetor e outra usa lista encadeada. Qual afirmação é correta?",
   "options": [
     {
-      "text": "São necessariamente TADs diferentes",
+      "text": "São TADs diferentes porque usam representações diferentes",
       "correct": false
     },
     {
-      "text": "Somente a pilha com vetor é um TAD",
+      "text": "Só são equivalentes se tiverem o mesmo custo de memória",
+      "correct": false
+    },
+    {
+      "text": "Só são equivalentes se armazenarem os dados nas mesmas posições",
       "correct": false
     },
     {
       "text": "Podem ser duas implementações do mesmo TAD",
       "correct": true
-    },
-    {
-      "text": "A lista encadeada deixa de ser uma estrutura de dados",
-      "correct": false
     }
   ],
   "correctFeedback": "Exatamente. A representação interna pode mudar sem alterar o comportamento especificado pelo TAD.",
