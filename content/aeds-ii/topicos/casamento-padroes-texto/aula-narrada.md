@@ -61,14 +61,14 @@
               "item": 0
             },
             {
-              "t": 6.64,
+              "t": 3.84,
               "pose": "point",
               "text": "De editores a genomas gigantes",
               "nota": "Bilhões de caracteres para varrer",
               "item": 1
             },
             {
-              "t": 13.36,
+              "t": 14.4,
               "pose": "think",
               "text": "Por que ir além da força bruta?",
               "nota": "Pré-processar muda a escala",
@@ -120,7 +120,7 @@
               "item": 0
             },
             {
-              "t": 5.68,
+              "t": 8.08,
               "pose": "point",
               "text": "KMP linear e BMH sublinear",
               "nota": "Duas estratégias opostas de avanço",
@@ -185,7 +185,7 @@
               "item": 1
             },
             {
-              "t": 12.8,
+              "t": 12.32,
               "pose": "think",
               "text": "Atenção à conta de janelas",
               "nota": "De 0 até n - m: n - m + 1",
@@ -258,7 +258,7 @@
               ]
             },
             {
-              "t": 7.68,
+              "t": 7.36,
               "pose": "point",
               "text": "Foco da aula: pré-processar P",
               "nota": "Ideal para editores e fluxos",
@@ -269,7 +269,7 @@
               ]
             },
             {
-              "t": 15.44,
+              "t": 16.8,
               "pose": "think",
               "text": "Texto fixo pede índice em T",
               "nota": "Ponte para Trie e Patricia",
@@ -320,14 +320,14 @@
               "item": 0
             },
             {
-              "t": 7.76,
+              "t": 5.6,
               "pose": "point",
               "text": "Em português falha no 1º char",
               "nota": "Caso médio próximo de O(n)",
               "item": 1
             },
             {
-              "t": 15.36,
+              "t": 14.24,
               "pose": "point",
               "text": "Repetição dispara O(n · m)",
               "nota": "Ex.: AAAA...A contra AAAB",
@@ -372,14 +372,14 @@
               "item": 0
             },
             {
-              "t": 6.72,
+              "t": 8.56,
               "pose": "point",
               "text": "Janela s = 3 falha em T[4]",
               "nota": "C é diferente de B",
               "item": 1
             },
             {
-              "t": 12.96,
+              "t": 13.76,
               "pose": "think",
               "text": "Gargalo: reler o texto",
               "nota": "Avança 1 e esquece o passado",
@@ -424,14 +424,14 @@
               "item": 0
             },
             {
-              "t": 6.56,
+              "t": 11.36,
               "pose": "point",
               "text": "Falha em i = 4 consulta tabela",
               "nota": "q passa de 4 para falha[3] = 2",
               "item": 1
             },
             {
-              "t": 13.36,
+              "t": 15.52,
               "pose": "wave",
               "text": "Padrão escorrega; i fica fixo",
               "nota": "Leitura única do texto",
@@ -476,14 +476,14 @@
               "item": 0
             },
             {
-              "t": 6.88,
+              "t": 8.08,
               "pose": "point",
               "text": "D ausente: pula 4 posições!",
               "nota": "Em s = 4, B pula mais 2",
               "item": 1
             },
             {
-              "t": 13.2,
+              "t": 15.04,
               "pose": "wave",
               "text": "5 letras nem foram lidas",
               "nota": "Por isso o melhor caso é O(n/m)",
@@ -528,14 +528,14 @@
               "item": 0
             },
             {
-              "t": 7.68,
+              "t": 11.6,
               "pose": "point",
               "text": "Desloca, liga bit 0 e filtra",
               "nota": "((R << 1) | 1) & M[T[i]]",
               "item": 1
             },
             {
-              "t": 15.36,
+              "t": 18.88,
               "pose": "wave",
               "text": "Bit 3 aceso: ocorrência em 2!",
               "nota": "i - m + 1 = 5 - 4 + 1 = 2",
@@ -585,7 +585,7 @@
             "itens": [
               "Pré-proc. O(m)",
               "i nunca volta",
-              "Sobreposições"
+              "Análise amortizada"
             ]
           },
           "beats": [
@@ -597,17 +597,17 @@
               "item": 0
             },
             {
-              "t": 8.32,
+              "t": 7.28,
               "pose": "point",
-              "text": "Análise amortizada em O(n)",
-              "nota": "q desce no máximo quanto subiu",
+              "text": "Índice i nunca volta no texto",
+              "nota": "Na falha, q recua por falha[q-1]",
               "item": 1
             },
             {
-              "t": 16.8,
+              "t": 14.72,
               "pose": "think",
-              "text": "Cuidado com sobreposições!",
-              "nota": "Use q = falha[m - 1], não 0",
+              "text": "Análise amortizada: O(n + m)",
+              "nota": "q desce no máximo quanto subiu",
               "item": 2
             }
           ],
@@ -684,7 +684,7 @@
               ]
             },
             {
-              "t": 8.72,
+              "t": 11.28,
               "pose": "point",
               "text": "BMH: só o fim da janela",
               "nota": "Rápido e muito mais simples",
@@ -695,7 +695,7 @@
               ]
             },
             {
-              "t": 17.52,
+              "t": 19.44,
               "pose": "think",
               "text": "Regra vital no BMH",
               "nota": "P[m-1] fora da tabela d",
@@ -748,14 +748,14 @@
               "item": 0
             },
             {
-              "t": 7.68,
+              "t": 6.72,
               "pose": "point",
               "text": "Classes e coringas sem custo",
               "nota": "Só ajustar bits em M[c]",
               "item": 1
             },
             {
-              "t": 15.36,
+              "t": 16.32,
               "pose": "wave",
               "text": "Tolerância a até k erros",
               "nota": "Base da busca aproximada",
@@ -776,7 +776,7 @@
       "body": "Módulo 5 · Código em C (com calculaFalha já preenchido)",
       "visual": {
         "linguagem": "c",
-        "trecho": "void kmp(const char *T, const char *P) {\n  int n = strlen(T), m = strlen(P), falha[MAXP];\n  calculaFalha(P, m, falha);\n  int q = 0;\n  for (int i = 0; i < n; i++) {\n    while (q > 0 && P[q] != T[i])\n      q = falha[q - 1];\n    if (P[q] == T[i]) q++;\n    if (q == m) {\n      printf(\"ocorrencia em %d\\n\", i - m + 1);\n      q = falha[q - 1];\n    }\n  }\n}"
+        "trecho": "void kmp(const char *T, const char *P) {\n  int n = strlen(T), m = strlen(P), falha[MAXP];\n  if (m == 0 || m > MAXP) return;\n  calculaFalha(P, m, falha);\n  int q = 0;\n  for (int i = 0; i < n; i++) {\n    while (q > 0 && P[q] != T[i])\n      q = falha[q - 1];\n    if (P[q] == T[i]) q++;\n    if (q == m) {\n      printf(\"ocorrencia em %d\\n\", i - m + 1);\n      q = falha[q - 1];\n    }\n  }\n}"
       },
       "clips": [
         {
@@ -800,29 +800,29 @@
               "item": 0,
               "linhas": [
                 1,
-                4
+                5
               ]
             },
             {
-              "t": 7.28,
+              "t": 6.72,
               "pose": "point",
               "text": "while escorrega só o padrão",
               "nota": "i avança sempre de 0 até n-1",
               "item": 1,
               "linhas": [
-                5,
-                8
+                6,
+                9
               ]
             },
             {
-              "t": 14.48,
+              "t": 15.84,
               "pose": "think",
               "text": "Ocorrência + busca sobreposta",
               "nota": "Posição i - m + 1 e recuo de q",
               "item": 2,
               "linhas": [
-                9,
-                12
+                10,
+                13
               ]
             }
           ],
@@ -840,7 +840,7 @@
       "body": "Módulo 5 · Pré-processamento da tabela d e salto da janela",
       "visual": {
         "linguagem": "c",
-        "trecho": "void bmh(const char *T, const char *P) {\n  int n = strlen(T), m = strlen(P), d[256];\n  for (int c = 0; c < 256; c++) d[c] = m;\n  for (int j = 0; j < m - 1; j++)\n    d[(unsigned char)P[j]] = m - 1 - j;\n  int s = 0;\n  while (s <= n - m) {\n    int j = m - 1;\n    while (j >= 0 && T[s + j] == P[j]) j--;\n    if (j < 0)\n      printf(\"ocorrencia em %d\\n\", s);\n    s += d[(unsigned char)T[s + m - 1]];\n  }\n}"
+        "trecho": "void bmh(const char *T, const char *P) {\n  int n = strlen(T), m = strlen(P), d[256];\n  if (m == 0 || m > n) return;\n  for (int c = 0; c < 256; c++) d[c] = m;\n  for (int j = 0; j < m - 1; j++)\n    d[(unsigned char)P[j]] = m - 1 - j;\n  int s = 0;\n  while (s <= n - m) {\n    int j = m - 1;\n    while (j >= 0 && T[s + j] == P[j]) j--;\n    if (j < 0)\n      printf(\"ocorrencia em %d\\n\", s);\n    s += d[(unsigned char)T[s + m - 1]];\n  }\n}"
       },
       "erroComum": "Usar char sem (unsigned char) como índice de d[256] gera índice negativo em letras acentuadas.",
       "clips": [
@@ -865,29 +865,29 @@
               "item": 0,
               "linhas": [
                 2,
-                5
+                6
               ]
             },
             {
-              "t": 6.96,
+              "t": 9.84,
               "pose": "point",
               "text": "Compara da direita à esquerda",
               "nota": "j < 0 indica casamento total",
               "item": 1,
               "linhas": [
-                7,
-                11
+                8,
+                12
               ]
             },
             {
-              "t": 14.08,
+              "t": 13.28,
               "pose": "think",
               "text": "Proteção contra char negativo",
               "nota": "(unsigned char) evita crash",
               "item": 2,
               "linhas": [
-                5,
-                12
+                13,
+                13
               ]
             }
           ],
@@ -934,7 +934,7 @@
               ]
             },
             {
-              "t": 6.96,
+              "t": 8.4,
               "pose": "point",
               "text": "1ULL evita estouro em 32 bits",
               "nota": "Liga bit j na máscara M[P[j]]",
@@ -945,7 +945,7 @@
               ]
             },
             {
-              "t": 14.8,
+              "t": 17.6,
               "pose": "wave",
               "text": "Uma instrução testa o padrão",
               "nota": "Testa bit alvo com R & alvo",
@@ -1012,14 +1012,14 @@
               "item": 0
             },
             {
-              "t": 8.56,
+              "t": 10,
               "pose": "point",
               "text": "Falha em D e B: salta 4 e 2",
               "nota": "Pula direto para s = 6",
               "item": 1
             },
             {
-              "t": 17.28,
+              "t": 18.96,
               "pose": "wave",
               "text": "Ocorrência em 6 com 6 comp.",
               "nota": "Muito menos que a força bruta",
@@ -1070,7 +1070,7 @@
               "item": 0
             },
             {
-              "t": 6.88,
+              "t": 10.4,
               "pose": "think",
               "text": "Pausa para sua resposta",
               "nota": "Pense na fórmula de R",
@@ -1108,7 +1108,7 @@
               "item": 1
             },
             {
-              "t": 12,
+              "t": 13.68,
               "pose": "point",
               "text": "Por fim testa R & alvo",
               "nota": "Bit m - 1 = ocorrência!",
@@ -1173,8 +1173,8 @@
       },
       "clips": [
         {
-          "speech": "Para fechar, guarde o critério de engenharia por trás dessa tabela. Precisa de garantia linear sem voltar no texto, como em fluxos de rede? Vá de cá eme pê. Busca exata em texto comum? Bê eme agá é rápido e simples. Precisa de coringas ou tolerância a erros em padrões curtos? Shift ênd. Agora explore as animações de código e os exercícios da página!",
-          "durationSeconds": 28,
+          "speech": "Para fechar, guarde o critério de engenharia por trás dessa tabela. Precisa de garantia linear sem voltar no texto, como em fluxos de rede? Vá de cá eme pê. Busca exata em texto comum? Bê eme agá é rápido e simples. Precisa de coringas ou tolerância a erros em padrões curtos? Shift ênd. Agora revise as animações de código e os exercícios nas páginas anteriores do tópico!",
+          "durationSeconds": 29,
           "avatarLive": true,
           "card": {
             "titulo": "Guia de Escolha",
@@ -1197,7 +1197,7 @@
               ]
             },
             {
-              "t": 8.86,
+              "t": 11.84,
               "pose": "point",
               "text": "BMH: campeão em texto comum",
               "nota": "Sublinear e enxuto em C",
@@ -1208,10 +1208,10 @@
               ]
             },
             {
-              "t": 18.62,
+              "t": 17.28,
               "pose": "wave",
               "text": "Shift-And: coringas e k erros",
-              "nota": "Pratique nos exercícios abaixo!",
+              "nota": "Revise nos exercícios do tópico!",
               "item": 2,
               "linhas": [
                 5,
@@ -1223,7 +1223,7 @@
           "words": "audio/s18-c1.words.json"
         }
       ],
-      "durationSeconds": 28
+      "durationSeconds": 29
     }
   ]
 }
