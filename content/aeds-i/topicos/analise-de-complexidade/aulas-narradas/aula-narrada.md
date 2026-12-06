@@ -33,7 +33,7 @@
       "clips": [
         {
           "speech": "Imagine dois programas que encontram a mesma resposta. Um realiza poucas operações e outro realiza muitas. A análise de complexidade compara como esse trabalho cresce quando aumentamos a entrada, sem depender de um computador específico.",
-          "durationSeconds": 16.3,
+          "durationSeconds": 16,
           "avatarLive": true,
           "audio": "audio/s01-c1.mp3",
           "words": "audio/s01-c1.words.json",
@@ -47,7 +47,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Correção",
               "nota": "Imagine dois programas que encontram a mesma resposta.",
@@ -70,7 +70,7 @@
           ]
         }
       ],
-      "durationSeconds": 16.3
+      "durationSeconds": 16
     },
     {
       "id": "s02",
@@ -89,7 +89,7 @@
       "clips": [
         {
           "speech": "O tempo representa a quantidade de trabalho executado, como comparações e atribuições. O espaço representa a memória utilizada. Medir segundos pode ajudar em testes, mas depende da máquina e do compilador. Aqui queremos estudar o crescimento do custo.",
-          "durationSeconds": 17.3,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s02-c1.mp3",
           "words": "audio/s02-c1.words.json",
@@ -103,7 +103,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Tempo: operações",
               "nota": "O tempo representa a quantidade de trabalho executado, como comparações e atribuições.",
@@ -126,7 +126,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.3
+      "durationSeconds": 18
     },
     {
       "id": "s03",
@@ -145,7 +145,7 @@
       "clips": [
         {
           "speech": "Em um vetor, ene representa normalmente a quantidade de elementos. Em uma string, pode representar o número de caracteres. Em uma matriz quadrada, pode ser sua dimensão. Em grafos, podemos usar dois parâmetros: vértices e arestas.",
-          "durationSeconds": 15.9,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s03-c1.mp3",
           "words": "audio/s03-c1.words.json",
@@ -159,7 +159,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Vetor: elementos",
               "nota": "Em um vetor, ene representa normalmente a quantidade de elementos.",
@@ -182,7 +182,7 @@
           ]
         }
       ],
-      "durationSeconds": 15.9
+      "durationSeconds": 18
     },
     {
       "id": "s04",
@@ -197,7 +197,7 @@
       "clips": [
         {
           "speech": "A busca percorre o vetor até encontrar o alvo. Se ele estiver na primeira posição, basta uma comparação. Se estiver na última ou ausente, são necessárias ene comparações. O algoritmo é correto, mas o trabalho varia conforme a entrada.",
-          "durationSeconds": 16.1,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s04-c1.mp3",
           "words": "audio/s04-c1.words.json",
@@ -211,7 +211,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Primeira posição: 1",
               "nota": "A busca percorre o vetor até encontrar o alvo.",
@@ -234,7 +234,7 @@
           ]
         }
       ],
-      "durationSeconds": 16.1
+      "durationSeconds": 17
     },
     {
       "id": "s05",
@@ -253,7 +253,7 @@
       "clips": [
         {
           "speech": "O melhor caso realiza menos trabalho e o pior realiza mais, entre entradas do mesmo tamanho. O caso médio depende de uma distribuição. Na busca com alvo presente e posições igualmente prováveis, a média é ene mais um, dividido por dois.",
-          "durationSeconds": 16.3,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s05-c1.mp3",
           "words": "audio/s05-c1.words.json",
@@ -267,7 +267,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Melhor: 1",
               "nota": "O melhor caso realiza menos trabalho e o pior realiza mais, entre entradas do mesmo tamanho.",
@@ -290,7 +290,7 @@
           ]
         }
       ],
-      "durationSeconds": 16.3
+      "durationSeconds": 17
     },
     {
       "id": "s06",
@@ -324,7 +324,7 @@
       "clips": [
         {
           "speech": "Agora é sua vez. Leia a questão, analise as alternativas e escolha a resposta. Vou pausar para você responder.",
-          "durationSeconds": 7.6,
+          "durationSeconds": 9,
           "avatarLive": true,
           "audio": "audio/s06-c1.mp3",
           "words": "audio/s06-c1.words.json",
@@ -337,7 +337,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Leia a questão",
               "nota": "Agora é sua vez.",
@@ -355,7 +355,7 @@
         },
         {
           "speech": "A busca começa na primeira posição e compara até encontrar o alvo. São três comparações, independentemente das posições restantes.",
-          "durationSeconds": 9.0,
+          "durationSeconds": 9,
           "avatarLive": true,
           "audio": "audio/s06-c2.mp3",
           "words": "audio/s06-c2.words.json",
@@ -368,7 +368,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Três",
               "nota": "A busca começa na primeira posição e compara até encontrar o alvo.",
@@ -384,7 +384,7 @@
           ]
         }
       ],
-      "durationSeconds": 16.6
+      "durationSeconds": 18
     },
     {
       "id": "s07",
@@ -403,7 +403,7 @@
       "clips": [
         {
           "speech": "Para analisar o tempo, escolhemos operações relevantes. Em um laço que percorre um vetor, podemos contar os acessos aos elementos. Se cada iteração custa uma quantidade constante de trabalho, o total cresce proporcionalmente ao número de elementos.",
-          "durationSeconds": 17.1,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s07-c1.mp3",
           "words": "audio/s07-c1.words.json",
@@ -417,7 +417,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Operação relevante",
               "nota": "Para analisar o tempo, escolhemos operações relevantes.",
@@ -440,7 +440,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.1
+      "durationSeconds": 17
     },
     {
       "id": "s08",
@@ -455,7 +455,7 @@
       "clips": [
         {
           "speech": "Neste código, o índice começa em zero e avança até ene menos um. Para quatro elementos, o corpo executa quatro vezes. Para cem, executa cem vezes. Com trabalho constante por iteração, temos crescimento linear, teta de ene.",
-          "durationSeconds": 15.3,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s08-c1.mp3",
           "words": "audio/s08-c1.words.json",
@@ -469,7 +469,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "i = 0 até n − 1",
               "nota": "Neste código, o índice começa em zero e avança até ene menos um.",
@@ -492,7 +492,7 @@
           ]
         }
       ],
-      "durationSeconds": 15.3
+      "durationSeconds": 18
     },
     {
       "id": "s09",
@@ -507,7 +507,7 @@
       "clips": [
         {
           "speech": "Observe que o segundo laço começa somente após o primeiro terminar. Cada um realiza ene iterações. Portanto, somamos ene mais ene, obtendo dois ene. A constante dois não altera a ordem de crescimento, que continua linear.",
-          "durationSeconds": 15.2,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s09-c1.mp3",
           "words": "audio/s09-c1.words.json",
@@ -521,7 +521,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Primeiro: n",
               "nota": "Observe que o segundo laço começa somente após o primeiro terminar.",
@@ -544,7 +544,7 @@
           ]
         }
       ],
-      "durationSeconds": 15.2
+      "durationSeconds": 17
     },
     {
       "id": "s10",
@@ -559,7 +559,7 @@
       "clips": [
         {
           "speech": "Agora o laço interno está dentro do externo. Para cada valor de i, j percorre todas as posições. Com quatro valores em cada laço, são dezesseis execuções do corpo. Em geral, ene vezes ene resulta em ene ao quadrado.",
-          "durationSeconds": 14.8,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s10-c1.mp3",
           "words": "audio/s10-c1.words.json",
@@ -573,7 +573,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Externo: n",
               "nota": "Agora o laço interno está dentro do externo.",
@@ -596,7 +596,7 @@
           ]
         }
       ],
-      "durationSeconds": 14.8
+      "durationSeconds": 17
     },
     {
       "id": "s11",
@@ -611,7 +611,7 @@
       "clips": [
         {
           "speech": "Começando com dezesseis, dividimos por dois e obtemos oito, quatro, dois e um. São quatro divisões. Quando a entrada dobra, precisamos de apenas mais uma divisão. O número de etapas cresce como o logaritmo de ene.",
-          "durationSeconds": 14.7,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s11-c1.mp3",
           "words": "audio/s11-c1.words.json",
@@ -625,7 +625,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "16 → 8 → 4 → 2 → 1",
               "nota": "Começando com dezesseis, dividimos por dois e obtemos oito, quatro, dois e um.",
@@ -648,7 +648,7 @@
           ]
         }
       ],
-      "durationSeconds": 14.7
+      "durationSeconds": 17
     },
     {
       "id": "s12",
@@ -667,7 +667,7 @@
       "clips": [
         {
           "speech": "Uma função que soma os elementos de um vetor precisa apenas de algumas variáveis adicionais. Seu espaço auxiliar é constante. Já uma função que cria uma cópia de todos os elementos utiliza espaço linear. A memória alocada deve ser liberada quando não for mais necessária.",
-          "durationSeconds": 18.7,
+          "durationSeconds": 19,
           "avatarLive": true,
           "audio": "audio/s12-c1.mp3",
           "words": "audio/s12-c1.words.json",
@@ -681,7 +681,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Entrada: vetor",
               "nota": "Uma função que soma os elementos de um vetor precisa apenas de algumas variáveis adicionais.",
@@ -704,7 +704,7 @@
           ]
         }
       ],
-      "durationSeconds": 18.7
+      "durationSeconds": 19
     },
     {
       "id": "s13",
@@ -723,7 +723,7 @@
       "clips": [
         {
           "speech": "Podemos armazenar resultados já calculados em uma tabela para evitar refazer operações. Essa estratégia usa memória adicional, mas pode reduzir o tempo. Como vimos na recursividade, guardar resultados pode ser vantajoso. A escolha depende dos recursos disponíveis e do problema.",
-          "durationSeconds": 19.2,
+          "durationSeconds": 20,
           "avatarLive": true,
           "audio": "audio/s13-c1.mp3",
           "words": "audio/s13-c1.words.json",
@@ -737,7 +737,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Guardar resultados",
               "nota": "Podemos armazenar resultados já calculados em uma tabela para evitar refazer operações.",
@@ -760,7 +760,7 @@
           ]
         }
       ],
-      "durationSeconds": 19.2
+      "durationSeconds": 20
     },
     {
       "id": "s14",
@@ -794,7 +794,7 @@
       "clips": [
         {
           "speech": "Agora é sua vez. Leia a questão, analise as alternativas e escolha a resposta. Vou pausar para você responder.",
-          "durationSeconds": 7.6,
+          "durationSeconds": 9,
           "avatarLive": true,
           "audio": "audio/s14-c1.mp3",
           "words": "audio/s14-c1.words.json",
@@ -807,7 +807,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Leia a questão",
               "nota": "Agora é sua vez.",
@@ -825,7 +825,7 @@
         },
         {
           "speech": "Os laços são consecutivos, portanto somamos seis mais seis. São doze execuções. Se fossem aninhados, ambos completos, seriam trinta e seis.",
-          "durationSeconds": 9.6,
+          "durationSeconds": 12,
           "avatarLive": true,
           "audio": "audio/s14-c2.mp3",
           "words": "audio/s14-c2.words.json",
@@ -838,7 +838,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "12",
               "nota": "Os laços são consecutivos, portanto somamos seis mais seis.",
@@ -854,7 +854,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.2
+      "durationSeconds": 21
     },
     {
       "id": "s15",
@@ -873,7 +873,7 @@
       "clips": [
         {
           "speech": "Considere três ene ao quadrado mais cinco ene mais dez. O termo quadrático cresce mais rapidamente que o linear e a constante. Os outros termos não desaparecem da execução, mas não alteram sua classe de crescimento. O limite justo é teta de ene ao quadrado.",
-          "durationSeconds": 17.7,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s15-c1.mp3",
           "words": "audio/s15-c1.words.json",
@@ -887,7 +887,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "3n² + 5n + 10",
               "nota": "Considere três ene ao quadrado mais cinco ene mais dez.",
@@ -910,7 +910,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.7
+      "durationSeconds": 18
     },
     {
       "id": "s16",
@@ -929,7 +929,7 @@
       "clips": [
         {
           "speech": "Big O indica que, a partir de um tamanho suficientemente grande, o custo não ultrapassa uma constante vezes a função de referência. Três ene mais dois é O de ene. Isso não significa automaticamente pior caso: precisamos indicar qual cenário estamos analisando.",
-          "durationSeconds": 17.9,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s16-c1.mp3",
           "words": "audio/s16-c1.words.json",
@@ -943,14 +943,14 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "T(n) ≤ c · g(n)",
               "nota": "Big O indica que, a partir de um tamanho suficientemente grande, o custo não ultrapassa uma constante vezes a função de referência.",
               "item": 0
             },
             {
-              "t": 6.0,
+              "t": 6,
               "pose": "think",
               "text": "n ≥ n₀",
               "nota": "Três ene mais dois é O de ene.",
@@ -966,7 +966,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.9
+      "durationSeconds": 18
     },
     {
       "id": "s17",
@@ -985,7 +985,7 @@
       "clips": [
         {
           "speech": "Ômega indica que, a partir de certo tamanho, o custo é pelo menos uma constante positiva vezes a função de referência. Três ene mais dois é ômega de ene. A notação descreve um limite inferior, não necessariamente o melhor caso.",
-          "durationSeconds": 15.7,
+          "durationSeconds": 16,
           "avatarLive": true,
           "audio": "audio/s17-c1.mp3",
           "words": "audio/s17-c1.words.json",
@@ -999,7 +999,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "c · g(n) ≤ T(n)",
               "nota": "Ômega indica que, a partir de certo tamanho, o custo é pelo menos uma constante positiva vezes a função de referência.",
@@ -1022,7 +1022,7 @@
           ]
         }
       ],
-      "durationSeconds": 15.7
+      "durationSeconds": 16
     },
     {
       "id": "s18",
@@ -1041,7 +1041,7 @@
       "clips": [
         {
           "speech": "Teta indica que a função está entre dois múltiplos positivos da mesma função de referência, para entradas suficientemente grandes. Três ene mais dois é teta de ene, porque cresce na mesma ordem que ene. Temos simultaneamente um limite superior e um inferior.",
-          "durationSeconds": 17.8,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s18-c1.mp3",
           "words": "audio/s18-c1.words.json",
@@ -1055,7 +1055,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "c₁ · g(n) ≤ T(n)",
               "nota": "Teta indica que a função está entre dois múltiplos positivos da mesma função de referência, para entradas suficientemente grandes.",
@@ -1078,7 +1078,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.8
+      "durationSeconds": 17
     },
     {
       "id": "s19",
@@ -1097,7 +1097,7 @@
       "clips": [
         {
           "speech": "Vamos analisar quatro ene ao quadrado mais três ene mais oito. Primeiro identificamos os termos. Depois observamos que ene ao quadrado domina. Retiramos a constante multiplicativa na classificação e concluímos que o crescimento é teta de ene ao quadrado.",
-          "durationSeconds": 17.5,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s19-c1.mp3",
           "words": "audio/s19-c1.words.json",
@@ -1111,7 +1111,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "4n² + 3n + 8",
               "nota": "Vamos analisar quatro ene ao quadrado mais três ene mais oito.",
@@ -1134,7 +1134,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.5
+      "durationSeconds": 18
     },
     {
       "id": "s20",
@@ -1153,7 +1153,7 @@
       "clips": [
         {
           "speech": "Na busca sequencial, o melhor caso tem custo teta de um e o pior caso tem custo teta de ene. Podemos aplicar Big O a ambos. Além disso, uma função linear também pertence a O de ene ao quadrado, embora esse limite seja menos preciso.",
-          "durationSeconds": 16.0,
+          "durationSeconds": 17,
           "avatarLive": true,
           "audio": "audio/s20-c1.mp3",
           "words": "audio/s20-c1.words.json",
@@ -1167,7 +1167,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Melhor: Θ(1)",
               "nota": "Na busca sequencial, o melhor caso tem custo teta de um e o pior caso tem custo teta de ene.",
@@ -1190,7 +1190,7 @@
           ]
         }
       ],
-      "durationSeconds": 16.0
+      "durationSeconds": 17
     },
     {
       "id": "s21",
@@ -1224,7 +1224,7 @@
       "clips": [
         {
           "speech": "Agora é sua vez. Leia a questão, analise as alternativas e escolha a resposta. Vou pausar para você responder.",
-          "durationSeconds": 7.6,
+          "durationSeconds": 9,
           "avatarLive": true,
           "audio": "audio/s21-c1.mp3",
           "words": "audio/s21-c1.words.json",
@@ -1237,7 +1237,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Leia a questão",
               "nota": "Agora é sua vez.",
@@ -1255,7 +1255,7 @@
         },
         {
           "speech": "O termo cúbico domina para entradas suficientemente grandes. A constante oito não altera a ordem de crescimento. Logo, o limite justo é teta de ene ao cubo.",
-          "durationSeconds": 10.8,
+          "durationSeconds": 12,
           "avatarLive": true,
           "audio": "audio/s21-c2.mp3",
           "words": "audio/s21-c2.words.json",
@@ -1268,7 +1268,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Θ(n³)",
               "nota": "O termo cúbico domina para entradas suficientemente grandes.",
@@ -1284,7 +1284,7 @@
           ]
         }
       ],
-      "durationSeconds": 18.4
+      "durationSeconds": 21
     },
     {
       "id": "s22",
@@ -1303,7 +1303,7 @@
       "clips": [
         {
           "speech": "As funções constante e logarítmica crescem lentamente. Depois vêm a linear, a linearítmica e as polinomiais de grau maior. Exponenciais e fatoriais crescem muito rapidamente. Para entradas pequenas, constantes podem mudar a comparação prática.",
-          "durationSeconds": 16.8,
+          "durationSeconds": 18,
           "avatarLive": true,
           "audio": "audio/s22-c1.mp3",
           "words": "audio/s22-c1.words.json",
@@ -1317,7 +1317,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "1, log n, n",
               "nota": "As funções constante e logarítmica crescem lentamente.",
@@ -1340,7 +1340,7 @@
           ]
         }
       ],
-      "durationSeconds": 16.8
+      "durationSeconds": 18
     },
     {
       "id": "s23",
@@ -1359,7 +1359,7 @@
       "clips": [
         {
           "speech": "Acessar diretamente uma posição do vetor tem custo constante. Dividir a entrada pela metade repetidamente tem custo logarítmico. Percorrer todos os elementos com trabalho constante por elemento tem custo linear. Esses padrões ajudam a reconhecer o crescimento de muitos algoritmos.",
-          "durationSeconds": 19.4,
+          "durationSeconds": 19,
           "avatarLive": true,
           "audio": "audio/s23-c1.mp3",
           "words": "audio/s23-c1.words.json",
@@ -1373,7 +1373,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Acesso: Θ(1)",
               "nota": "Acessar diretamente uma posição do vetor tem custo constante.",
@@ -1396,7 +1396,7 @@
           ]
         }
       ],
-      "durationSeconds": 19.4
+      "durationSeconds": 19
     },
     {
       "id": "s24",
@@ -1415,7 +1415,7 @@
       "clips": [
         {
           "speech": "Merge Sort tem tempo teta de ene log ene nas implementações usuais. Bubble Sort tradicional tem pior caso quadrático. Três laços completos aninhados podem produzir custo cúbico. Para entradas grandes, a diferença entre essas taxas se torna significativa.",
-          "durationSeconds": 17.5,
+          "durationSeconds": 19,
           "avatarLive": true,
           "audio": "audio/s24-c1.mp3",
           "words": "audio/s24-c1.words.json",
@@ -1429,7 +1429,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Merge Sort: Θ(n log n)",
               "nota": "Merge Sort tem tempo teta de ene log ene nas implementações usuais.",
@@ -1452,7 +1452,7 @@
           ]
         }
       ],
-      "durationSeconds": 17.5
+      "durationSeconds": 19
     },
     {
       "id": "s25",
@@ -1471,7 +1471,7 @@
       "clips": [
         {
           "speech": "Um conjunto de ene elementos possui dois elevado a ene subconjuntos. Já ene elementos distintos possuem ene fatorial permutações. Enumerar essas possibilidades pode exigir muito trabalho. Essas taxas crescem rapidamente e ajudam a explicar por que certas estratégias de força bruta se tornam impraticáveis.",
-          "durationSeconds": 21.1,
+          "durationSeconds": 21,
           "avatarLive": true,
           "audio": "audio/s25-c1.mp3",
           "words": "audio/s25-c1.words.json",
@@ -1485,14 +1485,14 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Subconjuntos: 2ⁿ",
               "nota": "Um conjunto de ene elementos possui dois elevado a ene subconjuntos.",
               "item": 0
             },
             {
-              "t": 7.0,
+              "t": 7,
               "pose": "think",
               "text": "Permutações: n!",
               "nota": "Já ene elementos distintos possuem ene fatorial permutações.",
@@ -1508,7 +1508,7 @@
           ]
         }
       ],
-      "durationSeconds": 21.1
+      "durationSeconds": 21
     },
     {
       "id": "s26",
@@ -1527,7 +1527,7 @@
       "clips": [
         {
           "speech": "P reúne problemas de decisão resolvíveis por algoritmos determinísticos em tempo polinomial. NP reúne problemas de decisão cujas respostas sim possuem certificados verificáveis em tempo polinomial. NP não significa tempo não polinomial. Estamos classificando problemas, não simplesmente trechos de código.",
-          "durationSeconds": 21.0,
+          "durationSeconds": 22,
           "avatarLive": true,
           "audio": "audio/s26-c1.mp3",
           "words": "audio/s26-c1.words.json",
@@ -1541,21 +1541,21 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "P: resolver em tempo polinomial",
               "nota": "P reúne problemas de decisão resolvíveis por algoritmos determinísticos em tempo polinomial.",
               "item": 0
             },
             {
-              "t": 7.0,
+              "t": 7,
               "pose": "think",
               "text": "NP: verificar certificados em tempo polinomial",
               "nota": "NP reúne problemas de decisão cujas respostas sim possuem certificados verificáveis em tempo polinomial.",
               "item": 1
             },
             {
-              "t": 14.0,
+              "t": 14,
               "pose": "wave",
               "text": "Problemas de decisão",
               "nota": "NP não significa tempo não polinomial.",
@@ -1564,7 +1564,7 @@
           ]
         }
       ],
-      "durationSeconds": 21.0
+      "durationSeconds": 22
     },
     {
       "id": "s27",
@@ -1583,7 +1583,7 @@
       "clips": [
         {
           "speech": "Todo problema em P também pertence a NP. Ainda não sabemos se P é igual a NP. Um problema pode ter diferentes algoritmos, e a existência de um algoritmo lento não demonstra que não exista outro eficiente. Essa distinção é essencial para compreender a teoria da complexidade.",
-          "durationSeconds": 18.9,
+          "durationSeconds": 20,
           "avatarLive": true,
           "audio": "audio/s27-c1.mp3",
           "words": "audio/s27-c1.words.json",
@@ -1597,7 +1597,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "P ⊆ NP",
               "nota": "Todo problema em P também pertence a NP.",
@@ -1620,7 +1620,7 @@
           ]
         }
       ],
-      "durationSeconds": 18.9
+      "durationSeconds": 20
     },
     {
       "id": "s28",
@@ -1654,7 +1654,7 @@
       "clips": [
         {
           "speech": "Agora é sua vez. Leia a questão, analise as alternativas e escolha a resposta. Vou pausar para você responder.",
-          "durationSeconds": 7.6,
+          "durationSeconds": 9,
           "avatarLive": true,
           "audio": "audio/s28-c1.mp3",
           "words": "audio/s28-c1.words.json",
@@ -1667,7 +1667,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Leia a questão",
               "nota": "Agora é sua vez.",
@@ -1685,7 +1685,7 @@
         },
         {
           "speech": "Todo problema em P também pertence a NP. Isso não prova a igualdade entre as classes. A questão P igual a NP permanece em aberto. Parabéns por concluir a aula!",
-          "durationSeconds": 11.0,
+          "durationSeconds": 13,
           "avatarLive": true,
           "audio": "audio/s28-c2.mp3",
           "words": "audio/s28-c2.words.json",
@@ -1698,7 +1698,7 @@
           },
           "beats": [
             {
-              "t": 0.0,
+              "t": 0,
               "pose": "point",
               "text": "Também pertence a NP",
               "nota": "Todo problema em P também pertence a NP.",
@@ -1714,7 +1714,7 @@
           ]
         }
       ],
-      "durationSeconds": 18.6
+      "durationSeconds": 22
     }
   ]
 }
