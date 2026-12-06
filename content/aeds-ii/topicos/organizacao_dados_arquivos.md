@@ -69,17 +69,16 @@ Questão 1:
 Questão 2:
 
 ```quiz
-
 {
-  "question": "Entre as quatro técnicas principais utilizadas para preservar a identidade lógica dos campos dentro de um arquivo, qual vantagem e qual desvantagem caracterizam o uso de expressões do tipo `keyword=value` (como `NOME=Ana|CPF=12345678900`)?",
+  "question": "Entre as quatro técnicas principais utilizadas para preservar a identidade lógica dos campos dentro de um arquivo, qual vantagem e qual desvantagem caracterizam o uso de expressões do tipo keyword=value?",
   "options": [
     { "text": "Elimina completamente o desperdício de espaço em disco, mas impede que os campos sejam identificados caso estejam fora de ordem.", "correct": false },
     { "text": "Armazena o tamanho em bytes imediatamente antes de cada valor, mas exige que o caractere reservado faça parte dos dados válidos.", "correct": false },
     { "text": "Facilita a identificação de campos opcionais ou fora de ordem, mas introduz sobrecarga (overhead) de espaço devido à repetição das palavras-chave.", "correct": true },
     { "text": "Define previamente uma quantidade fixa de bytes para cada campo, mas torna impossível distinguir onde termina um campo e começa outro.", "correct": false }
   ],
-  "correctFeedback": "Correto! Como cada campo carrega seu próprio identificador semântico junto ao valor, fica fácil reconhecer campos opcionais ou fora de ordem, ao custo de um overhead de espaço pela repetição das keywords.",
-  "incorrectFeedback": "Incorreto. A técnica `keyword=value` facilita identificar campos opcionais ou fora de ordem, porém gera sobrecarga (overhead) de espaço devido à repetição das palavras-chave."
+  "correctFeedback": "Correto! Como cada campo carrega seu próprio identificador junto ao valor, fica fácil reconhecer campos opcionais ou fora de ordem, ao custo de repetir a palavra-chave.",
+  "incorrectFeedback": "Incorreto. A técnica keyword=value facilita identificar campos opcionais ou fora de ordem, mas gera sobrecarga de espaço."
 }
 ```
 
@@ -87,14 +86,14 @@ Questão 3:
 
 ```quiz
 {
-  "question": "Sobre a gravação de dados em um arquivo do tipo stream e as técnicas alternativas para distinguir campos em um arquivo, assinale a alternativa correta:",
+  "question": "Sobre a gravacao de dados em um arquivo do tipo stream e as tecnicas alternativas para distinguir campos em um arquivo, assinale a alternativa correta:",
   "options": [
-    { "text": "No arquivo tipo stream, utiliza-se um indicador de comprimento (como `03Ana04Joao`) antes de cada dado para permitir a separação automática dos registros.", "correct": false },
-    { "text": "Na técnica de separação por delimitadores, utilizam-se caracteres que fazem parte dos dados válidos do campo (como letras ou dígitos do CPF) para encerrar cada campo.", "correct": false },
-    { "text": "Na hierarquia de dados, o Registro é a menor unidade lógica de informação com significado próprio, enquanto o Campo é composto por 8 bits.", "correct": false },
-    { "text": "No arquivo tipo stream, os dados são escritos como uma sequência de bytes consecutivos sem delimitadores, tornando impossível separar onde termina um campo e começa outro após a gravação.", "correct": true }
+    { "text": "No arquivo tipo stream, utiliza-se um indicador de comprimento antes de cada dado para permitir a separacao automatica dos registros.", "correct": false },
+    { "text": "Na tecnica de separacao por delimitadores, utilizam-se caracteres que fazem parte dos dados validos do campo para encerrar cada campo.", "correct": false },
+    { "text": "Na hierarquia de dados, o Registro e a menor unidade logica de informacao com significado proprio, enquanto o Campo e composto por 8 bits.", "correct": false },
+    { "text": "No arquivo tipo stream, os dados sao escritos como uma sequencia de bytes consecutivos sem delimitadores, tornando impossivel separar onde termina um campo e comeca outro apos a gravacao.", "correct": true }
   ],
-  "correctFeedback": "Correto! Um arquivo tipo stream grava bytes consecutivos sem qualquer forma de distinção de campos e registros, impossibilitando separá-los posteriormente.",
-  "incorrectFeedback": "Incorreto. No arquivo tipo stream não há delimitadores nem distinção entre campos e registros, sendo impossível separar onde um campo termina e outro começa depois de gravados."
+  "correctFeedback": "Correto! Um arquivo tipo stream grava bytes consecutivos sem qualquer forma de distinguir campos e registros.",
+  "incorrectFeedback": "Incorreto. No arquivo tipo stream nao ha delimitadores nem distincao entre campos e registros."
 }
 ```
