@@ -1,5 +1,13 @@
 ## Recursão excessiva
 
+### Objetivos de aprendizagem
+
+Ao final desta página, você deverá ser capaz de:
+
+- Reconhecer subproblemas repetidos.
+- Comparar recursão simples, memoização e iteração.
+- Analisar custos de tempo e espaço.
+
 ### Conceito
 
 A recursão pode ser ineficiente quando repete cálculos já realizados. Um exemplo clássico é Fibonacci:
@@ -19,6 +27,46 @@ int fib(int n) {
 - **Iteração:** substituir recursão por laço quando adequado.
 
 A versão simples de Fibonacci tem tempo exponencial (frequentemente limitado por `O(2^n)`). Com memoização, o cálculo pode ser feito em `O(n)` tempo e `O(n)` espaço.
+
+### Árvore de chamadas de fib(4)
+
+```text
+fib(4)
+├── fib(3)
+│   ├── fib(2)
+│   │   ├── fib(1)
+│   │   └── fib(0)
+│   └── fib(1)
+└── fib(2)
+    ├── fib(1)
+    └── fib(0)
+```
+
+São nove chamadas, embora existam apenas cinco argumentos distintos (0 a 4). O resultado é 3. A repetição de fib(2) ilustra a sobreposição de subproblemas.
+
+### Memoização na prática
+
+```c
+int fib_memo(int n, int memo[]) {
+    if (n <= 1) return n;
+    if (memo[n] != -1) return memo[n];
+    int a = fib_memo(n - 1, memo);
+    int b = fib_memo(n - 2, memo);
+    return memo[n] = a + b;
+}
+```
+
+Antes da primeira chamada, inicialize um vetor de n+1 posições com -1. Considere n não negativo e resultados representáveis em int. Cada subproblema não trivial é calculado uma vez.
+
+### Comparação
+
+| Estratégia | Tempo | Espaço auxiliar |
+|---|---|---|
+| Recursão simples | O(2^n), limite superior | O(n) |
+| Memoização | O(n) | O(n) |
+| Iteração com dois valores | O(n) | O(1) |
+
+Programação dinâmica também pode calcular os valores de baixo para cima. Nem toda recursão é excessiva: o problema surge quando há trabalho redundante ou profundidade desnecessária. Memoização é adequada quando o resultado depende apenas do estado usado como chave.
 
 ## Simulador interativo
 
