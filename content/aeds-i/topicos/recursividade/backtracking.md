@@ -1,5 +1,14 @@
 ## Backtracking (retrocesso)
 
+### Objetivos de aprendizagem
+
+Ao final desta página, você deverá ser capaz de:
+
+- Identificar escolhas, restrições, casos base e retrocesso.
+- Explicar poda e distinguir poda de retrocesso.
+- Decidir quando desmarcar posições visitadas.
+- Rastrear uma busca com alternativas que falham e outras que levam à solução.
+
 ### Conceito
 
 **Backtracking** explora possibilidades para encontrar soluções. O algoritmo escolhe uma opção, verifica se ela é válida e avança. Se o caminho não funcionar, desfaz a escolha e tenta outra.
@@ -9,7 +18,7 @@
 1. Escolher uma possibilidade.
 2. Verificar se respeita as restrições.
 3. Avançar recursivamente, se válida.
-4. Desfazer a escolha ao retornar.
+4. Restaurar o estado ao retornar, quando necessário para explorar outra alternativa.
 
 ### Exemplo: caminho em uma grade
 
@@ -32,6 +41,43 @@ int buscar(int linha, int coluna) {
 
 As funções auxiliares e a matriz `visitado` devem ser definidas no programa.
 
+
+### Poda: eliminar alternativas inviáveis
+
+Poda é interromper antecipadamente um ramo que não pode produzir uma solução válida. No código acima, sair da grade, encontrar uma parede ou revisitar uma posição do caminho atual são condições que impedem a expansão daquele ramo.
+
+Poda e retrocesso não são sinônimos: a poda evita explorar descendentes inviáveis; o retrocesso retorna à escolha anterior e permite tentar outra opção. Uma poda correta nunca elimina uma solução que ainda seria válida.
+
+### Quando desmarcar visitado?
+
+| Objetivo | Estratégia |
+|---|---|
+| Encontrar se existe caminho em uma grade estática | Uma busca em profundidade com marcação permanente é suficiente. |
+| Enumerar todos os caminhos simples | Desmarcar ao sair de cada posição, para permitir seu uso em outro caminho. |
+| Resolver problemas com restrições dependentes do caminho | Restaurar o estado da tentativa; a posição isolada pode não identificar todo o estado. |
+
+No código apresentado, `visitado` representa o caminho da tentativa atual. Quando todas as alternativas falham, a posição é desmarcada. Ao encontrar uma solução, o retorno antecipado mantém as marcações do caminho encontrado. Para enumerar todas as soluções, registre cada solução e continue explorando, restaurando o estado inclusive após um sucesso.
+
+### Exemplo com alternativas e retrocesso real
+
+Considere S como início, D como destino, # como parede e . como espaço livre. A ordem das tentativas é cima, baixo, esquerda e direita.
+
+```text
+S . . #
+. # . #
+# # . D
+```
+
+1. Em S, a tentativa para cima sai da grade e é podada.
+2. A tentativa para baixo chega a (1,0), um beco sem saída: acima está S, abaixo e à direita há paredes, à esquerda está fora da grade.
+3. O algoritmo desmarca (1,0) e retorna a S.
+4. A tentativa para a direita percorre (0,1), (0,2), (1,2), (2,2) e chega a D.
+
+O primeiro caminho falha e o segundo funciona. É esse retorno a uma escolha anterior que caracteriza o retrocesso.
+
+### Aplicações e custo
+
+Backtracking é usado em labirintos, Sudoku, problema das N rainhas e geração de combinações. O custo pode ser exponencial quando há muitas alternativas. Para uma grade com V células livres, a busca com marcação permanente visita cada célula no máximo uma vez e custa O(V) em uma grade de quatro vizinhos; a enumeração de caminhos simples pode exigir tempo exponencial. A pilha e a matriz de marcação ocupam espaço O(V) se V representar o total de células da grade (incluindo paredes para a matriz).
 
 ## Simulador interativo
 
@@ -100,7 +146,7 @@ backtracking
     }
   ],
   "correctFeedback": "Isso! O estado é restaurado para explorar outro ramo.",
-  "incorrectFeedback": "A marcação deve refletir o caminho atual, não bloquear todas as alternativas."
+  "incorrectFeedback": "Quando a marcação representa o caminho atual, restaure-a ao retroceder."
 }
 ```
 

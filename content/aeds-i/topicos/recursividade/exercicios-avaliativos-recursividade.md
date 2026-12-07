@@ -1,6 +1,11 @@
 ## Exercícios avaliativos — Recursividade
 
-Responda às 10 questões. O objetivo desta página é revisar os conceitos principais do tópico.
+### Objetivos da avaliação
+
+- Identificar os tipos de recursão e rastrear chamadas e retornos.
+- Reconhecer trabalho repetido, memoização, retrocesso e poda.
+
+Responda às 10 questões e confira o feedback de cada uma antes de finalizar o tópico.
 
 ### Questão 1 — Caso base
 
@@ -150,7 +155,7 @@ Responda às 10 questões. O objetivo desta página é revisar os conceitos prin
 
 ```quiz
 {
-  "question": "Quando as chamadas recursivas começam a retornar?",
+  "question": "Em uma cadeia de chamadas como fatorial(4), quando começa a sequência de retornos?",
   "options": [
     { "text": "Quando é alcançado o caso base.", "correct": true },
     { "text": "Antes da primeira chamada.", "correct": false },

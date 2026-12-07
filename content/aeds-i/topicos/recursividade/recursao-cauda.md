@@ -1,5 +1,13 @@
 ## Recursão de cauda
 
+### Objetivos de aprendizagem
+
+Ao final desta página, você deverá ser capaz de:
+
+- Reconhecer chamadas em posição de cauda.
+- Rastrear o acumulador.
+- Converter uma recursão de cauda em laço.
+
 ### Conceito
 
 A **recursão de cauda** ocorre quando a chamada recursiva é a última operação da função. Não há cálculo pendente depois que ela retorna.
@@ -17,6 +25,35 @@ O parâmetro `acumulador` guarda o resultado parcial, evitando deixar somas pend
 ### Atenção
 
 Recursão de cauda pode facilitar a transformação em laço, mas C não garante que o compilador elimine as chamadas recursivas.
+
+### Rastreio do acumulador
+
+| Chamada | Resultado parcial |
+|---|---:|
+| soma_cauda(3, 0) | 0 |
+| soma_cauda(2, 3) | 3 |
+| soma_cauda(1, 5) | 5 |
+| soma_cauda(0, 6) | 6 |
+
+O resultado 6 retorna sem novas somas. Em contraste, `return n + soma(n-1);` deixa uma soma pendente em cada chamada.
+
+### Versão equivalente com laço
+
+```c
+int soma_iterativa(int n, int acumulador) {
+    while (n > 0) {
+        acumulador += n;
+        n--;
+    }
+    return acumulador;
+}
+```
+
+Para n não negativo e sem estouro aritmético, ambas calculam a mesma soma. O invariante é que o acumulador mais a soma dos números ainda não processados permanece constante.
+
+### Custo e aplicações
+
+O tempo é O(n). Sem otimização de cauda, o espaço auxiliar recursivo é O(n); com eliminação das chamadas de cauda pode ser O(1), assim como o laço. A técnica é útil em somas, contagens e percursos que mantêm um estado acumulado. Não confunda a última chamada escrita com uma chamada em posição de cauda: se houver uma operação pendente após seu retorno, ela não é de cauda.
 
 ## Simulador interativo
 
